@@ -20,12 +20,12 @@ public class ConfigManagerMars
 
     public static Configuration config;
 
-    public ConfigManagerMars(File file, boolean update)
+    public ConfigManagerMars(File file)
     {
         if (!ConfigManagerMars.loaded)
         {
             ConfigManagerMars.config = new Configuration(file);
-            ConfigManagerMars.syncConfig(true, update);
+            ConfigManagerMars.syncConfig(true, false);
         }
     }
 

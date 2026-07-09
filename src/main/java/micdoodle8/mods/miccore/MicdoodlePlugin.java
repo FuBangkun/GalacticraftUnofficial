@@ -7,13 +7,6 @@
 
 package micdoodle8.mods.miccore;
 
-import java.io.File;
-import java.io.IOException;
-import java.lang.reflect.Constructor;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import net.minecraft.launchwrapper.Launch;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.LoaderException;
 import net.minecraftforge.fml.common.eventhandler.Event;
@@ -23,159 +16,115 @@ import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin.MCVersion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Constructor;
+import java.util.Map;
+
 @IFMLLoadingPlugin.TransformerExclusions(value =
-{"micdoodle8.mods.miccore"})
+		{"micdoodle8.mods.miccore"})
 @MCVersion("1.12.2")
-public class MicdoodlePlugin implements IFMLLoadingPlugin, IFMLCallHook
-{
+public class MicdoodlePlugin implements IFMLLoadingPlugin, IFMLCallHook {
 
-    public static Logger       miccoreLogger = LogManager.getLogger("MicdoodleCore");
-    public static boolean      hasRegistered = false;
-    public static final String mcVersion     = MinecraftForge.MC_VERSION;
-    public static File         mcDir;
-    public static File         canonicalConfigDir;
+	public static final String mcVersion = MinecraftForge.MC_VERSION;
+	public static Logger miccoreLogger = LogManager.getLogger("MicdoodleCore");
+	public static boolean hasRegistered = false;
+	public static File mcDir;
+	public static File canonicalConfigDir;
+	private static Constructor<?> sleepCancelledConstructor;
+	private static Constructor<?> orientCameraConstructor;
+	private static final String eventContainerClass = "micdoodle8.mods.galacticraft.core.event.EventHandlerGC";
 
-    @Override
-    public String[] getASMTransformerClass()
-    {
-        final String[] asmStrings =
-        {"micdoodle8.mods.miccore.MicdoodleTransformer"};
+	public static void onSleepCancelled() {
+		try {
+			if (MicdoodlePlugin.sleepCancelledConstructor == null) {
+				MicdoodlePlugin.sleepCancelledConstructor = Class.forName(MicdoodlePlugin.eventContainerClass + "$SleepCancelledEvent").getConstructor();
+			}
 
-        if (!MicdoodlePlugin.hasRegistered)
-        {
-            final List<String> asm = Arrays.asList(asmStrings);
+			MinecraftForge.EVENT_BUS.post((Event) MicdoodlePlugin.sleepCancelledConstructor.newInstance());
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 
-            for (final String s : asm)
-            {
-                try
-                {
-                    final Class<?> c = Class.forName(s);
+	public static void orientCamera() {
+		try {
+			if (MicdoodlePlugin.orientCameraConstructor == null) {
+				MicdoodlePlugin.orientCameraConstructor = Class.forName(MicdoodlePlugin.eventContainerClass + "$OrientCameraEvent").getConstructor();
+			}
 
-                    if (c != null)
-                    {
-                        miccoreLogger.info("Successfully Registered Transformer");
-                    }
-                }
-                catch (final Exception ex)
-                {
-                    miccoreLogger.error("Error while running transformer " + s);
-                    return null;
-                }
-            }
+			MinecraftForge.EVENT_BUS.post((Event) MicdoodlePlugin.orientCameraConstructor.newInstance());
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
 
-            MicdoodlePlugin.hasRegistered = true;
-        }
+	@Override
+	public String[] getASMTransformerClass() {
+		final String[] asmStrings = {"micdoodle8.mods.miccore.MicdoodleTransformer"};
 
-        return asmStrings;
-    }
+		if (!MicdoodlePlugin.hasRegistered) {
+			for (final String s : asmStrings) {
+				try {
+					Class.forName(s);
+					miccoreLogger.info("Successfully Registered Transformer");
+				} catch (final Exception ex) {
+					miccoreLogger.error("Error while running transformer {}", s);
+					return null;
+				}
+			}
 
-    @Override
-    public String getModContainerClass()
-    {
-        return "micdoodle8.mods.miccore.MicdoodleModContainer";
-    }
+			MicdoodlePlugin.hasRegistered = true;
+		}
 
-    @Override
-    public String getSetupClass()
-    {
-        return "micdoodle8.mods.miccore.MicdoodlePlugin";
-    }
+		return asmStrings;
+	}
 
-    @Override
-    public Void call() throws Exception
-    {
-        return null;
-    }
+	@Override
+	public String getModContainerClass() {
+		return "micdoodle8.mods.miccore.MicdoodleModContainer";
+	}
 
-    private static Constructor<?> sleepCancelledConstructor;
-    private static Constructor<?> orientCameraConstructor;
-    private static String         eventContainerClass = "micdoodle8.mods.galacticraft.core.event.EventHandlerGC";
+	@Override
+	public String getSetupClass() {
+		return "micdoodle8.mods.miccore.MicdoodlePlugin";
+	}
 
-    public static void onSleepCancelled()
-    {
-        try
-        {
-            if (MicdoodlePlugin.sleepCancelledConstructor == null)
-            {
-                MicdoodlePlugin.sleepCancelledConstructor = Class.forName(MicdoodlePlugin.eventContainerClass + "$SleepCancelledEvent").getConstructor();
-            }
+	@Override
+	public Void call() throws Exception {
+		return null;
+	}
 
-            MinecraftForge.EVENT_BUS.post((Event) MicdoodlePlugin.sleepCancelledConstructor.newInstance());
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-        }
-    }
+	@Override
+	public String getAccessTransformerClass() {
+		return "micdoodle8.mods.miccore.MicdoodleAccessTransformer";
+	}
 
-    public static void orientCamera()
-    {
-        try
-        {
-            if (MicdoodlePlugin.orientCameraConstructor == null)
-            {
-                MicdoodlePlugin.orientCameraConstructor = Class.forName(MicdoodlePlugin.eventContainerClass + "$OrientCameraEvent").getConstructor();
-            }
+	@Override
+	public void injectData(Map<String, Object> data) {
+		if (data.containsKey("mcLocation")) {
+			MicdoodlePlugin.mcDir = (File) data.get("mcLocation");
+			File configDir = new File(mcDir, "config");
+			String canonicalConfigPath;
+			try {
+				canonicalConfigPath = configDir.getCanonicalPath();
+				canonicalConfigDir = configDir.getCanonicalFile();
+			} catch (IOException ioe) {
+				throw new LoaderException(ioe);
+			}
+			if (!canonicalConfigDir.exists()) {
+				miccoreLogger.debug("No config directory found, creating one: %s", canonicalConfigPath);
+				boolean dirMade = canonicalConfigDir.mkdir();
 
-            MinecraftForge.EVENT_BUS.post((Event) MicdoodlePlugin.orientCameraConstructor.newInstance());
-        }
-        catch (Exception e)
-        {
-            e.printStackTrace();
-        }
-    }
+				if (!dirMade) {
+					miccoreLogger.error("Unable to create the config directory %s", canonicalConfigPath);
+					throw new LoaderException();
+				}
 
-    @Override
-    public String getAccessTransformerClass()
-    {
-        boolean deobfuscated = true;
+				miccoreLogger.info("Config directory created successfully");
+			}
 
-        try
-        {
-            deobfuscated = Launch.classLoader.getClassBytes("net.minecraft.world.World") != null;
-        }
-        catch (final Exception e)
-        {}
-
-        if (deobfuscated)
-        {
-            return "micdoodle8.mods.miccore.MicdoodleAccessTransformerDeObf";
-        }
-        return "micdoodle8.mods.miccore.MicdoodleAccessTransformer";
-    }
-
-    @Override
-    public void injectData(Map<String, Object> data)
-    {
-        if (data.containsKey("mcLocation"))
-        {
-            MicdoodlePlugin.mcDir = (File) data.get("mcLocation");
-            File configDir = new File(mcDir, "config");
-            String canonicalConfigPath;
-            try
-            {
-                canonicalConfigPath = configDir.getCanonicalPath();
-                canonicalConfigDir = configDir.getCanonicalFile();
-            }
-            catch (IOException ioe)
-            {
-                throw new LoaderException(ioe);
-            }
-            if (!canonicalConfigDir.exists())
-            {
-                miccoreLogger.debug("No config directory found, creating one: %s", canonicalConfigPath);
-                boolean dirMade = canonicalConfigDir.mkdir();
-
-                if (!dirMade)
-                {
-                    miccoreLogger.error("Unable to create the config directory %s", canonicalConfigPath);
-                    throw new LoaderException();
-                }
-
-                miccoreLogger.info("Config directory created successfully");
-            }
-
-            ConfigManagerMicCore.init();
-        }
-    }
+			ConfigManagerMicCore.init();
+		}
+	}
 }
