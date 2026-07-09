@@ -36,7 +36,7 @@ import net.minecraft.world.storage.loot.LootTable;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.miccore.Annotations;
+import micdoodle8.mods.galacticraft.annotations.NetworkedField;
 
 import micdoodle8.mods.galacticraft.api.item.IKeyable;
 import micdoodle8.mods.galacticraft.core.Constants;
@@ -57,8 +57,8 @@ public class TileEntityTreasureChest extends TileEntityAdvanced implements ITick
     protected ResourceLocation lootTable;
     protected long lootTableSeed;
 
-    @Annotations.NetworkedField(targetSide = Side.CLIENT) public boolean locked = true;
-    @Annotations.NetworkedField(targetSide = Side.CLIENT) public int tier = 1;
+    @NetworkedField(targetSide = Side.CLIENT) public boolean locked = true;
+    @NetworkedField(targetSide = Side.CLIENT) public int tier = 1;
 
     public TileEntityTreasureChest()
     {

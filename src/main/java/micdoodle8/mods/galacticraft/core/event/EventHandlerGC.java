@@ -17,6 +17,7 @@ import java.util.Random;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockGravel;
 import net.minecraft.block.BlockLiquid;
@@ -100,7 +101,6 @@ import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.TransformerHooks;
 import micdoodle8.mods.galacticraft.core.client.SkyProviderOverworld;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiPositionedContainer;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
@@ -899,11 +899,10 @@ public class EventHandlerGC
 
             if (worldclient.provider.getSkyRenderer() instanceof SkyProviderOverworld && event.getEntity().posY > Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT)
             {
-                Vec3d vec = TransformerHooks.getFogColorHook(event.getEntity().world);
+                Vec3d vec = GCMixinBridge.getFogColorHook(event.getEntity().world);
                 event.setRed((float) vec.x);
                 event.setGreen((float) vec.y);
                 event.setBlue((float) vec.z);
-                return;
             }
         }
     }

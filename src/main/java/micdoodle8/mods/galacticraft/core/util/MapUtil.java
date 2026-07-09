@@ -238,11 +238,11 @@ public class MapUtil
             {
                 File baseFolder = MapUtil.getBaseFolder();
                 ;
-                if (!baseFolder.exists())
-                {
-                    GalacticraftCore.logger.error("Base folder missing: " + baseFolder.getAbsolutePath());
-                    return;
-                }
+	            if (!baseFolder.exists() && !baseFolder.mkdirs())
+	            {
+		            GalacticraftCore.logger.error("Base folder could not be created: " + baseFolder.getAbsolutePath());
+		            return;
+	            }
                 File file = new File(baseFolder, "Overworld" + OVERWORLD_TEXTURE_WIDTH + ".bin");
                 if (file.exists())
                 {
@@ -275,11 +275,11 @@ public class MapUtil
         {
             File baseFolder = MapUtil.getBaseFolder();
             ;
-            if (!baseFolder.exists())
-            {
-                GalacticraftCore.logger.error("Base folder missing: " + baseFolder.getAbsolutePath());
-                return;
-            }
+	        if (!baseFolder.exists() && !baseFolder.mkdirs())
+	        {
+		        GalacticraftCore.logger.error("Base folder could not be created: " + baseFolder.getAbsolutePath());
+		        return;
+	        }
             File file = makeFileName(baseFolder, cx, cz);
             if (!file.exists())
             {

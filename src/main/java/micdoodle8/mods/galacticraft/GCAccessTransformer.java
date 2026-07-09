@@ -5,14 +5,14 @@
  * See LICENSE file in the project root for details.
  */
 
-package micdoodle8.mods.miccore;
+package micdoodle8.mods.galacticraft;
 
 import net.minecraftforge.fml.common.asm.transformers.AccessTransformer;
 
 import java.io.IOException;
 
-public class MicdoodleAccessTransformer extends AccessTransformer {
-	public MicdoodleAccessTransformer() throws IOException {
+public class GCAccessTransformer extends AccessTransformer {
+	public GCAccessTransformer() throws IOException {
 		super("accesstransformer.cfg");
 	}
 }

@@ -1,0 +1,15 @@
+{
+  "package": "micdoodle8.mods.galacticraft.mixin.compatibility",
+  "required": true,
+  "refmap": "mixins.galacticraft.refmap.json",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8.5",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "MeteoritePlacerMixin",
+    "SyncTileEntityMixin",
+    "TileEntityCableMixin"
+  ],
+  "server": [],
+  "client": []
+}

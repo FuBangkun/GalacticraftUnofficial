@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.core.entities;
 
 import java.util.List;
 
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -40,7 +41,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.TransformerHooks;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 
 public class EntityMeteorChunk extends Entity implements IProjectile
@@ -387,7 +387,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile
             this.motionX *= f4;
             this.motionY *= f4;
             this.motionZ *= f4;
-            this.motionY -= TransformerHooks.getGravityForEntity(this);
+            this.motionY -= GCMixinBridge.getGravityForEntity(this);
             this.setPosition(this.posX, this.posY, this.posZ);
             this.doBlockCollisions();
         }

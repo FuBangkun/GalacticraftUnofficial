@@ -17,6 +17,8 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 
+//import micdoodle8.mods.galacticraft.mixin.GalacticraftEarlyLoader;
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
@@ -88,7 +90,6 @@ import micdoodle8.mods.galacticraft.core.client.screen.GameScreenCelestial;
 import micdoodle8.mods.galacticraft.core.client.screen.GameScreenText;
 import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
 import micdoodle8.mods.galacticraft.core.command.CommandGCEnergyUnits;
-import micdoodle8.mods.galacticraft.core.command.CommandGCHelp;
 import micdoodle8.mods.galacticraft.core.command.CommandGCHouston;
 import micdoodle8.mods.galacticraft.core.command.CommandGCInv;
 import micdoodle8.mods.galacticraft.core.command.CommandGCKit;
@@ -213,7 +214,6 @@ import api.player.server.ServerPlayerAPI;
 	modid = Constants.MOD_ID_CORE, 
 	name = GalacticraftCore.NAME, 
 	version = Tags.VERSION,
-	dependencies = "required-after:micdoodlecore;",
 	acceptedMinecraftVersions = "[1.12.2]",
 	guiFactory = "micdoodle8.mods.galacticraft.core.client.gui.screen.ConfigGuiFactoryCore"
 )
@@ -422,8 +422,9 @@ public class GalacticraftCore
 
         GCFluids.registerLegacyFluids();
         GCFluids.registerDispenserBehaviours();
-        if (CompatibilityManager.isBCraftEnergyLoaded())
-            GCFluids.registerBCFuel();
+        if (CompatibilityManager.isBCraftEnergyLoaded()) {
+	        GCFluids.registerBCFuel();
+        }
 
         GalacticraftRegistry.registerGear(Constants.GEAR_ID_OXYGEN_MASK, EnumExtendedInventorySlot.MASK, GCItems.oxMask);
         GalacticraftRegistry.registerGear(Constants.GEAR_ID_OXYGEN_GEAR, EnumExtendedInventorySlot.GEAR, GCItems.oxygenGear);
@@ -514,7 +515,7 @@ public class GalacticraftCore
 
             if (body.getSurfaceBlocks() != null)
             {
-                TransformerHooks.spawnListAE2_GC.addAll(body.getSurfaceBlocks());
+	            GCMixinBridge.spawnListAE2_GC.addAll(body.getSurfaceBlocks());
             }
         }
 
@@ -544,7 +545,7 @@ public class GalacticraftCore
             enableJPEG = true;
         } catch (UnsatisfiedLinkError e)
         {
-            GalacticraftCore.logger.error("Error initialising JPEG compressor - this is likely caused by OpenJDK - see https://wiki.micdoodle8.com/wiki/Compatibility#For_clients_running_OpenJDK");
+            GalacticraftCore.logger.error("Error initialising JPEG compressor - this is likely caused by OpenJDK.");
             e.printStackTrace();
         }
     }
@@ -574,7 +575,6 @@ public class GalacticraftCore
         event.registerServerCommand(new CommandPlanetTeleport());
         event.registerServerCommand(new CommandKeepDim());
         event.registerServerCommand(new CommandGCInv());
-        event.registerServerCommand(new CommandGCHelp());
         event.registerServerCommand(new CommandGCKit());
         event.registerServerCommand(new CommandGCHouston());
         event.registerServerCommand(new CommandGCEnergyUnits());
@@ -611,12 +611,14 @@ public class GalacticraftCore
         File destFolder = new File(worldFolder, "galacticraft");
         if (!destFolder.exists())
         {
-            if (!destFolder.mkdirs())
-                return;
+            if (!destFolder.mkdirs()) {
+	            return;
+            }
         }
         File dataFolder = new File(worldFolder, "data");
-        if (!dataFolder.exists())
-            return;
+        if (!dataFolder.exists()) {
+	        return;
+        }
 
         moveGCFile(new File(dataFolder, "GCAsteroidData.dat"), destFolder);
         moveGCFile(new File(dataFolder, "GCSpaceRaceData.dat"), destFolder);

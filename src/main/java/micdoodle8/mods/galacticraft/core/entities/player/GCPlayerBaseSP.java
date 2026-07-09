@@ -10,10 +10,10 @@ package micdoodle8.mods.galacticraft.core.entities.player;
 import api.player.client.ClientPlayerAPI;
 import api.player.client.ClientPlayerBase;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
-import micdoodle8.mods.galacticraft.core.TransformerHooks;
 import micdoodle8.mods.galacticraft.core.client.EventHandlerClient;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import net.minecraft.entity.MoverType;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -104,7 +104,7 @@ public class GCPlayerBaseSP extends ClientPlayerBase
         if (CompatibilityManager.isSmartMovingLoaded && !this.player.capabilities.isFlying)
         {
             this.player.motionY += 0.080000000000000002D;
-            this.player.motionY -= TransformerHooks.getGravityForEntity(this.player);
+            this.player.motionY -= GCMixinBridge.getGravityForEntity(this.player);
         }
     }
 

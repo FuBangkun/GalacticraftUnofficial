@@ -18,6 +18,7 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import net.minecraft.init.Biomes;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -30,8 +31,6 @@ import net.minecraft.world.gen.NoiseGeneratorOctaves;
 import net.minecraft.world.gen.NoiseGeneratorPerlin;
 import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.storage.WorldInfo;
-
-import micdoodle8.mods.miccore.IntCache;
 
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 
@@ -732,7 +731,7 @@ public class MapGen extends BiomeProvider implements Runnable
     @Override
     public Biome[] getBiomesForGeneration(Biome[] biomes, int x, int z, int width, int height)
     {
-        IntCache.resetIntCacheGC();
+	    GCMixinBridge.resetIntCacheGC();
         int[] aint = this.genBiomes.getInts(x, z, width, height);
 
         int size = width * height;
@@ -760,7 +759,7 @@ public class MapGen extends BiomeProvider implements Runnable
      */
     public int[] getBiomeGenAt(int[] listToReuse, int x, int z, int width, int height)
     {
-        IntCache.resetIntCacheGC();
+	    GCMixinBridge.resetIntCacheGC();
         int[] aint = this.biomeIndexLayer.getInts(x, z, width, height);
 
         int size = width * height;

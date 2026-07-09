@@ -25,6 +25,10 @@ repositories {
             includeGroup 'maven.modrinth'
         }
     }
+    maven {
+        name "BuildCraft"
+        url = "https://mod-buildcraft.com/maven"
+    }
     mavenLocal() // Must be last for caching to work
 }
 
@@ -75,19 +79,19 @@ dependencies {
     // implementation ('com.google.code.gson:gson:2.8.6') {
     //     transitive = false
     // }
-    compileOnly 'curse.maven:buildcraft-61811:6376391'
-    compileOnly 'curse.maven:biomes-o-plenty-220318:2842510'
-    compileOnly 'curse.maven:applied-energistics-2-223794:2747063'
-    compileOnly 'curse.maven:actually-additions-228404:3117927'
-    implementation 'curse.maven:jei-238222:8392243'
-    compileOnly 'curse.maven:industrial-craft-242638:3838713'
-    compileOnly 'curse.maven:mekanism-268560:2835175'
-    compileOnly 'curse.maven:redstone-flux-270789:2920436'
-    compileOnly 'curse.maven:playerapi-449521:3212872'
+    compileOnly(rfg.deobf("com.mod-buildcraft:buildcraft-api:8.0.0"))
+    compileOnly(rfg.deobf("curse.maven:biomes-o-plenty-220318:2842510"))
+    compileOnly(rfg.deobf("curse.maven:applied-energistics-2-223794:2747063"))
+    compileOnly(rfg.deobf("curse.maven:actually-additions-228404:3117927"))
+    implementation(rfg.deobf("curse.maven:jei-238222:8392243"))
+    implementation(rfg.deobf("curse.maven:industrial-craft-242638:3838713"))
+    compileOnly(rfg.deobf("curse.maven:mekanism-268560:2835175"))
+    compileOnly(rfg.deobf("curse.maven:redstone-flux-270789:2920436"))
+    compileOnly(rfg.deobf("curse.maven:playerapi-449521:3212872"))
+    compileOnly(rfg.deobf("curse.maven:sync-229090:2682824"))
 
     compileOnly("org.projectlombok:lombok:1.18.46")
     annotationProcessor("org.projectlombok:lombok:1.18.46")
-
     testCompileOnly("org.projectlombok:lombok:1.18.46")
     testAnnotationProcessor("org.projectlombok:lombok:1.18.46")
 }

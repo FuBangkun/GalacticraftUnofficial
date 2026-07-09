@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.entity.Entity;
@@ -49,7 +50,6 @@ import micdoodle8.mods.galacticraft.api.tile.IFuelDock;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.TransformerHooks;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
@@ -397,7 +397,7 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
 
         if (!this.onGround)
         {
-            this.motionY -= TransformerHooks.getGravityForEntity(this) * 0.5D;
+            this.motionY -= GCMixinBridge.getGravityForEntity(this) * 0.5D;
         }
 
         if (this.inWater && this.speed > 0.2D)

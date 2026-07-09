@@ -13,11 +13,11 @@ import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.TransformerHooks;
 import micdoodle8.mods.galacticraft.core.dimension.SpinManager;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.material.Material;
@@ -270,7 +270,7 @@ public class FreefallHandler
 
         double posOffsetX = -p.motionX;
         double posOffsetY = -p.motionY;
-        if (posOffsetY == -TransformerHooks.getGravityForEntity(p))
+        if (posOffsetY == -GCMixinBridge.getGravityForEntity(p))
             posOffsetY = 0;
         double posOffsetZ = -p.motionZ;
         // if (p.capabilities.isFlying)

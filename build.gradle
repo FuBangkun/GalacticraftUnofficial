@@ -27,20 +27,9 @@ assertProperty 'mod_name'
 
 assertSubProperties 'use_tags', 'tag_class_name'
 assertSubProperties 'use_access_transformer', 'access_transformer_locations'
-assertSubProperties 'use_mixins', 'mixin_booter_version', 'mixin_refmap', 'mixin_loading_method'
+assertSubProperties 'use_mixins', 'mixin_booter_version', 'mixin_refmap'
 assertSubProperties 'is_coremod', 'coremod_includes_mod', 'coremod_plugin_class_name'
 assertSubProperties 'use_asset_mover', 'asset_mover_version'
-
-if (propertyBool('use_mixins')) {
-    def loadingMethod = propertyString('mixin_loading_method')
-    if (loadingMethod == 'connector_class' || loadingMethod == 'both') {
-        assertProperty 'mixin_connector_class'
-    } else if (loadingMethod != 'manifest_configs') {
-        throw new GradleException(
-                "Invalid value for 'mixin_loading_method': [${loadingMethod}]. Must be 'manifest_configs', 'connector_class' or 'both'."
-        )
-    }
-}
 
 setDefaultProperty 'use_modern_java_syntax', false, false
 setDefaultProperty 'use_jetbrains_annotations', false, false
@@ -86,7 +75,7 @@ minecraft {
     useDependencyAccessTransformers.set(propertyBool('use_dependency_at_files'))
 
     username.set(propertyString('minecraft_username'))
-    
+
     // Add any additional tweaker classes here
     extraTweakClasses.addAll(propertyStringList('extra_tweak_classes'))
 
@@ -105,10 +94,10 @@ minecraft {
             Properties props = new Properties().tap { it.load(file('tags.properties').newInputStream()); it }
             if (!props.isEmpty()) {
                 injectedTags.set(props.collectEntries { k, v ->
-                        def interpolated = interpolate(v)
-                        if (interpolated == null || interpolated.isEmpty()) throw new GradleException("Empty tag value found for key: $k")
-                        [(k): interpolated]
-                    })
+                    def interpolated = interpolate(v)
+                    if (interpolated == null || interpolated.isEmpty()) throw new GradleException("Empty tag value found for key: $k")
+                    [(k): interpolated]
+                })
             }
         }
     }
@@ -145,10 +134,15 @@ dependencies {
     }
     if (propertyBool('use_mixins')) {
         String mixin = modUtils.enableMixins("zone.rong:mixinbooter:${propertyString('mixin_booter_version')}", propertyString('mixin_refmap'))
-        implementation (mixin) {
+        api (mixin) {
             transitive = false
         }
-        annotationProcessor mixin
+        annotationProcessor 'org.ow2.asm:asm-debug-all:5.2'
+        annotationProcessor 'com.google.guava:guava:32.1.2-jre'
+        annotationProcessor 'com.google.code.gson:gson:2.8.9'
+        annotationProcessor (mixin) {
+            transitive = false
+        }
     }
     if (propertyBool('enable_junit_testing')) {
         testImplementation 'org.junit.jupiter:junit-jupiter:5.7.1'
@@ -204,7 +198,7 @@ processResources {
                 'mixin_package': propertyString('mixin_package')
         )
     }
-    
+
     if (propertyBool('use_access_transformer')) {
         rename '(.+_at.cfg)', 'META-INF/$1'
     }
@@ -226,18 +220,6 @@ jar {
         }
         if (propertyBool('use_access_transformer')) {
             attribute_map['FMLAT'] = propertyString('access_transformer_locations')
-        }
-        if (propertyBool('use_mixins')) {
-            def loadingMethod = propertyString('mixin_loading_method')
-            if (loadingMethod == 'manifest_configs' || loadingMethod == 'both') {
-                def mixinList = propertyStringList('mixin_configs').collect { "mixins.${it}.json" }.join(' ')
-                if (!mixinList.isEmpty()) {
-                    attribute_map['MixinConfigs'] = mixinList
-                }
-            }
-            if (loadingMethod == 'connector_class' || loadingMethod == 'both') {
-                attribute_map['MixinConnector'] = propertyString('mixin_connector_class')
-            }
         }
         attributes(attribute_map)
     }

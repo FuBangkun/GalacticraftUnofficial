@@ -20,7 +20,7 @@ import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
 import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockGeothermalGenerator;
-import micdoodle8.mods.miccore.Annotations;
+import micdoodle8.mods.galacticraft.annotations.NetworkedField;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
@@ -37,10 +37,10 @@ public class TileEntityGeothermalGenerator extends TileBaseUniversalElectricalSo
 
     private boolean validSpout;
 
-    @Annotations.NetworkedField(targetSide = Side.CLIENT) public boolean disabled = false;
-    @Annotations.NetworkedField(targetSide = Side.CLIENT) public int disableCooldown = 0;
+    @NetworkedField(targetSide = Side.CLIENT) public boolean disabled = false;
+    @NetworkedField(targetSide = Side.CLIENT) public int disableCooldown = 0;
 
-    @Annotations.NetworkedField(targetSide = Side.CLIENT) public int generateWatts = 0;
+    @NetworkedField(targetSide = Side.CLIENT) public int generateWatts = 0;
 
     public TileEntityGeothermalGenerator()
     {

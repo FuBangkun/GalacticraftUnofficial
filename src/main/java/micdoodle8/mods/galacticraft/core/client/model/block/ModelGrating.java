@@ -10,8 +10,8 @@ package micdoodle8.mods.galacticraft.core.client.model.block;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.TransformerHooks;
 import micdoodle8.mods.galacticraft.core.blocks.BlockGrating;
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -49,7 +49,7 @@ public class ModelGrating implements IBakedModel
             {
                 IBlockAccess blockAccess = BlockGrating.savedBlockAccess;
                 BlockPos pos = BlockGrating.savedPos;
-                BufferBuilder buffer = TransformerHooks.renderBuilder.get();
+                BufferBuilder buffer = GCMixinBridge.renderBuilder.get();
                 if (buffer != null)
                 {
                     if (baseState.getBlock().canRenderInLayer(baseState, MinecraftForgeClient.getRenderLayer()))

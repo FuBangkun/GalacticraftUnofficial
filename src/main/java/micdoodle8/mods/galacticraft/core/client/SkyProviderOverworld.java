@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.core.client;
 import java.lang.reflect.Method;
 import java.util.Random;
 
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -28,7 +29,6 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.TransformerHooks;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
@@ -278,7 +278,7 @@ public class SkyProviderOverworld extends IRenderHandler
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         float threshold;
-        Vec3d vec = TransformerHooks.getFogColorHook(this.minecraft.world);
+        Vec3d vec = GCMixinBridge.getFogColorHook(this.minecraft.world);
         threshold = Math.max(0.1F, (float) vec.length() - 0.1F);
         float var20 = ((float) playerHeight - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / 1000.0F;
         var20 = MathHelper.sqrt(var20);
