@@ -2,7 +2,6 @@ package micdoodle8.mods.galacticraft.mixin.early;
 
 import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntitySpaceshipBase;
-import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IWeatherProvider;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
@@ -12,7 +11,6 @@ import micdoodle8.mods.galacticraft.core.entities.player.EnumGravity;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -53,9 +51,6 @@ public abstract class EntityRendererMixin {
 	private Minecraft mc;
 	@Shadow
 	private int rendererUpdateCount;
-	@Shadow
-	@Final
-	private int[] lightmapColors;
 	@Unique
 	private int gc$RainSoundCounter = 0;
 
@@ -69,34 +64,6 @@ public abstract class EntityRendererMixin {
 			return f2 * 0.8F;
 		}
 		return world.getSunBrightness(1.0F);
-	}
-
-	@Inject(method = "updateLightmap(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/DynamicTexture;updateDynamicTexture()V"))
-	private void injectLightmapColors(float partialTicks, CallbackInfo ci) {
-		World world = this.mc.world;
-		if (world != null) {
-			Vector3 worldColor = WorldUtil.getWorldColor(world);
-			float rScale = (float) worldColor.x;
-			float gScale = (float) worldColor.y;
-			float bScale = (float) worldColor.z;
-
-			if (rScale != 1.0F || gScale != 1.0F || bScale != 1.0F) {
-				for (int i = 0; i < 256; i++) {
-					int c = this.lightmapColors[i];
-					int a = c & 0xFF000000;
-
-					int r = (int) (((c >> 16) & 0xFF) * rScale);
-					int g = (int) (((c >> 8) & 0xFF) * gScale);
-					int b = (int) ((c & 0xFF) * bScale);
-
-					r = MathHelper.clamp(r, 0, 255);
-					g = MathHelper.clamp(g, 0, 255);
-					b = MathHelper.clamp(b, 0, 255);
-
-					this.lightmapColors[i] = a | (r << 16) | (g << 8) | b;
-				}
-			}
-		}
 	}
 
 	@Redirect(method = "updateFogColor(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getFogColor(F)Lnet/minecraft/util/math/Vec3d;"))

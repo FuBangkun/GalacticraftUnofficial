@@ -21,12 +21,8 @@ import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
-import micdoodle8.mods.galacticraft.planets.GCPlanetDimensions;
-import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
-import micdoodle8.mods.galacticraft.planets.GuiIdsPlanets;
-import micdoodle8.mods.galacticraft.planets.IPlanetsModule;
+import micdoodle8.mods.galacticraft.planets.*;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockSulphuricAcid;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.TeleportTypeVenus;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.WorldProviderVenus;
@@ -47,8 +43,6 @@ import micdoodle8.mods.galacticraft.planets.venus.world.gen.BiomeVenus;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialLiquid;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityList;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -57,12 +51,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome.SpawnListEntry;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.config.Config;
-import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fml.common.event.*;
-import net.minecraftforge.fml.common.registry.EntityRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.List;
@@ -72,11 +63,6 @@ public class VenusModule implements IPlanetsModule {
 	public static Fluid sulphuricAcid;
 	public static Fluid sulphuricAcidGC;
 	public static Material acidMaterial = new MaterialLiquid(MapColor.EMERALD);
-
-	public static void registerGalacticraftNonMobEntity(Class<? extends Entity> var0, String var1, int trackingDistance, int updateFreq, boolean sendVel) {
-		ResourceLocation registryName = new ResourceLocation(Constants.MOD_ID_PLANETS, var1);
-		EntityRegistry.registerModEntity(registryName, var0, var1, GCCoreUtil.nextInternalID(), GalacticraftPlanets.instance, trackingDistance, updateFreq, sendVel);
-	}
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
@@ -98,7 +84,7 @@ public class VenusModule implements IPlanetsModule {
 		if (sulphuricAcid.getBlock() == null) {
 			VenusBlocks.sulphuricAcid = new BlockSulphuricAcid("sulphuric_acid");
 			((BlockSulphuricAcid) VenusBlocks.sulphuricAcid).setQuantaPerBlock(5);
-			VenusBlocks.registerBlock(VenusBlocks.sulphuricAcid, ItemBlockDesc.class);
+			PlanetsUtil.registerBlock(VenusBlocks.sulphuricAcid, ItemBlockDesc.class);
 			sulphuricAcid.setBlock(VenusBlocks.sulphuricAcid);
 		} else {
 			VenusBlocks.sulphuricAcid = sulphuricAcid.getBlock();
@@ -107,19 +93,15 @@ public class VenusModule implements IPlanetsModule {
 		if (VenusBlocks.sulphuricAcid != null) {
 			FluidRegistry.addBucketForFluid(sulphuricAcid);
 			VenusItems.bucketSulphuricAcid = new ItemBucketGC(VenusBlocks.sulphuricAcid, VenusModule.sulphuricAcid).setTranslationKey("bucket_sulphuric_acid");
-			VenusItems.registerItem(VenusItems.bucketSulphuricAcid);
+			PlanetsUtil.registerItem(VenusItems.bucketSulphuricAcid);
 			EventHandlerGC.bucketList.put(VenusBlocks.sulphuricAcid, VenusItems.bucketSulphuricAcid);
 		}
-
-		VenusBlocks.initBlocks();
-		VenusItems.initItems();
 
 		VenusModule.planetVenus.setBiomeInfo(BiomeVenus.venusFlat, BiomeVenus.venusMountain, BiomeVenus.venusValley);
 	}
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-		VenusBlocks.oreDictRegistration();
 		this.registerMicroBlocks();
 
 		GalacticraftCore.packetPipeline.addDiscriminator(8, PacketSimpleVenus.class);
@@ -169,7 +151,6 @@ public class VenusModule implements IPlanetsModule {
 
 	@Override
 	public void serverInit(FMLServerStartedEvent event) {
-
 	}
 
 	private void registerMicroBlocks() {
@@ -187,13 +168,13 @@ public class VenusModule implements IPlanetsModule {
 	}
 
 	public void registerCreatures() {
-		this.registerGalacticraftCreature(EntityJuicer.class, "juicer", ColorUtil.to32BitColor(180, 180, 50, 0), ColorUtil.to32BitColor(255, 0, 2, 0));
-		this.registerGalacticraftCreature(EntitySpiderQueen.class, "spider_queen", ColorUtil.to32BitColor(180, 180, 50, 0), ColorUtil.to32BitColor(255, 0, 2, 0));
+		registerGalacticraftCreature(EntityJuicer.class, "juicer", ColorUtil.to32BitColor(180, 180, 50, 0), ColorUtil.to32BitColor(255, 0, 2, 0));
+		registerGalacticraftCreature(EntitySpiderQueen.class, "spider_queen", ColorUtil.to32BitColor(180, 180, 50, 0), ColorUtil.to32BitColor(255, 0, 2, 0));
 	}
 
 	public void registerOtherEntities() {
-		VenusModule.registerGalacticraftNonMobEntity(EntityEntryPodVenus.class, "entry_pod_venus", 150, 1, true);
-		VenusModule.registerGalacticraftNonMobEntity(EntityWebShot.class, "web_shot", 150, 1, true);
+		registerGalacticraftNonMobEntity(EntityEntryPodVenus.class, "entry_pod_venus", 150, 1, true);
+		registerGalacticraftNonMobEntity(EntityWebShot.class, "web_shot", 150, 1, true);
 	}
 
 	@Override
@@ -222,16 +203,12 @@ public class VenusModule implements IPlanetsModule {
 	}
 
 	@Override
-	public void syncConfig() {
-		ConfigManager.sync(Constants.MOD_ID_PLANETS, Config.Type.INSTANCE);
+	public IPlanetsBlocks getPlanetsBlocks() {
+		return VenusBlocks.INSTANCE;
 	}
 
-	public void registerGalacticraftCreature(Class<? extends Entity> clazz, String name, int back, int fore) {
-		VenusModule.registerGalacticraftNonMobEntity(clazz, name, 80, 3, true);
-		int nextEggID = GCCoreUtil.getNextValidID();
-		if (nextEggID < 65536) {
-			ResourceLocation resourcelocation = new ResourceLocation(Constants.MOD_ID_PLANETS, name);
-			EntityList.ENTITY_EGGS.put(resourcelocation, new EntityList.EntityEggInfo(resourcelocation, back, fore));
-		}
+	@Override
+	public IPlanetsItems getPlanetsItems() {
+		return VenusItems.INSTANCE;
 	}
 }

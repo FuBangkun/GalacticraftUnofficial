@@ -8,14 +8,11 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.network;
 
 import io.netty.buffer.ByteBuf;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketBase;
-import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityGrapple;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityShortRangeTelepad;
@@ -23,165 +20,132 @@ import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class PacketSimpleAsteroids extends PacketBase
-{
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 
-    public static enum EnumSimplePacketAsteroids
-    {
+public class PacketSimpleAsteroids extends PacketBase {
+	private EnumSimplePacketAsteroids type;
+	private List<Object> data;
+	public PacketSimpleAsteroids() {
+		super();
+	}
 
-        // SERVER
-        S_UPDATE_ADVANCED_GUI(Side.SERVER, Integer.class, BlockPos.class, Integer.class),
-        // CLIENT
-        C_TELEPAD_SEND(Side.CLIENT, BlockVec3.class, Integer.class),
-        C_UPDATE_GRAPPLE_POS(Side.CLIENT, Integer.class, Vector3.class);
+	public PacketSimpleAsteroids(EnumSimplePacketAsteroids packetType, int dimID, Object[] data) {
+		this(packetType, dimID, Arrays.asList(data));
+	}
 
-        private Side targetSide;
-        private Class<?>[] decodeAs;
+	public PacketSimpleAsteroids(EnumSimplePacketAsteroids packetType, int dimID, List<Object> data) {
+		super(dimID);
 
-        private EnumSimplePacketAsteroids(Side targetSide, Class<?>... decodeAs)
-        {
-            this.targetSide = targetSide;
-            this.decodeAs = decodeAs;
-        }
+		if (packetType.getDecodeClasses().length != data.size()) {
+			GalacticraftPlanets.logger.info("Asteroids Simple Packet found data length different than packet type: " + packetType.name());
+		}
 
-        public Side getTargetSide()
-        {
-            return this.targetSide;
-        }
+		this.type = packetType;
+		this.data = data;
+	}
 
-        public Class<?>[] getDecodeClasses()
-        {
-            return this.decodeAs;
-        }
-    }
+	@Override
+	public void encodeInto(ByteBuf buffer) {
+		super.encodeInto(buffer);
+		buffer.writeInt(this.type.ordinal());
 
-    private EnumSimplePacketAsteroids type;
-    private List<Object> data;
+		try {
+			NetworkUtil.encodeData(buffer, this.data);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
 
-    public PacketSimpleAsteroids()
-    {
-        super();
-    }
+	@Override
+	public void decodeInto(ByteBuf buffer) {
+		super.decodeInto(buffer);
+		this.type = EnumSimplePacketAsteroids.values()[buffer.readInt()];
 
-    public PacketSimpleAsteroids(EnumSimplePacketAsteroids packetType, int dimID, Object[] data)
-    {
-        this(packetType, dimID, Arrays.asList(data));
-    }
+		if (this.type.getDecodeClasses().length > 0) {
+			this.data = NetworkUtil.decodeData(this.type.getDecodeClasses(), buffer);
+		}
+	}
 
-    public PacketSimpleAsteroids(EnumSimplePacketAsteroids packetType, int dimID, List<Object> data)
-    {
-        super(dimID);
+	@SideOnly(Side.CLIENT)
+	@Override
+	public void handleClientSide(EntityPlayer player) {
+		EntityPlayerSP playerBaseClient = null;
 
-        if (packetType.getDecodeClasses().length != data.size())
-        {
-            GalacticraftPlanets.logger.info("Asteroids Simple Packet found data length different than packet type: " + packetType.name());
-        }
+		if (player instanceof EntityPlayerSP) {
+			playerBaseClient = (EntityPlayerSP) player;
+		}
 
-        this.type = packetType;
-        this.data = data;
-    }
+		Entity entity;
+		switch (this.type) {
+			case C_TELEPAD_SEND:
+				entity = playerBaseClient.world.getEntityByID((Integer) this.data.get(1));
+				if (entity instanceof EntityLivingBase) {
+					BlockVec3 pos = (BlockVec3) this.data.get(0);
+					entity.setPosition(pos.x + 0.5, pos.y + 2.2, pos.z + 0.5);
+				}
+				break;
+			case C_UPDATE_GRAPPLE_POS:
+				entity = playerBaseClient.world.getEntityByID((Integer) this.data.get(0));
+				if (entity instanceof EntityGrapple) {
+					Vector3 vec = (Vector3) this.data.get(1);
+					entity.setPosition(vec.x, vec.y, vec.z);
+				}
+				break;
+			default:
+				break;
+		}
+	}
 
-    @Override
-    public void encodeInto(ByteBuf buffer)
-    {
-        super.encodeInto(buffer);
-        buffer.writeInt(this.type.ordinal());
+	@Override
+	public void handleServerSide(EntityPlayer player) {
+		if (Objects.requireNonNull(this.type) == EnumSimplePacketAsteroids.S_UPDATE_ADVANCED_GUI) {
+			TileEntity tile = player.world.getTileEntity((BlockPos) this.data.get(1));
 
-        try
-        {
-            NetworkUtil.encodeData(buffer, this.data);
-        } catch (IOException e)
-        {
-            e.printStackTrace();
-        }
-    }
+			switch ((Integer) this.data.get(0)) {
+				case 0:
+					if (tile instanceof TileEntityShortRangeTelepad) {
+						TileEntityShortRangeTelepad launchController = (TileEntityShortRangeTelepad) tile;
+						launchController.setAddress((Integer) this.data.get(2));
+					}
+					break;
+				case 1:
+					if (tile instanceof TileEntityShortRangeTelepad) {
+						TileEntityShortRangeTelepad launchController = (TileEntityShortRangeTelepad) tile;
+						launchController.setTargetAddress((Integer) this.data.get(2));
+					}
+					break;
+				default:
+					break;
+			}
+		}
+	}
 
-    @Override
-    public void decodeInto(ByteBuf buffer)
-    {
-        super.decodeInto(buffer);
-        this.type = EnumSimplePacketAsteroids.values()[buffer.readInt()];
+	public enum EnumSimplePacketAsteroids {
+		// SERVER
+		S_UPDATE_ADVANCED_GUI(Side.SERVER, Integer.class, BlockPos.class, Integer.class),
+		// CLIENT
+		C_TELEPAD_SEND(Side.CLIENT, BlockVec3.class, Integer.class),
+		C_UPDATE_GRAPPLE_POS(Side.CLIENT, Integer.class, Vector3.class);
 
-        if (this.type.getDecodeClasses().length > 0)
-        {
-            this.data = NetworkUtil.decodeData(this.type.getDecodeClasses(), buffer);
-        }
-    }
+		@Getter
+		private final Side targetSide;
+		private final Class<?>[] decodeAs;
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public void handleClientSide(EntityPlayer player)
-    {
-        EntityPlayerSP playerBaseClient = null;
+		EnumSimplePacketAsteroids(Side targetSide, Class<?>... decodeAs) {
+			this.targetSide = targetSide;
+			this.decodeAs = decodeAs;
+		}
 
-        if (player instanceof EntityPlayerSP)
-        {
-            playerBaseClient = (EntityPlayerSP) player;
-        }
-
-        TileEntity tile;
-        switch (this.type)
-        {
-            case C_TELEPAD_SEND:
-                Entity entity = playerBaseClient.world.getEntityByID((Integer) this.data.get(1));
-
-                if (entity != null && entity instanceof EntityLivingBase)
-                {
-                    BlockVec3 pos = (BlockVec3) this.data.get(0);
-                    entity.setPosition(pos.x + 0.5, pos.y + 2.2, pos.z + 0.5);
-                }
-                break;
-            case C_UPDATE_GRAPPLE_POS:
-                entity = playerBaseClient.world.getEntityByID((Integer) this.data.get(0));
-                if (entity != null && entity instanceof EntityGrapple)
-                {
-                    Vector3 vec = (Vector3) this.data.get(1);
-                    entity.setPosition(vec.x, vec.y, vec.z);
-                }
-                break;
-            default:
-                break;
-        }
-    }
-
-    @Override
-    public void handleServerSide(EntityPlayer player)
-    {
-        EntityPlayerMP playerBase = PlayerUtil.getPlayerBaseServerFromPlayer(player, false);
-
-        switch (this.type)
-        {
-            case S_UPDATE_ADVANCED_GUI:
-                TileEntity tile = player.world.getTileEntity((BlockPos) this.data.get(1));
-
-                switch ((Integer) this.data.get(0))
-                {
-                    case 0:
-                        if (tile instanceof TileEntityShortRangeTelepad)
-                        {
-                            TileEntityShortRangeTelepad launchController = (TileEntityShortRangeTelepad) tile;
-                            launchController.setAddress((Integer) this.data.get(2));
-                        }
-                        break;
-                    case 1:
-                        if (tile instanceof TileEntityShortRangeTelepad)
-                        {
-                            TileEntityShortRangeTelepad launchController = (TileEntityShortRangeTelepad) tile;
-                            launchController.setTargetAddress((Integer) this.data.get(2));
-                        }
-                        break;
-                    default:
-                        break;
-                }
-                break;
-            default:
-                break;
-        }
-    }
+		public Class<?>[] getDecodeClasses() {
+			return this.decodeAs;
+		}
+	}
 }

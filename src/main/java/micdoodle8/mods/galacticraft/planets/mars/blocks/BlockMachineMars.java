@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.blocks;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
@@ -51,321 +52,267 @@ import net.minecraftforge.common.ForgeChunkManager.Type;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import javax.annotation.Nonnull;
 import java.util.Random;
 
-public class BlockMachineMars extends BlockTileGC implements IShiftDescription, ISortableBlock, IPartialSealableBlock
-{
+public class BlockMachineMars extends BlockTileGC implements IShiftDescription, ISortableBlock, IPartialSealableBlock {
+	public static final int TERRAFORMER_METADATA = 0;
+	public static final int CRYOGENIC_CHAMBER_METADATA = 4;
+	public static final int LAUNCH_CONTROLLER_METADATA = 8;
 
-    public static final int TERRAFORMER_METADATA = 0;
-    public static final int CRYOGENIC_CHAMBER_METADATA = 4;
-    public static final int LAUNCH_CONTROLLER_METADATA = 8;
+	public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+	public static final PropertyEnum<EnumMachineType> TYPE = PropertyEnum.create("type", EnumMachineType.class);
 
-    public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
-    public static final PropertyEnum<EnumMachineType> TYPE = PropertyEnum.create("type", EnumMachineType.class);
+	public BlockMachineMars(String assetName) {
+		super(GCBlocks.machine);
+		this.setSoundType(SoundType.METAL);
+		this.setTranslationKey(assetName);
+	}
 
-    public enum EnumMachineType implements IStringSerializable
-    {
+	@Override
+	public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+		final TileEntity var9 = worldIn.getTileEntity(pos);
 
-        TERRAFORMER(0, "terraformer"), CRYOGENIC_CHAMBER(1, "cryogenic_chamber"), LAUNCH_CONTROLLER(2, "launch_controller");
+		if (var9 instanceof IMultiBlock) {
+			((IMultiBlock) var9).onDestroy(var9);
+		}
 
-        private final int meta;
-        private final String name;
+		super.breakBlock(worldIn, pos, state);
+	}
 
-        EnumMachineType(int meta, String name)
-        {
-            this.meta = meta;
-            this.name = name;
-        }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftBlocksTab;
+	}
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
+	@Override
+	public void onBlockPlacedBy(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, EntityLivingBase placer, @Nonnull ItemStack stack) {
+		int metadata = getMetaFromState(state);
 
-        public static EnumMachineType byMetadata(int meta)
-        {
-            return values()[meta % 3];
-        }
+		final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
+		int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
 
-        @Override
-        public String getName()
-        {
-            return this.name;
-        }
-    }
+		worldIn.setBlockState(pos, getStateFromMeta((metadata & 12) + change), 3);
 
-    public BlockMachineMars(String assetName)
-    {
-        super(GCBlocks.machine);
-        this.setSoundType(SoundType.METAL);
-        this.setTranslationKey(assetName);
-    }
+		switch (metadata & 12) {
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        final TileEntity var9 = worldIn.getTileEntity(pos);
+			case BlockMachineMars.CRYOGENIC_CHAMBER_METADATA:
+				BlockMulti.onPlacement(worldIn, pos, placer, this);
+				break;
 
-        if (var9 instanceof IMultiBlock)
-        {
-            ((IMultiBlock) var9).onDestroy(var9);
-        }
+			case BlockMachineMars.LAUNCH_CONTROLLER_METADATA:
+				WorldUtil.markAdjacentPadForUpdate(worldIn, pos);
+				TileEntity var8 = worldIn.getTileEntity(pos);
+				if (var8 instanceof IChunkLoader && !worldIn.isRemote && ConfigManagerMars.general.launchControllerChunkLoad && placer instanceof EntityPlayer) {
+					((IChunkLoader) var8).setOwnerName(placer.getName());
+					((IChunkLoader) var8).onTicketLoaded(ForgeChunkManager.requestTicket(GalacticraftCore.instance, var8.getWorld(), Type.NORMAL), true);
+				} else if (var8 instanceof TileEntityLaunchController && placer instanceof EntityPlayer) {
+					((TileEntityLaunchController) var8).setOwnerName(placer.getName());
+				}
+				break;
+		}
+	}
 
-        super.breakBlock(worldIn, pos, state);
-    }
+	@Override
+	public boolean onMachineActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+		EnumMachineType type = state.getValue(TYPE);
+		if (type == EnumMachineType.LAUNCH_CONTROLLER) {
+			playerIn.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_MARS, worldIn, pos.getX(), pos.getY(), pos.getZ());
+			return true;
+		} else if (type == EnumMachineType.CRYOGENIC_CHAMBER) {
+			((IMultiBlock) worldIn.getTileEntity(pos)).onActivated(playerIn);
+			return true;
+		} else {
+			playerIn.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_MARS, worldIn, pos.getX(), pos.getY(), pos.getZ());
+			return true;
+		}
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+	@Override
+	public boolean isOpaqueCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @Override
-    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack)
-    {
-        int metadata = getMetaFromState(state);
+	@Override
+	public boolean isFullCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-        final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
-        int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
+	@Override
+	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		EnumMachineType type = state.getValue(TYPE);
+		return type == EnumMachineType.CRYOGENIC_CHAMBER ? BlockFaceShape.UNDEFINED : BlockFaceShape.SOLID;
+	}
 
-        worldIn.setBlockState(pos, getStateFromMeta((metadata & 12) + change), 3);
+	@Override
+	public TileEntity createTileEntity(@Nonnull World world, IBlockState state) {
+		EnumMachineType type = state.getValue(TYPE);
+		if (type == EnumMachineType.LAUNCH_CONTROLLER) {
+			return new TileEntityLaunchController();
+		}
+		if (type == EnumMachineType.CRYOGENIC_CHAMBER) {
+			return new TileEntityCryogenicChamber();
+		} else {
+			return new TileEntityTerraformer();
+		}
+	}
 
-        switch (metadata & 12)
-        {
+	@Override
+	public boolean removedByPlayer(@Nonnull IBlockState state, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player, boolean willHarvest) {
+		if (getMetaFromState(state) >= BlockMachineMars.LAUNCH_CONTROLLER_METADATA) {
+			WorldUtil.markAdjacentPadForUpdate(world, pos);
+		}
 
-            case BlockMachineMars.CRYOGENIC_CHAMBER_METADATA:
-                BlockMulti.onPlacement(worldIn, pos, placer, this);
-                break;
+		return super.removedByPlayer(state, world, pos, player, willHarvest);
+	}
 
-            case BlockMachineMars.LAUNCH_CONTROLLER_METADATA:
-                WorldUtil.markAdjacentPadForUpdate(worldIn, pos);
-                TileEntity var8 = worldIn.getTileEntity(pos);
-                if (var8 instanceof IChunkLoader && !worldIn.isRemote && ConfigManagerMars.general.launchControllerChunkLoad && placer instanceof EntityPlayer)
-                {
-                    ((IChunkLoader) var8).setOwnerName(placer.getName());
-                    ((IChunkLoader) var8).onTicketLoaded(ForgeChunkManager.requestTicket(GalacticraftCore.instance, var8.getWorld(), Type.NORMAL), true);
-                } else if (var8 instanceof TileEntityLaunchController && placer instanceof EntityPlayer)
-                {
-                    ((TileEntityLaunchController) var8).setOwnerName(placer.getName());
-                }
-                break;
-        }
-    }
+	public ItemStack getTerraformer() {
+		return new ItemStack(this, 1, BlockMachineMars.TERRAFORMER_METADATA);
+	}
 
-    @Override
-    public boolean onMachineActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ)
-    {
-        EnumMachineType type = state.getValue(TYPE);
-        if (type == EnumMachineType.LAUNCH_CONTROLLER)
-        {
-            playerIn.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_MARS, worldIn, pos.getX(), pos.getY(), pos.getZ());
-            return true;
-        } else if (type == EnumMachineType.CRYOGENIC_CHAMBER)
-        {
-            ((IMultiBlock) worldIn.getTileEntity(pos)).onActivated(playerIn);
-            return true;
-        } else
-        {
-            playerIn.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_MARS, worldIn, pos.getX(), pos.getY(), pos.getZ());
-            return true;
-        }
-    }
+	public ItemStack getChamber() {
+		return new ItemStack(this, 1, BlockMachineMars.CRYOGENIC_CHAMBER_METADATA);
+	}
 
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
-    }
+	public ItemStack getLaunchController() {
+		return new ItemStack(this, 1, BlockMachineMars.LAUNCH_CONTROLLER_METADATA);
+	}
 
-    @Override
-    public boolean isFullCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
+		list.add(this.getTerraformer());
+		list.add(this.getChamber());
+		list.add(this.getLaunchController());
+	}
 
-    @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        EnumMachineType type = state.getValue(TYPE);
-        return type == EnumMachineType.CRYOGENIC_CHAMBER ? BlockFaceShape.UNDEFINED : BlockFaceShape.SOLID;
-    }
+	@Override
+	public int damageDropped(IBlockState state) {
+		EnumMachineType type = state.getValue(TYPE);
+		if (type == EnumMachineType.LAUNCH_CONTROLLER) {
+			return BlockMachineMars.LAUNCH_CONTROLLER_METADATA;
+		} else if (type == EnumMachineType.CRYOGENIC_CHAMBER) {
+			return BlockMachineMars.CRYOGENIC_CHAMBER_METADATA;
+		} else {
+			return BlockMachineMars.TERRAFORMER_METADATA;
+		}
+	}
 
-    @Override
-    public TileEntity createTileEntity(World world, IBlockState state)
-    {
-        EnumMachineType type = state.getValue(TYPE);
-        if (type == EnumMachineType.LAUNCH_CONTROLLER)
-        {
-            return new TileEntityLaunchController();
-        }
-        if (type == EnumMachineType.CRYOGENIC_CHAMBER)
-        {
-            return new TileEntityCryogenicChamber();
-        } else
-        {
-            return new TileEntityTerraformer();
-        }
-    }
+	@Override
+	public boolean isBed(IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, Entity player) {
+		return state.getValue(TYPE) == EnumMachineType.CRYOGENIC_CHAMBER;
+	}
 
-    @Override
-    public boolean removedByPlayer(IBlockState state, World world, BlockPos pos, EntityPlayer player, boolean willHarvest)
-    {
-        if (getMetaFromState(state) >= BlockMachineMars.LAUNCH_CONTROLLER_METADATA)
-        {
-            WorldUtil.markAdjacentPadForUpdate(world, pos);
-        }
+	@Override
+	public BlockPos getBedSpawnPosition(@Nonnull IBlockState state, @Nonnull IBlockAccess world, BlockPos pos, EntityPlayer player) {
+		return pos.up();
+	}
 
-        return super.removedByPlayer(state, world, pos, player, willHarvest);
-    }
+	@Override
+	public void setBedOccupied(IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player, boolean occupied) {
+		TileEntity tile = world.getTileEntity(pos);
 
-    public ItemStack getTerraformer()
-    {
-        return new ItemStack(this, 1, BlockMachineMars.TERRAFORMER_METADATA);
-    }
+		if (tile instanceof TileEntityCryogenicChamber) {
+			((TileEntityCryogenicChamber) tile).isOccupied = occupied;
+		}
+	}
 
-    public ItemStack getChamber()
-    {
-        return new ItemStack(this, 1, BlockMachineMars.CRYOGENIC_CHAMBER_METADATA);
-    }
+	@Override
+	public EnumFacing getBedDirection(IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
+		return state.getValue(FACING);
+	}
 
-    public ItemStack getLaunchController()
-    {
-        return new ItemStack(this, 1, BlockMachineMars.LAUNCH_CONTROLLER_METADATA);
-    }
+	@Override
+	public String getShiftDescription(int meta) {
+		switch (meta) {
+			case CRYOGENIC_CHAMBER_METADATA:
+				return GCCoreUtil.translate("tile.cryo_chamber.description");
+			case LAUNCH_CONTROLLER_METADATA:
+				return GCCoreUtil.translate("tile.launch_controller.description");
+			case TERRAFORMER_METADATA:
+				return GCCoreUtil.translate("tile.terraformer.description");
+		}
+		return "";
+	}
 
-    @Override
-    public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        list.add(this.getTerraformer());
-        list.add(this.getChamber());
-        list.add(this.getLaunchController());
-    }
+	@Override
+	public boolean showDescription(int meta) {
+		return true;
+	}
 
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        EnumMachineType type = state.getValue(TYPE);
-        if (type == EnumMachineType.LAUNCH_CONTROLLER)
-        {
-            return BlockMachineMars.LAUNCH_CONTROLLER_METADATA;
-        } else if (type == EnumMachineType.CRYOGENIC_CHAMBER)
-        {
-            return BlockMachineMars.CRYOGENIC_CHAMBER_METADATA;
-        } else
-        {
-            return BlockMachineMars.TERRAFORMER_METADATA;
-        }
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public boolean shouldSideBeRendered(@Nonnull IBlockState blockState, @Nonnull IBlockAccess blockAccess, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+		return true;
+	}
 
-    @Override
-    public boolean isBed(IBlockState state, IBlockAccess world, BlockPos pos, Entity player)
-    {
-        return state.getValue(TYPE) == EnumMachineType.CRYOGENIC_CHAMBER;
-    }
+	@Override
+	public IBlockState getStateFromMeta(int meta) {
+		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
+		EnumMachineType type = EnumMachineType.byMetadata((int) Math.floor(meta / 4.0));
+		return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
+	}
 
-    @Override
-    public BlockPos getBedSpawnPosition(IBlockState state, IBlockAccess world, BlockPos pos, EntityPlayer player)
-    {
-        return pos.up();
-    }
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return (state.getValue(FACING)).getHorizontalIndex() + state.getValue(TYPE).getMeta() * 4;
+	}
 
-    @Override
-    public void setBedOccupied(IBlockAccess world, BlockPos pos, EntityPlayer player, boolean occupied)
-    {
-        TileEntity tile = world.getTileEntity(pos);
+	@Override
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, FACING, TYPE);
+	}
 
-        if (tile instanceof TileEntityCryogenicChamber)
-        {
-            ((TileEntityCryogenicChamber) tile).isOccupied = occupied;
-        }
-    }
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void randomDisplayTick(IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Random rand) {
+		if (state.getValue(TYPE) == EnumMachineType.CRYOGENIC_CHAMBER) {
+			GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY(), pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
+					new Vector3(0.0, 0.05 + rand.nextDouble() * 0.01, 0.0));
+			GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY(), pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
+					new Vector3(0.0, 0.05 + rand.nextDouble() * 0.01, 0.0));
+			GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY(), pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
+					new Vector3(0.0, 0.05 + rand.nextDouble() * 0.01, 0.0));
 
-    @Override
-    public EnumFacing getBedDirection(IBlockState state, IBlockAccess world, BlockPos pos)
-    {
-        return state.getValue(FACING);
-    }
+			GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY() + 2.9F, pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
+					new Vector3(0.0, -0.05 - rand.nextDouble() * 0.01, 0.0));
+			GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY() + 2.9F, pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
+					new Vector3(0.0, -0.05 - rand.nextDouble() * 0.01, 0.0));
+			GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY() + 2.9F, pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
+					new Vector3(0.0, -0.05 - rand.nextDouble() * 0.01, 0.0));
+		}
+	}
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        switch (meta)
-        {
-            case CRYOGENIC_CHAMBER_METADATA:
-                return GCCoreUtil.translate("tile.cryo_chamber.description");
-            case LAUNCH_CONTROLLER_METADATA:
-                return GCCoreUtil.translate("tile.launch_controller.description");
-            case TERRAFORMER_METADATA:
-                return GCCoreUtil.translate("tile.terraformer.description");
-        }
-        return "";
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.MACHINE;
+	}
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return true;
-    }
+	@Override
+	public boolean isSealed(World world, BlockPos pos, EnumFacing direction) {
+		return world.getBlockState(pos).getValue(TYPE) != EnumMachineType.CRYOGENIC_CHAMBER;
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
-    {
-        return true;
-    }
+	public enum EnumMachineType implements IStringSerializable {
 
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumMachineType type = EnumMachineType.byMetadata((int) Math.floor(meta / 4.0));
-        return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
-    }
+		TERRAFORMER(0, "terraformer"), CRYOGENIC_CHAMBER(1, "cryogenic_chamber"), LAUNCH_CONTROLLER(2, "launch_controller");
 
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return (state.getValue(FACING)).getHorizontalIndex() + state.getValue(TYPE).getMeta() * 4;
-    }
+		@Getter
+		private final int meta;
+		private final String name;
 
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, FACING, TYPE);
-    }
+		EnumMachineType(int meta, String name) {
+			this.meta = meta;
+			this.name = name;
+		}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void randomDisplayTick(IBlockState state, World worldIn, BlockPos pos, Random rand)
-    {
-        if (state.getValue(TYPE) == EnumMachineType.CRYOGENIC_CHAMBER)
-        {
-            GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY(), pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
-                new Vector3(0.0, 0.05 + rand.nextDouble() * 0.01, 0.0));
-            GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY(), pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
-                new Vector3(0.0, 0.05 + rand.nextDouble() * 0.01, 0.0));
-            GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY(), pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
-                new Vector3(0.0, 0.05 + rand.nextDouble() * 0.01, 0.0));
+		public static EnumMachineType byMetadata(int meta) {
+			return values()[meta % 3];
+		}
 
-            GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY() + 2.9F, pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
-                new Vector3(0.0, -0.05 - rand.nextDouble() * 0.01, 0.0));
-            GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY() + 2.9F, pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
-                new Vector3(0.0, -0.05 - rand.nextDouble() * 0.01, 0.0));
-            GalacticraftPlanets.spawnParticle("cryoFreeze", new Vector3(pos.getX() + 0.3 + rand.nextDouble() * 0.4, pos.getY() + 2.9F, pos.getZ() + 0.3 + rand.nextDouble() * 0.4),
-                new Vector3(0.0, -0.05 - rand.nextDouble() * 0.01, 0.0));
-        }
-    }
-
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.MACHINE;
-    }
-
-    @Override
-    public boolean isSealed(World world, BlockPos pos, EnumFacing direction)
-    {
-        return world.getBlockState(pos).getValue(TYPE) != EnumMachineType.CRYOGENIC_CHAMBER;
-    }
+		@Override
+		public String getName() {
+			return this.name;
+		}
+	}
 }

@@ -7,75 +7,52 @@
 
 package micdoodle8.mods.galacticraft.api.galaxies;
 
+import lombok.Getter;
+import lombok.Setter;
+import net.minecraft.client.resources.I18n;
+
 import java.util.function.Predicate;
 
-//import lombok.Setter;
-import net.minecraft.util.text.translation.I18n;
+public abstract class CelestialObject implements ICelestial {
+	protected final String bodyName;
+	@Getter
+	@Setter
+	public String ownerId;
+	@Setter
+	private CelestialType type;
 
-import lombok.Setter;
+	public CelestialObject(CelestialType type, String bodyName) {
+		this(bodyName);
+		this.type = type;
+	}
 
-public abstract class CelestialObject implements ICelestial
-{
+	public CelestialObject(String bodyName) {
+		this.bodyName = bodyName;
+	}
 
-    protected final String bodyName;
-    @Setter
-    private CelestialType type;
-    @Setter
-    public String ownerId;
+	public static Predicate<CelestialObject> filter(String modId) {
+		return celestialObject -> celestialObject.getOwnerId().equals(modId);
+	}
 
-    public CelestialObject(CelestialType type, String bodyName)
-    {
-        this(bodyName);
-        this.type = type;
-    }
+	@Override
+	public String getName() {
+		return this.bodyName;
+	}
 
-    public CelestialObject(String bodyName)
-    {
-        this.bodyName = bodyName;
-    }
+	public String getTranslationKey() {
+		return this.getCelestialType().toString() + "." + bodyName;
+	}
 
-    @Override
-    public String getName()
-    {
-        return this.bodyName;
-    }
+	@Override
+	public CelestialType getCelestialType() {
+		return this.type;
+	}
 
-    public String getTranslationKey()
-    {
-        return this.getCelestialType().toString() + "." + bodyName;
-    }
+	public String getTranslatedName() {
+		return I18n.format(this.getTranslationKey());
+	}
 
-    @Override
-    public CelestialType getCelestialType()
-    {
-        return this.type;
-    }
-
-    public String getOwnerId()
-    {
-        return this.ownerId;
-    }
-
-    public String getTranslatedName()
-    {
-        return I18n.translateToLocal(this.getTranslationKey());
-    }
-
-    public boolean isEqualTo(CelestialType celestialType, String name)
-    {
-        return type.equals(celestialType) && bodyName.equalsIgnoreCase(name);
-    }
-
-    public static Predicate<CelestialObject> filter(String modId)
-    {
-        return new Predicate<CelestialObject>()
-        {
-
-            @Override
-            public boolean test(CelestialObject celestialObject)
-            {
-                return celestialObject.getOwnerId().equals(modId);
-            }
-        };
-    }
+	public boolean isEqualTo(CelestialType celestialType, String name) {
+		return type.equals(celestialType) && bodyName.equalsIgnoreCase(name);
+	}
 }

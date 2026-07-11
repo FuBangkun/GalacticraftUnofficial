@@ -7,45 +7,36 @@
 
 package micdoodle8.mods.galacticraft.api.galaxies;
 
+import lombok.Getter;
 import net.minecraft.world.WorldProvider;
 
-public class Satellite extends CelestialBody implements IChildBody
-{
-    protected Planet parentCelestialBody = null;
-    protected int dimensionIdStatic = 0;
+public class Satellite extends CelestialBody implements IChildBody {
+	protected Planet parentCelestialBody = null;
+	@Getter
+	protected int dimensionIdStatic = 0;
 
-    public Satellite(String satelliteName)
-    {
-        super(CelestialType.SATELLITE, satelliteName);
-    }
+	public Satellite(String satelliteName) {
+		super(CelestialType.SATELLITE, satelliteName);
+	}
 
-    @Override
-    public Planet getParentPlanet()
-    {
-        return this.parentCelestialBody;
-    }
+	@Override
+	public Planet getParentPlanet() {
+		return this.parentCelestialBody;
+	}
 
-    public Satellite setParentBody(Planet parentCelestialBody)
-    {
-        this.parentCelestialBody = parentCelestialBody;
-        return this;
-    }
+	public Satellite setParentBody(Planet parentCelestialBody) {
+		this.parentCelestialBody = parentCelestialBody;
+		return this;
+	}
 
-    public CelestialBody setDimensionInfo(int providerIdDynamic, int providerIdStatic, Class<? extends WorldProvider> providerClass)
-    {
-        this.dimensionIdStatic = providerIdStatic;
-        return super.setDimensionInfo(providerIdDynamic, providerClass, false);
-    }
+	public CelestialBody setDimensionInfo(int providerIdDynamic, int providerIdStatic, Class<? extends WorldProvider> providerClass) {
+		this.dimensionIdStatic = providerIdStatic;
+		return super.setDimensionInfo(providerIdDynamic, providerClass, false);
+	}
 
-    public int getDimensionIdStatic()
-    {
-        return dimensionIdStatic;
-    }
-
-    @Override
-    @Deprecated
-    public CelestialBody setDimensionInfo(int providerId, Class<? extends WorldProvider> providerClass, boolean autoRegister)
-    {
-        throw new UnsupportedOperationException("Satellite registered using an outdated method (setDimensionInfo)! Tell Galacticraft addon authors to update to the latest API.");
-    }
+	@Override
+	@Deprecated
+	public CelestialBody setDimensionInfo(int providerId, Class<? extends WorldProvider> providerClass, boolean autoRegister) {
+		throw new UnsupportedOperationException("Satellite registered using an outdated method (setDimensionInfo)! Tell Galacticraft addon authors to update to the latest API.");
+	}
 }

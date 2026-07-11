@@ -84,7 +84,7 @@ dependencies {
     compileOnly(rfg.deobf("curse.maven:applied-energistics-2-223794:2747063"))
     compileOnly(rfg.deobf("curse.maven:actually-additions-228404:3117927"))
     implementation(rfg.deobf("curse.maven:jei-238222:8392243"))
-    implementation(rfg.deobf("curse.maven:industrial-craft-242638:3838713"))
+    compileOnly(rfg.deobf("curse.maven:industrial-craft-242638:3838713"))
     compileOnly(rfg.deobf("curse.maven:mekanism-268560:2835175"))
     compileOnly(rfg.deobf("curse.maven:redstone-flux-270789:2920436"))
     compileOnly(rfg.deobf("curse.maven:playerapi-449521:3212872"))

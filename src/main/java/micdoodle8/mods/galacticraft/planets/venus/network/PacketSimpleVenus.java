@@ -8,9 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.venus.network;
 
 import io.netty.buffer.ByteBuf;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketBase;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
@@ -23,191 +21,161 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class PacketSimpleVenus extends PacketBase
-{
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 
-    public static enum EnumSimplePacketVenus
-    {
+public class PacketSimpleVenus extends PacketBase {
+	private EnumSimplePacketVenus type;
+	private List<Object> data;
+	public PacketSimpleVenus() {
+		super();
+	}
 
-        // SERVER
-        S_UPDATE_ADVANCED_GUI(Side.SERVER, Integer.class, BlockPos.class, Integer.class),
-        S_OPEN_LASER_TURRET_GUI(Side.SERVER, BlockPos.class),
-        S_MODIFY_LASER_TARGET(Side.SERVER, Integer.class, BlockPos.class, String.class);
-        // CLIENT
+	public PacketSimpleVenus(EnumSimplePacketVenus packetType, int dimID, Object[] data) {
+		this(packetType, dimID, Arrays.asList(data));
+	}
 
-        private Side targetSide;
-        private Class<?>[] decodeAs;
+	public PacketSimpleVenus(EnumSimplePacketVenus packetType, int dimID, List<Object> data) {
+		super(dimID);
 
-        private EnumSimplePacketVenus(Side targetSide, Class<?>... decodeAs)
-        {
-            this.targetSide = targetSide;
-            this.decodeAs = decodeAs;
-        }
+		if (packetType.getDecodeClasses().length != data.size()) {
+			GalacticraftPlanets.logger.info("Venus Simple Packet found data length different than packet type: " + packetType.name());
+		}
 
-        public Side getTargetSide()
-        {
-            return this.targetSide;
-        }
+		this.type = packetType;
+		this.data = data;
+	}
 
-        public Class<?>[] getDecodeClasses()
-        {
-            return this.decodeAs;
-        }
-    }
+	@Override
+	public void encodeInto(ByteBuf buffer) {
+		super.encodeInto(buffer);
+		buffer.writeInt(this.type.ordinal());
 
-    private EnumSimplePacketVenus type;
-    private List<Object> data;
+		try {
+			NetworkUtil.encodeData(buffer, this.data);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
 
-    public PacketSimpleVenus()
-    {
-        super();
-    }
+	@Override
+	public void decodeInto(ByteBuf buffer) {
+		super.decodeInto(buffer);
+		this.type = EnumSimplePacketVenus.values()[buffer.readInt()];
 
-    public PacketSimpleVenus(EnumSimplePacketVenus packetType, int dimID, Object[] data)
-    {
-        this(packetType, dimID, Arrays.asList(data));
-    }
+		if (this.type.getDecodeClasses().length > 0) {
+			this.data = NetworkUtil.decodeData(this.type.getDecodeClasses(), buffer);
+		}
+	}
 
-    public PacketSimpleVenus(EnumSimplePacketVenus packetType, int dimID, List<Object> data)
-    {
-        super(dimID);
+	@SideOnly(Side.CLIENT)
+	@Override
+	public void handleClientSide(EntityPlayer player) {
 
-        if (packetType.getDecodeClasses().length != data.size())
-        {
-            GalacticraftPlanets.logger.info("Venus Simple Packet found data length different than packet type: " + packetType.name());
-        }
+	}
 
-        this.type = packetType;
-        this.data = data;
-    }
+	@Override
+	public void handleServerSide(EntityPlayer player) {
+		switch (this.type) {
+			case S_UPDATE_ADVANCED_GUI:
+				TileEntity tile0 = player.world.getTileEntity((BlockPos) this.data.get(1));
 
-    @Override
-    public void encodeInto(ByteBuf buffer)
-    {
-        super.encodeInto(buffer);
-        buffer.writeInt(this.type.ordinal());
+				switch ((Integer) this.data.get(0)) {
+					case 0:
+						if (tile0 instanceof TileEntityLaserTurret) {
+							TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
+							launchController.blacklistMode = ((Integer) this.data.get(2)) != 0;
+						}
+						break;
+					case 1:
+						if (tile0 instanceof TileEntityLaserTurret) {
+							TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
+							launchController.targetMeteors = ((Integer) this.data.get(2)) != 0;
+						}
+						break;
+					case 2:
+						if (tile0 instanceof TileEntityLaserTurret) {
+							TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
+							launchController.alwaysIgnoreSpaceRace = ((Integer) this.data.get(2)) != 0;
+						}
+						break;
+					case 3:
+						if (tile0 instanceof TileEntityLaserTurret) {
+							TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
+							launchController.priorityClosest = ((Integer) this.data.get(2));
+						}
+						break;
+					case 4:
+						if (tile0 instanceof TileEntityLaserTurret) {
+							TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
+							launchController.priorityLowestHealth = ((Integer) this.data.get(2));
+						}
+						break;
+					case 5:
+						if (tile0 instanceof TileEntityLaserTurret) {
+							TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
+							launchController.priorityHighestHealth = ((Integer) this.data.get(2));
+						}
+						break;
+					default:
+						break;
+				}
+				break;
+			case S_OPEN_LASER_TURRET_GUI:
+				BlockPos pos = (BlockPos) this.data.get(0);
+				player.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_VENUS, player.world, pos.getX(), pos.getY(), pos.getZ());
+				break;
+			case S_MODIFY_LASER_TARGET:
+				TileEntity tile1 = player.world.getTileEntity((BlockPos) this.data.get(1));
 
-        try
-        {
-            NetworkUtil.encodeData(buffer, this.data);
-        } catch (IOException e)
-        {
-            e.printStackTrace();
-        }
-    }
+				switch ((Integer) this.data.get(0)) {
+					case 0:
+						if (tile1 instanceof TileEntityLaserTurret) {
+							((TileEntityLaserTurret) tile1).addPlayer((String) this.data.get(2));
+						}
+						break;
+					case 1:
+						if (tile1 instanceof TileEntityLaserTurret) {
+							((TileEntityLaserTurret) tile1).addEntity(new ResourceLocation((String) this.data.get(2)));
+						}
+						break;
+					case 2:
+						if (tile1 instanceof TileEntityLaserTurret) {
+							((TileEntityLaserTurret) tile1).removePlayer((String) this.data.get(2));
+						}
+						break;
+					case 3:
+						if (tile1 instanceof TileEntityLaserTurret) {
+							((TileEntityLaserTurret) tile1).removeEntity(new ResourceLocation((String) this.data.get(2)));
+						}
+						break;
+				}
+				break;
+			default:
+				break;
+		}
+	}
 
-    @Override
-    public void decodeInto(ByteBuf buffer)
-    {
-        super.decodeInto(buffer);
-        this.type = EnumSimplePacketVenus.values()[buffer.readInt()];
+	public enum EnumSimplePacketVenus {
 
-        if (this.type.getDecodeClasses().length > 0)
-        {
-            this.data = NetworkUtil.decodeData(this.type.getDecodeClasses(), buffer);
-        }
-    }
+		// SERVER
+		S_UPDATE_ADVANCED_GUI(Side.SERVER, Integer.class, BlockPos.class, Integer.class),
+		S_OPEN_LASER_TURRET_GUI(Side.SERVER, BlockPos.class),
+		S_MODIFY_LASER_TARGET(Side.SERVER, Integer.class, BlockPos.class, String.class);
+		// CLIENT
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public void handleClientSide(EntityPlayer player)
-    {
+		@Getter
+		private final Side targetSide;
+		private final Class<?>[] decodeAs;
 
-    }
+		EnumSimplePacketVenus(Side targetSide, Class<?>... decodeAs) {
+			this.targetSide = targetSide;
+			this.decodeAs = decodeAs;
+		}
 
-    @Override
-    public void handleServerSide(EntityPlayer player)
-    {
-        switch (this.type)
-        {
-            case S_UPDATE_ADVANCED_GUI:
-                TileEntity tile0 = player.world.getTileEntity((BlockPos) this.data.get(1));
-
-                switch ((Integer) this.data.get(0))
-                {
-                    case 0:
-                        if (tile0 instanceof TileEntityLaserTurret)
-                        {
-                            TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.blacklistMode = ((Integer) this.data.get(2)) != 0;
-                        }
-                        break;
-                    case 1:
-                        if (tile0 instanceof TileEntityLaserTurret)
-                        {
-                            TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.targetMeteors = ((Integer) this.data.get(2)) != 0;
-                        }
-                        break;
-                    case 2:
-                        if (tile0 instanceof TileEntityLaserTurret)
-                        {
-                            TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.alwaysIgnoreSpaceRace = ((Integer) this.data.get(2)) != 0;
-                        }
-                        break;
-                    case 3:
-                        if (tile0 instanceof TileEntityLaserTurret)
-                        {
-                            TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.priorityClosest = ((Integer) this.data.get(2));
-                        }
-                        break;
-                    case 4:
-                        if (tile0 instanceof TileEntityLaserTurret)
-                        {
-                            TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.priorityLowestHealth = ((Integer) this.data.get(2));
-                        }
-                        break;
-                    case 5:
-                        if (tile0 instanceof TileEntityLaserTurret)
-                        {
-                            TileEntityLaserTurret launchController = (TileEntityLaserTurret) tile0;
-                            launchController.priorityHighestHealth = ((Integer) this.data.get(2));
-                        }
-                        break;
-                    default:
-                        break;
-                }
-                break;
-            case S_OPEN_LASER_TURRET_GUI:
-                BlockPos pos = (BlockPos) this.data.get(0);
-                player.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_VENUS, player.world, pos.getX(), pos.getY(), pos.getZ());
-                break;
-            case S_MODIFY_LASER_TARGET:
-                TileEntity tile1 = player.world.getTileEntity((BlockPos) this.data.get(1));
-
-                switch ((Integer) this.data.get(0))
-                {
-                    case 0:
-                        if (tile1 instanceof TileEntityLaserTurret)
-                        {
-                            ((TileEntityLaserTurret) tile1).addPlayer((String) this.data.get(2));
-                        }
-                        break;
-                    case 1:
-                        if (tile1 instanceof TileEntityLaserTurret)
-                        {
-                            ((TileEntityLaserTurret) tile1).addEntity(new ResourceLocation((String) this.data.get(2)));
-                        }
-                        break;
-                    case 2:
-                        if (tile1 instanceof TileEntityLaserTurret)
-                        {
-                            ((TileEntityLaserTurret) tile1).removePlayer((String) this.data.get(2));
-                        }
-                        break;
-                    case 3:
-                        if (tile1 instanceof TileEntityLaserTurret)
-                        {
-                            ((TileEntityLaserTurret) tile1).removeEntity(new ResourceLocation((String) this.data.get(2)));
-                        }
-                        break;
-                }
-                break;
-            default:
-                break;
-        }
-    }
+		public Class<?>[] getDecodeClasses() {
+			return this.decodeAs;
+		}
+	}
 }

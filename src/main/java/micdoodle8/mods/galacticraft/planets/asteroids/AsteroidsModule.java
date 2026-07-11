@@ -19,11 +19,7 @@ import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.command.CommandGCAstroMiner;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
-import micdoodle8.mods.galacticraft.planets.GCPlanetDimensions;
-import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
-import micdoodle8.mods.galacticraft.planets.GuiIdsPlanets;
-import micdoodle8.mods.galacticraft.planets.IPlanetsModule;
-import micdoodle8.mods.galacticraft.planets.asteroids.blocks.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.*;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.TeleportTypeAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.*;
@@ -31,7 +27,6 @@ import micdoodle8.mods.galacticraft.planets.asteroids.entities.player.AsteroidsP
 import micdoodle8.mods.galacticraft.planets.asteroids.event.AsteroidsEventHandler;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.ContainerAstroMinerDock;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.ContainerShortRangeTelepad;
-import micdoodle8.mods.galacticraft.planets.asteroids.items.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.asteroids.network.PacketSimpleAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.recipe.CanisterRecipes;
 import micdoodle8.mods.galacticraft.planets.asteroids.recipe.RecipeManagerAsteroids;
@@ -41,8 +36,6 @@ import micdoodle8.mods.galacticraft.planets.asteroids.tick.AsteroidsTickHandlerS
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.*;
 import micdoodle8.mods.galacticraft.planets.asteroids.world.gen.BiomeAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.world.gen.ChunkProviderAsteroids;
-import micdoodle8.mods.galacticraft.planets.mars.MarsModule;
-import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -50,20 +43,16 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.config.Config;
-import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fml.common.event.*;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.RecipeSorter;
 
-import java.lang.reflect.Method;
 import java.util.List;
 
 public class AsteroidsModule implements IPlanetsModule {
 	public static Planet planetAsteroids;
-
 	public static AsteroidsPlayerHandler playerHandler;
 	public static Fluid fluidMethaneGas;
 	public static Fluid fluidOxygenGas;
@@ -113,12 +102,6 @@ public class AsteroidsModule implements IPlanetsModule {
 		AsteroidsModule.fluidLiquidArgon = FluidRegistry.getFluid("liquidargon");
 		AsteroidsModule.fluidNitrogenGas = FluidRegistry.getFluid("nitrogen");
 
-		AsteroidBlocks.initBlocks();
-		AsteroidBlocks.registerBlocks();
-		AsteroidBlocks.setHarvestLevels();
-
-		AsteroidsItems.initItems();
-
 		AsteroidsModule.planetAsteroids.setBiomeInfo(BiomeAsteroids.asteroid);
 		// This enables Endermen on Asteroids in Asteroids Challenge mode
 		((BiomeAsteroids) BiomeAsteroids.asteroid).resetMonsterListByMode(ConfigManagerCore.challengeMobDropsAndSpawning);
@@ -126,13 +109,10 @@ public class AsteroidsModule implements IPlanetsModule {
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-		AsteroidBlocks.oreDictRegistration();
-		AsteroidsItems.oreDictRegistrations();
-
 		// Set creative tab item to AstroMiner
 		GalacticraftCore.galacticraftItemsTab.setItemForTab(new ItemStack(AsteroidsItems.astroMiner));
 
-		this.registerMicroBlocks();
+		registerMicroBlocks();
 		SchematicRegistry.registerSchematicRecipe(new SchematicTier3Rocket());
 		SchematicRegistry.registerSchematicRecipe(new SchematicAstroMiner());
 
@@ -141,7 +121,7 @@ public class AsteroidsModule implements IPlanetsModule {
 		AsteroidsTickHandlerServer eventHandler = new AsteroidsTickHandlerServer();
 		MinecraftForge.EVENT_BUS.register(eventHandler);
 
-		this.registerEntities();
+		registerEntities();
 
 		RecipeManagerAsteroids.loadCompatibilityRecipes();
 
@@ -200,9 +180,9 @@ public class AsteroidsModule implements IPlanetsModule {
 	}
 
 	private void registerEntities() {
-		this.registerCreatures();
-		this.registerNonMobEntities();
-		this.registerTileEntities();
+		registerCreatures();
+		registerNonMobEntities();
+		registerTileEntities();
 	}
 
 	private void registerCreatures() {
@@ -210,33 +190,18 @@ public class AsteroidsModule implements IPlanetsModule {
 	}
 
 	private void registerNonMobEntities() {
-		MarsModule.registerGalacticraftNonMobEntity(EntitySmallAsteroid.class, "small_asteroid", 150, 3, true);
-		MarsModule.registerGalacticraftNonMobEntity(EntityGrapple.class, "grapple_hook", 150, 1, true);
-		MarsModule.registerGalacticraftNonMobEntity(EntityTier3Rocket.class, "rocket_t3", 150, 1, false);
-		MarsModule.registerGalacticraftNonMobEntity(EntityEntryPod.class, "entry_pod", 150, 1, true);
-		MarsModule.registerGalacticraftNonMobEntity(EntityAstroMiner.class, "astro_miner", 80, 1, true);
+		registerGalacticraftNonMobEntity(EntitySmallAsteroid.class, "small_asteroid", 150, 3, true);
+		registerGalacticraftNonMobEntity(EntityGrapple.class, "grapple_hook", 150, 1, true);
+		registerGalacticraftNonMobEntity(EntityTier3Rocket.class, "rocket_t3", 150, 1, false);
+		registerGalacticraftNonMobEntity(EntityEntryPod.class, "entry_pod", 150, 1, true);
+		registerGalacticraftNonMobEntity(EntityAstroMiner.class, "astro_miner", 80, 1, true);
 	}
 
 	private void registerMicroBlocks() {
-		try {
-			Class<?> clazz = Class.forName("codechicken.microblock.MicroMaterialRegistry");
-			if (clazz != null) {
-				Method registerMethod = null;
-				Method[] methodz = clazz.getMethods();
-				for (Method m : methodz) {
-					if ("registerMaterial".equals(m.getName())) {
-						registerMethod = m;
-						break;
-					}
-				}
-				Class<?> clazzbm = Class.forName("codechicken.microblock.BlockMicroMaterial");
-				registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(AsteroidBlocks.blockBasic, 0), "tile.asteroids_block.asteroid_rock_0");
-				registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(AsteroidBlocks.blockBasic, 1), "tile.asteroids_block.asteroid_rock_1");
-				registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(AsteroidBlocks.blockBasic, 2), "tile.asteroids_block.asteroid_rock_2");
-				registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(AsteroidBlocks.blockDenseIce, 0), "tile.dense_ice");
-			}
-		} catch (Exception e) {
-		}
+		registerMicroBlock(AsteroidBlocks.blockBasic, 0, "tile.asteroids_block.asteroid_rock_0");
+		registerMicroBlock(AsteroidBlocks.blockBasic, 1, "tile.asteroids_block.asteroid_rock_1");
+		registerMicroBlock(AsteroidBlocks.blockBasic, 2, "tile.asteroids_block.asteroid_rock_2");
+		registerMicroBlock(AsteroidBlocks.blockDenseIce, 0, "tile.dense_ice");
 	}
 
 	private void registerTileEntities() {
@@ -249,7 +214,12 @@ public class AsteroidsModule implements IPlanetsModule {
 	}
 
 	@Override
-	public void syncConfig() {
-		ConfigManager.sync(Constants.MOD_ID_PLANETS, Config.Type.INSTANCE);
+	public IPlanetsBlocks getPlanetsBlocks() {
+		return AsteroidBlocks.INSTANCE;
+	}
+
+	@Override
+	public IPlanetsItems getPlanetsItems() {
+		return AsteroidsItems.INSTANCE;
 	}
 }

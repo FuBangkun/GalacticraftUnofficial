@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.planets.mars.blocks;
 
 import java.util.List;
 import java.util.Random;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
@@ -37,7 +38,7 @@ public class BlockSludge extends BlockFluidClassic
 //    IIcon flowingIcon;
 
     @Override
-    public void onEntityCollision(World worldIn, BlockPos pos, IBlockState state, Entity entityIn)
+    public void onEntityCollision(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Entity entityIn)
     {
         if (!worldIn.isRemote)
         {
@@ -63,7 +64,7 @@ public class BlockSludge extends BlockFluidClassic
 
     @Override
     @Nullable
-    public Boolean isEntityInsideMaterial(IBlockAccess world, BlockPos pos, IBlockState state, Entity entity, double yToTest, Material material, boolean testingHead)
+    public Boolean isEntityInsideMaterial(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Entity entity, double yToTest, @Nonnull Material material, boolean testingHead)
     {
         return true;
     }
@@ -113,7 +114,7 @@ public class BlockSludge extends BlockFluidClassic
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void randomDisplayTick(IBlockState stateIn, World worldIn, BlockPos pos, Random rand)
+    public void randomDisplayTick(@Nonnull IBlockState stateIn, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Random rand)
     {
         super.randomDisplayTick(stateIn, worldIn, pos, rand);
 

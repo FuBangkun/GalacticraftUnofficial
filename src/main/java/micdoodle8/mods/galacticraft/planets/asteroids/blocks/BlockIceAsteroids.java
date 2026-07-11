@@ -37,111 +37,94 @@ import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Random;
 
-public class BlockIceAsteroids extends BlockBreakable implements ISortableBlock
-{
+public class BlockIceAsteroids extends BlockBreakable implements ISortableBlock {
+	public BlockIceAsteroids(String assetName) {
+		super(Material.ICE, false);
+		this.slipperiness = 0.98F;
+		this.setTickRandomly(true);
+		this.setHardness(0.5F);
+		this.setTranslationKey(assetName);
+		this.setSoundType(SoundType.GLASS);
+	}
 
-    public BlockIceAsteroids(String assetName)
-    {
-        super(Material.ICE, false);
-        this.slipperiness = 0.98F;
-        this.setTickRandomly(true);
-        this.setHardness(0.5F);
-        this.setTranslationKey(assetName);
-        this.setSoundType(SoundType.GLASS);
-    }
+	@Override
+	@SideOnly(Side.CLIENT)
+	public BlockRenderLayer getRenderLayer() {
+		return BlockRenderLayer.TRANSLUCENT;
+	}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer()
-    {
-        return BlockRenderLayer.TRANSLUCENT;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftBlocksTab;
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+	@Override
+	public void harvestBlock(@Nonnull World worldIn, EntityPlayer player, @Nonnull BlockPos pos, @Nonnull IBlockState state, TileEntity te, @Nonnull ItemStack tool) {
+		player.addStat(StatList.getBlockStats(this));
+		player.addExhaustion(0.025F);
 
-    @Override
-    public void harvestBlock(World worldIn, EntityPlayer player, BlockPos pos, IBlockState state, TileEntity te, ItemStack tool)
-    {
-        player.addStat(StatList.getBlockStats(this));
-        player.addExhaustion(0.025F);
+		if (this.canSilkHarvest(worldIn, pos, state, player) && EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0) {
+			ArrayList<ItemStack> items = new ArrayList<>();
+			items.add(this.getSilkTouchDrop(state));
 
-        if (this.canSilkHarvest(worldIn, pos, state, player) && EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0)
-        {
-            ArrayList<ItemStack> items = new ArrayList<ItemStack>();
-            items.add(this.getSilkTouchDrop(state));
+			ForgeEventFactory.fireBlockHarvesting(items, worldIn, pos, state, 0, 1.0f, true, player);
+			for (ItemStack is : items) {
+				Block.spawnAsEntity(worldIn, pos, is);
+			}
+		} else {
+			if (worldIn.provider.getDimension() == -1 || worldIn.provider instanceof IGalacticraftWorldProvider) {
+				worldIn.setBlockToAir(pos);
+				return;
+			}
 
-            ForgeEventFactory.fireBlockHarvesting(items, worldIn, pos, state, 0, 1.0f, true, player);
-            for (ItemStack is : items)
-            {
-                Block.spawnAsEntity(worldIn, pos, is);
-            }
-        } else
-        {
-            if (worldIn.provider.getDimension() == -1 || worldIn.provider instanceof IGalacticraftWorldProvider)
-            {
-                worldIn.setBlockToAir(pos);
-                return;
-            }
+			int i1 = EnchantmentHelper.getEnchantmentLevel(Enchantments.FORTUNE, tool);
+			harvesters.set(player);
+			this.dropBlockAsItem(worldIn, pos, state, i1);
+			harvesters.remove();
+			IBlockState state1 = worldIn.getBlockState(pos.down());
+			Material material = state1.getMaterial();
 
-            int i1 = EnchantmentHelper.getEnchantmentLevel(Enchantments.FORTUNE, tool);
-            harvesters.set(player);
-            this.dropBlockAsItem(worldIn, pos, state, i1);
-            harvesters.set(null);
-            IBlockState state1 = worldIn.getBlockState(pos.down());
-            Material material = state1.getMaterial();
+			if (material.blocksMovement() || material.isLiquid()) {
+				worldIn.setBlockState(pos, Blocks.FLOWING_WATER.getDefaultState());
+			}
+		}
+	}
 
-            if (material.blocksMovement() || material.isLiquid())
-            {
-                worldIn.setBlockState(pos, Blocks.FLOWING_WATER.getDefaultState());
-            }
-        }
-    }
+	@Override
+	public int quantityDropped(@Nonnull Random rand) {
+		return 0;
+	}
 
-    @Override
-    public int quantityDropped(Random rand)
-    {
-        return 0;
-    }
+	@Override
+	public void updateTick(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Random rand) {
+		if (worldIn.getLightFor(EnumSkyBlock.BLOCK, pos) > 13 - this.getLightOpacity(state)) {
+			if (GCCoreUtil.getDimensionID(worldIn) == -1 || worldIn.provider instanceof IGalacticraftWorldProvider) {
+				worldIn.setBlockToAir(pos);
+				return;
+			}
 
-    @Override
-    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand)
-    {
-        if (worldIn.getLightFor(EnumSkyBlock.BLOCK, pos) > 13 - this.getLightOpacity(state))
-        {
-            if (GCCoreUtil.getDimensionID(worldIn) == -1 || worldIn.provider instanceof IGalacticraftWorldProvider)
-            {
-                worldIn.setBlockToAir(pos);
-                return;
-            }
+			this.dropBlockAsItem(worldIn, pos, state, 0);
+			worldIn.setBlockState(pos, Blocks.WATER.getDefaultState());
+		}
+	}
 
-            this.dropBlockAsItem(worldIn, pos, state, 0);
-            worldIn.setBlockState(pos, Blocks.WATER.getDefaultState());
-        }
-    }
+	@Override
+	public EnumPushReaction getPushReaction(@Nonnull IBlockState state) {
+		return EnumPushReaction.NORMAL;
+	}
 
-    @Override
-    public EnumPushReaction getPushReaction(IBlockState state)
-    {
-        return EnumPushReaction.NORMAL;
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.GENERAL;
+	}
 
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.GENERAL;
-    }
-
-    @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        return BlockFaceShape.UNDEFINED;
-    }
+	@Override
+	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		return BlockFaceShape.UNDEFINED;
+	}
 }

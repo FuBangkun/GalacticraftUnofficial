@@ -21,32 +21,24 @@ import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
-import micdoodle8.mods.galacticraft.planets.GCPlanetDimensions;
-import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
-import micdoodle8.mods.galacticraft.planets.GuiIdsPlanets;
-import micdoodle8.mods.galacticraft.planets.IPlanetsModule;
+import micdoodle8.mods.galacticraft.planets.*;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockSludge;
-import micdoodle8.mods.galacticraft.planets.mars.blocks.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.dimension.TeleportTypeMars;
 import micdoodle8.mods.galacticraft.planets.mars.dimension.WorldProviderMars;
 import micdoodle8.mods.galacticraft.planets.mars.entities.*;
+import micdoodle8.mods.galacticraft.planets.mars.event.EventHandlerMars;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.*;
 import micdoodle8.mods.galacticraft.planets.mars.items.ItemSchematicTier2;
-import micdoodle8.mods.galacticraft.planets.mars.items.MarsItems;
 import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
 import micdoodle8.mods.galacticraft.planets.mars.recipe.RecipeManagerMars;
 import micdoodle8.mods.galacticraft.planets.mars.schematic.SchematicCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.schematic.SchematicTier2Rocket;
 import micdoodle8.mods.galacticraft.planets.mars.tile.*;
 import micdoodle8.mods.galacticraft.planets.mars.world.gen.BiomeMars;
-import net.minecraft.block.Block;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialLiquid;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityList;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -55,28 +47,18 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.config.Config;
-import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fml.common.event.*;
-import net.minecraftforge.fml.common.registry.EntityRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
-import java.lang.reflect.Method;
 import java.util.List;
 
 public class MarsModule implements IPlanetsModule {
+	public static Planet planetMars;
 	public static Fluid sludge;
 	public static Fluid sludgeGC;
 	public static Material sludgeMaterial = new MaterialLiquid(MapColor.FOLIAGE);
-
-	public static Planet planetMars;
-
-	public static void registerGalacticraftNonMobEntity(Class<? extends Entity> var0, String var1, int trackingDistance, int updateFreq, boolean sendVel) {
-		ResourceLocation registryName = new ResourceLocation(Constants.MOD_ID_PLANETS, var1);
-		EntityRegistry.registerModEntity(registryName, var0, var1, GCCoreUtil.nextInternalID(), GalacticraftPlanets.instance, trackingDistance, updateFreq, sendVel);
-	}
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
@@ -99,7 +81,7 @@ public class MarsModule implements IPlanetsModule {
 		if (sludge.getBlock() == null) {
 			MarsBlocks.blockSludge = new BlockSludge("sludge");
 			((BlockSludge) MarsBlocks.blockSludge).setQuantaPerBlock(3);
-			MarsBlocks.registerBlock(MarsBlocks.blockSludge, ItemBlockDesc.class);
+			PlanetsUtil.registerBlock(MarsBlocks.blockSludge, ItemBlockDesc.class);
 			sludge.setBlock(MarsBlocks.blockSludge);
 		} else {
 			MarsBlocks.blockSludge = sludge.getBlock();
@@ -112,28 +94,24 @@ public class MarsModule implements IPlanetsModule {
 			// pull fluids out of other
 			// mods tanks
 			MarsItems.bucketSludge = new ItemBucketGC(MarsBlocks.blockSludge, sludge).setTranslationKey("bucket_sludge");
-			MarsItems.registerItem(MarsItems.bucketSludge);
+			PlanetsUtil.registerItem(MarsItems.bucketSludge);
 			EventHandlerGC.bucketList.put(MarsBlocks.blockSludge, MarsItems.bucketSludge);
 		}
-
-		MarsBlocks.initBlocks();
-		MarsItems.initItems();
 
 		MarsModule.planetMars.setBiomeInfo(BiomeMars.marsFlat);
 	}
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-		MarsBlocks.oreDictRegistration();
-		this.registerMicroBlocks();
+		registerMicroBlocks();
 		SchematicRegistry.registerSchematicRecipe(new SchematicTier2Rocket());
 		SchematicRegistry.registerSchematicRecipe(new SchematicCargoRocket());
 
 		GalacticraftCore.packetPipeline.addDiscriminator(6, PacketSimpleMars.class);
 
-		this.registerTileEntities();
-		this.registerCreatures();
-		this.registerOtherEntities();
+		registerTileEntities();
+		registerCreatures();
+		registerOtherEntities();
 
 		MarsModule.planetMars.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/mars.png"));
 		MarsModule.planetMars.setDimensionInfo(ConfigManagerMars.dimensions.dimensionIDMars, WorldProviderMars.class).setTierRequired(2);
@@ -173,27 +151,12 @@ public class MarsModule implements IPlanetsModule {
 	}
 
 	private void registerMicroBlocks() {
-		try {
-			Class<?> clazz = Class.forName("codechicken.microblock.MicroMaterialRegistry");
-			if (clazz != null) {
-				Method registerMethod = null;
-				Method[] methodz = clazz.getMethods();
-				for (Method m : methodz) {
-					if ("registerMaterial".equals(m.getName())) {
-						registerMethod = m;
-						break;
-					}
-				}
-				Class<?> clazzbm = Class.forName("codechicken.microblock.BlockMicroMaterial");
-				registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MarsBlocks.marsBlock, 4), "tile.mars.marscobblestone");
-				registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MarsBlocks.marsBlock, 5), "tile.mars.marsgrass");
-				registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MarsBlocks.marsBlock, 6), "tile.mars.marsdirt");
-				registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MarsBlocks.marsBlock, 7), "tile.mars.marsdungeon");
-				registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MarsBlocks.marsBlock, 8), "tile.mars.marsdeco");
-				registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MarsBlocks.marsBlock, 9), "tile.mars.marsstone");
-			}
-		} catch (Exception e) {
-		}
+		this.registerMicroBlock(MarsBlocks.marsBlock, 4, "tile.mars.marscobblestone");
+		this.registerMicroBlock(MarsBlocks.marsBlock, 5, "tile.mars.marsgrass");
+		this.registerMicroBlock(MarsBlocks.marsBlock, 6, "tile.mars.marsdirt");
+		this.registerMicroBlock(MarsBlocks.marsBlock, 7, "tile.mars.marsdungeon");
+		this.registerMicroBlock(MarsBlocks.marsBlock, 8, "tile.mars.marsdeco");
+		this.registerMicroBlock(MarsBlocks.marsBlock, 9, "tile.mars.marsstone");
 	}
 
 	public void registerTileEntities() {
@@ -209,28 +172,16 @@ public class MarsModule implements IPlanetsModule {
 	}
 
 	public void registerCreatures() {
-		this.registerGalacticraftCreature(EntitySludgeling.class, "sludgeling", ColorUtil.to32BitColor(255, 0, 50, 0), ColorUtil.to32BitColor(255, 0, 150, 0));
-		this.registerGalacticraftCreature(EntitySlimeling.class, "slimeling", ColorUtil.to32BitColor(255, 0, 50, 0), ColorUtil.to32BitColor(255, 0, 150, 0));
-		this.registerGalacticraftCreature(EntityCreeperBoss.class, "creeper_boss", ColorUtil.to32BitColor(255, 0, 50, 0), ColorUtil.to32BitColor(255, 0, 150, 0));
+		registerGalacticraftCreature(EntitySludgeling.class, "sludgeling", ColorUtil.to32BitColor(255, 0, 50, 0), ColorUtil.to32BitColor(255, 0, 150, 0));
+		registerGalacticraftCreature(EntitySlimeling.class, "slimeling", ColorUtil.to32BitColor(255, 0, 50, 0), ColorUtil.to32BitColor(255, 0, 150, 0));
+		registerGalacticraftCreature(EntityCreeperBoss.class, "creeper_boss", ColorUtil.to32BitColor(255, 0, 50, 0), ColorUtil.to32BitColor(255, 0, 150, 0));
 	}
 
 	public void registerOtherEntities() {
-		MarsModule.registerGalacticraftNonMobEntity(EntityTier2Rocket.class, "rocket_t2", 150, 1, false);
-		MarsModule.registerGalacticraftNonMobEntity(EntityProjectileTNT.class, "projectile_tnt", 150, 1, true);
-		MarsModule.registerGalacticraftNonMobEntity(EntityLandingBalloons.class, "landing_balloons", 150, 5, true);
-		MarsModule.registerGalacticraftNonMobEntity(EntityCargoRocket.class, "rocket_cargo", 150, 1, false);
-	}
-
-	public void registerGalacticraftCreature(Class<? extends Entity> clazz, String name, int back, int fore) {
-		MarsModule.registerGalacticraftNonMobEntity(clazz, name, 80, 3, true);
-		int nextEggID = GCCoreUtil.getNextValidID();
-		if (nextEggID < 65536) {
-			ResourceLocation resourcelocation = new ResourceLocation(Constants.MOD_ID_PLANETS, name);
-			//            name = Constants.MOD_ID_PLANETS + "." + name;
-			//            net.minecraftforge.fml.common.registry.EntityEntry entry = new net.minecraftforge.fml.common.registry.EntityEntry(clazz, name);
-			//            net.minecraftforge.fml.common.registry.GameData.getEntityRegistry().register(nextEggID, resourcelocation, entry);
-			EntityList.ENTITY_EGGS.put(resourcelocation, new EntityList.EntityEggInfo(resourcelocation, back, fore));
-		}
+		registerGalacticraftNonMobEntity(EntityTier2Rocket.class, "rocket_t2", 150, 1, false);
+		registerGalacticraftNonMobEntity(EntityProjectileTNT.class, "projectile_tnt", 150, 1, true);
+		registerGalacticraftNonMobEntity(EntityLandingBalloons.class, "landing_balloons", 150, 5, true);
+		registerGalacticraftNonMobEntity(EntityCargoRocket.class, "rocket_cargo", 150, 1, false);
 	}
 
 	@Override
@@ -264,7 +215,12 @@ public class MarsModule implements IPlanetsModule {
 	}
 
 	@Override
-	public void syncConfig() {
-		ConfigManager.sync(Constants.MOD_ID_PLANETS, Config.Type.INSTANCE);
+	public IPlanetsBlocks getPlanetsBlocks() {
+		return MarsBlocks.INSTANCE;
+	}
+
+	@Override
+	public IPlanetsItems getPlanetsItems() {
+		return MarsItems.INSTANCE;
 	}
 }

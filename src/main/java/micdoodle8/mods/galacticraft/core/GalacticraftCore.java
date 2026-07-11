@@ -611,9 +611,9 @@ public class GalacticraftCore {
 	private Planet makeDummyPlanet(String name, SolarSystem system) {
 		// Loop through all planets to make sure it's not registered as a
 		// reachable dimension first
-		for (CelestialObject body : new ArrayList<>(GalaxyRegistry.getPlanets())) {
+		for (Planet body : new ArrayList<>(GalaxyRegistry.getPlanets())) {
 			if (body.isEqualTo(CelestialType.PLANET, name)) {
-				if (((Planet) body).getParentSolarSystem() == system) {
+				if (body.getParentSolarSystem() == system) {
 					return null;
 				}
 			}

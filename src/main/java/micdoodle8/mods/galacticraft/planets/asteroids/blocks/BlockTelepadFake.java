@@ -34,218 +34,184 @@ import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
+import javax.annotation.Nonnull;
 import java.util.Random;
 
-public class BlockTelepadFake extends BlockAdvancedTile implements ITileEntityProvider
-{
+public class BlockTelepadFake extends BlockAdvancedTile implements ITileEntityProvider {
+	public static final PropertyBool TOP = PropertyBool.create("top");
+	public static final PropertyBool CONNECTABLE = PropertyBool.create("connectable");
+	protected static final AxisAlignedBB AABB_TOP = new AxisAlignedBB(0.0F, 0.55F, 0.0F, 1.0F, 1.0F, 1.0F);
+	protected static final AxisAlignedBB AABB_BOTTOM = new AxisAlignedBB(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
 
-    public static final PropertyBool TOP = PropertyBool.create("top");
-    public static final PropertyBool CONNECTABLE = PropertyBool.create("connectable");
-    protected static final AxisAlignedBB AABB_TOP = new AxisAlignedBB(0.0F, 0.55F, 0.0F, 1.0F, 1.0F, 1.0F);
-    protected static final AxisAlignedBB AABB_BOTTOM = new AxisAlignedBB(0.0F, 0.0F, 0.0F, 1.0F, 0.2F, 1.0F);
+	public BlockTelepadFake(String assetName) {
+		super(GCBlocks.machine);
+		this.setSoundType(SoundType.METAL);
+		this.setTranslationKey(assetName);
+		this.setResistance(1000000000000000.0F);
+	}
 
-    public BlockTelepadFake(String assetName)
-    {
-        super(GCBlocks.machine);
-        this.setSoundType(SoundType.METAL);
-        this.setTranslationKey(assetName);
-        this.setResistance(1000000000000000.0F);
-    }
+	@Override
+	public boolean isOpaqueCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	public AxisAlignedBB getBoundingBox(IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
+		return state.getValue(TOP) ? AABB_TOP : AABB_BOTTOM;
+	}
 
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
-    {
-        return state.getValue(TOP) ? AABB_TOP : AABB_BOTTOM;
-    }
+	@Override
+	public boolean canDropFromExplosion(@Nonnull Explosion par1Explosion) {
+		return false;
+	}
 
-    @Override
-    public boolean canDropFromExplosion(Explosion par1Explosion)
-    {
-        return false;
-    }
+	public void makeFakeBlock(World worldObj, BlockPos pos, BlockPos mainBlock, IBlockState state) {
+		worldObj.setBlockState(pos, state, 3);
+		((TileEntityTelepadFake) worldObj.getTileEntity(pos)).setMainBlock(mainBlock);
+	}
 
-    public void makeFakeBlock(World worldObj, BlockPos pos, BlockPos mainBlock, IBlockState state)
-    {
-        worldObj.setBlockState(pos, state, 3);
-        ((TileEntityTelepadFake) worldObj.getTileEntity(pos)).setMainBlock(mainBlock);
-    }
+	@Override
+	public float getBlockHardness(@Nonnull IBlockState blockState, World worldIn, @Nonnull BlockPos pos) {
+		TileEntity tileEntity = worldIn.getTileEntity(pos);
 
-    @Override
-    public float getBlockHardness(IBlockState blockState, World worldIn, BlockPos pos)
-    {
-        TileEntity tileEntity = worldIn.getTileEntity(pos);
+		if (tileEntity instanceof TileEntityTelepadFake) {
+			BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
 
-        if (tileEntity instanceof TileEntityTelepadFake)
-        {
-            BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
+			if (mainBlockPosition != null) {
+				return worldIn.getBlockState(mainBlockPosition).getBlockHardness(worldIn, mainBlockPosition);
+			}
+		}
 
-            if (mainBlockPosition != null)
-            {
-                return worldIn.getBlockState(mainBlockPosition).getBlockHardness(worldIn, mainBlockPosition);
-            }
-        }
+		return this.blockHardness;
+	}
 
-        return this.blockHardness;
-    }
+	@Override
+	public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+		TileEntity tileEntity = worldIn.getTileEntity(pos);
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        TileEntity tileEntity = worldIn.getTileEntity(pos);
+		if (tileEntity instanceof TileEntityTelepadFake) {
+			((TileEntityTelepadFake) tileEntity).onBlockRemoval();
+		}
 
-        if (tileEntity instanceof TileEntityTelepadFake)
-        {
-            ((TileEntityTelepadFake) tileEntity).onBlockRemoval();
-        }
+		super.breakBlock(worldIn, pos, state);
+	}
 
-        super.breakBlock(worldIn, pos, state);
-    }
+	@Override
+	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		TileEntityTelepadFake tileEntity = (TileEntityTelepadFake) worldIn.getTileEntity(pos);
+		return tileEntity.onActivated(playerIn);
+	}
 
-    @Override
-    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
-    {
-        TileEntityTelepadFake tileEntity = (TileEntityTelepadFake) worldIn.getTileEntity(pos);
-        return tileEntity.onActivated(playerIn);
-    }
+	@Override
+	public int quantityDropped(@Nonnull Random par1Random) {
+		return 0;
+	}
 
-    @Override
-    public int quantityDropped(Random par1Random)
-    {
-        return 0;
-    }
+	@Override
+	public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
+		return EnumBlockRenderType.INVISIBLE;
+	}
 
-    @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
-    {
-        return EnumBlockRenderType.INVISIBLE;
-    }
+	@Override
+	public boolean isFullCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @Override
-    public boolean isFullCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		return BlockFaceShape.UNDEFINED;
+	}
 
-    @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        return BlockFaceShape.UNDEFINED;
-    }
+	@Override
+	public TileEntity createNewTileEntity(@Nonnull World var1, int meta) {
+		return new TileEntityTelepadFake();
+	}
 
-    @Override
-    public TileEntity createNewTileEntity(World var1, int meta)
-    {
-        return new TileEntityTelepadFake();
-    }
+	@Override
+	public void randomDisplayTick(@Nonnull IBlockState stateIn, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Random rand) {
+	}
 
-    @Override
-    public void randomDisplayTick(IBlockState stateIn, World worldIn, BlockPos pos, Random rand)
-    {
-    }
+	@Override
+	public ItemStack getPickBlock(@Nonnull IBlockState state, @Nonnull RayTraceResult target, World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
+		TileEntity tileEntity = world.getTileEntity(pos);
+		BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
 
-    @Override
-    public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player)
-    {
-        TileEntity tileEntity = world.getTileEntity(pos);
-        BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
-
-        if (mainBlockPosition != null)
-        {
+		if (mainBlockPosition != null) {
 			IBlockState mainBlockState = world.getBlockState(mainBlockPosition);
 			Block mainBlockID = mainBlockState.getBlock();
 
-            if (Blocks.AIR != mainBlockID)
-            {
-                return mainBlockID.getPickBlock(mainBlockState, target, world, mainBlockPosition, player);
-            }
-        }
+			if (Blocks.AIR != mainBlockID) {
+				return mainBlockID.getPickBlock(mainBlockState, target, world, mainBlockPosition, player);
+			}
+		}
 
-        return ItemStack.EMPTY;
-    }
+		return ItemStack.EMPTY;
+	}
 
-    @Override
-    public EnumFacing getBedDirection(IBlockState state, IBlockAccess world, BlockPos pos)
-    {
-        TileEntity tileEntity = world.getTileEntity(pos);
-        BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
+	@Override
+	public EnumFacing getBedDirection(@Nonnull IBlockState state, IBlockAccess world, @Nonnull BlockPos pos) {
+		TileEntity tileEntity = world.getTileEntity(pos);
+		BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
 
-        if (mainBlockPosition != null)
-        {
+		if (mainBlockPosition != null) {
 			IBlockState mainBlockState = world.getBlockState(mainBlockPosition);
 			return mainBlockState.getBlock().getBedDirection(mainBlockState, world, mainBlockPosition);
-        }
+		}
 
-        return getActualState(world.getBlockState(pos), world, pos).getValue(BlockDirectional.FACING);
-    }
+		return getActualState(world.getBlockState(pos), world, pos).getValue(BlockDirectional.FACING);
+	}
 
-    @Override
-    public boolean isBed(IBlockState state, IBlockAccess world, BlockPos pos, Entity player)
-    {
-        TileEntity tileEntity = world.getTileEntity(pos);
-        BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
+	@Override
+	public boolean isBed(@Nonnull IBlockState state, IBlockAccess world, @Nonnull BlockPos pos, Entity player) {
+		TileEntity tileEntity = world.getTileEntity(pos);
+		BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
 
-        if (mainBlockPosition != null)
-        {
-            return world.getBlockState(pos).getBlock().isBed(world.getBlockState(mainBlockPosition), world, mainBlockPosition, player);
-        }
+		if (mainBlockPosition != null) {
+			return world.getBlockState(pos).getBlock().isBed(world.getBlockState(mainBlockPosition), world, mainBlockPosition, player);
+		}
 
-        return super.isBed(state, world, pos, player);
-    }
+		return super.isBed(state, world, pos, player);
+	}
 
-    @Override
-    public void setBedOccupied(IBlockAccess world, BlockPos pos, EntityPlayer player, boolean occupied)
-    {
-        TileEntity tileEntity = world.getTileEntity(pos);
-        BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
+	@Override
+	public void setBedOccupied(IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player, boolean occupied) {
+		TileEntity tileEntity = world.getTileEntity(pos);
+		BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
 
-        if (mainBlockPosition != null)
-        {
-            world.getBlockState(pos).getBlock().setBedOccupied(world, mainBlockPosition, player, occupied);
-        } else
-        {
-            super.setBedOccupied(world, pos, player, occupied);
-        }
-    }
+		if (mainBlockPosition != null) {
+			world.getBlockState(pos).getBlock().setBedOccupied(world, mainBlockPosition, player, occupied);
+		} else {
+			super.setBedOccupied(world, pos, player, occupied);
+		}
+	}
 
-    @Override
-    public boolean addHitEffects(IBlockState state, World worldObj, RayTraceResult target, ParticleManager manager)
-    {
-        TileEntity tileEntity = worldObj.getTileEntity(target.getBlockPos());
+	@Override
+	public boolean addHitEffects(@Nonnull IBlockState state, World worldObj, RayTraceResult target, @Nonnull ParticleManager manager) {
+		TileEntity tileEntity = worldObj.getTileEntity(target.getBlockPos());
 
-        if (tileEntity instanceof TileEntityTelepadFake)
-        {
-            BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
+		if (tileEntity instanceof TileEntityTelepadFake) {
+			BlockPos mainBlockPosition = ((TileEntityTelepadFake) tileEntity).mainBlockPosition;
 
-            if (mainBlockPosition != null)
-            {
-                manager.addBlockHitEffects(mainBlockPosition, target);
-            }
-        }
+			if (mainBlockPosition != null) {
+				manager.addBlockHitEffects(mainBlockPosition, target);
+			}
+		}
 
-        return super.addHitEffects(state, worldObj, target, manager);
-    }
+		return super.addHitEffects(state, worldObj, target, manager);
+	}
 
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, TOP, CONNECTABLE);
-    }
+	@Override
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, TOP, CONNECTABLE);
+	}
 
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState().withProperty(TOP, meta % 2 == 1).withProperty(CONNECTABLE, meta > 1);
-    }
+	@Override
+	public IBlockState getStateFromMeta(int meta) {
+		return this.getDefaultState().withProperty(TOP, meta % 2 == 1).withProperty(CONNECTABLE, meta > 1);
+	}
 
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return (state.getValue(TOP) ? 1 : 0) + (state.getValue(CONNECTABLE) ? 2 : 0);
-    }
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return (state.getValue(TOP) ? 1 : 0) + (state.getValue(CONNECTABLE) ? 2 : 0);
+	}
 }

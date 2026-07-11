@@ -239,7 +239,7 @@ public class SpaceStationWorldData extends WorldSavedData
         // Loop through all registered satellites, checking for a provider ID
         // match. If none is found, this method is
         // being called on an incorrect
-        for (Satellite satellite : GalaxyRegistry.getRegisteredSatellites().values())
+        for (Satellite satellite : GalaxyRegistry.getSatellites())
         {
             if (satellite.getDimensionIdStatic() == providerType.getId() || satellite.getDimensionID() == providerType.getId())
             {

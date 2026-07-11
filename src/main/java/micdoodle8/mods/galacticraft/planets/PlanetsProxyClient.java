@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.planets;
 
 import com.google.common.collect.Lists;
-import java.util.List;
 import micdoodle8.mods.galacticraft.core.client.model.OBJLoaderGC;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModuleClient;
@@ -20,75 +19,63 @@ import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 
-public class PlanetsProxyClient extends PlanetsProxy
-{
+import java.util.List;
 
-    private List<Item> itemsToRegisterJson = Lists.newArrayList();
+public class PlanetsProxyClient extends PlanetsProxy {
+	private final List<Item> itemsToRegisterJson = Lists.newArrayList();
 
-    @Override
-    public void preInit(FMLPreInitializationEvent event)
-    {
-        OBJLoaderGC.instance.addDomain(GalacticraftPlanets.ASSET_PREFIX);
-        GalacticraftPlanets.clientModules.add(new MarsModuleClient());
-        GalacticraftPlanets.clientModules.add(new AsteroidsModuleClient());
-        GalacticraftPlanets.clientModules.add(new VenusModuleClient());
+	@Override
+	public void preInit(FMLPreInitializationEvent event) {
+		OBJLoaderGC.instance.addDomain(GalacticraftPlanets.ASSET_PREFIX);
+		GalacticraftPlanets.clientModules.add(new MarsModuleClient());
+		GalacticraftPlanets.clientModules.add(new AsteroidsModuleClient());
+		GalacticraftPlanets.clientModules.add(new VenusModuleClient());
 
-        super.preInit(event);
+		super.preInit(event);
 
-        for (IPlanetsModuleClient module : GalacticraftPlanets.clientModules)
-        {
-            module.preInit(event);
-        }
-    }
+		for (IPlanetsModuleClient module : GalacticraftPlanets.clientModules) {
+			module.preInit(event);
+		}
+	}
 
-    @Override
-    public void registerVariants()
-    {
-        for (IPlanetsModuleClient module : GalacticraftPlanets.clientModules)
-        {
-            module.registerVariants();
-        }
-    }
+	@Override
+	public void registerVariants() {
+		for (IPlanetsModuleClient module : GalacticraftPlanets.clientModules) {
+			module.registerVariants();
+		}
+	}
 
-    @Override
-    public void init(FMLInitializationEvent event)
-    {
-        super.init(event);
+	@Override
+	public void init(FMLInitializationEvent event) {
+		super.init(event);
 
-        for (IPlanetsModuleClient module : GalacticraftPlanets.clientModules)
-        {
-            module.init(event);
-        }
+		for (IPlanetsModuleClient module : GalacticraftPlanets.clientModules) {
+			module.init(event);
+		}
 
-        for (Item toReg : itemsToRegisterJson)
-        {
-            ClientUtil.registerItemJson(GalacticraftPlanets.TEXTURE_PREFIX, toReg);
-        }
-    }
+		for (Item toReg : itemsToRegisterJson) {
+			ClientUtil.registerItemJson(GalacticraftPlanets.TEXTURE_PREFIX, toReg);
+		}
+	}
 
-    @Override
-    public void postInit(FMLPostInitializationEvent event)
-    {
-        super.postInit(event);
+	@Override
+	public void postInit(FMLPostInitializationEvent event) {
+		super.postInit(event);
 
-        for (IPlanetsModuleClient module : GalacticraftPlanets.clientModules)
-        {
-            module.postInit(event);
-        }
-    }
+		for (IPlanetsModuleClient module : GalacticraftPlanets.clientModules) {
+			module.postInit(event);
+		}
+	}
 
-    @Override
-    public void serverStarting(FMLServerStartingEvent event)
-    {
-        super.serverStarting(event);
-    }
+	@Override
+	public void serverStarting(FMLServerStartingEvent event) {
+		super.serverStarting(event);
+	}
 
-    @Override
-    public void postRegisterItem(Item item)
-    {
-        if (!item.getHasSubtypes())
-        {
-            itemsToRegisterJson.add(item);
-        }
-    }
+	@Override
+	public void postRegisterItem(Item item) {
+		if (!item.getHasSubtypes()) {
+			itemsToRegisterJson.add(item);
+		}
+	}
 }

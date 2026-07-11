@@ -12,17 +12,13 @@ import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityDungeonSpawnerV
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-public class BlockBossSpawnerVenus extends BlockBossSpawner
-{
+public class BlockBossSpawnerVenus extends BlockBossSpawner {
+	public BlockBossSpawnerVenus(String assetName) {
+		super(assetName);
+	}
 
-    public BlockBossSpawnerVenus(String assetName)
-    {
-        super(assetName);
-    }
-
-    @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta)
-    {
-        return new TileEntityDungeonSpawnerVenus();
-    }
+	@Override
+	public TileEntity createNewTileEntity(World worldIn, int meta) {
+		return new TileEntityDungeonSpawnerVenus();
+	}
 }

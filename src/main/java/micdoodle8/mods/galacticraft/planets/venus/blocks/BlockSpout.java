@@ -7,8 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.blocks;
 
-import java.util.List;
-import java.util.Random;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
@@ -30,57 +28,51 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class BlockSpout extends Block implements ISortableBlock, ITileEntityProvider
-{
+import javax.annotation.Nonnull;
+import java.util.List;
+import java.util.Random;
 
-    public BlockSpout(String assetName)
-    {
-        super(Material.ROCK);
-        this.blockHardness = 4.5F;
-        this.blockResistance = 2.5F;
-        this.setTranslationKey(assetName);
-    }
+public class BlockSpout extends Block implements ISortableBlock, ITileEntityProvider {
+	public BlockSpout(String assetName) {
+		super(Material.ROCK);
+		this.blockHardness = 4.5F;
+		this.blockResistance = 2.5F;
+		this.setTranslationKey(assetName);
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftBlocksTab;
+	}
 
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.GENERAL;
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.GENERAL;
+	}
 
-    @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta)
-    {
-        return new TileEntitySpout();
-    }
+	@Override
+	public TileEntity createNewTileEntity(@Nonnull World worldIn, int meta) {
+		return new TileEntitySpout();
+	}
 
-    @Override
-    public Item getItemDropped(IBlockState state, Random rand, int fortune)
-    {
-        return Item.getItemFromBlock(VenusBlocks.venusBlock);
-    }
+	@Override
+	public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune) {
+		return Item.getItemFromBlock(VenusBlocks.venusBlock);
+	}
 
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        return BlockBasicVenus.EnumBlockBasicVenus.ROCK_SOFT.getMeta();
-    }
+	@Override
+	public int damageDropped(@Nonnull IBlockState state) {
+		return BlockBasicVenus.EnumBlockBasicVenus.ROCK_SOFT.getMeta();
+	}
 
-    @Override
-    public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
-    {
-        return super.getDrops(world, pos, state, fortune);
-    }
+	@Override
+	public List<ItemStack> getDrops(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull IBlockState state, int fortune) {
+		return super.getDrops(world, pos, state, fortune);
+	}
 
-    @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        return (face == EnumFacing.UP) ? BlockFaceShape.BOWL : BlockFaceShape.SOLID;
-    }
+	@Override
+	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		return (face == EnumFacing.UP) ? BlockFaceShape.BOWL : BlockFaceShape.SOLID;
+	}
 }

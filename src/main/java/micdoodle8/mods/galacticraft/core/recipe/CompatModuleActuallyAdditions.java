@@ -15,8 +15,8 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.planets.mars.blocks.MarsBlocks;
-import micdoodle8.mods.galacticraft.planets.mars.items.MarsItems;
+import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
+import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 
 import de.ellpeck.actuallyadditions.api.ActuallyAdditionsAPI;
 

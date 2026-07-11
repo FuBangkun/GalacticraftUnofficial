@@ -167,7 +167,7 @@ public class GameScreenCelestial implements IGameScreen
         }
 
         String mainSolarSystem = solarSystem.getTranslationKey();
-        for (Planet planet : GalaxyRegistry.getRegisteredPlanets().values())
+        for (Planet planet : GalaxyRegistry.getPlanets())
         {
             if (planet.getParentSolarSystem() != null && planet.getBodyIcon() != null)
             {
@@ -185,7 +185,7 @@ public class GameScreenCelestial implements IGameScreen
     {
         this.drawCelestialBody(planet, 0F, 0F, ticks, 11F);
 
-        for (Moon moon : GalaxyRegistry.getRegisteredMoons().values())
+        for (Moon moon : GalaxyRegistry.getMoons())
         {
             if (moon.getParentPlanet() == planet && moon.getBodyIcon() != null)
             {
@@ -195,7 +195,7 @@ public class GameScreenCelestial implements IGameScreen
             }
         }
 
-        for (Satellite satellite : GalaxyRegistry.getRegisteredSatellites().values())
+        for (Satellite satellite : GalaxyRegistry.getSatellites())
         {
             if (satellite.getParentPlanet() == planet)
             {

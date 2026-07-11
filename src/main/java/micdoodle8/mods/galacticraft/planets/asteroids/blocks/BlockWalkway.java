@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.BlockTransmitter;
@@ -41,251 +42,207 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class BlockWalkway extends BlockTransmitter implements ITileEntityProvider, IShiftDescription, ISortableBlock
-{
+import javax.annotation.Nonnull;
 
-    public static final PropertyEnum<EnumWalkwayType> WALKWAY_TYPE = PropertyEnum.create("type", EnumWalkwayType.class);
-    protected static final AxisAlignedBB AABB_UNCONNECTED = new AxisAlignedBB(0.0, 0.32, 0.0, 1.0, 1.0, 1.0);
-    protected static final AxisAlignedBB AABB_CONNECTED_DOWN = new AxisAlignedBB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+public class BlockWalkway extends BlockTransmitter implements ITileEntityProvider, IShiftDescription, ISortableBlock {
 
-    public enum EnumWalkwayType implements IStringSerializable
-    {
+	public static final PropertyEnum<EnumWalkwayType> WALKWAY_TYPE = PropertyEnum.create("type", EnumWalkwayType.class);
+	protected static final AxisAlignedBB AABB_UNCONNECTED = new AxisAlignedBB(0.0, 0.32, 0.0, 1.0, 1.0, 1.0);
+	protected static final AxisAlignedBB AABB_CONNECTED_DOWN = new AxisAlignedBB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
 
-        WALKWAY(0, "walkway"), WALKWAY_WIRE(1, "walkway_wire"), WALKWAY_PIPE(2, "walkway_pipe");
+	public BlockWalkway(String assetName) {
+		super(Material.IRON);
+		this.setHardness(1.0F);
+		this.setTranslationKey(assetName);
+		this.setSoundType(SoundType.METAL);
+		this.hasTileEntity = true;
+		this.setDefaultState(this.blockState.getBaseState().withProperty(WALKWAY_TYPE, EnumWalkwayType.WALKWAY));
+	}
 
-        private final int meta;
-        private final String name;
+	@Override
+	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
+		state = this.getActualState(state, source, pos);
 
-        private EnumWalkwayType(int meta, String name)
-        {
-            this.meta = meta;
-            this.name = name;
-        }
+		if (state.getValue(DOWN)) {
+			return AABB_CONNECTED_DOWN;
+		}
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
+		return AABB_UNCONNECTED;
+	}
 
-        private final static EnumWalkwayType[] values = values();
+	@Override
+	@SideOnly(Side.CLIENT)
+	public boolean shouldSideBeRendered(@Nonnull IBlockState blockState, @Nonnull IBlockAccess blockAccess, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+		return true;
+	}
 
-        public static EnumWalkwayType byMetadata(int meta)
-        {
-            return values[meta % values.length];
-        }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftBlocksTab;
+	}
 
-        @Override
-        public String getName()
-        {
-            return this.name;
-        }
-    }
+	@Override
+	public boolean isOpaqueCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    protected BlockWalkway(String assetName)
-    {
-        super(Material.IRON);
-        this.setHardness(1.0F);
-        this.setTranslationKey(assetName);
-        this.setSoundType(SoundType.METAL);
-        this.hasTileEntity = true;
-        this.setDefaultState(this.blockState.getBaseState().withProperty(WALKWAY_TYPE, EnumWalkwayType.WALKWAY));
-    }
+	@Override
+	public boolean isFullCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
-    {
-        state = this.getActualState(state, source, pos);
+	@Override
+	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		return BlockFaceShape.UNDEFINED;
+	}
 
-        if (state.getValue(DOWN))
-        {
-            return AABB_CONNECTED_DOWN;
-        }
+	@Override
+	public boolean canPlaceTorchOnTop(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
+		return true;
+	}
 
-        return AABB_UNCONNECTED;
-    }
+	@Override
+	public boolean isNormalCube(IBlockState state) {
+		return state.getMaterial().blocksMovement() && state.getBlock().isFullCube(state);
+	}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
-    {
-        return true;
-    }
+	@Override
+	public TileEntity createNewTileEntity(@Nonnull World worldIn, int metadata) {
+		if (metadata == EnumWalkwayType.WALKWAY_PIPE.getMeta()) {
+			return new TileEntityFluidPipe();
+		}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+		if (metadata == EnumWalkwayType.WALKWAY_WIRE.getMeta()) {
+			return new TileEntityAluminumWire(2);
+		}
 
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
-    }
+		return new TileEntityNull();
+	}
 
-    @Override
-    public boolean isFullCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	public NetworkType getNetworkType(IBlockState state) {
+		if (state.getValue(WALKWAY_TYPE) == EnumWalkwayType.WALKWAY_PIPE) {
+			return NetworkType.FLUID;
+		}
 
-    @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        return BlockFaceShape.UNDEFINED;
-    }
+		if (state.getValue(WALKWAY_TYPE) == EnumWalkwayType.WALKWAY_PIPE) {
+			return NetworkType.POWER;
+		}
 
-    @Override
-    public boolean canPlaceTorchOnTop(IBlockState state, IBlockAccess world, BlockPos pos)
-    {
-        return true;
-    }
+		return null;
+	}
 
-    @Override
-    public boolean isNormalCube(IBlockState state)
-    {
-        return state.getMaterial().blocksMovement() && state.getBlock().isFullCube(state);
-    }
+	@Override
+	public String getShiftDescription(int meta) {
+		if (meta == EnumWalkwayType.WALKWAY.getMeta()) {
+			return GCCoreUtil.translate("tile.walkway.walkway.description");
+		} else if (meta == EnumWalkwayType.WALKWAY_WIRE.getMeta()) {
+			return GCCoreUtil.translate("tile.walkway.walkway_wire.description");
+		} else if (meta == EnumWalkwayType.WALKWAY_PIPE.getMeta()) {
+			return GCCoreUtil.translate("tile.walkway.walkway_pipe.description");
+		}
 
-    @Override
-    public TileEntity createNewTileEntity(World worldIn, int metadata)
-    {
-        if (metadata == EnumWalkwayType.WALKWAY_PIPE.getMeta())
-        {
-            return new TileEntityFluidPipe();
-        }
+		return "";
+	}
 
-        if (metadata == EnumWalkwayType.WALKWAY_WIRE.getMeta())
-        {
-            return new TileEntityAluminumWire(2);
-        }
+	@Override
+	public boolean showDescription(int meta) {
+		return true;
+	}
 
-        return new TileEntityNull();
-    }
+	@Override
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, WALKWAY_TYPE, NORTH, EAST, SOUTH, WEST, DOWN);
+	}
 
-    @Override
-    public NetworkType getNetworkType(IBlockState state)
-    {
-        if (state.getValue(WALKWAY_TYPE) == EnumWalkwayType.WALKWAY_PIPE)
-        {
-            return NetworkType.FLUID;
-        }
+	@Override
+	public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos) {
+		Object[] connectable = new Object[EnumFacing.VALUES.length];
 
-        if (state.getValue(WALKWAY_TYPE) == EnumWalkwayType.WALKWAY_PIPE)
-        {
-            return NetworkType.POWER;
-        }
+		TileEntity tileEntity = null;
 
-        return null;
-    }
+		if (state.getValue(WALKWAY_TYPE) != EnumWalkwayType.WALKWAY) {
+			tileEntity = worldIn.getTileEntity(pos);
+		}
+		for (EnumFacing direction : EnumFacing.VALUES) {
+			if (direction == EnumFacing.UP || (direction == EnumFacing.DOWN && tileEntity == null)) {
+				continue;
+			}
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        if (meta == EnumWalkwayType.WALKWAY.getMeta())
-        {
-            return GCCoreUtil.translate("tile.walkway.walkway.description");
-        } else if (meta == EnumWalkwayType.WALKWAY_WIRE.getMeta())
-        {
-            return GCCoreUtil.translate("tile.walkway.walkway_wire.description");
-        } else if (meta == EnumWalkwayType.WALKWAY_PIPE.getMeta())
-        {
-            return GCCoreUtil.translate("tile.walkway.walkway_pipe.description");
-        }
+			if (state.getValue(WALKWAY_TYPE) == EnumWalkwayType.WALKWAY) {
+				BlockPos neighbour = pos.offset(direction);
+				Block block = worldIn.getBlockState(neighbour).getBlock();
 
-        return "";
-    }
+				if (block == this || block.isSideSolid(worldIn.getBlockState(neighbour), worldIn, neighbour, direction.getOpposite())) {
+					connectable[direction.ordinal()] = block;
+				}
+			} else if (tileEntity != null && state.getValue(WALKWAY_TYPE) == EnumWalkwayType.WALKWAY_PIPE) {
+				connectable = OxygenUtil.getAdjacentFluidConnections(tileEntity);
+			} else if (tileEntity != null && state.getValue(WALKWAY_TYPE) == EnumWalkwayType.WALKWAY_WIRE) {
+				connectable = EnergyUtil.getAdjacentPowerConnections(tileEntity);
+			}
+		}
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return true;
-    }
+		return state.withProperty(NORTH, connectable[EnumFacing.NORTH.ordinal()] != null).withProperty(EAST, connectable[EnumFacing.EAST.ordinal()] != null)
+				.withProperty(SOUTH, connectable[EnumFacing.SOUTH.ordinal()] != null).withProperty(WEST, connectable[EnumFacing.WEST.ordinal()] != null)
+				.withProperty(DOWN, connectable[EnumFacing.DOWN.ordinal()] != null);
+	}
 
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, WALKWAY_TYPE, NORTH, EAST, SOUTH, WEST, DOWN);
-    }
+	@Override
+	public IBlockState getStateFromMeta(int meta) {
+		return this.getDefaultState().withProperty(WALKWAY_TYPE, EnumWalkwayType.byMetadata(meta));
+	}
 
-    @Override
-    public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos)
-    {
-        Object[] connectable = new Object[EnumFacing.VALUES.length];
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return state.getValue(WALKWAY_TYPE).getMeta();
+	}
 
-        TileEntity tileEntity = null;
+	@Override
+	public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
+		list.add(new ItemStack(this, 1, 0));
+		list.add(new ItemStack(this, 1, 1));
+		list.add(new ItemStack(this, 1, 2));
+	}
 
-        if (state.getValue(WALKWAY_TYPE) != EnumWalkwayType.WALKWAY)
-        {
-            tileEntity = worldIn.getTileEntity(pos);
-        }
-        for (EnumFacing direction : EnumFacing.VALUES)
-        {
-            if (direction == EnumFacing.UP || (direction == EnumFacing.DOWN && tileEntity == null))
-            {
-                continue;
-            }
+	@Override
+	public int damageDropped(@Nonnull IBlockState state) {
+		return this.getMetaFromState(state);
+	}
 
-            if (state.getValue(WALKWAY_TYPE) == EnumWalkwayType.WALKWAY)
-            {
-                BlockPos neighbour = pos.offset(direction);
-                Block block = worldIn.getBlockState(neighbour).getBlock();
+	@Override
+	@SideOnly(Side.CLIENT)
+	public BlockRenderLayer getRenderLayer() {
+		return BlockRenderLayer.CUTOUT;
+	}
 
-                if (block == this || block.isSideSolid(worldIn.getBlockState(neighbour), worldIn, neighbour, direction.getOpposite()))
-                {
-                    connectable[direction.ordinal()] = block;
-                }
-            } else if (tileEntity != null && state.getValue(WALKWAY_TYPE) == EnumWalkwayType.WALKWAY_PIPE)
-            {
-                connectable = OxygenUtil.getAdjacentFluidConnections(tileEntity);
-            } else if (tileEntity != null && state.getValue(WALKWAY_TYPE) == EnumWalkwayType.WALKWAY_WIRE)
-            {
-                connectable = EnergyUtil.getAdjacentPowerConnections(tileEntity);
-            }
-        }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.GENERAL;
+	}
 
-        return state.withProperty(NORTH, Boolean.valueOf(connectable[EnumFacing.NORTH.ordinal()] != null)).withProperty(EAST, Boolean.valueOf(connectable[EnumFacing.EAST.ordinal()] != null))
-            .withProperty(SOUTH, Boolean.valueOf(connectable[EnumFacing.SOUTH.ordinal()] != null)).withProperty(WEST, Boolean.valueOf(connectable[EnumFacing.WEST.ordinal()] != null))
-            .withProperty(DOWN, Boolean.valueOf(connectable[EnumFacing.DOWN.ordinal()] != null));
-    }
+	public enum EnumWalkwayType implements IStringSerializable {
 
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState().withProperty(WALKWAY_TYPE, EnumWalkwayType.byMetadata(meta));
-    }
+		WALKWAY(0, "walkway"), WALKWAY_WIRE(1, "walkway_wire"), WALKWAY_PIPE(2, "walkway_pipe");
 
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return ((EnumWalkwayType) state.getValue(WALKWAY_TYPE)).getMeta();
-    }
+		private final static EnumWalkwayType[] values = values();
+		@Getter
+		private final int meta;
+		private final String name;
 
-    @Override
-    public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        list.add(new ItemStack(this, 1, 0));
-        list.add(new ItemStack(this, 1, 1));
-        list.add(new ItemStack(this, 1, 2));
-    }
+		EnumWalkwayType(int meta, String name) {
+			this.meta = meta;
+			this.name = name;
+		}
 
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        return this.getMetaFromState(state);
-    }
+		public static EnumWalkwayType byMetadata(int meta) {
+			return values[meta % values.length];
+		}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer()
-    {
-        return BlockRenderLayer.CUTOUT;
-    }
-
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.GENERAL;
-    }
+		@Override
+		public String getName() {
+			return this.name;
+		}
+	}
 }

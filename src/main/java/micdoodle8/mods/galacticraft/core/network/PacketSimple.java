@@ -414,7 +414,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
 
                             int homePlanetID = Integer.parseInt(values[4]);
 
-                            for (Satellite satellite : GalaxyRegistry.getRegisteredSatellites().values())
+                            for (Satellite satellite : GalaxyRegistry.getSatellites())
                             {
                                 if (satellite.getParentPlanet().getDimensionID() == homePlanetID)
                                 {

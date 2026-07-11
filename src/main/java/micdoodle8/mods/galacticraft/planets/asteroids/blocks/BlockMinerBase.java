@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 
-import java.util.Random;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.BlockTileGC;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
@@ -32,94 +31,81 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class BlockMinerBase extends BlockTileGC implements IShiftDescription, ISortableBlock
-{
+import javax.annotation.Nonnull;
+import java.util.Random;
 
-    public BlockMinerBase(String assetName)
-    {
-        super(Material.ROCK);
-        this.blockHardness = 3.0F;
-        this.setTranslationKey(assetName);
-        this.setSoundType(SoundType.METAL);
-    }
+public class BlockMinerBase extends BlockTileGC implements IShiftDescription, ISortableBlock {
+	public BlockMinerBase(String assetName) {
+		super(Material.ROCK);
+		this.blockHardness = 3.0F;
+		this.setTranslationKey(assetName);
+		this.setSoundType(SoundType.METAL);
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftBlocksTab;
+	}
 
-    @Override
-    public Item getItemDropped(IBlockState state, Random random, int par3)
-    {
-        return super.getItemDropped(state, random, par3);
-    }
+	@Override
+	public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random random, int par3) {
+		return super.getItemDropped(state, random, par3);
+	}
 
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        return 0;
-    }
+	@Override
+	public int damageDropped(@Nonnull IBlockState state) {
+		return 0;
+	}
 
-    @Override
-    public int quantityDropped(IBlockState state, int fortune, Random random)
-    {
-        return 1;
-    }
+	@Override
+	public int quantityDropped(@Nonnull IBlockState state, int fortune, @Nonnull Random random) {
+		return 1;
+	}
 
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	public boolean isOpaqueCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        return BlockFaceShape.UNDEFINED;
-    }
+	@Override
+	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		return BlockFaceShape.UNDEFINED;
+	}
 
-    @Override
-    public TileEntity createTileEntity(World world, IBlockState metadata)
-    {
-        return new TileEntityMinerBaseSingle();
-    }
+	@Override
+	public TileEntity createTileEntity(@Nonnull World world, @Nonnull IBlockState metadata) {
+		return new TileEntityMinerBaseSingle();
+	}
 
-    @Override
-    public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand)
-    {
-        return getStateFromMeta(0);
-    }
+	@Override
+	public IBlockState getStateForPlacement(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, @Nonnull EntityLivingBase placer, @Nonnull EnumHand hand) {
+		return getStateFromMeta(0);
+	}
 
-    @Override
-    public boolean canPlaceBlockOnSide(World worldIn, BlockPos pos, EnumFacing side)
-    {
-        return true;
-    }
+	@Override
+	public boolean canPlaceBlockOnSide(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+		return true;
+	}
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-    }
+	@Override
+	public String getShiftDescription(int meta) {
+		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+	}
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return true;
-    }
+	@Override
+	public boolean showDescription(int meta) {
+		return true;
+	}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer()
-    {
-        return BlockRenderLayer.CUTOUT;
-    }
+	@Override
+	@SideOnly(Side.CLIENT)
+	public BlockRenderLayer getRenderLayer() {
+		return BlockRenderLayer.CUTOUT;
+	}
 
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.GENERAL;
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.GENERAL;
+	}
 }

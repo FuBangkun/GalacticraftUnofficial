@@ -31,84 +31,72 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class BlockSolarArrayModule extends BlockAdvanced implements IShiftDescription, IPartialSealableBlock, ISortableBlock, ITileEntityProvider
-{
+import javax.annotation.Nonnull;
 
-    protected static final AxisAlignedBB AABB = new AxisAlignedBB(0.0, 0.375, 0.0, 1.0, 0.625, 1.0);
+public class BlockSolarArrayModule extends BlockAdvanced implements IShiftDescription, IPartialSealableBlock, ISortableBlock, ITileEntityProvider {
+	protected static final AxisAlignedBB AABB = new AxisAlignedBB(0.0, 0.375, 0.0, 1.0, 0.625, 1.0);
 
-    public BlockSolarArrayModule(String assetName)
-    {
-        super(Material.IRON);
-        this.setHardness(2.5F);
-        this.setSoundType(SoundType.METAL);
-        this.setTranslationKey(assetName);
-    }
+	public BlockSolarArrayModule(String assetName) {
+		super(Material.IRON);
+		this.setHardness(2.5F);
+		this.setSoundType(SoundType.METAL);
+		this.setTranslationKey(assetName);
+	}
 
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
-    {
-        return AABB;
-    }
+	@Override
+	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
+		return AABB;
+	}
 
-    @Override
-    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
-    {
-        super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
+	@Override
+	public void neighborChanged(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Block blockIn, @Nonnull BlockPos fromPos) {
+		super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
 
-        TileEntity tile = worldIn.getTileEntity(pos);
+		TileEntity tile = worldIn.getTileEntity(pos);
 
-        if (tile instanceof INetworkConnection)
-        {
-            ((INetworkConnection) tile).refresh();
-        }
-    }
+		if (tile instanceof INetworkConnection) {
+			((INetworkConnection) tile).refresh();
+		}
+	}
 
-    @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta)
-    {
-        return new TileEntitySolarArrayModule();
-    }
+	@Override
+	public TileEntity createNewTileEntity(@Nonnull World worldIn, int meta) {
+		return new TileEntitySolarArrayModule();
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftBlocksTab;
+	}
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-    }
+	@Override
+	public String getShiftDescription(int meta) {
+		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+	}
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return true;
-    }
+	@Override
+	public boolean showDescription(int meta) {
+		return true;
+	}
 
-    @Override
-    public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction)
-    {
-        return direction.getAxis() == EnumFacing.Axis.Y;
-    }
+	@Override
+	public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction) {
+		return direction.getAxis() == EnumFacing.Axis.Y;
+	}
 
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.MACHINE;
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.MACHINE;
+	}
 
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	public boolean isOpaqueCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @Override
-    public boolean isFullCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	public boolean isFullCube(@Nonnull IBlockState state) {
+		return false;
+	}
 }

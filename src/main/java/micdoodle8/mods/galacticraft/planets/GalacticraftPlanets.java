@@ -16,6 +16,8 @@ import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
 import micdoodle8.mods.galacticraft.planets.mars.MarsModule;
 import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.config.Config;
+import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
@@ -26,7 +28,9 @@ import net.minecraftforge.fml.common.event.*;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 @Mod(
 		modid = Constants.MOD_ID_PLANETS,
@@ -94,9 +98,7 @@ public class GalacticraftPlanets {
 	@SubscribeEvent
 	public void onConfigChanged(ConfigChangedEvent event) {
 		if (event.getModID().equals(Constants.MOD_ID_PLANETS)) {
-			for (IPlanetsModule module : GalacticraftPlanets.commonModules) {
-				module.syncConfig();
-			}
+			ConfigManager.sync(Constants.MOD_ID_PLANETS, Config.Type.INSTANCE);
 		}
 	}
 

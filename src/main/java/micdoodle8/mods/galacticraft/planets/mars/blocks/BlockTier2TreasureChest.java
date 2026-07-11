@@ -12,17 +12,13 @@ import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityTreasureChestMar
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-public class BlockTier2TreasureChest extends BlockTier1TreasureChest
-{
+public class BlockTier2TreasureChest extends BlockTier1TreasureChest {
+	public BlockTier2TreasureChest(String assetName) {
+		super(assetName);
+	}
 
-    public BlockTier2TreasureChest(String assetName)
-    {
-        super(assetName);
-    }
-
-    @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta)
-    {
-        return new TileEntityTreasureChestMars();
-    }
+	@Override
+	public TileEntity createNewTileEntity(World worldIn, int meta) {
+		return new TileEntityTreasureChestMars();
+	}
 }

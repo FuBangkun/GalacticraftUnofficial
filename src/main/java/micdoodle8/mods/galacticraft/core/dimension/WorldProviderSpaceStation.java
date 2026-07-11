@@ -15,14 +15,12 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 /***
- * Properties of a WorldProviderSpaceStation 1. Spinnable with Spin Thrusters
- * (if you don't want spin, create your own SpinManager subclass which does
- * nothing) (note: your SkyProvider needs to rotate according to
- * setSpinDeltaPerTick() 2. Oregen from other mods is inhibited in this
- * dimension 3. AstroMiner placement is inhibited in this dimension 4. The
- * player on arrival into this dimension (after rocket flight) will be in 1st
- * person view
- *
+ * Properties of a WorldProviderSpaceStation
+ * 1. Spinnable with Spin Thrusters (if you don't want spin, create your own SpinManager subclass which does nothing)
+ * (note: your SkyProvider needs to rotate according to setSpinDeltaPerTick())
+ * 2. Oregen from other mods is inhibited in this dimension
+ * 3. AstroMiner placement is inhibited in this dimension
+ * 4. The player on arrival into this dimension (after rocket flight) will be in 1st person view
  */
 @Getter
 public abstract class WorldProviderSpaceStation extends WorldProviderSpace {

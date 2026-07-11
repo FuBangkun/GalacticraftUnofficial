@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.event;
 
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler.ThermalArmorEvent;
-import micdoodle8.mods.galacticraft.planets.asteroids.items.AsteroidsItems;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 public class AsteroidsEventHandler

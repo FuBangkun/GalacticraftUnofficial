@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.planets.mars.client.jei.gasliquefier;
 import java.util.ArrayList;
 import java.util.List;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.planets.asteroids.items.AsteroidsItems;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import net.minecraft.item.ItemStack;
 
 public class GasLiquefierRecipeMaker

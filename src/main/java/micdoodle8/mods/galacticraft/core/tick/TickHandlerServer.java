@@ -616,27 +616,25 @@ public class TickHandlerServer
                 TickHandlerServer.scheduledTorchUpdates.remove(GCCoreUtil.getDimensionID(world));
             }
 
-            if (world.provider instanceof IOrbitDimension)
-            {
-                try
-                {
-                    int dim = ((IOrbitDimension) world.provider).getPlanetIdToOrbit();
-                    if (dim == Integer.MIN_VALUE)
-                        dim = GCCoreUtil.getDimensionID(WorldUtil.getProviderForNameServer(((IOrbitDimension) world.provider).getPlanetToOrbit()));
-                    int minY = ((IOrbitDimension) world.provider).getYCoordToTeleportToPlanet();
+	        if (world.provider instanceof IOrbitDimension) {
+		        try {
+			        IOrbitDimension orbit = (IOrbitDimension) world.provider;
 
-                    final Entity[] entityList = world.loadedEntityList.toArray(new Entity[world.loadedEntityList.size()]);
-                    for (final Entity e : entityList)
-                    {
-                        if (e.posY <= minY && e.world == world)
-                        {
-                            WorldUtil.transferEntityToDimension(e, dim, world, false, null);
-                        }
-                    }
-                } catch (Exception ex)
-                {
-                }
-            }
+			        int dim = orbit.getPlanetIdToOrbit();
+			        int minY = orbit.getYCoordToTeleportToPlanet();
+
+			        Entity[] entityList = world.loadedEntityList.toArray(new Entity[world.loadedEntityList.size()]);
+
+			        for (Entity e : entityList) {
+				        if (e.posY <= minY && e.world == world) {
+					        WorldUtil.transferEntityToDimension(e, dim, world, false, null);
+				        }
+			        }
+		        }
+		        catch (Exception ex) {
+			        ex.printStackTrace();
+		        }
+	        }
 
             int dimensionID = GCCoreUtil.getDimensionID(world);
             if (worldsNeedingUpdate.contains(dimensionID))
