@@ -422,7 +422,7 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
         if (this.solarMultiplier < 0D)
         {
             double s = this.getSolarSize();
-            this.solarMultiplier = s * s * s * ConfigManagerCore.spaceStationEnergyScalar;
+            this.solarMultiplier = s * s * s * ConfigManagerCore.difficulty.spaceStationEnergyScalar;
         }
         return this.solarMultiplier;
     }

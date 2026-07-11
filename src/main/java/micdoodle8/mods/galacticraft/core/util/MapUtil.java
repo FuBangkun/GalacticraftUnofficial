@@ -196,7 +196,7 @@ public class MapUtil
         {
             return;
         }
-        World overworld = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.idDimensionOverworld).world;
+        World overworld = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.dimensions.idDimensionOverworld).world;
         if (overworld == null)
         {
             return;

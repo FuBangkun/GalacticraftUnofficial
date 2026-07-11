@@ -7,1106 +7,627 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
-
-import net.minecraft.block.Block;
-import net.minecraft.init.Blocks;
-
-import net.minecraftforge.common.config.ConfigCategory;
-import net.minecraftforge.common.config.ConfigElement;
-import net.minecraftforge.common.config.Configuration;
-import net.minecraftforge.common.config.Property;
-import net.minecraftforge.fml.client.config.IConfigElement;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
+import com.google.common.primitives.Ints;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
 import micdoodle8.mods.galacticraft.core.recipe.RecipeManagerGC;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
-
-import com.google.common.primitives.Ints;
-
+import net.minecraftforge.common.config.Config;
+import net.minecraftforge.common.config.ConfigElement;
+import net.minecraftforge.common.config.ConfigManager;
+import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.fml.client.config.IConfigElement;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.input.Keyboard;
 
-public class ConfigManagerCore
-{
-
-    static Configuration                     config;
-
-    // GAME CONTROL
-    public static boolean                    forceOverworldRespawn;
-    public static boolean                    hardMode;
-    public static boolean                    quickMode;
-    public static boolean                    challengeMode;
-    private static int                       challengeFlags;
-    public static boolean                    challengeRecipes;
-    public static boolean                    challengeMobDropsAndSpawning;
-    public static boolean                    challengeSpawnHandling;
-    public static boolean                    challengeAsteroidPopulation;
-    public static boolean                    disableRocketsToOverworld;
-    public static boolean                    disableSpaceStationCreation;
-    public static boolean                    spaceStationsRequirePermission;
-    public static boolean                    disableUpdateCheck;
-    public static boolean                    enableSpaceRaceManagerPopup;
-    public static boolean                    enableDebug;
-    public static boolean                    enableSealerEdgeChecks;
-    public static boolean                    disableLander;
-    public static boolean                    recipesRequireGCAdvancedMetals = true;
-    public static boolean                    allowLiquidGratings;
-
-    // DIMENSIONS
-    public static int                        idDimensionOverworld;
-    public static int                        idDimensionOverworldOrbit;
-    public static int                        idDimensionOverworldOrbitStatic;
-    public static int                        idDimensionMoon;
-    public static int                        biomeIDbase                    = 102;
-    public static boolean                    disableBiomeTypeRegistrations;
-    public static int[]                      staticLoadDimensions           = {};
-    public static int[]                      disableRocketLaunchDimensions  = {-1, 1};
-    public static boolean                    disableRocketLaunchAllNonGC;
-    public static int                        otherPlanetWorldBorders        = 0;
-    public static boolean                    keepLoadedNewSpaceStations;
-
-    // SCHEMATICS
-    public static int                        idSchematicRocketT1;
-    public static int                        idSchematicMoonBuggy;
-    public static int                        idSchematicAddSchematic;
-
-    // ACHIEVEMENTS
-    public static int                        idAchievBase;
-
-    // CLIENT / VISUAL FX
-    public static boolean                    moreStars;
-    public static boolean                    disableSpaceshipParticles;
-    public static boolean                    disableVehicleCameraChanges;
-    public static boolean                    oxygenIndicatorLeft;
-    public static boolean                    oxygenIndicatorBottom;
-    public static boolean                    overrideCapes;
-    public static boolean                    disableRocketIconRotation;
-
-    // DIFFICULTY
-    public static double                     dungeonBossHealthMod;
-    public static int                        suffocationCooldown;
-    public static int                        suffocationDamage;
-    public static int                        rocketFuelFactor;
-    public static double                     meteorSpawnMod;
-    public static boolean                    meteorBlockDamageEnabled;
-    public static boolean                    disableSpaceshipGrief;
-    public static double                     spaceStationEnergyScalar;
-
-    // WORLDGEN
-    public static boolean                    enableCopperOreGen;
-    public static boolean                    enableTinOreGen;
-    public static boolean                    enableAluminumOreGen;
-    public static boolean                    enableSiliconOreGen;
-    public static boolean                    disableCheeseMoon;
-    public static boolean                    disableTinMoon;
-    public static boolean                    disableCopperMoon;
-    public static boolean                    disableMoonVillageGen;
-    public static boolean                    disableSapphireMoon;
-    public static int[]                      externalOilGen;
-    public static double                     oilGenFactor;
-    public static boolean                    retrogenOil;
-    public static String[]                   oregenIDs                      = {};
-    public static boolean                    enableOtherModsFeatures;
-    public static boolean                    whitelistCoFHCoreGen;
-    public static boolean                    enableThaumCraftNodes;
-
-    // COMPATIBILITY
-    public static String[]                   sealableIDs                    = {};
-    public static String[]                   detectableIDs                  = {};
-    public static boolean                    alternateCanisterRecipe;
-    public static String                     otherModsSilicon;
-    public static boolean                    useOldOilFluidID;
-    public static boolean                    useOldFuelFluidID;
-
-    // KEYBOARD AND MOUSE
-    public static String                     keyOverrideMap;
-    public static String                     keyOverrideFuelLevel;
-    public static String                     keyOverrideToggleAdvGoggles;
-    public static int                        keyOverrideMapI;
-    public static int                        keyOverrideFuelLevelI;
-    public static int                        keyOverrideToggleAdvGogglesI;
-    public static float                      mapMouseScrollSensitivity;
-    public static boolean                    invertMapMouseScroll;
-
-    // CHUNKLOADING
-    public static boolean                    loadOnLogin;
-
-    public static ArrayList<Object>          clientSave                     = null;
-    private static Map<String, List<String>> propOrder                      = new TreeMap<>();
-    private static String                    currentCat;
-
-    public static void initialize(File file)
-    {
-        ConfigManagerCore.config = new Configuration(file);
-        ConfigManagerCore.syncConfig(true);
-    }
-
-    public static void forceSave()
-    {
-        ConfigManagerCore.config.save();
-    }
-
-    public static void syncConfig(boolean load)
-    {
-        try
-        {
-            propOrder.clear();
-            Property prop;
-
-            if (!config.isChild)
-            {
-                if (load)
-                {
-                    config.load();
-                }
-            }
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_GENERAL, "Enable Debug Messages", false);
-            prop.setComment("If this is enabled, debug messages will appear in the console. This is useful for finding bugs in the mod.");
-            prop.setLanguageKey("gc.configgui.enable_debug");
-            enableDebug = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIMENSIONS, "idDimensionOverworld", 0);
-            prop.setComment("Dimension ID for the Overworld (as seen in the Celestial Map)");
-            prop.setLanguageKey("gc.configgui.id_dimension_overworld").setRequiresMcRestart(true);
-            idDimensionOverworld = prop.getInt();
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIMENSIONS, "idDimensionMoon", -28);
-            prop.setComment("Dimension ID for the Moon");
-            prop.setLanguageKey("gc.configgui.id_dimension_moon").setRequiresMcRestart(true);
-            idDimensionMoon = prop.getInt();
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIMENSIONS, "idDimensionOverworldOrbit", -27);
-            prop.setComment("WorldProvider ID for Overworld Space Stations (advanced: do not change unless you have conflicts)");
-            prop.setLanguageKey("gc.configgui.id_dimension_overworld_orbit").setRequiresMcRestart(true);
-            idDimensionOverworldOrbit = prop.getInt();
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIMENSIONS, "idDimensionOverworldOrbitStatic", -26);
-            prop.setComment("WorldProvider ID for Static Space Stations (advanced: do not change unless you have conflicts)");
-            prop.setLanguageKey("gc.configgui.id_dimension_overworld_orbit_static").setRequiresMcRestart(true);
-            idDimensionOverworldOrbitStatic = prop.getInt();
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIMENSIONS, "biomeIDBase", 102);
-            prop.setComment("Biome ID base. GC will use biome IDs from this to this + 3, or more with addons. Allowed 40-250. Default 102.");
-            prop.setLanguageKey("gc.configgui.biome_id_base").setRequiresMcRestart(true);
-            biomeIDbase = prop.getInt();
-            if (biomeIDbase < 40 || biomeIDbase > 250)
-            {
-                biomeIDbase = 102;
-            }
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIMENSIONS, "Static Loaded Dimensions", ConfigManagerCore.staticLoadDimensions);
-            prop.setComment("IDs to load at startup, and keep loaded until server stops. Can be added via /gckeeploaded");
-            prop.setLanguageKey("gc.configgui.static_loaded_dimensions");
-            staticLoadDimensions = prop.getIntList();
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIMENSIONS, "Set new Space Stations to be static loaded", true);
-            prop.setComment("Set this to true to have an automatic /gckeeploaded for any new Space Station created.");
-            prop.setLanguageKey("gc.configgui.static_loaded_new_ss");
-            keepLoadedNewSpaceStations = prop.getBoolean();
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIMENSIONS, "Dimensions where rockets cannot launch", new String[] {"1", "-1"});
-            prop.setComment("IDs of dimensions where rockets should not launch - this should always include the Nether.");
-            prop.setLanguageKey("gc.configgui.rocket_disabled_dimensions");
-            disableRocketLaunchDimensions = prop.getIntList();
-            disableRocketLaunchAllNonGC = searchAsterisk(prop.getStringList());
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIMENSIONS, "Disable rockets from returning to Overworld", false);
-            prop.setComment("If true, rockets will be unable to reach the Overworld (only use this in special modpacks!)");
-            prop.setLanguageKey("gc.configgui.rocket_disable_overworld_return");
-            disableRocketsToOverworld = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_SERVER, "World border for landing location on other planets (Moon, Mars, etc)", 0);
-            prop.setComment("Set this to 0 for no borders (default).  If set to e.g. 2000, players will land on the Moon inside the x,z range -2000 to 2000.)");
-            prop.setLanguageKey("gc.configgui.planet_worldborders");
-            otherPlanetWorldBorders = prop.getInt(0);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_GENERAL, "Force Overworld Spawn", false);
-            prop.setComment("By default, you will respawn on Galacticraft dimensions if you die. If you are dying over and over on a planet, set this to true, and you will respawn back on the Overworld.");
-            prop.setLanguageKey("gc.configgui.force_overworld_respawn");
-            forceOverworldRespawn = prop.getBoolean(false);
-            finishProp(prop);
-
-            //
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_SCHEMATIC, "idSchematicRocketT1", 0);
-            prop.setComment("Schematic ID for Tier 1 Rocket, must be unique.");
-            prop.setLanguageKey("gc.configgui.id_schematic_rocket_t1");
-            idSchematicRocketT1 = prop.getInt(0);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_SCHEMATIC, "idSchematicMoonBuggy", 1);
-            prop.setComment("Schematic ID for Moon Buggy, must be unique.");
-            prop.setLanguageKey("gc.configgui.id_schematic_moon_buggy");
-            idSchematicMoonBuggy = prop.getInt(1);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_SCHEMATIC, "idSchematicAddSchematic", Integer.MAX_VALUE);
-            prop.setComment("Schematic ID for \"Add Schematic\" Page, must be unique");
-            prop.setLanguageKey("gc.configgui.id_schematic_add_schematic");
-            idSchematicAddSchematic = prop.getInt(Integer.MAX_VALUE);
-            finishProp(prop);
-
-            //
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_ACHIEVEMENTS, "idAchievBase", 1784);
-            prop.setComment("Base Achievement ID. All achievement IDs will start at this number.");
-            prop.setLanguageKey("gc.configgui.id_achiev_base");
-            idAchievBase = prop.getInt(1784);
-            finishProp(prop);
-
-            //Client side
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_CLIENT, "More Stars", true);
-            prop.setComment("Setting this to false will revert night skies back to default minecraft star count");
-            prop.setLanguageKey("gc.configgui.more_stars");
-            moreStars = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_CLIENT, "Disable Spaceship Particles", false);
-            prop.setComment("If you have FPS problems, setting this to true will help if rocket particles are in your sights");
-            prop.setLanguageKey("gc.configgui.disable_spaceship_particles");
-            disableSpaceshipParticles = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_CLIENT, "Disable Vehicle Third-Person and Zoom", false);
-            prop.setComment("If you're using this mod in virtual reality, or if you don't want the camera changes when entering a Galacticraft vehicle, set this to true.");
-            prop.setLanguageKey("gc.configgui.disable_vehicle_camera_changes");
-            disableVehicleCameraChanges = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_CLIENT, "Minimap Left", false);
-            prop.setComment("If true, this will move the Oxygen Indicator to the left side. You can combine this with \"Minimap Bottom\"");
-            prop.setLanguageKey("gc.configgui.oxygen_indicator_left");
-            oxygenIndicatorLeft = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_CLIENT, "Minimap Bottom", false);
-            prop.setComment("If true, this will move the Oxygen Indicator to the bottom. You can combine this with \"Minimap Left\"");
-            prop.setLanguageKey("gc.configgui.oxygen_indicator_bottom");
-            oxygenIndicatorBottom = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_CLIENT, "Disable Rocket Icon Rotation", false);
-            prop.setComment("If you have FPS problems, setting this to true will disable GC Rocket icons from rotating in GUI's");
-            prop.setLanguageKey("gc.configgui.disable_rocket_icon_rotation");
-            disableRocketIconRotation = prop.getBoolean(false);
-            finishProp(prop);
-
-            //World gen
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Oil Generation Factor", 1.8);
-            prop.setComment("Increasing this will increase amount of oil that will generate in each chunk.");
-            prop.setLanguageKey("gc.configgui.oil_gen_factor");
-            oilGenFactor = prop.getDouble(1.8);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Oil gen in external dimensions", new int[] {0});
-            prop.setComment("List of non-galacticraft dimension IDs to generate oil in.");
-            prop.setLanguageKey("gc.configgui.external_oil_gen");
-            externalOilGen = prop.getIntList();
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Retro Gen of GC Oil in existing map chunks", false);
-            prop.setComment("If this is enabled, GC oil will be added to existing Overworld maps where possible.");
-            prop.setLanguageKey("gc.configgui.enable_retrogen_oil");
-            retrogenOil = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Enable Copper Ore Gen", true);
-            prop.setComment("If this is enabled, copper ore will generate on the overworld.");
-            prop.setLanguageKey("gc.configgui.enable_copper_ore_gen").setRequiresMcRestart(true);
-            enableCopperOreGen = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Enable Tin Ore Gen", true);
-            prop.setComment("If this is enabled, tin ore will generate on the overworld.");
-            prop.setLanguageKey("gc.configgui.enable_tin_ore_gen").setRequiresMcRestart(true);
-            enableTinOreGen = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Enable Aluminum Ore Gen", true);
-            prop.setComment("If this is enabled, aluminum ore will generate on the overworld.");
-            prop.setLanguageKey("gc.configgui.enable_aluminum_ore_gen").setRequiresMcRestart(true);
-            enableAluminumOreGen = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Enable Silicon Ore Gen", true);
-            prop.setComment("If this is enabled, silicon ore will generate on the overworld.");
-            prop.setLanguageKey("gc.configgui.enable_silicon_ore_gen").setRequiresMcRestart(true);
-            enableSiliconOreGen = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Cheese Ore Gen on Moon", false);
-            prop.setComment("Disable Cheese Ore Gen on Moon.");
-            prop.setLanguageKey("gc.configgui.disable_cheese_moon");
-            disableCheeseMoon = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Tin Ore Gen on Moon", false);
-            prop.setComment("Disable Tin Ore Gen on Moon.");
-            prop.setLanguageKey("gc.configgui.disable_tin_moon");
-            disableTinMoon = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Copper Ore Gen on Moon", false);
-            prop.setComment("Disable Copper Ore Gen on Moon.");
-            prop.setLanguageKey("gc.configgui.disable_copper_moon");
-            disableCopperMoon = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Sapphire Ore Gen on Moon", false);
-            prop.setComment("Disable Sapphire Ore Gen on Moon.");
-            prop.setLanguageKey("gc.configgui.disable_sapphire_moon");
-            disableSapphireMoon = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Moon Village Gen", false);
-            prop.setComment("If true, moon villages will not generate.");
-            prop.setLanguageKey("gc.configgui.disable_moon_village_gen");
-            disableMoonVillageGen = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Generate all other mods features on planets", false);
-            prop.setComment("If this is enabled, other mods' standard ores and all other features (eg. plants) can generate on the Moon and planets. Apart from looking wrong, this make cause 'Already Decorating!' type crashes.  NOT RECOMMENDED!");
-            prop.setLanguageKey("gc.configgui.enable_other_mods_features");
-            enableOtherModsFeatures = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Whitelist CoFHCore worldgen to generate its ores and lakes on planets", false);
-            prop.setComment("If generate other mods features is disabled as recommended, this setting can whitelist CoFHCore custom worldgen on planets.");
-            prop.setLanguageKey("gc.configgui.whitelist_co_f_h_core_gen");
-            whitelistCoFHCoreGen = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Generate ThaumCraft wild nodes on planetary surfaces", true);
-            prop.setComment("If ThaumCraft is installed, ThaumCraft wild nodes can generate on the Moon and planets.");
-            prop.setLanguageKey("gc.configgui.enable_thaum_craft_nodes");
-            enableThaumCraftNodes = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Other mods ores for GC to generate on the Moon and planets", new String[] {});
-            prop.setComment(
-                "Enter IDs of other mods' ores here for Galacticraft to generate them on the Moon and other planets. Format is BlockName or BlockName:metadata. Use optional parameters at end of each line: /RARE /UNCOMMON or /COMMON for rarity in a chunk; /DEEP /SHALLOW or /BOTH for height; /SINGLE /STANDARD or /LARGE for clump size; /XTRARANDOM for ores sometimes there sometimes not at all.  /ONLYMOON or /ONLYMARS if wanted on one planet only.  If nothing specified, defaults are /COMMON, /BOTH and /STANDARD.  Repeat lines to generate a huge quantity of ores.");
-            prop.setLanguageKey("gc.configgui.other_mod_ore_gen_i_ds");
-            oregenIDs = prop.getStringList();
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_COMPATIBILITY, "Use legacy oilgc fluid registration", false);
-            prop.setComment("Set to true to make Galacticraft oil register as oilgc, for backwards compatibility with previously generated worlds.");
-            prop.setLanguageKey("gc.configgui.use_old_oil_fluid_i_d");
-            useOldOilFluidID = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_COMPATIBILITY, "Use legacy fuelgc fluid registration", false);
-            prop.setComment("Set to true to make Galacticraft fuel register as fuelgc, for backwards compatibility with previously generated worlds.");
-            prop.setLanguageKey("gc.configgui.use_old_fuel_fluid_i_d");
-            useOldFuelFluidID = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_GENERAL, "Disable lander on Moon and other planets", false);
-            prop.setComment("If this is true, the player will parachute onto the Moon instead - use only in debug situations.");
-            prop.setLanguageKey("gc.configgui.disable_lander");
-            disableLander = prop.getBoolean(false);
-            finishProp(prop);
-
-            //Server side
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Disable Spaceship Explosion", false);
-            prop.setComment("Spaceships will not explode on contact if set to true.");
-            prop.setLanguageKey("gc.configgui.disable_spaceship_grief");
-            disableSpaceshipGrief = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_SERVER, "Space Stations Require Permission", true);
-            prop.setComment("While true, space stations require you to invite other players using /ssinvite <playername>");
-            prop.setLanguageKey("gc.configgui.space_stations_require_permission");
-            spaceStationsRequirePermission = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_SERVER, "Disable Space Station creation", false);
-            prop.setComment("If set to true on a server, players will be completely unable to create space stations.");
-            prop.setLanguageKey("gc.configgui.disable_space_station_creation");
-            disableSpaceStationCreation = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_CLIENT, "Override Capes", true);
-            prop.setComment("By default, Galacticraft will override capes with the mod's donor cape. Set to false to disable.");
-            prop.setLanguageKey("gc.configgui.override_capes");
-            overrideCapes = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Space Station Solar Energy Multiplier", 2.0);
-            prop.setComment("Solar panels will work (default 2x) more effective on space stations.");
-            prop.setLanguageKey("gc.configgui.space_station_energy_scalar");
-            spaceStationEnergyScalar = prop.getDouble(2.0);
-            finishProp(prop);
-
-            try
-            {
-                prop = getConfig(Constants.CONFIG_CATEGORY_COMPATIBILITY, "External Sealable IDs", new String[] {"glass_pane"});
-                prop.setComment(
-                    "List non-opaque blocks from other mods (for example, special types of glass) that the Oxygen Sealer should recognize as solid seals. Format is 'modid:blockname:meta'\n'modid' is optional but will default to 'minecraft'\n'meta' can be '*' and will be all variants of that block if any");
-                prop.setLanguageKey("gc.configgui.sealable_i_ds").setRequiresMcRestart(true);
-                sealableIDs = prop.getStringList();
-                finishProp(prop);
-            } catch (Exception e)
-            {
-                GalacticraftCore.logger.error("[Galacticraft] It appears you have installed the 'Dev' version of Galacticraft instead of the regular version (or vice versa).  Please re-install.");
-            }
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_COMPATIBILITY, "External Detectable IDs", new String[] {Block.REGISTRY.getNameForObject(Blocks.COAL_ORE).getPath(), Block.REGISTRY.getNameForObject(Blocks.DIAMOND_ORE).getPath(), Block.REGISTRY.getNameForObject(Blocks.GOLD_ORE)
-                .getPath(), Block.REGISTRY.getNameForObject(Blocks.IRON_ORE).getPath(), Block.REGISTRY.getNameForObject(Blocks.LAPIS_ORE).getPath(), Block.REGISTRY.getNameForObject(Blocks.REDSTONE_ORE).getPath(), Block.REGISTRY.getNameForObject(Blocks.LIT_REDSTONE_ORE).getPath()});
-            prop.setComment("List blocks from other mods that the Sensor Glasses should recognize as solid blocks. Format is 'modid:blockname:meta'\n'modid' is optional but will default to 'minecraft'\n'meta' can be '*' and will be all variants of that block if any");
-            prop.setLanguageKey("gc.configgui.detectable_i_ds").setRequiresMcRestart(true);
-            detectableIDs = prop.getStringList();
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Quick Game Mode", false);
-            prop.setComment("Set this to true for less metal use in Galacticraft recipes (makes the game easier).");
-            prop.setLanguageKey("gc.configgui.quick_mode");
-            quickMode = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Harder Difficulty", false);
-            prop.setComment("Set this to true for increased difficulty in modpacks (see forum for more info).");
-            prop.setLanguageKey("gc.configgui.hard_mode");
-            hardMode = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Adventure Game Mode", false);
-            prop.setComment("Set this to true for a challenging adventure where the player starts the game stranded in the Asteroids dimension with low resources (only effective if Galacticraft Planets installed).");
-            prop.setLanguageKey("gc.configgui.asteroids_start");
-            challengeMode = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Adventure Game Mode Flags", 15);
-            prop.setComment("Add together flags 8, 4, 2, 1 to enable the four elements of adventure game mode. Default 15.  1 = extended compressor recipes.  2 = mob drops and spawning.  4 = more trees in hollow asteroids.  8 = start stranded in Asteroids.");
-            prop.setLanguageKey("gc.configgui.asteroids_flags");
-            challengeFlags = prop.getInt(15);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Suffocation Cooldown", 100);
-            prop.setComment("Lower/Raise this value to change time between suffocation damage ticks (allowed range 50-250)");
-            prop.setLanguageKey("gc.configgui.suffocation_cooldown");
-            suffocationCooldown = Math.min(Math.max(50, prop.getInt(100)), 250);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Suffocation Damage", 2);
-            prop.setComment("Change this value to modify the damage taken per suffocation tick");
-            prop.setLanguageKey("gc.configgui.suffocation_damage");
-            suffocationDamage = prop.getInt(2);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Dungeon Boss Health Modifier", 1.0);
-            prop.setComment("Change this if you wish to balance the mod (if you have more powerful weapon mods).");
-            prop.setLanguageKey("gc.configgui.dungeon_boss_health_mod");
-            dungeonBossHealthMod = prop.getDouble(1.0);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_SERVER, "Enable Sealed edge checks", true);
-            prop.setComment("If this is enabled, areas sealed by Oxygen Sealers will run a seal check when the player breaks or places a block (or on block updates).  This should be enabled for a 100% accurate sealed status, but can be disabled on servers for performance reasons.");
-            prop.setLanguageKey("gc.configgui.enable_sealer_edge_checks");
-            enableSealerEdgeChecks = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_COMPATIBILITY, "Alternate recipe for canisters", false);
-            prop.setComment("Enable this if the standard canister recipe causes a conflict.");
-            prop.setLanguageKey("gc.configgui.alternate_canister_recipe").setRequiresMcRestart(true);
-            alternateCanisterRecipe = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_COMPATIBILITY, "OreDict name of other mod's silicon", "itemSilicon");
-            prop.setComment("This needs to match the OreDictionary name used in the other mod. Set a nonsense name to disable.");
-            prop.setLanguageKey("gc.configgui.ore_dict_silicon");
-            otherModsSilicon = prop.getString();
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_COMPATIBILITY, "Must use GC's own space metals in recipes", true);
-            prop.setComment("Should normally be true. If you set this to false, in a modpack with other mods with the same metals, players may be able to craft advanced GC items without travelling to Moon, Mars, Asteroids etc.");
-            prop.setLanguageKey("gc.configgui.disable_ore_dict_space_metals");
-            recipesRequireGCAdvancedMetals = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_KEYS, "Open Galaxy Map", "KEY_M");
-            prop.setComment("Default Map key on first Galacticraft run only. After first run, change keys by Minecraft in-game Controls menu.  Valid settings: KEY_ followed by 0-9 or A-Z.");
-            prop.setLanguageKey("gc.configgui.override_map").setRequiresMcRestart(true);
-            keyOverrideMap = prop.getString();
-            keyOverrideMapI = parseKeyValue(keyOverrideMap);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_KEYS, "Open Rocket GUI", "KEY_G");
-            prop.setComment("Default Rocket/Fuel key on first Galacticraft run only. After first run, change keys by Minecraft in-game Controls menu.  Valid settings: KEY_ followed by 0-9 or A-Z.");
-            prop.setLanguageKey("gc.configgui.key_override_fuel_level").setRequiresMcRestart(true);
-            keyOverrideFuelLevel = prop.getString();
-            keyOverrideFuelLevelI = parseKeyValue(keyOverrideFuelLevel);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_KEYS, "Toggle Advanced Goggles", "KEY_K");
-            prop.setComment("Default Goggles key on first Galacticraft run only. After first run, change keys by Minecraft in-game Controls menu.  Valid settings: KEY_ followed by 0-9 or A-Z.");
-            prop.setLanguageKey("gc.configgui.key_override_toggle_adv_goggles").setRequiresMcRestart(true);
-            keyOverrideToggleAdvGoggles = prop.getString();
-            keyOverrideToggleAdvGogglesI = parseKeyValue(keyOverrideToggleAdvGoggles);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_COMPATIBILITY, "Rocket fuel factor", 1);
-            prop.setComment("The normal factor is 1.  Increase this to 2 - 5 if other mods with a lot of oil (e.g. BuildCraft) are installed to increase GC rocket fuel requirement.");
-            prop.setLanguageKey("gc.configgui.rocket_fuel_factor");
-            rocketFuelFactor = prop.getInt(1);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_CONTROLS, "Map Scroll Mouse Sensitivity", 1.0);
-            prop.setComment("Increase to make the mouse drag scroll more sensitive, decrease to lower sensitivity.");
-            prop.setLanguageKey("gc.configgui.map_scroll_sensitivity");
-            mapMouseScrollSensitivity = (float) prop.getDouble(1.0);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_CONTROLS, "Map Scroll Mouse Invert", false);
-            prop.setComment("Set to true to invert the mouse scroll feature on the galaxy map.");
-            prop.setLanguageKey("gc.configgui.map_scroll_invert");
-            invertMapMouseScroll = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Meteor Spawn Modifier", 1.0);
-            prop.setComment("Set to a value between 0.0 and 1.0 to decrease meteor spawn chance (all dimensions).");
-            prop.setLanguageKey("gc.configgui.meteor_spawn_mod");
-            meteorSpawnMod = prop.getDouble(1.0);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_DIFFICULTY, "Meteor Block Damage Enabled", true);
-            prop.setComment("Set to false to stop meteors from breaking blocks on contact.");
-            prop.setLanguageKey("gc.configgui.meteor_block_damage");
-            meteorBlockDamageEnabled = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_GENERAL, "Disable Update Check", false);
-            prop.setComment("Update check will not run if this is set to true.");
-            prop.setLanguageKey("gc.configgui.disable_update_check");
-            disableUpdateCheck = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_GENERAL, "Allow liquids into Gratings", true);
-            prop.setComment("Liquids will not flow into Grating block if this is set to false.");
-            prop.setLanguageKey("gc.configgui.allow_liquids_grating").setRequiresMcRestart(true);
-            allowLiquidGratings = prop.getBoolean(true);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_WORLDGEN, "Disable Biome Type Registrations", false);
-            prop.setComment("Biome Types will not be registered in the BiomeDictionary if this is set to true.");
-            prop.setLanguageKey("gc.configgui.disable_biome_type_registrations");
-            disableBiomeTypeRegistrations = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig(Constants.CONFIG_CATEGORY_GENERAL, "Enable Space Race Manager Popup", false);
-            prop.setComment("Space Race Manager will show on-screen after login, if enabled.");
-            prop.setLanguageKey("gc.configgui.enable_space_race_manager_popup");
-            enableSpaceRaceManagerPopup = prop.getBoolean(false);
-            finishProp(prop);
-
-            prop = getConfig("chunkloading", "LoadOnLogin", true);
-            prop.setComment("If you don't want each player's chunks to load when they log in, set to false");
-            loadOnLogin = prop.getBoolean(false);
-            finishProp(prop);
-
-            // Cleanup older GC config files
-            cleanConfig(config, propOrder);
-
-            if (config.hasChanged())
-            {
-                config.save();
-            }
-
-            challengeModeUpdate();
-        } catch (final Exception e)
-        {
-            GalacticraftCore.logger.error("Problem loading core config (\"core.conf\")");
-            e.printStackTrace();
-        }
-    }
-
-    public static void cleanConfig(Configuration config, Map<String, List<String>> propOrder)
-    {
-        List<String> categoriesToRemove = new LinkedList<>();
-        for (String catName : config.getCategoryNames())
-        {
-            List<String> newProps = propOrder.get(catName);
-            if (newProps == null)
-            {
-                categoriesToRemove.add(catName);
-            }
-            else
-            {
-                ConfigCategory cat = config.getCategory(catName);
-                List<String> toRemove = new LinkedList<>();
-                for (String oldprop : cat.keySet())
-                {
-                    if (!newProps.contains(oldprop))
-                    {
-                        toRemove.add(oldprop);
-                    }
-                }
-                for (String removeMe : toRemove)
-                {
-                    cat.remove(removeMe);
-                }
-                config.setCategoryPropertyOrder(catName, propOrder.get(catName));
-            }
-        }
-        for (String catName : categoriesToRemove)
-        {
-            config.removeCategory(config.getCategory(catName));
-        }
-    }
-
-    private static Property getConfig(String cat, String key, int defaultValue)
-    {
-        config.moveProperty(Constants.CONFIG_CATEGORY_GENERAL, key, cat);
-        currentCat = cat;
-        return config.get(cat, key, defaultValue);
-    }
-
-    private static Property getConfig(String cat, String key, double defaultValue)
-    {
-        config.moveProperty(Constants.CONFIG_CATEGORY_GENERAL, key, cat);
-        currentCat = cat;
-        return config.get(cat, key, defaultValue);
-    }
-
-    private static Property getConfig(String cat, String key, boolean defaultValue)
-    {
-        config.moveProperty(Constants.CONFIG_CATEGORY_GENERAL, key, cat);
-        currentCat = cat;
-        return config.get(cat, key, defaultValue);
-    }
-
-    private static Property getConfig(String cat, String key, String defaultValue)
-    {
-        config.moveProperty(Constants.CONFIG_CATEGORY_GENERAL, key, cat);
-        config.moveProperty(Constants.CONFIG_CATEGORY_CONTROLS, key, cat);
-        currentCat = cat;
-        return config.get(cat, key, defaultValue);
-    }
-
-    private static Property getConfig(String cat, String key, String[] defaultValue)
-    {
-        config.moveProperty(Constants.CONFIG_CATEGORY_GENERAL, key, cat);
-        currentCat = cat;
-        return config.get(cat, key, defaultValue);
-    }
-
-    private static Property getConfig(String cat, String key, int[] defaultValue)
-    {
-        config.moveProperty(Constants.CONFIG_CATEGORY_GENERAL, key, cat);
-        currentCat = cat;
-        return config.get(cat, key, defaultValue);
-    }
-
-    private static void finishProp(Property prop)
-    {
-        if (propOrder.get(currentCat) == null)
-        {
-            propOrder.put(currentCat, new ArrayList<>());
-        }
-        propOrder.get(currentCat).add(prop.getName());
-    }
-
-    public static boolean setLoaded(int newID)
-    {
-        boolean found = false;
-
-        for (int staticLoadDimension : ConfigManagerCore.staticLoadDimensions)
-        {
-            if (staticLoadDimension == newID)
-            {
-                found = true;
-                break;
-            }
-        }
-
-        if (!found)
-        {
-            int[] oldIDs = ConfigManagerCore.staticLoadDimensions;
-            ConfigManagerCore.staticLoadDimensions = new int[ConfigManagerCore.staticLoadDimensions.length + 1];
-            System.arraycopy(oldIDs, 0, staticLoadDimensions, 0, oldIDs.length);
-
-            ConfigManagerCore.staticLoadDimensions[ConfigManagerCore.staticLoadDimensions.length - 1] = newID;
-            String[] values = new String[ConfigManagerCore.staticLoadDimensions.length];
-            Arrays.sort(ConfigManagerCore.staticLoadDimensions);
-
-            for (int i = 0; i < values.length; i++)
-            {
-                values[i] = String.valueOf(ConfigManagerCore.staticLoadDimensions[i]);
-            }
-
-            Property prop = config.get(Constants.CONFIG_CATEGORY_DIMENSIONS, "Static Loaded Dimensions", ConfigManagerCore.staticLoadDimensions);
-            prop.setComment("IDs to load at startup, and keep loaded until server stops. Can be added via /gckeeploaded");
-            prop.setLanguageKey("gc.configgui.static_loaded_dimensions");
-            prop.set(values);
-
-            ConfigManagerCore.config.save();
-        }
-
-        return !found;
-    }
-
-    public static boolean setUnloaded(int idToRemove)
-    {
-        int foundCount = 0;
-
-        for (int staticLoadDimension : ConfigManagerCore.staticLoadDimensions)
-        {
-            if (staticLoadDimension == idToRemove)
-            {
-                foundCount++;
-            }
-        }
-
-        if (foundCount > 0)
-        {
-            List<Integer> idArray = new ArrayList<>(Ints.asList(ConfigManagerCore.staticLoadDimensions));
-            idArray.removeAll(Collections.singleton(idToRemove));
-
-            ConfigManagerCore.staticLoadDimensions = new int[idArray.size()];
-
-            for (int i = 0; i < idArray.size(); i++)
-            {
-                ConfigManagerCore.staticLoadDimensions[i] = idArray.get(i);
-            }
-
-            String[] values = new String[ConfigManagerCore.staticLoadDimensions.length];
-            Arrays.sort(ConfigManagerCore.staticLoadDimensions);
-
-            for (int i = 0; i < values.length; i++)
-            {
-                values[i] = String.valueOf(ConfigManagerCore.staticLoadDimensions[i]);
-            }
-
-            Property prop = config.get(Constants.CONFIG_CATEGORY_DIMENSIONS, "Static Loaded Dimensions", ConfigManagerCore.staticLoadDimensions);
-            prop.setComment("IDs to load at startup, and keep loaded until server stops. Can be added via /gckeeploaded");
-            prop.setLanguageKey("gc.configgui.static_loaded_dimensions");
-            prop.set(values);
-
-            ConfigManagerCore.config.save();
-        }
-
-        return foundCount > 0;
-    }
-
-    public static void challengeModeUpdate()
-    {
-        if (challengeMode)
-        {
-            challengeRecipes = (challengeFlags & 1) > 0;
-            challengeMobDropsAndSpawning = (challengeFlags & 2) > 0;
-            challengeAsteroidPopulation = (challengeFlags & 4) > 0;
-            challengeSpawnHandling = (challengeFlags & 8) > 0;
-        }
-        else
-        {
-            challengeRecipes = false;
-            challengeMobDropsAndSpawning = false;
-            challengeAsteroidPopulation = false;
-            challengeSpawnHandling = false;
-        }
-    }
-
-    /**
-     * Note for this to be effective, the prop = config.get() call has to
-     * provide a String[] as the default values If you use an Integer[] then the
-     * config parser deletes all non-numerical lines from the config before GC
-     * even sees them
-     */
-    private static boolean searchAsterisk(String[] strings)
-    {
-        for (String s : strings)
-        {
-            if (s != null && "*".equals(s.trim()))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public static List<IConfigElement> getConfigElements()
-    {
-        List<IConfigElement> list = new ArrayList<>();
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_DIFFICULTY)).getChildElements());
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_GENERAL)).getChildElements());
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_CLIENT)).getChildElements());
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_CONTROLS)).getChildElements());
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_COMPATIBILITY)).getChildElements());
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_WORLDGEN)).getChildElements());
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_SERVER)).getChildElements());
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_DIMENSIONS)).getChildElements());
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_SCHEMATIC)).getChildElements());
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_ACHIEVEMENTS)).getChildElements());
-        list.addAll(new ConfigElement(config.getCategory(Constants.CONFIG_CATEGORY_ENTITIES)).getChildElements());
-
-        return list;
-    }
-
-    public static List<Object> getServerConfigOverride()
-    {
-        ArrayList<Object> returnList = new ArrayList<>();
-        int modeFlags = ConfigManagerCore.hardMode ? 1 : 0;
-        modeFlags += ConfigManagerCore.quickMode ? 2 : 0;
-        modeFlags += ConfigManagerCore.challengeMode ? 4 : 0;
-        modeFlags += ConfigManagerCore.disableSpaceStationCreation ? 8 : 0;
-        modeFlags += ConfigManagerCore.recipesRequireGCAdvancedMetals ? 16 : 0;
-        modeFlags += ConfigManagerCore.challengeRecipes ? 32 : 0;
-        modeFlags += ConfigManagerCore.allowLiquidGratings ? 64 : 0;
-        returnList.add(modeFlags);
-        returnList.add(ConfigManagerCore.dungeonBossHealthMod);
-        returnList.add(ConfigManagerCore.suffocationDamage);
-        returnList.add(ConfigManagerCore.suffocationCooldown);
-        returnList.add(ConfigManagerCore.rocketFuelFactor);
-        returnList.add(ConfigManagerCore.otherModsSilicon);
-        // If changing this, update definition of
-        // EnumSimplePacket.C_UPDATE_CONFIGS - see comment in
-        // setConfigOverride() below
-        EnergyConfigHandler.serverConfigOverride(returnList);
-
-        returnList.add(ConfigManagerCore.detectableIDs.clone());
-        // TODO Should this include any other client-side configurables too?
-        return returnList;
-    }
-
-    @SideOnly(Side.CLIENT)
-    public static void setConfigOverride(List<Object> configs)
-    {
-        int dataCount = 0;
-        int modeFlag = (Integer) configs.get(dataCount++);
-        ConfigManagerCore.hardMode = (modeFlag & 1) != 0;
-        ConfigManagerCore.quickMode = (modeFlag & 2) != 0;
-        ConfigManagerCore.challengeMode = (modeFlag & 4) != 0;
-        ConfigManagerCore.disableSpaceStationCreation = (modeFlag & 8) != 0;
-        ConfigManagerCore.recipesRequireGCAdvancedMetals = (modeFlag & 16) != 0;
-        ConfigManagerCore.challengeRecipes = (modeFlag & 32) != 0;
-        ConfigManagerCore.allowLiquidGratings = (modeFlag & 64) != 0;
-        ConfigManagerCore.dungeonBossHealthMod = (Double) configs.get(dataCount++);
-        ConfigManagerCore.suffocationDamage = (Integer) configs.get(dataCount++);
-        ConfigManagerCore.suffocationCooldown = (Integer) configs.get(dataCount++);
-        ConfigManagerCore.rocketFuelFactor = (Integer) configs.get(dataCount++);
-        ConfigManagerCore.otherModsSilicon = (String) configs.get(dataCount++);
-        // If adding any additional data objects here, also remember to update
-        // the packet definition of EnumSimplePacket.C_UPDATE_CONFIGS in
-        // PacketSimple
-        // Current working packet definition: Integer.class, Double.class,
-        // Integer.class, Integer.class, Integer.class, String.class,
-        // Float.class, Float.class, Float.class, Float.class, Integer.class,
-        // String[].class
-
-        EnergyConfigHandler.setConfigOverride((Float) configs.get(dataCount++), (Float) configs.get(dataCount++), (Float) configs.get(dataCount++), (Float) configs.get(dataCount++), (Integer) configs.get(dataCount++));
-
-        int sizeIDs = configs.size() - dataCount;
-        if (sizeIDs > 0)
-        {
-            Object dataLast = configs.get(dataCount);
-            if (dataLast instanceof String)
-            {
-                ConfigManagerCore.detectableIDs = new String[sizeIDs];
-                for (int j = 0; j < sizeIDs; j++)
-                    ConfigManagerCore.detectableIDs[j] = new String((String) configs.get(dataCount++));
-            }
-            else if (dataLast instanceof String[])
-            {
-                ConfigManagerCore.detectableIDs = ((String[]) dataLast);
-            }
-            TickHandlerClient.registerDetectableBlocks(false);
-        }
-
-        challengeModeUpdate();
-        RecipeManagerGC.setConfigurableRecipes();
-    }
-
-    public static void saveClientConfigOverrideable()
-    {
-        if (ConfigManagerCore.clientSave == null)
-        {
-            ConfigManagerCore.clientSave = (ArrayList<Object>) ConfigManagerCore.getServerConfigOverride();
-        }
-    }
-
-    public static void restoreClientConfigOverrideable()
-    {
-        if (ConfigManagerCore.clientSave != null)
-        {
-            ConfigManagerCore.setConfigOverride(clientSave);
-        }
-    }
-
-    private static int parseKeyValue(String key)
-    {
-        if (key.equals("KEY_A"))
-        {
-            return Keyboard.KEY_A;
-        }
-        else if (key.equals("KEY_B"))
-        {
-            return Keyboard.KEY_B;
-        }
-        else if (key.equals("KEY_C"))
-        {
-            return Keyboard.KEY_C;
-        }
-        else if (key.equals("KEY_D"))
-        {
-            return Keyboard.KEY_D;
-        }
-        else if (key.equals("KEY_E"))
-        {
-            return Keyboard.KEY_E;
-        }
-        else if (key.equals("KEY_F"))
-        {
-            return Keyboard.KEY_F;
-        }
-        else if (key.equals("KEY_G"))
-        {
-            return Keyboard.KEY_G;
-        }
-        else if (key.equals("KEY_H"))
-        {
-            return Keyboard.KEY_H;
-        }
-        else if (key.equals("KEY_I"))
-        {
-            return Keyboard.KEY_I;
-        }
-        else if (key.equals("KEY_J"))
-        {
-            return Keyboard.KEY_J;
-        }
-        else if (key.equals("KEY_K"))
-        {
-            return Keyboard.KEY_K;
-        }
-        else if (key.equals("KEY_L"))
-        {
-            return Keyboard.KEY_L;
-        }
-        else if (key.equals("KEY_M"))
-        {
-            return Keyboard.KEY_M;
-        }
-        else if (key.equals("KEY_N"))
-        {
-            return Keyboard.KEY_N;
-        }
-        else if (key.equals("KEY_O"))
-        {
-            return Keyboard.KEY_O;
-        }
-        else if (key.equals("KEY_P"))
-        {
-            return Keyboard.KEY_P;
-        }
-        else if (key.equals("KEY_Q"))
-        {
-            return Keyboard.KEY_Q;
-        }
-        else if (key.equals("KEY_R"))
-        {
-            return Keyboard.KEY_R;
-        }
-        else if (key.equals("KEY_S"))
-        {
-            return Keyboard.KEY_S;
-        }
-        else if (key.equals("KEY_T"))
-        {
-            return Keyboard.KEY_T;
-        }
-        else if (key.equals("KEY_U"))
-        {
-            return Keyboard.KEY_U;
-        }
-        else if (key.equals("KEY_V"))
-        {
-            return Keyboard.KEY_V;
-        }
-        else if (key.equals("KEY_W"))
-        {
-            return Keyboard.KEY_W;
-        }
-        else if (key.equals("KEY_X"))
-        {
-            return Keyboard.KEY_X;
-        }
-        else if (key.equals("KEY_Y"))
-        {
-            return Keyboard.KEY_Y;
-        }
-        else if (key.equals("KEY_Z"))
-        {
-            return Keyboard.KEY_Z;
-        }
-        else if (key.equals("KEY_1"))
-        {
-            return Keyboard.KEY_1;
-        }
-        else if (key.equals("KEY_2"))
-        {
-            return Keyboard.KEY_2;
-        }
-        else if (key.equals("KEY_3"))
-        {
-            return Keyboard.KEY_3;
-        }
-        else if (key.equals("KEY_4"))
-        {
-            return Keyboard.KEY_4;
-        }
-        else if (key.equals("KEY_5"))
-        {
-            return Keyboard.KEY_5;
-        }
-        else if (key.equals("KEY_6"))
-        {
-            return Keyboard.KEY_6;
-        }
-        else if (key.equals("KEY_7"))
-        {
-            return Keyboard.KEY_7;
-        }
-        else if (key.equals("KEY_8"))
-        {
-            return Keyboard.KEY_8;
-        }
-        else if (key.equals("KEY_9"))
-        {
-            return Keyboard.KEY_9;
-        }
-        else if (key.equals("KEY_0"))
-        {
-            return Keyboard.KEY_0;
-        }
-
-        GalacticraftCore.logger.error("Failed to parse keyboard key: " + key + "... Use values A-Z or 0-9");
-
-        return 0;
-    }
+import java.util.*;
+
+@Config(modid = Constants.MOD_ID_CORE, name = "galacticraft/core")
+public class ConfigManagerCore {
+	@Config.Ignore
+	public static boolean challengeRecipes;
+	@Config.Ignore
+	public static boolean challengeMobDropsAndSpawning;
+	@Config.Ignore
+	public static boolean challengeSpawnHandling;
+	@Config.Ignore
+	public static boolean challengeAsteroidPopulation;
+	@Config.Ignore
+	public static int[] disableRocketLaunchDimensions = {-1, 1};
+	@Config.Ignore
+	public static boolean disableRocketLaunchAllNonGC;
+	@Config.Ignore
+	public static int keyOverrideMapI;
+	@Config.Ignore
+	public static int keyOverrideFuelLevelI;
+	@Config.Ignore
+	public static int keyOverrideToggleAdvGogglesI;
+	@Config.Ignore
+	public static ArrayList<Object> clientSave = null;
+
+	@Config.Name("general")
+	public static General general = new General();
+	@Config.Name("dimensions")
+	public static Dimensions dimensions = new Dimensions();
+	@Config.Name("server")
+	public static Server server = new Server();
+	@Config.Name("schematic")
+	public static Schematic schematic = new Schematic();
+	@Config.Name("achievements")
+	public static Achievements achievements = new Achievements();
+	@Config.Name("client")
+	public static Client client = new Client();
+	@Config.Name("worldgen")
+	public static Worldgen worldgen = new Worldgen();
+	@Config.Name("compatibility")
+	public static Compatibility compatibility = new Compatibility();
+	@Config.Name("difficulty")
+	public static Difficulty difficulty = new Difficulty();
+	@Config.Name("keys")
+	public static Keys keys = new Keys();
+	@Config.Name("controls")
+	public static Controls controls = new Controls();
+	@Config.Name("chunkloading")
+	public static Chunkloading chunkloading = new Chunkloading();
+
+	public static class General {
+		@Config.Comment("If this is enabled, debug messages will appear in the console. This is useful for finding bugs in the mod.")
+		@Config.LangKey("gc.configgui.enable_debug")
+		public boolean enableDebug = false;
+
+		@Config.Comment("By default, you will respawn on Galacticraft dimensions if you die. If you are dying over and over on a planet, set this to true, and you will respawn back on the Overworld.")
+		@Config.LangKey("gc.configgui.force_overworld_respawn")
+		public boolean forceOverworldRespawn = false;
+
+		@Config.Comment("If this is true, the player will parachute onto the Moon instead - use only in debug situations.")
+		@Config.LangKey("gc.configgui.disable_lander")
+		public boolean disableLander = false;
+
+		@Config.Comment("Update check will not run if this is set to true.")
+		@Config.LangKey("gc.configgui.disable_update_check")
+		public boolean disableUpdateCheck = false;
+
+		@Config.Comment("Liquids will not flow into Grating block if this is set to false.")
+		@Config.LangKey("gc.configgui.allow_liquids_grating")
+		@Config.RequiresMcRestart
+		public boolean allowLiquidGratings = true;
+
+		@Config.Comment("Space Race Manager will show on-screen after login, if enabled.")
+		@Config.LangKey("gc.configgui.enable_space_race_manager_popup")
+		public boolean enableSpaceRaceManagerPopup = false;
+	}
+
+	public static class Dimensions {
+		@Config.Comment("Dimension ID for the Overworld (as seen in the Celestial Map)")
+		@Config.LangKey("gc.configgui.id_dimension_overworld")
+		@Config.RequiresMcRestart
+		public int idDimensionOverworld = 0;
+
+		@Config.Comment("Dimension ID for the Moon")
+		@Config.LangKey("gc.configgui.id_dimension_moon")
+		@Config.RequiresMcRestart
+		public int idDimensionMoon = -28;
+
+		@Config.Comment("WorldProvider ID for Overworld Space Stations (advanced: do not change unless you have conflicts)")
+		@Config.LangKey("gc.configgui.id_dimension_overworld_orbit")
+		@Config.RequiresMcRestart
+		public int idDimensionOverworldOrbit = -27;
+
+		@Config.Comment("WorldProvider ID for Static Space Stations (advanced: do not change unless you have conflicts)")
+		@Config.LangKey("gc.configgui.id_dimension_overworld_orbit_static")
+		@Config.RequiresMcRestart
+		public int idDimensionOverworldOrbitStatic = -26;
+
+		@Config.Comment("Biome ID base. GC will use biome IDs from this to this + 3, or more with addons. Allowed 40-250. Default 102.")
+		@Config.LangKey("gc.configgui.biome_id_base")
+		@Config.RequiresMcRestart
+		@Config.RangeInt(min = 40, max = 250)
+		public int biomeIDBase = 102;
+
+		@Config.Comment("IDs to load at startup, and keep loaded until server stops. Can be added via /gckeeploaded")
+		@Config.LangKey("gc.configgui.static_loaded_dimensions")
+		public int[] staticLoadDimensions = new int[]{};
+
+		@Config.Comment("Set this to true to have an automatic /gckeeploaded for any new Space Station created.")
+		@Config.LangKey("gc.configgui.static_loaded_new_ss")
+		public boolean keepLoadedNewSpaceStations = true;
+
+		@Config.Comment("IDs of dimensions where rockets should not launch - this should always include the Nether.")
+		@Config.LangKey("gc.configgui.rocket_disabled_dimensions")
+		public String[] rocketDisabledDimensions = new String[]{"1", "-1"};
+
+		@Config.Comment("If true, rockets will be unable to reach the Overworld (only use this in special modpacks!)")
+		@Config.LangKey("gc.configgui.rocket_disable_overworld_return")
+		public boolean disableRocketsToOverworld = false;
+	}
+
+	public static class Server {
+		@Config.Comment("World border for landing location on other planets (Moon, Mars, etc)\nSet this to 0 for no borders (default).  If set to e.g. 2000, players will land on the Moon inside the x,z range -2000 to 2000.)")
+		@Config.LangKey("gc.configgui.planet_worldborders")
+		public int otherPlanetWorldBorders = 0;
+
+		@Config.Comment("While true, space stations require you to invite other players using /ssinvite <playername>")
+		@Config.LangKey("gc.configgui.space_stations_require_permission")
+		public boolean spaceStationsRequirePermission = true;
+
+		@Config.Comment("If set to true on a server, players will be completely unable to create space stations.")
+		@Config.LangKey("gc.configgui.disable_space_station_creation")
+		public boolean disableSpaceStationCreation = false;
+
+		@Config.Comment("If this is enabled, areas sealed by Oxygen Sealers will run a seal check when the player breaks or places a block (or on block updates).  This should be enabled for a 100% accurate sealed status, but can be disabled on servers for performance reasons.")
+		@Config.LangKey("gc.configgui.enable_sealer_edge_checks")
+		public boolean enableSealerEdgeChecks = true;
+	}
+
+	public static class Schematic {
+		@Config.Comment("Schematic ID for Tier 1 Rocket, must be unique.")
+		@Config.LangKey("gc.configgui.id_schematic_rocket_t1")
+		public int idSchematicRocketT1 = 0;
+
+		@Config.Comment("Schematic ID for Moon Buggy, must be unique.")
+		@Config.LangKey("gc.configgui.id_schematic_moon_buggy")
+		public int idSchematicMoonBuggy = 1;
+
+		@Config.Comment("Schematic ID for \"Add Schematic\" Page, must be unique")
+		@Config.LangKey("gc.configgui.id_schematic_add_schematic")
+		public int idSchematicAddSchematic = Integer.MAX_VALUE;
+	}
+
+	public static class Achievements {
+		@Config.Comment("Base Achievement ID. All achievement IDs will start at this number.")
+		@Config.LangKey("gc.configgui.id_achiev_base")
+		public int idAchievBase = 1784;
+	}
+
+	public static class Client {
+		@Config.Comment("Setting this to false will revert night skies back to default minecraft star count")
+		@Config.LangKey("gc.configgui.more_stars")
+		public boolean moreStars = true;
+
+		@Config.Comment("If you have FPS problems, setting this to true will help if rocket particles are in your sights")
+		@Config.LangKey("gc.configgui.disable_spaceship_particles")
+		public boolean disableSpaceshipParticles = false;
+
+		@Config.Comment("If you're using this mod in virtual reality, or if you don't want the camera changes when entering a Galacticraft vehicle, set this to true.")
+		@Config.LangKey("gc.configgui.disable_vehicle_camera_changes")
+		public boolean disableVehicleCameraChanges = false;
+
+		@Config.Comment("If true, this will move the Oxygen Indicator to the left side. You can combine this with \"Minimap Bottom\"")
+		@Config.LangKey("gc.configgui.oxygen_indicator_left")
+		public boolean oxygenIndicatorLeft = false;
+
+		@Config.Comment("If true, this will move the Oxygen Indicator to the bottom. You can combine this with \"Minimap Left\"")
+		@Config.LangKey("gc.configgui.oxygen_indicator_bottom")
+		public boolean oxygenIndicatorBottom = false;
+
+		@Config.Comment("If you have FPS problems, setting this to true will disable GC Rocket icons from rotating in GUI's")
+		@Config.LangKey("gc.configgui.disable_rocket_icon_rotation")
+		public boolean disableRocketIconRotation = false;
+
+		@Config.Comment("By default, Galacticraft will override capes with the mod's donor cape. Set to false to disable.")
+		@Config.LangKey("gc.configgui.override_capes")
+		public boolean overrideCapes = true;
+	}
+
+	public static class Worldgen {
+		@Config.Comment("Increasing this will increase amount of oil that will generate in each chunk.")
+		@Config.LangKey("gc.configgui.oil_gen_factor")
+		public double oilGenFactor = 1.8;
+
+		@Config.Comment("List of non-galacticraft dimension IDs to generate oil in.")
+		@Config.LangKey("gc.configgui.external_oil_gen")
+		public int[] externalOilGen = new int[]{0};
+
+		@Config.Comment("If this is enabled, GC oil will be added to existing Overworld maps where possible.")
+		@Config.LangKey("gc.configgui.enable_retrogen_oil")
+		public boolean retrogenOil = false;
+
+		@Config.Comment("If this is enabled, copper ore will generate on the overworld.")
+		@Config.LangKey("gc.configgui.enable_copper_ore_gen")
+		@Config.RequiresMcRestart
+		public boolean enableCopperOreGen = true;
+
+		@Config.Comment("If this is enabled, tin ore will generate on the overworld.")
+		@Config.LangKey("gc.configgui.enable_tin_ore_gen")
+		@Config.RequiresMcRestart
+		public boolean enableTinOreGen = true;
+
+		@Config.Comment("If this is enabled, aluminum ore will generate on the overworld.")
+		@Config.LangKey("gc.configgui.enable_aluminum_ore_gen")
+		@Config.RequiresMcRestart
+		public boolean enableAluminumOreGen = true;
+
+		@Config.Comment("If this is enabled, silicon ore will generate on the overworld.")
+		@Config.LangKey("gc.configgui.enable_silicon_ore_gen")
+		@Config.RequiresMcRestart
+		public boolean enableSiliconOreGen = true;
+
+		@Config.Comment("Disable Cheese Ore Gen on Moon.")
+		@Config.LangKey("gc.configgui.disable_cheese_moon")
+		public boolean disableCheeseMoon = false;
+
+		@Config.Comment("Disable Tin Ore Gen on Moon.")
+		@Config.LangKey("gc.configgui.disable_tin_moon")
+		public boolean disableTinMoon = false;
+
+		@Config.Comment("Disable Copper Ore Gen on Moon.")
+		@Config.LangKey("gc.configgui.disable_copper_moon")
+		public boolean disableCopperMoon = false;
+
+		@Config.Comment("Disable Sapphire Ore Gen on Moon.")
+		@Config.LangKey("gc.configgui.disable_sapphire_moon")
+		public boolean disableSapphireMoon = false;
+
+		@Config.Comment("If true, moon villages will not generate.")
+		@Config.LangKey("gc.configgui.disable_moon_village_gen")
+		public boolean disableMoonVillageGen = false;
+
+		@Config.Comment("If this is enabled, other mods' standard ores and all other features (eg. plants) can generate on the Moon and planets. Apart from looking wrong, this make cause 'Already Decorating!' type crashes.  NOT RECOMMENDED!")
+		@Config.LangKey("gc.configgui.enable_other_mods_features")
+		public boolean enableOtherModsFeatures = false;
+
+		@Config.Comment("If generate other mods features is disabled as recommended, this setting can whitelist CoFHCore custom worldgen on planets.")
+		@Config.LangKey("gc.configgui.whitelist_co_f_h_core_gen")
+		public boolean whitelistCoFHCoreGen = false;
+
+		@Config.Comment("If ThaumCraft is installed, ThaumCraft wild nodes can generate on the Moon and planets.")
+		@Config.LangKey("gc.configgui.enable_thaum_craft_nodes")
+		public boolean enableThaumCraftNodes = true;
+
+		@Config.Comment("Enter IDs of other mods' ores here for Galacticraft to generate them on the Moon and other planets. Format is BlockName or BlockName:metadata. Use optional parameters at end of each line: /RARE /UNCOMMON or /COMMON for rarity in a chunk; /DEEP /SHALLOW or /BOTH for height; /SINGLE /STANDARD or /LARGE for clump size; /XTRARANDOM for ores sometimes there sometimes not at all.  /ONLYMOON or /ONLYMARS if wanted on one planet only.  If nothing specified, defaults are /COMMON, /BOTH and /STANDARD.  Repeat lines to generate a huge quantity of ores.")
+		@Config.LangKey("gc.configgui.other_mod_ore_gen_i_ds")
+		public String[] oregenIDs = new String[]{};
+
+		@Config.Comment("Biome Types will not be registered in the BiomeDictionary if this is set to true.")
+		@Config.LangKey("gc.configgui.disable_biome_type_registrations")
+		public boolean disableBiomeTypeRegistrations = false;
+	}
+
+	public static class Compatibility {
+		@Config.Comment("Set to true to make Galacticraft oil register as oilgc, for backwards compatibility with previously generated worlds.")
+		@Config.LangKey("gc.configgui.use_old_oil_fluid_i_d")
+		public boolean useOldOilFluidID = false;
+
+		@Config.Comment("Set to true to make Galacticraft fuel register as fuelgc, for backwards compatibility with previously generated worlds.")
+		@Config.LangKey("gc.configgui.use_old_fuel_fluid_i_d")
+		public boolean useOldFuelFluidID = false;
+
+		@Config.Comment("List non-opaque blocks from other mods (for example, special types of glass) that the Oxygen Sealer should recognize as solid seals. Format is 'modid:blockname:meta'\n'modid' is optional but will default to 'minecraft'\n'meta' can be '*' and will be all variants of that block if any")
+		@Config.LangKey("gc.configgui.sealable_i_ds")
+		@Config.RequiresMcRestart
+		public String[] sealableIDs = new String[]{"glass_pane"};
+
+		@Config.Comment("List blocks from other mods that the Sensor Glasses should recognize as solid blocks. Format is 'modid:blockname:meta'\n'modid' is optional but will default to 'minecraft'\n'meta' can be '*' and will be all variants of that block if any")
+		@Config.LangKey("gc.configgui.detectable_i_ds")
+		@Config.RequiresMcRestart
+		public String[] detectableIDs = new String[]{
+				"coal_ore", "diamond_ore", "gold_ore", "iron_ore", "lapis_ore", "redstone_ore", "lit_redstone_ore"
+		};
+
+		@Config.Comment("Enable this if the standard canister recipe causes a conflict.")
+		@Config.LangKey("gc.configgui.alternate_canister_recipe")
+		@Config.RequiresMcRestart
+		public boolean alternateCanisterRecipe = false;
+
+		@Config.Comment("This needs to match the OreDictionary name used in the other mod. Set a nonsense name to disable.")
+		@Config.LangKey("gc.configgui.ore_dict_silicon")
+		public String otherModsSilicon = "itemSilicon";
+
+		@Config.Comment("Should normally be true. If you set this to false, in a modpack with other mods with the same metals, players may be able to craft advanced GC items without travelling to Moon, Mars, Asteroids etc.")
+		@Config.LangKey("gc.configgui.disable_ore_dict_space_metals")
+		public boolean recipesRequireGCAdvancedMetals = true;
+
+		@Config.Comment("The normal factor is 1.  Increase this to 2 - 5 if other mods with a lot of oil (e.g. BuildCraft) are installed to increase GC rocket fuel requirement.")
+		@Config.LangKey("gc.configgui.rocket_fuel_factor")
+		public int rocketFuelFactor = 1;
+	}
+
+	public static class Difficulty {
+		@Config.Comment("Spaceships will not explode on contact if set to true.")
+		@Config.LangKey("gc.configgui.disable_spaceship_grief")
+		public boolean disableSpaceshipGrief = false;
+
+		@Config.Comment("Solar panels will work (default 2x) more effective on space stations.")
+		@Config.LangKey("gc.configgui.space_station_energy_scalar")
+		public double spaceStationEnergyScalar = 2.0;
+
+		@Config.Comment("Set this to true for less metal use in Galacticraft recipes (makes the game easier).")
+		@Config.LangKey("gc.configgui.quick_mode")
+		public boolean quickMode = false;
+
+		@Config.Comment("Set this to true for increased difficulty in modpacks (see forum for more info).")
+		@Config.LangKey("gc.configgui.hard_mode")
+		public boolean hardMode = false;
+
+		@Config.Comment("Set this to true for a challenging adventure where the player starts the game stranded in the Asteroids dimension with low resources (only effective if Galacticraft Planets installed).")
+		@Config.LangKey("gc.configgui.asteroids_start")
+		public boolean challengeMode = false;
+
+		@Config.Comment("Add together flags 8, 4, 2, 1 to enable the four elements of adventure game mode. Default 15.  1 = extended compressor recipes.  2 = mob drops and spawning.  4 = more trees in hollow asteroids.  8 = start stranded in Asteroids.")
+		@Config.LangKey("gc.configgui.asteroids_flags")
+		public int challengeFlags = 15;
+
+		@Config.Comment("Lower/Raise this value to change time between suffocation damage ticks (allowed range 50-250)")
+		@Config.LangKey("gc.configgui.suffocation_cooldown")
+		@Config.RangeInt(min = 50, max = 250)
+		public int suffocationCooldown = 100;
+
+		@Config.Comment("Change this value to modify the damage taken per suffocation tick")
+		@Config.LangKey("gc.configgui.suffocation_damage")
+		public int suffocationDamage = 2;
+
+		@Config.Comment("Change this if you wish to balance the mod (if you have more powerful weapon mods).")
+		@Config.LangKey("gc.configgui.dungeon_boss_health_mod")
+		public double dungeonBossHealthMod = 1.0;
+
+		@Config.Comment("Set to a value between 0.0 and 1.0 to decrease meteor spawn chance (all dimensions).")
+		@Config.LangKey("gc.configgui.meteor_spawn_mod")
+		@Config.RangeDouble(min = 0.0, max = 1.0)
+		public double meteorSpawnMod = 1.0;
+
+		@Config.Comment("Set to false to stop meteors from breaking blocks on contact.")
+		@Config.LangKey("gc.configgui.meteor_block_damage")
+		public boolean meteorBlockDamageEnabled = true;
+
+		@Config.Comment("Disable space stations' zero gravity environment.")
+		@Config.LangKey("gc.configgui.disable_space_station_zerog")
+		public boolean disableSpaceStationZeroG = false;
+	}
+
+	public static class Keys {
+		@Config.Comment("Default Map key on first Galacticraft run only. After first run, change keys by Minecraft in-game Controls menu.  Valid settings: KEY_ followed by 0-9 or A-Z.")
+		@Config.LangKey("gc.configgui.override_map")
+		@Config.RequiresMcRestart
+		public String keyOverrideMap = "KEY_M";
+
+		@Config.Comment("Default Rocket/Fuel key on first Galacticraft run only. After first run, change keys by Minecraft in-game Controls menu.  Valid settings: KEY_ followed by 0-9 or A-Z.")
+		@Config.LangKey("gc.configgui.key_override_fuel_level")
+		@Config.RequiresMcRestart
+		public String keyOverrideFuelLevel = "KEY_G";
+
+		@Config.Comment("Default Goggles key on first Galacticraft run only. After first run, change keys by Minecraft in-game Controls menu.  Valid settings: KEY_ followed by 0-9 or A-Z.")
+		@Config.LangKey("gc.configgui.key_override_toggle_adv_goggles")
+		@Config.RequiresMcRestart
+		public String keyOverrideToggleAdvGoggles = "KEY_K";
+	}
+
+	public static class Controls {
+		@Config.Comment("Increase to make the mouse drag scroll more sensitive, decrease to lower sensitivity.")
+		@Config.LangKey("gc.configgui.map_scroll_sensitivity")
+		public double mapMouseScrollSensitivity = 1.0;
+
+		@Config.Comment("Set to true to invert the mouse scroll feature on the galaxy map.")
+		@Config.LangKey("gc.configgui.map_scroll_invert")
+		public boolean invertMapMouseScroll = false;
+	}
+
+	public static class Chunkloading {
+		@Config.Comment("If you don't want each player's chunks to load when they log in, set to false.")
+		@Config.LangKey("gc.configgui.load_on_login")
+		public boolean loadOnLogin = true;
+	}
+
+	public static void syncConfig() {
+		boolean disableAll = false;
+		List<Integer> list = new ArrayList<>();
+		for (String s : dimensions.rocketDisabledDimensions) {
+			if (s != null && "*".equals(s.trim())) {
+				disableAll = true;
+			} else {
+				try {
+					list.add(Integer.parseInt(s.trim()));
+				} catch (NumberFormatException ignored) {}
+			}
+		}
+		disableRocketLaunchAllNonGC = disableAll;
+		disableRocketLaunchDimensions = list.stream().mapToInt(i -> i).toArray();
+
+		keyOverrideMapI = parseKeyValue(keys.keyOverrideMap);
+		keyOverrideFuelLevelI = parseKeyValue(keys.keyOverrideFuelLevel);
+		keyOverrideToggleAdvGogglesI = parseKeyValue(keys.keyOverrideToggleAdvGoggles);
+
+		difficulty.suffocationCooldown = Math.min(Math.max(50, difficulty.suffocationCooldown), 250);
+
+		EnergyConfigHandler.init();
+
+		challengeModeUpdate();
+	}
+
+	public static boolean setLoaded(int newID) {
+		boolean found = false;
+		for (int staticLoadDimension : dimensions.staticLoadDimensions) {
+			if (staticLoadDimension == newID) {
+				found = true;
+				break;
+			}
+		}
+
+		if (!found) {
+			int[] oldIDs = dimensions.staticLoadDimensions;
+			dimensions.staticLoadDimensions = new int[oldIDs.length + 1];
+			System.arraycopy(oldIDs, 0, dimensions.staticLoadDimensions, 0, oldIDs.length);
+			dimensions.staticLoadDimensions[dimensions.staticLoadDimensions.length - 1] = newID;
+			Arrays.sort(dimensions.staticLoadDimensions);
+
+			ConfigManager.sync(Constants.MOD_ID_CORE, Config.Type.INSTANCE);
+		}
+		return !found;
+	}
+
+	public static boolean setUnloaded(int idToRemove) {
+		int foundCount = 0;
+		for (int staticLoadDimension : dimensions.staticLoadDimensions) {
+			if (staticLoadDimension == idToRemove) {
+				foundCount++;
+			}
+		}
+
+		if (foundCount > 0) {
+			List<Integer> idArray = new ArrayList<>(Ints.asList(dimensions.staticLoadDimensions));
+			idArray.removeAll(Collections.singleton(idToRemove));
+
+			dimensions.staticLoadDimensions = new int[idArray.size()];
+			for (int i = 0; i < idArray.size(); i++) {
+				dimensions.staticLoadDimensions[i] = idArray.get(i);
+			}
+			Arrays.sort(dimensions.staticLoadDimensions);
+
+			ConfigManager.sync(Constants.MOD_ID_CORE, Config.Type.INSTANCE);
+		}
+		return foundCount > 0;
+	}
+
+	public static void challengeModeUpdate() {
+		if (difficulty.challengeMode) {
+			challengeRecipes = (difficulty.challengeFlags & 1) > 0;
+			challengeMobDropsAndSpawning = (difficulty.challengeFlags & 2) > 0;
+			challengeAsteroidPopulation = (difficulty.challengeFlags & 4) > 0;
+			challengeSpawnHandling = (difficulty.challengeFlags & 8) > 0;
+		} else {
+			challengeRecipes = false;
+			challengeMobDropsAndSpawning = false;
+			challengeAsteroidPopulation = false;
+			challengeSpawnHandling = false;
+		}
+	}
+
+	public static List<IConfigElement> getConfigElements() {
+		List<IConfigElement> list = new ArrayList<>();
+		try {
+			java.lang.reflect.Method getConfiguration = ConfigManager.class.getDeclaredMethod("getConfiguration", String.class, String.class);
+			getConfiguration.setAccessible(true);
+			Configuration config = (Configuration) getConfiguration.invoke(null, Constants.MOD_ID_CORE, "galacticraft/core");
+
+			list.addAll(new ConfigElement(config.getCategory("general")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("dimensions")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("server")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("schematic")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("achievements")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("client")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("worldgen")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("compatibility")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("difficulty")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("keys")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("controls")).getChildElements());
+			list.addAll(new ConfigElement(config.getCategory("chunkloading")).getChildElements());
+		} catch (Exception e) {
+			GalacticraftCore.logger.error("Failed to inject config elements for GuiConfig", e);
+		}
+		return list;
+	}
+
+	public static List<Object> getServerConfigOverride() {
+		ArrayList<Object> returnList = new ArrayList<>();
+		int modeFlags = difficulty.hardMode ? 1 : 0;
+		modeFlags += difficulty.quickMode ? 2 : 0;
+		modeFlags += difficulty.challengeMode ? 4 : 0;
+		modeFlags += server.disableSpaceStationCreation ? 8 : 0;
+		modeFlags += compatibility.recipesRequireGCAdvancedMetals ? 16 : 0;
+		modeFlags += challengeRecipes ? 32 : 0;
+		modeFlags += general.allowLiquidGratings ? 64 : 0;
+		returnList.add(modeFlags);
+		returnList.add(difficulty.dungeonBossHealthMod);
+		returnList.add(difficulty.suffocationDamage);
+		returnList.add(difficulty.suffocationCooldown);
+		returnList.add(compatibility.rocketFuelFactor);
+		returnList.add(compatibility.otherModsSilicon);
+		EnergyConfigHandler.serverConfigOverride(returnList);
+
+		returnList.add(compatibility.detectableIDs.clone());
+		return returnList;
+	}
+
+	@SideOnly(Side.CLIENT)
+	public static void setConfigOverride(List<Object> configs) {
+		int dataCount = 0;
+		int modeFlag = (Integer) configs.get(dataCount++);
+		difficulty.hardMode = (modeFlag & 1) != 0;
+		difficulty.quickMode = (modeFlag & 2) != 0;
+		difficulty.challengeMode = (modeFlag & 4) != 0;
+		server.disableSpaceStationCreation = (modeFlag & 8) != 0;
+		compatibility.recipesRequireGCAdvancedMetals = (modeFlag & 16) != 0;
+		challengeRecipes = (modeFlag & 32) != 0;
+		general.allowLiquidGratings = (modeFlag & 64) != 0;
+		difficulty.dungeonBossHealthMod = (Double) configs.get(dataCount++);
+		difficulty.suffocationDamage = (Integer) configs.get(dataCount++);
+		difficulty.suffocationCooldown = (Integer) configs.get(dataCount++);
+		compatibility.rocketFuelFactor = (Integer) configs.get(dataCount++);
+		compatibility.otherModsSilicon = (String) configs.get(dataCount++);
+
+		EnergyConfigHandler.setConfigOverride((Float) configs.get(dataCount++), (Float) configs.get(dataCount++), (Float) configs.get(dataCount++), (Float) configs.get(dataCount++), (Integer) configs.get(dataCount++));
+
+		int sizeIDs = configs.size() - dataCount;
+		if (sizeIDs > 0) {
+			Object dataLast = configs.get(dataCount);
+			if (dataLast instanceof String) {
+				compatibility.detectableIDs = new String[sizeIDs];
+				for (int j = 0; j < sizeIDs; j++) {
+					compatibility.detectableIDs[j] = (String) configs.get(dataCount++);
+				}
+			} else if (dataLast instanceof String[]) {
+				compatibility.detectableIDs = ((String[]) dataLast);
+			}
+			TickHandlerClient.registerDetectableBlocks(false);
+		}
+
+		challengeModeUpdate();
+		RecipeManagerGC.setConfigurableRecipes();
+	}
+
+	public static void saveClientConfigOverrideable() {
+		if (clientSave == null) {
+			clientSave = (ArrayList<Object>) getServerConfigOverride();
+		}
+	}
+
+	public static void restoreClientConfigOverrideable() {
+		if (clientSave != null) {
+			setConfigOverride(clientSave);
+		}
+	}
+
+	private static int parseKeyValue(String key) {
+		switch (key) {
+			case "KEY_A": return Keyboard.KEY_A;
+			case "KEY_B": return Keyboard.KEY_B;
+			case "KEY_C": return Keyboard.KEY_C;
+			case "KEY_D": return Keyboard.KEY_D;
+			case "KEY_E": return Keyboard.KEY_E;
+			case "KEY_F": return Keyboard.KEY_F;
+			case "KEY_G": return Keyboard.KEY_G;
+			case "KEY_H": return Keyboard.KEY_H;
+			case "KEY_I": return Keyboard.KEY_I;
+			case "KEY_J": return Keyboard.KEY_J;
+			case "KEY_K": return Keyboard.KEY_K;
+			case "KEY_L": return Keyboard.KEY_L;
+			case "KEY_M": return Keyboard.KEY_M;
+			case "KEY_N": return Keyboard.KEY_N;
+			case "KEY_O": return Keyboard.KEY_O;
+			case "KEY_P": return Keyboard.KEY_P;
+			case "KEY_Q": return Keyboard.KEY_Q;
+			case "KEY_R": return Keyboard.KEY_R;
+			case "KEY_S": return Keyboard.KEY_S;
+			case "KEY_T": return Keyboard.KEY_T;
+			case "KEY_U": return Keyboard.KEY_U;
+			case "KEY_V": return Keyboard.KEY_V;
+			case "KEY_W": return Keyboard.KEY_W;
+			case "KEY_X": return Keyboard.KEY_X;
+			case "KEY_Y": return Keyboard.KEY_Y;
+			case "KEY_Z": return Keyboard.KEY_Z;
+			case "KEY_1": return Keyboard.KEY_1;
+			case "KEY_2": return Keyboard.KEY_2;
+			case "KEY_3": return Keyboard.KEY_3;
+			case "KEY_4": return Keyboard.KEY_4;
+			case "KEY_5": return Keyboard.KEY_5;
+			case "KEY_6": return Keyboard.KEY_6;
+			case "KEY_7": return Keyboard.KEY_7;
+			case "KEY_8": return Keyboard.KEY_8;
+			case "KEY_9": return Keyboard.KEY_9;
+			case "KEY_0": return Keyboard.KEY_0;
+		}
+		GalacticraftCore.logger.error("Failed to parse keyboard key: " + key + "... Use values A-Z or 0-9");
+		return 0;
+	}
 }

@@ -80,7 +80,7 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
     public TileEntityMethaneSynthesizer()
     {
         super("tile.mars_machine.5.name");
-        this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 90 : 45);
+        this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 90 : 45);
         this.setTierGC(2);
         this.inventory = NonNullList.withSize(5, ItemStack.EMPTY);
     }

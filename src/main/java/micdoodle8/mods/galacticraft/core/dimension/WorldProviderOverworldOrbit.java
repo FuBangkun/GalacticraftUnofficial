@@ -7,19 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.dimension;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
-import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.DimensionType;
-
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IExitHeight;
@@ -32,241 +19,208 @@ import micdoodle8.mods.galacticraft.core.client.CloudRenderer;
 import micdoodle8.mods.galacticraft.core.client.SkyProviderOrbit;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.world.gen.dungeon.RoomTreasure;
+import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.DimensionType;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation implements IOrbitDimension, IZeroGDimension, ISolarLevel, IExitHeight
-{
+import javax.annotation.Nonnull;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
-    Set<Entity> freefallingEntities = new HashSet<Entity>();
+public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation implements IOrbitDimension, IZeroGDimension, ISolarLevel, IExitHeight {
+	Set<Entity> freefallingEntities = new HashSet<>();
 
-    @Override
-    public DimensionType getDimensionType()
-    {
-        return GCDimensions.ORBIT;
-    }
+	@Override
+	@Nonnull
+	public DimensionType getDimensionType() {
+		return GCDimensions.ORBIT;
+	}
 
-    @Override
-    public Vector3 getFogColor()
-    {
-        return new Vector3(0, 0, 0);
-    }
+	@Override
+	public Vector3 getFogColor() {
+		return new Vector3(0, 0, 0);
+	}
 
-    @Override
-    public Vector3 getSkyColor()
-    {
-        return new Vector3(0, 0, 0);
-    }
+	@Override
+	public Vector3 getSkyColor() {
+		return new Vector3(0, 0, 0);
+	}
 
-    @Override
-    public boolean hasSunset()
-    {
-        return false;
-    }
+	@Override
+	public boolean hasSunset() {
+		return false;
+	}
 
-    @Override
-    public long getDayLength()
-    {
-        return 24000L;
-    }
+	@Override
+	public long getDayLength() {
+		return 24000L;
+	}
 
-    @Override
-    public boolean isDaytime()
-    {
-        final float a = this.world.getCelestialAngle(0F);
-        // TODO: adjust this according to size of planet below
-        return a < 0.42F || a > 0.58F;
-    }
+	@Override
+	public boolean isDaytime() {
+		final float a = this.world.getCelestialAngle(0F);
+		// TODO: adjust this according to size of planet below
+		return a < 0.42F || a > 0.58F;
+	}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public float getStarBrightness(float par1)
-    {
-        final float var2 = this.world.getCelestialAngle(par1);
-        float var3 = 1.0F - (MathHelper.cos(var2 * Constants.twoPI) * 2.0F + 0.25F);
+	@Override
+	@SideOnly(Side.CLIENT)
+	public float getStarBrightness(float par1) {
+		final float var2 = this.world.getCelestialAngle(par1);
+		float var3 = 1.0F - (MathHelper.cos(var2 * Constants.twoPI) * 2.0F + 0.25F);
 
-        if (var3 < 0.0F)
-        {
-            var3 = 0.0F;
-        }
+		if (var3 < 0.0F) {
+			var3 = 0.0F;
+		}
 
-        if (var3 > 1.0F)
-        {
-            var3 = 1.0F;
-        }
+		if (var3 > 1.0F) {
+			var3 = 1.0F;
+		}
 
-        return var3 * var3 * 0.5F + 0.3F;
-    }
+		return var3 * var3 * 0.5F + 0.3F;
+	}
 
-    @Override
-    public boolean isSkyColored()
-    {
-        return false;
-    }
+	@Override
+	public boolean isSkyColored() {
+		return false;
+	}
 
-    @Override
-    public double getHorizon()
-    {
-        return 44.0D;
-    }
+	@Override
+	public double getHorizon() {
+		return 44.0D;
+	}
 
-    @Override
-    public int getAverageGroundLevel()
-    {
-        return 64;
-    }
+	@Override
+	public int getAverageGroundLevel() {
+		return 64;
+	}
 
-    @Override
-    public boolean canCoordinateBeSpawn(int var1, int var2)
-    {
-        return true;
-    }
+	@Override
+	public boolean canCoordinateBeSpawn(int var1, int var2) {
+		return true;
+	}
 
-//	@Override
-//	public String getWelcomeMessage()
-//	{
-//		return "Entering Earth Orbit";
-//	}
-//
-//	@Override
-//	public String getDepartMessage()
-//	{
-//		return "Leaving Earth Orbit";
-//	}
+	@Override
+	public CelestialBody getCelestialBody() {
+		return GalacticraftCore.satelliteSpaceStation;
+	}
 
-    @Override
-    public CelestialBody getCelestialBody()
-    {
-        return GalacticraftCore.satelliteSpaceStation;
-    }
+	@Override
+	public float getGravity() {
+		return 0.075F;
+	}
 
-    @Override
-    public float getGravity()
-    {
-        return 0.075F;
-    }
+	@Override
+	public double getMeteorFrequency() {
+		return 0;
+	}
 
-    @Override
-    public double getMeteorFrequency()
-    {
-        return 0;
-    }
+	@Override
+	public double getFuelUsageMultiplier() {
+		return 0.5D;
+	}
 
-    @Override
-    public double getFuelUsageMultiplier()
-    {
-        return 0.5D;
-    }
+	@Override
+	@Deprecated
+	public String getPlanetToOrbit() {
+		return "overworld";
+	}
 
-    @Override
-    @Deprecated
-    public String getPlanetToOrbit()
-    {
-        return "overworld";
-    }
+	@Override
+	public int getPlanetIdToOrbit() {
+		return 0;
+	}
 
-    @Override
-    public int getPlanetIdToOrbit()
-    {
-        return 0;
-    }
+	@Override
+	public int getYCoordToTeleportToPlanet() {
+		return 30;
+	}
 
-    @Override
-    public int getYCoordToTeleportToPlanet()
-    {
-        return 30;
-    }
+	@Override
+	public String getSaveFolder() {
+		return "DIM_SPACESTATION" + this.getDimension();
+	}
 
-    @Override
-    public String getSaveFolder()
-    {
-        return "DIM_SPACESTATION" + this.getDimension();
-    }
+	@Override
+	public double getSolarEnergyMultiplier() {
+		return ConfigManagerCore.difficulty.spaceStationEnergyScalar;
+	}
 
-    @Override
-    public double getSolarEnergyMultiplier()
-    {
-        return ConfigManagerCore.spaceStationEnergyScalar;
-    }
+	@Override
+	public double getYCoordinateToTeleport() {
+		return 750;
+	}
 
-    @Override
-    public double getYCoordinateToTeleport()
-    {
-        return 750;
-    }
+	@Override
+	public boolean canSpaceshipTierPass(int tier) {
+		return tier > 0;
+	}
 
-    @Override
-    public boolean canSpaceshipTierPass(int tier)
-    {
-        return tier > 0;
-    }
+	@Override
+	public float getFallDamageModifier() {
+		return 0.4F;
+	}
 
-    @Override
-    public float getFallDamageModifier()
-    {
-        return 0.4F;
-    }
+	@Override
+	public boolean inFreefall(Entity entity) {
+		return freefallingEntities.contains(entity);
+	}
 
-    @Override
-    public boolean inFreefall(Entity entity)
-    {
-        return freefallingEntities.contains(entity);
-    }
+	@Override
+	public void setInFreefall(Entity entity) {
+		freefallingEntities.add(entity);
+	}
 
-    @Override
-    public void setInFreefall(Entity entity)
-    {
-        freefallingEntities.add(entity);
-    }
+	@Override
+	public void updateWeather() {
+		freefallingEntities.clear();
+		super.updateWeather();
+	}
 
-    @Override
-    public void updateWeather()
-    {
-        freefallingEntities.clear();
-        super.updateWeather();
-    }
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void setSpinDeltaPerTick(float angle) {
+		SkyProviderOrbit skyProvider = ((SkyProviderOrbit) this.getSkyRenderer());
+		if (skyProvider != null) {
+			skyProvider.spinDeltaPerTick = angle;
+		}
+	}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void setSpinDeltaPerTick(float angle)
-    {
-        SkyProviderOrbit skyProvider = ((SkyProviderOrbit) this.getSkyRenderer());
-        if (skyProvider != null)
-            skyProvider.spinDeltaPerTick = angle;
-    }
+	@Override
+	@SideOnly(Side.CLIENT)
+	public float getSkyRotation() {
+		SkyProviderOrbit skyProvider = ((SkyProviderOrbit) this.getSkyRenderer());
+		return skyProvider.spinAngle;
+	}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public float getSkyRotation()
-    {
-        SkyProviderOrbit skyProvider = ((SkyProviderOrbit) this.getSkyRenderer());
-        return skyProvider.spinAngle;
-    }
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void createSkyProvider() {
+		this.setSkyRenderer(new SkyProviderOrbit(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png"), true, true));
+		this.setSpinDeltaPerTick(this.getSpinManager().getSpinRate());
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void createSkyProvider()
-    {
-        this.setSkyRenderer(new SkyProviderOrbit(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png"), true, true));
-        this.setSpinDeltaPerTick(this.getSpinManager().getSpinRate());
+		if (this.getCloudRenderer() == null) {
+			this.setCloudRenderer(new CloudRenderer());
+		}
+	}
 
-        if (this.getCloudRenderer() == null)
-            this.setCloudRenderer(new CloudRenderer());
-    }
+	@Override
+	public int getDungeonSpacing() {
+		return 0;
+	}
 
-    @Override
-    public int getDungeonSpacing()
-    {
-        return 0;
-    }
+	@Override
+	public ResourceLocation getDungeonChestType() {
+		return RoomTreasure.MOONCHEST;
+	}
 
-    @Override
-    public ResourceLocation getDungeonChestType()
-    {
-        return RoomTreasure.MOONCHEST;
-    }
-
-    @Override
-    public List<Block> getSurfaceBlocks()
-    {
-        return null;
-    }
+	@Override
+	public List<Block> getSurfaceBlocks() {
+		return null;
+	}
 }

@@ -83,7 +83,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
     public enum TankGases
     {
 
-        METHANE(0, "methane", ConfigManagerCore.useOldFuelFluidID ? "fuelgc" : "fuel"), OXYGEN(1, "oxygen", "liquidoxygen"), NITROGEN(2, "nitrogen", "liquidnitrogen"), ARGON(3, "argon", "liquidargon"), AIR(4, "atmosphericgases", "xxyyzz");
+        METHANE(0, "methane", ConfigManagerCore.compatibility.useOldFuelFluidID ? "fuelgc" : "fuel"), OXYGEN(1, "oxygen", "liquidoxygen"), NITROGEN(2, "nitrogen", "liquidnitrogen"), ARGON(3, "argon", "liquidargon"), AIR(4, "atmosphericgases", "xxyyzz");
 
         int index;
         String gas;
@@ -100,7 +100,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
     public TileEntityGasLiquefier()
     {
         super("tile.mars_machine.4.name");
-        this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 90 : 60);
+        this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 90 : 60);
         this.setTierGC(2);
         this.inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     }

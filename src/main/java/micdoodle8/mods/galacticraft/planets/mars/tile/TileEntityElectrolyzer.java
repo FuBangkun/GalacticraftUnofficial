@@ -78,7 +78,7 @@ public class TileEntityElectrolyzer extends TileBaseElectricBlockWithInventory i
     public TileEntityElectrolyzer()
     {
         super("tile.mars_machine.6.name");
-        this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 150 : 120);
+        this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 150 : 120);
         this.setTierGC(2);
         this.inventory = NonNullList.withSize(4, ItemStack.EMPTY);
     }

@@ -17,7 +17,7 @@ import java.util.Random;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
-import micdoodle8.mods.galacticraft.GCMixinBridge;
+import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockGravel;
 import net.minecraft.block.BlockLiquid;
@@ -62,6 +62,8 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
 import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.config.Config;
+import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.event.entity.EntityEvent;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -75,7 +77,6 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.terraingen.PopulateChunkEvent;
 import net.minecraftforge.event.terraingen.TerrainGen;
 import net.minecraftforge.event.world.BlockEvent;
-import net.minecraftforge.event.world.ChunkDataEvent;
 import net.minecraftforge.event.world.ChunkEvent.Load;
 import net.minecraftforge.event.world.WorldEvent.Save;
 import net.minecraftforge.fml.client.FMLClientHandler;
@@ -131,15 +132,14 @@ public class EventHandlerGC
     public static boolean          bedActivated;
 
     @SubscribeEvent
-    public void onWorldSave(Save event)
-    {
-        ChunkLoadingCallback.save((WorldServer) event.getWorld());
+    public void onWorldSave(Save event) {
+        ChunkLoadingCallback.save();
     }
 
     @SubscribeEvent
-    public void onChunkDataLoad(ChunkDataEvent.Load event)
+    public void onChunkDataLoad(Load event)
     {
-        ChunkLoadingCallback.load((WorldServer) event.getWorld());
+        ChunkLoadingCallback.load();
     }
 
     @SubscribeEvent
@@ -147,7 +147,7 @@ public class EventHandlerGC
     {
         if (!event.getWorld().isRemote)
         {
-            ChunkLoadingCallback.load((WorldServer) event.getWorld());
+            ChunkLoadingCallback.load();
         }
     }
 
@@ -158,11 +158,10 @@ public class EventHandlerGC
     }
 
     @SubscribeEvent
-    public void onConfigChanged(ConfigChangedEvent event)
-    {
-        if (event.getModID().equals(Constants.MOD_ID_CORE))
-        {
-            ConfigManagerCore.syncConfig(false);
+    public void onConfigChanged(ConfigChangedEvent event) {
+        if (event.getModID().equals(Constants.MOD_ID_CORE)) {
+	        ConfigManager.sync(Constants.MOD_ID_CORE, Config.Type.INSTANCE);
+	        ConfigManagerCore.syncConfig();
         }
     }
 
@@ -222,7 +221,7 @@ public class EventHandlerGC
     public void blockBreakSpeed(PlayerEvent.BreakSpeed event)
     {
         EntityPlayer p = event.getEntityPlayer();
-        if (!p.onGround && p.world.provider instanceof IZeroGDimension && !ConfigManagerCore.hardMode && event.getOriginalSpeed() < 5.0F)
+        if (!p.onGround && p.world.provider instanceof IZeroGDimension && !ConfigManagerCore.difficulty.hardMode && event.getOriginalSpeed() < 5.0F)
         {
             event.setNewSpeed(event.getOriginalSpeed() * 5.0F);
         }
@@ -362,7 +361,7 @@ public class EventHandlerGC
             return;
         }
 
-        if (entityLiving.ticksExisted % ConfigManagerCore.suffocationCooldown == 0)
+        if (entityLiving.ticksExisted % ConfigManagerCore.difficulty.suffocationCooldown == 0)
         {
             if (entityLiving.world.provider instanceof IGalacticraftWorldProvider)
             {
@@ -378,7 +377,7 @@ public class EventHandlerGC
                             return;
                         }
 
-                        entityLiving.attackEntityFrom(DamageSourceGC.oxygenSuffocation, Math.max(ConfigManagerCore.suffocationDamage / 2, 1));
+                        entityLiving.attackEntityFrom(DamageSourceGC.oxygenSuffocation, Math.max(ConfigManagerCore.difficulty.suffocationDamage / 2, 1));
 
                         GCCoreOxygenSuffocationEvent suffocationEventPost = new GCCoreOxygenSuffocationEvent.Post(entityLiving);
                         MinecraftForge.EVENT_BUS.post(suffocationEventPost);
@@ -467,7 +466,7 @@ public class EventHandlerGC
     {
         boolean doGen2 = false;
 
-        for (Integer dim : ConfigManagerCore.externalOilGen)
+        for (Integer dim : ConfigManagerCore.worldgen.externalOilGen)
         {
             if (dim == GCCoreUtil.getDimensionID(world))
             {
@@ -493,7 +492,7 @@ public class EventHandlerGC
         long j1 = rand.nextInt() / 2L * 2L + 1L;
         rand.setSeed(x * i1 + z * j1 ^ world.getSeed());
 
-        double randMod = Math.min(0.2D, 0.05D * ConfigManagerCore.oilGenFactor);
+        double randMod = Math.min(0.2D, 0.05D * ConfigManagerCore.worldgen.oilGenFactor);
 
         if (biome.getBaseHeight() >= 0.45F)
         {

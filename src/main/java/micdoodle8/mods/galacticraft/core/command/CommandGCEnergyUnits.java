@@ -113,47 +113,46 @@ public class CommandGCEnergyUnits extends CommandBase
     {
         if (param == 1)
         {
-            EnergyConfigHandler.displayEnergyUnitsBC = false;
-            EnergyConfigHandler.displayEnergyUnitsIC2 = false;
-            EnergyConfigHandler.displayEnergyUnitsMek = false;
-            EnergyConfigHandler.displayEnergyUnitsRF = false;
+            EnergyConfigHandler.display.displayEnergyUnitsBC = false;
+            EnergyConfigHandler.display.displayEnergyUnitsIC2 = false;
+            EnergyConfigHandler.display.displayEnergyUnitsMek = false;
+            EnergyConfigHandler.display.displayEnergyUnitsRF = false;
             return;
         }
 
         if (param == 2 && EnergyConfigHandler.isBuildcraftLoaded())
         {
-            EnergyConfigHandler.displayEnergyUnitsBC = true;
-            EnergyConfigHandler.displayEnergyUnitsIC2 = false;
-            EnergyConfigHandler.displayEnergyUnitsMek = false;
-            EnergyConfigHandler.displayEnergyUnitsRF = false;
+            EnergyConfigHandler.display.displayEnergyUnitsBC = true;
+            EnergyConfigHandler.display.displayEnergyUnitsIC2 = false;
+            EnergyConfigHandler.display.displayEnergyUnitsMek = false;
+            EnergyConfigHandler.display.displayEnergyUnitsRF = false;
             return;
         }
 
         if (param == 3 && EnergyConfigHandler.isIndustrialCraft2Loaded())
         {
-            EnergyConfigHandler.displayEnergyUnitsBC = false;
-            EnergyConfigHandler.displayEnergyUnitsIC2 = true;
-            EnergyConfigHandler.displayEnergyUnitsMek = false;
-            EnergyConfigHandler.displayEnergyUnitsRF = false;
+            EnergyConfigHandler.display.displayEnergyUnitsBC = false;
+            EnergyConfigHandler.display.displayEnergyUnitsIC2 = true;
+            EnergyConfigHandler.display.displayEnergyUnitsMek = false;
+            EnergyConfigHandler.display.displayEnergyUnitsRF = false;
             return;
         }
 
         if (param == 4 && EnergyConfigHandler.isMekanismLoaded())
         {
-            EnergyConfigHandler.displayEnergyUnitsBC = false;
-            EnergyConfigHandler.displayEnergyUnitsIC2 = false;
-            EnergyConfigHandler.displayEnergyUnitsMek = true;
-            EnergyConfigHandler.displayEnergyUnitsRF = false;
+            EnergyConfigHandler.display.displayEnergyUnitsBC = false;
+            EnergyConfigHandler.display.displayEnergyUnitsIC2 = false;
+            EnergyConfigHandler.display.displayEnergyUnitsMek = true;
+            EnergyConfigHandler.display.displayEnergyUnitsRF = false;
             return;
         }
 
         if (param == 5)
         {
-            EnergyConfigHandler.displayEnergyUnitsBC = false;
-            EnergyConfigHandler.displayEnergyUnitsIC2 = false;
-            EnergyConfigHandler.displayEnergyUnitsMek = false;
-            EnergyConfigHandler.displayEnergyUnitsRF = true;
-            return;
+            EnergyConfigHandler.display.displayEnergyUnitsBC = false;
+            EnergyConfigHandler.display.displayEnergyUnitsIC2 = false;
+            EnergyConfigHandler.display.displayEnergyUnitsMek = false;
+            EnergyConfigHandler.display.displayEnergyUnitsRF = true;
         }
     }
 }

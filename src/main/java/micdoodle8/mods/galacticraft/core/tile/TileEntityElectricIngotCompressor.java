@@ -65,7 +65,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
     {
         super("tile.machine2.4.name");
         this.processTimeRequiredBase = PROCESS_TIME_REQUIRED_BASE;
-        this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 90 : 75);
+        this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 90 : 75);
         this.setTierGC(2);
         inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     }
@@ -76,7 +76,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
         this.processTimeRequiredBase = PROCESS_TIME_REQUIRED_BASE * 3 / 5;
         this.processTimeRequired = processTimeRequiredBase;
         this.advanced = true;
-        this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 90 : 75);
+        this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 90 : 75);
         this.setTierGC(3);
         inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     }
@@ -144,7 +144,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
         int contents1 = this.getInventory().get(1).getCount();
         int contents2 = this.getInventory().get(2).getCount();
         int result = itemstack.getCount();
-        if (ConfigManagerCore.quickMode && itemstack.getItem().getTranslationKey(itemstack).contains("compressed"))
+        if (ConfigManagerCore.difficulty.quickMode && itemstack.getItem().getTranslationKey(itemstack).contains("compressed"))
         {
             result += result;
         }
@@ -178,7 +178,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
         if (this.canCompress())
         {
             ItemStack resultItemStack = this.producingStack.copy();
-            if (ConfigManagerCore.quickMode)
+            if (ConfigManagerCore.difficulty.quickMode)
             {
                 if (resultItemStack.getItem().getTranslationKey(resultItemStack).contains("compressed"))
                 {

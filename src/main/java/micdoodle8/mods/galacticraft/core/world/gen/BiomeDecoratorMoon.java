@@ -71,19 +71,19 @@ public class BiomeDecoratorMoon extends BiomeDecorator
     {
         MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Pre(this.world, this.randomGenerator, chunkPos));
         this.genStandardOre(20, this.dirtGen, 0, 200);
-        if (!ConfigManagerCore.disableCopperMoon)
+        if (!ConfigManagerCore.worldgen.disableCopperMoon)
         {
             this.genStandardOre(26, this.copperGen, 0, 60);
         }
-        if (!ConfigManagerCore.disableTinMoon)
+        if (!ConfigManagerCore.worldgen.disableTinMoon)
         {
             this.genStandardOre(23, this.tinGen, 0, 60);
         }
-        if (!ConfigManagerCore.disableCheeseMoon)
+        if (!ConfigManagerCore.worldgen.disableCheeseMoon)
         {
             this.genStandardOre(14, this.cheeseGen, 0, 85);
         }
-        if (!ConfigManagerCore.disableSapphireMoon)
+        if (!ConfigManagerCore.worldgen.disableSapphireMoon)
         {
             int count = 3 + this.randomGenerator.nextInt(6);
             IBlockState sapphire = GCBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.ORE_SAPPHIRE);

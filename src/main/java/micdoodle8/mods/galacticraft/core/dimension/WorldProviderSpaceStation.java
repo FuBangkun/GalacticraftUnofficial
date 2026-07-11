@@ -7,13 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.dimension;
 
-import net.minecraft.world.gen.IChunkGenerator;
-
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.core.world.gen.ChunkProviderOrbit;
+import net.minecraft.world.gen.IChunkGenerator;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 /***
  * Properties of a WorldProviderSpaceStation 1. Spinnable with Spin Thrusters
@@ -25,52 +24,42 @@ import micdoodle8.mods.galacticraft.core.world.gen.ChunkProviderOrbit;
  * person view
  *
  */
-public abstract class WorldProviderSpaceStation extends WorldProviderSpace
-{
+@Getter
+public abstract class WorldProviderSpaceStation extends WorldProviderSpace {
+	private final SpinManager spinManager = new SpinManager(this);
 
-    private SpinManager spinManager = new SpinManager(this);
+	@Override
+	public void setDimension(int var1) {
+		super.setDimension(var1);
+	}
 
-    public SpinManager getSpinManager()
-    {
-        return spinManager;
-    }
+	/**
+	 * Called only once from WorldProvider.registerWorld() so this provides a
+	 * handy initialization method
+	 */
+	@Override
+	protected void init() {
+		super.init();
+		this.getSpinManager().registerServerSide();
+	}
 
-    @Override
-    public void setDimension(int var1)
-    {
-        super.setDimension(var1);
-    }
+	@Override
+	public Class<? extends IChunkGenerator> getChunkProviderClass() {
+		return ChunkProviderOrbit.class;
+	}
 
-    /**
-     * Called only once from WorldProvider.registerWorld() so this provides a
-     * handy initialisation method
-     */
-    @Override
-    protected void init()
-    {
-        super.init();
-        this.getSpinManager().registerServerSide();
-    }
+	@Override
+	public void updateWeather() {
+		super.updateWeather();
+		spinManager.updateSpin();
+	}
 
-    @Override
-    public Class<? extends IChunkGenerator> getChunkProviderClass()
-    {
-        return ChunkProviderOrbit.class;
-    }
+	@SideOnly(Side.CLIENT)
+	public abstract void setSpinDeltaPerTick(float angle);
 
-    @Override
-    public void updateWeather()
-    {
-        super.updateWeather();
-        spinManager.updateSpin();
-    }
+	@SideOnly(Side.CLIENT)
+	public abstract float getSkyRotation();
 
-    @SideOnly(Side.CLIENT)
-    public abstract void setSpinDeltaPerTick(float angle);
-
-    @SideOnly(Side.CLIENT)
-    public abstract float getSkyRotation();
-
-    @SideOnly(Side.CLIENT)
-    public abstract void createSkyProvider();
+	@SideOnly(Side.CLIENT)
+	public abstract void createSkyProvider();
 }

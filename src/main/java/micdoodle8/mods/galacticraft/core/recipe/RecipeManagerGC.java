@@ -292,7 +292,7 @@ public class RecipeManagerGC
         spaceStationRequirements.put(aluminumIngots, 16);
         spaceStationRequirements.put(new ItemStack(GCItems.basicItem, 1, ItemBasic.WAFER_ADVANCED), 1);
         spaceStationRequirements.put(Items.IRON_INGOT, 24);
-        GalacticraftRegistry.registerSpaceStation(new SpaceStationType(ConfigManagerCore.idDimensionOverworldOrbit, ConfigManagerCore.idDimensionOverworld, new SpaceStationRecipe(spaceStationRequirements)));
+        GalacticraftRegistry.registerSpaceStation(new SpaceStationType(ConfigManagerCore.dimensions.idDimensionOverworldOrbit, ConfigManagerCore.dimensions.idDimensionOverworld, new SpaceStationRecipe(spaceStationRequirements)));
 
         // EmergencyKit
         RecipeUtil.addCustomRecipe(new ShapedRecipeNBT(new ItemStack(GCItems.emergencyKit), ItemEmergencyKit.getRecipe()));
@@ -338,19 +338,19 @@ public class RecipeManagerGC
 
         // Update Aluminium Wire and Battery crafting recipes and GC Advanced
         // Metals recipes
-        ItemStack aluWire = new ItemStack(GCBlocks.aluminumWire, ConfigManagerCore.quickMode ? 9 : 6, 0);
-        ItemStack battery = new ItemStack(GCItems.battery, ConfigManagerCore.quickMode ? 3 : 2, 100);
-        boolean doQuickMode = ConfigManagerCore.quickMode != configSaved_QuickMode;
-        configSaved_QuickMode = ConfigManagerCore.quickMode;
+        ItemStack aluWire = new ItemStack(GCBlocks.aluminumWire, ConfigManagerCore.difficulty.quickMode ? 9 : 6, 0);
+        ItemStack battery = new ItemStack(GCItems.battery, ConfigManagerCore.difficulty.quickMode ? 3 : 2, 100);
+        boolean doQuickMode = ConfigManagerCore.difficulty.quickMode != configSaved_QuickMode;
+        configSaved_QuickMode = ConfigManagerCore.difficulty.quickMode;
 
         ItemStack meteoricIronIngot = new ItemStack(GCItems.itemBasicMoon, 1, 0);
         ItemStack meteoricIronPlate = new ItemStack(GCItems.itemBasicMoon, 1, 1);
-        boolean doMetalsToOreDict = configSaved_RequireGCmetals && !ConfigManagerCore.recipesRequireGCAdvancedMetals;
-        boolean doMetalsToGC = !configSaved_RequireGCmetals && ConfigManagerCore.recipesRequireGCAdvancedMetals;
-        configSaved_RequireGCmetals = ConfigManagerCore.recipesRequireGCAdvancedMetals;
+        boolean doMetalsToOreDict = configSaved_RequireGCmetals && !ConfigManagerCore.compatibility.recipesRequireGCAdvancedMetals;
+        boolean doMetalsToGC = !configSaved_RequireGCmetals && ConfigManagerCore.compatibility.recipesRequireGCAdvancedMetals;
+        configSaved_RequireGCmetals = ConfigManagerCore.compatibility.recipesRequireGCAdvancedMetals;
 
-        boolean doSilicon = !ConfigManagerCore.otherModsSilicon.equals(configSaved_Silicon);
-        configSaved_Silicon = ConfigManagerCore.otherModsSilicon;
+        boolean doSilicon = !ConfigManagerCore.compatibility.otherModsSilicon.equals(configSaved_Silicon);
+        configSaved_Silicon = ConfigManagerCore.compatibility.otherModsSilicon;
 
         if (doQuickMode || doMetalsToOreDict || doMetalsToGC)
         {
@@ -398,7 +398,7 @@ public class RecipeManagerGC
         {
             ItemStack siliconGC = new ItemStack(GCItems.basicItem, 1, 2);
             boolean needNewList = true;
-            List<ItemStack> silicons = OreDictionary.getOres(ConfigManagerCore.otherModsSilicon);
+            List<ItemStack> silicons = OreDictionary.getOres(ConfigManagerCore.compatibility.otherModsSilicon);
             if (silicons.size() > 0)
             {
                 for (ItemStack s : silicons)
@@ -423,7 +423,7 @@ public class RecipeManagerGC
 
         if (doMetalsToOreDict || doMetalsToGC)
         {
-            if (ConfigManagerCore.recipesRequireGCAdvancedMetals)
+            if (ConfigManagerCore.compatibility.recipesRequireGCAdvancedMetals)
             {
                 CompressorRecipes.replaceRecipeIngredient(meteoricIronIngot);
             }
@@ -478,7 +478,7 @@ public class RecipeManagerGC
 
     private static void setConfigurableRecipesPlanets()
     {
-        if (ConfigManagerCore.recipesRequireGCAdvancedMetals)
+        if (ConfigManagerCore.compatibility.recipesRequireGCAdvancedMetals)
         {
             CompressorRecipes.replaceRecipeIngredient(new ItemStack(MarsItems.marsItemBasic, 1, 2));
             CompressorRecipes.replaceRecipeIngredient(new ItemStack(AsteroidsItems.basicItem, 1, 0));

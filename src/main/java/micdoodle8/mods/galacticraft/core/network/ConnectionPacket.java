@@ -68,7 +68,7 @@ public class ConnectionPacket
                     data = NetworkUtil.decodeData(EnumSimplePacket.C_UPDATE_CONFIGS.getDecodeClasses(), payload);
                     ConfigManagerCore.saveClientConfigOverrideable();
                     ConfigManagerCore.setConfigOverride(data);
-                    if (ConfigManagerCore.enableDebug)
+                    if (ConfigManagerCore.general.enableDebug)
                     {
                         GalacticraftCore.logger.info("Server-set configs received OK on client.");
                     }

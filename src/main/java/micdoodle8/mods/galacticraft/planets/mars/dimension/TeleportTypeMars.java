@@ -36,7 +36,7 @@ public class TeleportTypeMars implements ITeleportType
             GCPlayerStats stats = GCPlayerStats.get(player);
             double x = stats.getCoordsTeleportedFromX();
             double z = stats.getCoordsTeleportedFromZ();
-            int limit = ConfigManagerCore.otherPlanetWorldBorders - 2;
+            int limit = ConfigManagerCore.server.otherPlanetWorldBorders - 2;
             if (limit > 20)
             {
                 if (x > limit)
@@ -58,7 +58,7 @@ public class TeleportTypeMars implements ITeleportType
                     z = -limit;
                 }
             }
-            return new Vector3(x, ConfigManagerCore.disableLander ? 250.0 : 900.0, z);
+            return new Vector3(x, ConfigManagerCore.general.disableLander ? 250.0 : 900.0, z);
         }
 
         return null;
@@ -67,7 +67,7 @@ public class TeleportTypeMars implements ITeleportType
     @Override
     public Vector3 getEntitySpawnLocation(WorldServer world, Entity entity)
     {
-        return new Vector3(entity.posX, ConfigManagerCore.disableLander ? 250.0 : 900.0, entity.posZ);
+        return new Vector3(entity.posX, ConfigManagerCore.general.disableLander ? 250.0 : 900.0, entity.posZ);
     }
 
     @Override

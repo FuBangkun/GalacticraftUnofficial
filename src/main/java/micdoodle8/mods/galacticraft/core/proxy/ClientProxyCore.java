@@ -906,7 +906,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
             capeListUrl = new URL("https://raw.github.com/micdoodle8/Galacticraft/master/capes-uuid.txt");
         } catch (IOException e)
         {
-            if (ConfigManagerCore.enableDebug)
+            if (ConfigManagerCore.general.enableDebug)
             {
                 GalacticraftCore.logger.noticableWarning(e, "Error getting capes list URL");
             }
@@ -924,7 +924,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
             connection = capeListUrl.openConnection();
         } catch (IOException e)
         {
-            if (ConfigManagerCore.enableDebug)
+            if (ConfigManagerCore.general.enableDebug)
                 e.printStackTrace();
             return;
         }
@@ -938,7 +938,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
             stream = connection.getInputStream();
         } catch (IOException e)
         {
-            if (ConfigManagerCore.enableDebug)
+            if (ConfigManagerCore.general.enableDebug)
                 e.printStackTrace();
             return;
         }
@@ -958,7 +958,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
             }
         } catch (IOException e)
         {
-            if (ConfigManagerCore.enableDebug)
+            if (ConfigManagerCore.general.enableDebug)
                 e.printStackTrace();
         } finally
         {
@@ -967,7 +967,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
                 reader.close();
             } catch (IOException e)
             {
-                if (ConfigManagerCore.enableDebug)
+                if (ConfigManagerCore.general.enableDebug)
                     e.printStackTrace();
             }
         }

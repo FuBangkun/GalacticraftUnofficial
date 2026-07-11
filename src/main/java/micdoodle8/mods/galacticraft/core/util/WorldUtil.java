@@ -201,8 +201,8 @@ public class WorldUtil
 
     public static void initialiseDimensionNames()
     {
-        WorldProvider provider = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.idDimensionOverworld);
-        WorldUtil.dimNames.put(ConfigManagerCore.idDimensionOverworld, provider.getDimensionType().getName());
+        WorldProvider provider = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.dimensions.idDimensionOverworld);
+        WorldUtil.dimNames.put(ConfigManagerCore.dimensions.idDimensionOverworld, provider.getDimensionType().getName());
     }
 
     /**
@@ -221,14 +221,14 @@ public class WorldUtil
     {
         List<Integer> temp = new ArrayList<>();
 
-        if (!ConfigManagerCore.disableRocketsToOverworld)
+        if (!ConfigManagerCore.dimensions.disableRocketsToOverworld)
         {
-            temp.add(ConfigManagerCore.idDimensionOverworld);
+            temp.add(ConfigManagerCore.dimensions.idDimensionOverworld);
         }
 
         for (Integer element : WorldUtil.registeredPlanets)
         {
-            if (element == ConfigManagerCore.idDimensionOverworld)
+            if (element == ConfigManagerCore.dimensions.idDimensionOverworld)
             {
                 continue;
             }
@@ -253,7 +253,7 @@ public class WorldUtil
         {
             final SpaceStationWorldData data = SpaceStationWorldData.getStationData(playerBase.world, element, null);
 
-            if (!ConfigManagerCore.spaceStationsRequirePermission || data.getAllowedAll() || data.getAllowedPlayers().contains(PlayerUtil.getName(playerBase))
+            if (!ConfigManagerCore.server.spaceStationsRequirePermission || data.getAllowedAll() || data.getAllowedPlayers().contains(PlayerUtil.getName(playerBase))
                 || ArrayUtils.contains(playerBase.server.getPlayerList().getOppedPlayerNames(), playerBase.getName()))
             {
                 // Satellites always reachable from their own homeworld or from
@@ -527,7 +527,7 @@ public class WorldUtil
 
                         // Search for id in server-defined statically loaded
                         // dimensions
-                        int index = Arrays.binarySearch(ConfigManagerCore.staticLoadDimensions, registeredID);
+                        int index = Arrays.binarySearch(ConfigManagerCore.dimensions.staticLoadDimensions, registeredID);
 
                         int providerID = index >= 0 ? worldDataTemp.getDimensionIdStatic() : worldDataTemp.getDimensionIdDynamic();
                         boolean registrationOK = false;
@@ -722,12 +722,12 @@ public class WorldUtil
     {
         if (!DimensionManager.isDimensionRegistered(dimID))
         {
-            if (ConfigManagerCore.keepLoadedNewSpaceStations)
+            if (ConfigManagerCore.dimensions.keepLoadedNewSpaceStations)
             {
                 ConfigManagerCore.setLoaded(dimID);
             }
 
-            int id = Arrays.binarySearch(ConfigManagerCore.staticLoadDimensions, dimID);
+            int id = Arrays.binarySearch(ConfigManagerCore.dimensions.staticLoadDimensions, dimID);
 
             if (id >= 0)
             {
@@ -853,7 +853,7 @@ public class WorldUtil
                 stats.setUsingPlanetSelectionGui(false);
 
                 player.dimension = dimID;
-                if (ConfigManagerCore.enableDebug)
+                if (ConfigManagerCore.general.enableDebug)
                 {
                     GalacticraftCore.logger.info("DEBUG: Sending respawn packet to player for dim " + dimID);
                 }
@@ -1071,7 +1071,7 @@ public class WorldUtil
         if (dimChange)
         {
             player.dimension = dimID;
-            if (ConfigManagerCore.enableDebug)
+            if (ConfigManagerCore.general.enableDebug)
             {
                 GalacticraftCore.logger.info("DEBUG: Sending respawn packet to player for dim " + dimID);
             }
@@ -1267,7 +1267,7 @@ public class WorldUtil
     {
         try
         {
-            if (ConfigManagerCore.enableDebug)
+            if (ConfigManagerCore.general.enableDebug)
             {
                 GalacticraftCore.logger.info("GC connecting to server: received planets dimension ID list.");
             }
@@ -1309,7 +1309,7 @@ public class WorldUtil
                     }
                 }
             }
-            if (ConfigManagerCore.enableDebug)
+            if (ConfigManagerCore.general.enableDebug)
             {
                 GalacticraftCore.logger.debug("GC clientside planet dimensions registered: " + ids);
                 WorldProvider dimMoon = WorldUtil.getProviderForNameClient("moon.moon");
@@ -1565,7 +1565,7 @@ public class WorldUtil
             }
         }
 
-        if (GCCoreUtil.getDimensionID(wp) == ConfigManagerCore.idDimensionOverworld)
+        if (GCCoreUtil.getDimensionID(wp) == ConfigManagerCore.dimensions.idDimensionOverworld)
         {
             return "overworld";
         }

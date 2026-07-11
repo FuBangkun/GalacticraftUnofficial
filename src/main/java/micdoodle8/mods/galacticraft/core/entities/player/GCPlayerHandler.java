@@ -869,10 +869,10 @@ public class GCPlayerHandler
                     {
                         if (stats.getDamageCounter() == 0)
                         {
-                            stats.setDamageCounter(ConfigManagerCore.suffocationCooldown);
+                            stats.setDamageCounter(ConfigManagerCore.difficulty.suffocationCooldown);
 
-                            player.attackEntityFrom(DamageSourceGC.oxygenSuffocation, ConfigManagerCore.suffocationDamage * (2 + stats.getIncrementalDamage()) / 2);
-                            if (ConfigManagerCore.hardMode)
+                            player.attackEntityFrom(DamageSourceGC.oxygenSuffocation, (float) (ConfigManagerCore.difficulty.suffocationDamage * (2 + stats.getIncrementalDamage())) / 2);
+                            if (ConfigManagerCore.difficulty.hardMode)
                                 stats.setIncrementalDamage(stats.getIncrementalDamage() + 1);
 
                             GCCoreOxygenSuffocationEvent suffocationEventPost = new GCCoreOxygenSuffocationEvent.Post(player);
@@ -907,9 +907,9 @@ public class GCPlayerHandler
         World world = player.world;
         if (world.provider instanceof IGalacticraftWorldProvider && !world.isRemote)
         {
-            if (((IGalacticraftWorldProvider) world.provider).getMeteorFrequency() > 0 && ConfigManagerCore.meteorSpawnMod > 0.0)
+            if (((IGalacticraftWorldProvider) world.provider).getMeteorFrequency() > 0 && ConfigManagerCore.difficulty.meteorSpawnMod > 0.0)
             {
-                final int f = (int) (((IGalacticraftWorldProvider) world.provider).getMeteorFrequency() * 750D * (1.0 / ConfigManagerCore.meteorSpawnMod));
+                final int f = (int) (((IGalacticraftWorldProvider) world.provider).getMeteorFrequency() * 750D * (1.0 / ConfigManagerCore.difficulty.meteorSpawnMod));
 
                 if (world.rand.nextInt(f) == 0)
                 {
@@ -1344,7 +1344,7 @@ public class GCPlayerHandler
 
         if (tick >= 25)
         {
-            if (ConfigManagerCore.enableSpaceRaceManagerPopup && !stats.hasOpenedSpaceRaceManager())
+            if (ConfigManagerCore.general.enableSpaceRaceManagerPopup && !stats.hasOpenedSpaceRaceManager())
             {
                 SpaceRace race = SpaceRaceManager.getSpaceRaceFromPlayer(PlayerUtil.getName(player));
 

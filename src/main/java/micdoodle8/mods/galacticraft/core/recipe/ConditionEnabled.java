@@ -32,11 +32,11 @@ public class ConditionEnabled implements IConditionFactory
             String data = JsonUtils.getString(json, "data");
             if (data.equals("can_default"))
             {
-                return () -> !ConfigManagerCore.alternateCanisterRecipe;
+                return () -> !ConfigManagerCore.compatibility.alternateCanisterRecipe;
             }
             if (data.equals("can_alt"))
             {
-                return () -> ConfigManagerCore.alternateCanisterRecipe;
+                return () -> ConfigManagerCore.compatibility.alternateCanisterRecipe;
             }
             if (data.equals("aa_loaded"))
             {

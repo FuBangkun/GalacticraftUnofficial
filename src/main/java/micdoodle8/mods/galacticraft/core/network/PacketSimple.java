@@ -389,7 +389,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 if (String.valueOf(this.data.get(0)).equals(PlayerUtil.getName(player)))
                 {
                     String dimensionList = (String) this.data.get(1);
-                    if (ConfigManagerCore.enableDebug)
+                    if (ConfigManagerCore.general.enableDebug)
                     {
                         if (!dimensionList.equals(PacketSimple.spamCheckString))
                         {
@@ -765,7 +765,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
             case C_RESPAWN_PLAYER:
                 final WorldProvider provider = WorldUtil.getProviderForNameClient((String) this.data.get(0));
                 final int dimID = GCCoreUtil.getDimensionID(provider);
-                if (ConfigManagerCore.enableDebug)
+                if (ConfigManagerCore.general.enableDebug)
                 {
                     GalacticraftCore.logger.info("DEBUG: Client receiving respawn packet for dim " + dimID);
                 }
@@ -945,7 +945,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
             case S_BIND_SPACE_STATION_ID:
                 int homeID = (Integer) this.data.get(0);
                 if ((!stats.getSpaceStationDimensionData().containsKey(homeID) || stats.getSpaceStationDimensionData().get(homeID) == -1 || stats.getSpaceStationDimensionData().get(homeID) == 0)
-                    && !ConfigManagerCore.disableSpaceStationCreation)
+                    && !ConfigManagerCore.server.disableSpaceStationCreation)
                 {
                     if (playerBase.capabilities.isCreativeMode || WorldUtil.getSpaceStationRecipe(homeID).matches(playerBase, true))
                     {

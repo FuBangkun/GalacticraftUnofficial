@@ -197,20 +197,21 @@ public class PlayerClient implements IPlayerClient
 
         if (ridingThirdPersonEntity && !stats.isLastRidingCameraZoomEntity())
         {
-            if (!ConfigManagerCore.disableVehicleCameraChanges)
-                FMLClientHandler.instance().getClient().gameSettings.thirdPersonView = 1;
+            if (!ConfigManagerCore.client.disableVehicleCameraChanges) {
+	            FMLClientHandler.instance().getClient().gameSettings.thirdPersonView = 1;
+            }
         }
 
         if (player.getRidingEntity() instanceof ICameraZoomEntity)
         {
-            if (!ConfigManagerCore.disableVehicleCameraChanges)
+            if (!ConfigManagerCore.client.disableVehicleCameraChanges)
             {
                 stats.setLastZoomed(true);
                 TickHandlerClient.zoom(((ICameraZoomEntity) player.getRidingEntity()).getCameraZoom());
             }
         } else if (stats.isLastZoomed())
         {
-            if (!ConfigManagerCore.disableVehicleCameraChanges)
+            if (!ConfigManagerCore.client.disableVehicleCameraChanges)
             {
                 stats.setLastZoomed(false);
                 TickHandlerClient.zoom(4.0F);

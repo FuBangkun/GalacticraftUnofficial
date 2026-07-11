@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.entities;
 
 import java.util.List;
 
-import micdoodle8.mods.galacticraft.GCMixinBridge;
+import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -261,7 +261,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile
 
             float f2;
             float f3;
-            double damage = ConfigManagerCore.hardMode ? 3.2D : 1.6D;
+            double damage = ConfigManagerCore.difficulty.hardMode ? 3.2D : 1.6D;
 
             if (movingobjectposition != null)
             {

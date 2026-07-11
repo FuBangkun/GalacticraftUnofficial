@@ -29,7 +29,7 @@ public class SchematicMoonBuggy extends SchematicPage
     @Override
     public int getPageID()
     {
-        return ConfigManagerCore.idSchematicMoonBuggy;
+        return ConfigManagerCore.schematic.idSchematicMoonBuggy;
     }
 
     @Override

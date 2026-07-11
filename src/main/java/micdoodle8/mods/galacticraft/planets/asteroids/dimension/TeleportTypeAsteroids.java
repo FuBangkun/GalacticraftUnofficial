@@ -58,7 +58,7 @@ public class TeleportTypeAsteroids implements ITeleportType
             GCPlayerStats stats = GCPlayerStats.get(player);
             int x = MathHelper.floor(stats.getCoordsTeleportedFromX());
             int z = MathHelper.floor(stats.getCoordsTeleportedFromZ());
-            int limit = ConfigManagerCore.otherPlanetWorldBorders - 2;
+            int limit = ConfigManagerCore.server.otherPlanetWorldBorders - 2;
             if (limit > 20)
             {
                 if (x > limit)
@@ -105,7 +105,7 @@ public class TeleportTypeAsteroids implements ITeleportType
                         break;
                     }
 
-                    if (ConfigManagerCore.enableDebug)
+                    if (ConfigManagerCore.general.enableDebug)
                     {
                         GalacticraftPlanets.logger.info("Testing asteroid at x" + (bv3.x) + " y" + (bv3.y) + " z" + bv3.z);
                     }
@@ -135,7 +135,7 @@ public class TeleportTypeAsteroids implements ITeleportType
 
                     // Failed to find an asteroid even though there should be
                     // one there
-                    if (ConfigManagerCore.enableDebug)
+                    if (ConfigManagerCore.general.enableDebug)
                     {
                         GalacticraftPlanets.logger.info("Removing drilled out asteroid at x" + (bv3.x) + " z" + (bv3.z));
                     }
@@ -185,7 +185,7 @@ public class TeleportTypeAsteroids implements ITeleportType
                         world.setBlockToAir(new BlockPos(x - 1, y, z - 1));
                     }
                 }
-                if (ConfigManagerCore.enableDebug)
+                if (ConfigManagerCore.general.enableDebug)
                 {
                     GalacticraftPlanets.logger.info("Found asteroid at x" + (x) + " z" + (z));
                 }
@@ -286,7 +286,7 @@ public class TeleportTypeAsteroids implements ITeleportType
     @Override
     public Vector3 getEntitySpawnLocation(WorldServer world, Entity entity)
     {
-        return new Vector3(entity.posX, ConfigManagerCore.disableLander ? 250.0 : 900.0, entity.posZ);
+        return new Vector3(entity.posX, ConfigManagerCore.general.disableLander ? 250.0 : 900.0, entity.posZ);
     }
 
     @Override

@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.client;
 import java.lang.reflect.Method;
 import java.util.Random;
 
-import micdoodle8.mods.galacticraft.GCMixinBridge;
+import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -410,7 +410,7 @@ public class SkyProviderOverworld extends IRenderHandler
     {
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
 
-        for (int i = 0; i < (ConfigManagerCore.moreStars ? 4000 : 1200); ++i)
+        for (int i = 0; i < (ConfigManagerCore.client.moreStars ? 4000 : 1200); ++i)
         {
             double x = rand.nextFloat() * 2.0F - 1.0F;
             double y = rand.nextFloat() * 2.0F - 1.0F;
@@ -424,13 +424,13 @@ public class SkyProviderOverworld extends IRenderHandler
                 x *= r;
                 y *= r;
                 z *= r;
-                final double xx = x * (ConfigManagerCore.moreStars ? rand.nextDouble() * 100D + 150D : 100.0D);
-                final double zz = z * (ConfigManagerCore.moreStars ? rand.nextDouble() * 100D + 150D : 100.0D);
+                final double xx = x * (ConfigManagerCore.client.moreStars ? rand.nextDouble() * 100D + 150D : 100.0D);
+                final double zz = z * (ConfigManagerCore.client.moreStars ? rand.nextDouble() * 100D + 150D : 100.0D);
                 if (Math.abs(xx) < 29D && Math.abs(zz) < 29D)
                 {
                     continue;
                 }
-                final double yy = y * (ConfigManagerCore.moreStars ? rand.nextDouble() * 100D + 150D : 100.0D);
+                final double yy = y * (ConfigManagerCore.client.moreStars ? rand.nextDouble() * 100D + 150D : 100.0D);
                 final double theta = Math.atan2(x, z);
                 final double sinth = Math.sin(theta);
                 final double costh = Math.cos(theta);

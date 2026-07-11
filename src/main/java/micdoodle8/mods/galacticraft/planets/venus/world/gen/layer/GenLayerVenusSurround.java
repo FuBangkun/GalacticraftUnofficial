@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.world.gen.layer;
 
-import micdoodle8.mods.galacticraft.GCMixinBridge;
+import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.world.gen.layer.GenLayer;
 
 public class GenLayerVenusSurround extends GenLayer

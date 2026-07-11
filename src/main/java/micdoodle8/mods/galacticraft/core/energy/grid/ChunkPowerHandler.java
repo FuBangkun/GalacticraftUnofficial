@@ -49,7 +49,7 @@ public class ChunkPowerHandler {
 				e.printStackTrace();
 			}
 
-			if (ConfigManagerCore.retrogenOil && GCCoreUtil.getDimensionID(event.getWorld()) == 0) {
+			if (ConfigManagerCore.worldgen.retrogenOil && GCCoreUtil.getDimensionID(event.getWorld()) == 0) {
 				EventHandlerGC.retrogenOil(event.getWorld(), event.getChunk());
 			}
 		}

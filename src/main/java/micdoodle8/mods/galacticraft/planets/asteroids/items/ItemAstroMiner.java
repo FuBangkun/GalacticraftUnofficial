@@ -116,7 +116,7 @@ public class ItemAstroMiner extends Item implements IHoldableItem, ISortableItem
                 GCPlayerStats stats = GCPlayerStats.get(playerIn);
 
                 int astroCount = stats.getAstroMinerCount();
-                if (astroCount >= ConfigManagerAsteroids.astroMinerMax && (!playerIn.capabilities.isCreativeMode))
+                if (astroCount >= ConfigManagerAsteroids.general.maximumAstroMiners && (!playerIn.capabilities.isCreativeMode))
                 {
                     playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner2.fail")));
                     return EnumActionResult.FAIL;

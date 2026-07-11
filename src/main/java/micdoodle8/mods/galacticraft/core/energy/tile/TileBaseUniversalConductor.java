@@ -199,7 +199,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
 	// ForgeEnergy
 	@Override
 	public int receiveEnergy(int maxReceive, boolean simulate) {
-		if (this.getNetwork() == null || EnergyConfigHandler.disableFEInput) {
+		if (this.getNetwork() == null || EnergyConfigHandler.compatibility.disableFEInput) {
 			return 0;
 		}
 
@@ -210,7 +210,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
 	// ForgeEnergy OR BuildCraft (method name clash!)
 	@Override
 	public boolean canReceive() {
-		return !EnergyConfigHandler.disableBuildCraftInput || !EnergyConfigHandler.disableFEInput;
+		return !EnergyConfigHandler.compatibility.disableBuildCraftInput || !EnergyConfigHandler.compatibility.disableFEInput;
 	}
 
 	// ForgeEnergy
@@ -222,7 +222,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
 	// ForgeEnergy
 	@Override
 	public int getMaxEnergyStored() {
-		if (this.getNetwork() == null || EnergyConfigHandler.disableFEInput) {
+		if (this.getNetwork() == null || EnergyConfigHandler.compatibility.disableFEInput) {
 			return 0;
 		}
 
@@ -245,7 +245,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
 	@Override
 	@Method(modid = CompatibilityManager.modBCraftEnergy)
 	public long getPowerRequested() {
-		if (this.getNetwork() == null || EnergyConfigHandler.disableBuildCraftInput) {
+		if (this.getNetwork() == null || EnergyConfigHandler.compatibility.disableBuildCraftInput) {
 			return 0L;
 		}
 
@@ -256,7 +256,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
 	@Override
 	@Method(modid = CompatibilityManager.modBCraftEnergy)
 	public long receivePower(long microJoules, boolean simulate) {
-		if (this.getNetwork() == null || EnergyConfigHandler.disableBuildCraftInput) {
+		if (this.getNetwork() == null || EnergyConfigHandler.compatibility.disableBuildCraftInput) {
 			return microJoules;
 		}
 		float receiveGC = microJoules * EnergyConfigHandler.BC8_INTERNAL_RATIO;
@@ -309,7 +309,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
 
 	@Method(modid = CompatibilityManager.modidMekanism)
 	public double transferEnergyToAcceptor(EnumFacing side, double amount) {
-		if (EnergyConfigHandler.disableMekanismInput) {
+		if (EnergyConfigHandler.compatibility.disableMekanismInput) {
 			return 0.0;
 		}
 
@@ -323,7 +323,7 @@ public abstract class TileBaseUniversalConductor extends TileBaseConductor imple
 	@Override
 	@Method(modid = CompatibilityManager.modidMekanism)
 	public double acceptEnergy(EnumFacing side, double amount, boolean simulate) {
-		if (EnergyConfigHandler.disableMekanismInput) {
+		if (EnergyConfigHandler.compatibility.disableMekanismInput) {
 			return 0.0;
 		}
 

@@ -62,7 +62,7 @@ public class SpaceRace
     public void loadFromNBT(NBTTagCompound nbt)
     {
         this.teamName = nbt.getString("TeamName");
-        if (ConfigManagerCore.enableDebug)
+        if (ConfigManagerCore.general.enableDebug)
         {
             GalacticraftCore.logger.info("Loading spacerace data for team " + this.teamName);
         }
@@ -107,7 +107,7 @@ public class SpaceRace
             }
         }
 
-        if (ConfigManagerCore.enableDebug)
+        if (ConfigManagerCore.general.enableDebug)
         {
             GalacticraftCore.logger.info("Loaded spacerace team data OK.");
         }
@@ -115,7 +115,7 @@ public class SpaceRace
 
     public void saveToNBT(NBTTagCompound nbt)
     {
-        if (ConfigManagerCore.enableDebug)
+        if (ConfigManagerCore.general.enableDebug)
         {
             GalacticraftCore.logger.info("Saving spacerace data for team " + this.teamName);
         }
@@ -167,7 +167,7 @@ public class SpaceRace
         }
         nbt.setTag("SchList", tagList);
 
-        if (ConfigManagerCore.enableDebug)
+        if (ConfigManagerCore.general.enableDebug)
         {
             GalacticraftCore.logger.info("Saved spacerace team data OK.");
         }

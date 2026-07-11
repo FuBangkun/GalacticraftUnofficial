@@ -170,13 +170,13 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
         this.coreHandler.addBlock(new SpecialAsteroidBlock(this.ASTEROID_STONE, this.ASTEROID_STONE_META_1, 7, .3));
         this.coreHandler.addBlock(new SpecialAsteroidBlock(this.ASTEROID_STONE, this.ASTEROID_STONE_META_0, 11, .25));
 
-        if (!ConfigManagerAsteroids.disableAluminumGen)
+        if (!ConfigManagerAsteroids.worldgen.disableAluminumGenAsteroids)
             this.coreHandler.addBlock(new SpecialAsteroidBlock(this.ASTEROID_STONE, (byte) 3, 5, .2));
-        if (!ConfigManagerAsteroids.disableIlmeniteGen)
+        if (!ConfigManagerAsteroids.worldgen.disableIlmeniteGenAsteroids)
             this.coreHandler.addBlock(new SpecialAsteroidBlock(this.ASTEROID_STONE, (byte) 4, 4, .15));
-        if (!ConfigManagerAsteroids.disableIronGen)
+        if (!ConfigManagerAsteroids.worldgen.disableIronGenAsteroids)
             this.coreHandler.addBlock(new SpecialAsteroidBlock(this.ASTEROID_STONE, (byte) 5, 3, .2));
-        if (ConfigManagerCore.enableSiliconOreGen)
+        if (ConfigManagerCore.worldgen.enableSiliconOreGen)
             this.coreHandler.addBlock(new SpecialAsteroidBlock(GCBlocks.basicBlock, (byte) 8, 2, .15)); // TODO:
                                                                                                         // Asteroids
                                                                                                         // version
@@ -680,7 +680,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                     {
                         meta = 4;
 
-                        if (ConfigManagerAsteroids.disableIlmeniteGen)
+                        if (ConfigManagerAsteroids.worldgen.disableIlmeniteGenAsteroids)
                         {
                             continue;
                         }
@@ -688,7 +688,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                     {
                         meta = 5;
 
-                        if (ConfigManagerAsteroids.disableIronGen)
+                        if (ConfigManagerAsteroids.worldgen.disableIronGenAsteroids)
                         {
                             continue;
                         }
@@ -696,7 +696,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase
                     {
                         meta = 3;
 
-                        if (ConfigManagerAsteroids.disableAluminumGen)
+                        if (ConfigManagerAsteroids.worldgen.disableAluminumGenAsteroids)
                         {
                             continue;
                         }

@@ -28,7 +28,7 @@ public class SchematicRocketT1 extends SchematicPage
     @Override
     public int getPageID()
     {
-        return ConfigManagerCore.idSchematicRocketT1;
+        return ConfigManagerCore.schematic.idSchematicRocketT1;
     }
 
     @Override

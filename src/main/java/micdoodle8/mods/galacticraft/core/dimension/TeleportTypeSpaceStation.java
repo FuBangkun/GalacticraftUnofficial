@@ -51,7 +51,7 @@ public class TeleportTypeSpaceStation implements ITeleportType
     @Override
     public void onSpaceDimensionChanged(World newWorld, EntityPlayerMP player, boolean ridingAutoRocket)
     {
-        if (ConfigManagerCore.spaceStationsRequirePermission && !newWorld.isRemote)
+        if (ConfigManagerCore.server.spaceStationsRequirePermission && !newWorld.isRemote)
         {
             player.sendMessage(new TextComponentString(EnumColor.YELLOW + GCCoreUtil.translate("gui.spacestation.type_command") + " " + EnumColor.AQUA + "/ssinvite "
                 + GCCoreUtil.translate("gui.spacestation.playername") + " " + EnumColor.YELLOW + GCCoreUtil.translate("gui.spacestation.to_allow_entry")));

@@ -126,7 +126,7 @@ public class RenderPlayerGC extends RenderPlayer
         {
             this.setLayer(skullLayerIndex, new LayerCustomHead(this.getMainModel().bipedHead));
         }
-        if (itemLayerIndex >= 0 && !ConfigManagerCore.disableVehicleCameraChanges)
+        if (itemLayerIndex >= 0 && !ConfigManagerCore.client.disableVehicleCameraChanges)
         {
             this.setLayer(itemLayerIndex, new LayerHeldItemGC(this));
         }

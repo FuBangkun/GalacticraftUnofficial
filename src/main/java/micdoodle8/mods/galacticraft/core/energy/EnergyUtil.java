@@ -100,7 +100,7 @@ public class EnergyUtil {
 				continue;
 			}
 
-			if ((!EnergyConfigHandler.disableMekanismOutput || !EnergyConfigHandler.disableMekanismInput) && isMekLoaded && (tileEntity instanceof IStrictEnergyAcceptor || tileEntity instanceof IStrictEnergyOutputter)) {
+			if ((!EnergyConfigHandler.compatibility.disableMekanismOutput || !EnergyConfigHandler.compatibility.disableMekanismInput) && isMekLoaded && (tileEntity instanceof IStrictEnergyAcceptor || tileEntity instanceof IStrictEnergyOutputter)) {
 				// Do not connect GC wires directly to Mek Universal Cables
 				try {
 					if (clazzMekCable != null && clazzMekCable.isInstance(tileEntity)) {
@@ -118,7 +118,7 @@ public class EnergyUtil {
 				continue;
 			}
 
-			if ((!EnergyConfigHandler.disableBuildCraftOutput || !EnergyConfigHandler.disableBuildCraftInput) && isBCReallyLoaded) {
+			if ((!EnergyConfigHandler.compatibility.disableBuildCraftOutput || !EnergyConfigHandler.compatibility.disableBuildCraftInput) && isBCReallyLoaded) {
 				// Do not connect GC wires directly to BC pipes of any type
 				try {
 					if (clazzPipeTile != null && clazzPipeTile.isInstance(tileEntity)) {
@@ -134,7 +134,7 @@ public class EnergyUtil {
 				}
 			}
 
-			if ((!EnergyConfigHandler.disableRFOutput || !EnergyConfigHandler.disableRFInput) && isRFLoaded && tileEntity instanceof IEnergyConnection) {
+			if ((!EnergyConfigHandler.compatibility.disableRFOutput || !EnergyConfigHandler.compatibility.disableRFInput) && isRFLoaded && tileEntity instanceof IEnergyConnection) {
 				if (isRF2Loaded && (tileEntity instanceof IEnergyProvider || tileEntity instanceof IEnergyReceiver) || isRF1Loaded && tileEntity instanceof IEnergyHandler
 						|| clazzRailcraftEngine != null && clazzRailcraftEngine.isInstance(tileEntity)) {
 					if (clazzMFRRednetEnergyCable != null && clazzMFRRednetEnergyCable.isInstance(tileEntity)) {
@@ -148,7 +148,7 @@ public class EnergyUtil {
 				continue;
 			}
 
-			if ((!EnergyConfigHandler.disableIC2Output || !EnergyConfigHandler.disableIC2Input) && isIC2Loaded && !isIC2ClassicLoaded) {
+			if ((!EnergyConfigHandler.compatibility.disableIC2Output || !EnergyConfigHandler.compatibility.disableIC2Input) && isIC2Loaded && !isIC2ClassicLoaded) {
 				if (tileEntity instanceof IEnergyConductor) {
 					continue;
 				}
@@ -228,7 +228,7 @@ public class EnergyUtil {
 				}
 
 				net.minecraftforge.energy.IEnergyStorage forgeEnergy = getCapability(tileEntity, net.minecraftforge.energy.CapabilityEnergy.ENERGY, direction.getOpposite());
-				if (forgeEnergy != null && (forgeEnergy.canReceive() && !EnergyConfigHandler.disableFEOutput || forgeEnergy.canExtract() && !EnergyConfigHandler.disableFEInput)) {
+				if (forgeEnergy != null && (forgeEnergy.canReceive() && !EnergyConfigHandler.compatibility.disableFEOutput || forgeEnergy.canExtract() && !EnergyConfigHandler.compatibility.disableFEInput)) {
 					adjacentConnections[direction.ordinal()] = tileEntity;
 				}
 			}
@@ -277,7 +277,7 @@ public class EnergyUtil {
 				continue;
 			}
 
-			if (!EnergyConfigHandler.disableMekanismOutput && isMekLoaded && tileEntity instanceof IStrictEnergyAcceptor) {
+			if (!EnergyConfigHandler.compatibility.disableMekanismOutput && isMekLoaded && tileEntity instanceof IStrictEnergyAcceptor) {
 				if (clazzMekCable != null && clazzMekCable.isInstance(tileEntity)) {
 					continue;
 				}
@@ -288,7 +288,7 @@ public class EnergyUtil {
 				continue;
 			}
 
-			if (!EnergyConfigHandler.disableIC2Output && isIC2Loaded && !world.isRemote) {
+			if (!EnergyConfigHandler.compatibility.disableIC2Output && isIC2Loaded && !world.isRemote) {
 				IEnergyTile IC2tile = null;
 				BlockPos checkingIC2 = thisVec.toBlockPos().offset(direction);
 				try {
@@ -309,7 +309,7 @@ public class EnergyUtil {
 				}
 			}
 
-			if (!EnergyConfigHandler.disableBuildCraftOutput && isBCReallyLoaded) {
+			if (!EnergyConfigHandler.compatibility.disableBuildCraftOutput && isBCReallyLoaded) {
 				if (clazzPipeTile != null && clazzPipeTile.isInstance(tileEntity)) {
 					continue;
 				}
@@ -322,7 +322,7 @@ public class EnergyUtil {
 				}
 			}
 
-			if (!EnergyConfigHandler.disableRFOutput && (isRF2Loaded && tileEntity instanceof IEnergyReceiver) || (isRF1Loaded && tileEntity instanceof IEnergyHandler)) {
+			if (!EnergyConfigHandler.compatibility.disableRFOutput && (isRF2Loaded && tileEntity instanceof IEnergyReceiver) || (isRF1Loaded && tileEntity instanceof IEnergyHandler)) {
 				if (clazzMFRRednetEnergyCable != null && clazzMFRRednetEnergyCable.isInstance(tileEntity)) {
 					continue;
 				}
@@ -334,7 +334,7 @@ public class EnergyUtil {
 				continue;
 			}
 
-			if (!EnergyConfigHandler.disableFEOutput && hasCapability(tileEntity, net.minecraftforge.energy.CapabilityEnergy.ENERGY, sideFrom)) {
+			if (!EnergyConfigHandler.compatibility.disableFEOutput && hasCapability(tileEntity, net.minecraftforge.energy.CapabilityEnergy.ENERGY, sideFrom)) {
 				if (clazzEnderIOCable != null && clazzEnderIOCable.isInstance(tileEntity)) {
 					continue;
 				}
@@ -349,7 +349,7 @@ public class EnergyUtil {
 	}
 
 	public static float otherModsEnergyTransfer(TileEntity tileAdj, EnumFacing inputAdj, float toSend, boolean simulate) {
-		if (isMekLoaded && !EnergyConfigHandler.disableMekanismOutput) {
+		if (isMekLoaded && !EnergyConfigHandler.compatibility.disableMekanismOutput) {
 			IStrictEnergyAcceptor tileMek = null;
 			if (EnergyUtil.mekCableAcceptor == null) {
 				initialiseMekCapabilities();
@@ -364,13 +364,13 @@ public class EnergyUtil {
 				float transferredMek = (float) tileMek.acceptEnergy(inputAdj, toSend * EnergyConfigHandler.TO_MEKANISM_RATIO, simulate);
 				return transferredMek / EnergyConfigHandler.TO_MEKANISM_RATIO;
 			}
-		} else if (isIC2Loaded && !EnergyConfigHandler.disableIC2Output && tileAdj instanceof IEnergySink) {
+		} else if (isIC2Loaded && !EnergyConfigHandler.compatibility.disableIC2Output && tileAdj instanceof IEnergySink) {
 			// TODO: need to use new subTile system
 			double demanded = 0;
 			try {
 				demanded = (Double) EnergyUtil.demandedEnergyIC2.invoke(tileAdj);
 			} catch (Exception ex) {
-				if (ConfigManagerCore.enableDebug) {
+				if (ConfigManagerCore.general.enableDebug) {
 					ex.printStackTrace();
 				}
 			}
@@ -389,7 +389,7 @@ public class EnergyUtil {
 						result = energySendingIC2 - (Double) EnergyUtil.injectEnergyIC2.invoke(tileAdj, inputAdj, energySendingIC2);
 					}
 				} catch (Exception ex) {
-					if (ConfigManagerCore.enableDebug) {
+					if (ConfigManagerCore.general.enableDebug) {
 						ex.printStackTrace();
 					}
 				}
@@ -398,16 +398,16 @@ public class EnergyUtil {
 				}
 				return (float) result / EnergyConfigHandler.TO_IC2_RATIO;
 			}
-		} else if (isBCReallyLoaded && !EnergyConfigHandler.disableBuildCraftOutput && hasCapability(tileAdj, MjAPI.CAP_RECEIVER, inputAdj))
+		} else if (isBCReallyLoaded && !EnergyConfigHandler.compatibility.disableBuildCraftOutput && hasCapability(tileAdj, MjAPI.CAP_RECEIVER, inputAdj))
 		// MJ API
 		{
 			IMjReceiver bcReceiver = getCapability(tileAdj, MjAPI.CAP_RECEIVER, inputAdj);
 			long toSendBC = Math.min((long) (toSend * EnergyConfigHandler.TO_BC_RATIO), bcReceiver.getPowerRequested());
 			return (toSendBC - bcReceiver.receivePower(toSendBC, simulate)) / EnergyConfigHandler.TO_BC_RATIO;
-		} else if (isRF2Loaded && !EnergyConfigHandler.disableRFOutput && tileAdj instanceof IEnergyReceiver) {
+		} else if (isRF2Loaded && !EnergyConfigHandler.compatibility.disableRFOutput && tileAdj instanceof IEnergyReceiver) {
 			//          GalacticraftCore.logger.debug("Beam/storage offering RF2 up to " + toSend + " into pipe, it accepted " + sent);
 			return ((IEnergyReceiver) tileAdj).receiveEnergy(inputAdj, (int) Math.floor(toSend), simulate);
-		} else if (!EnergyConfigHandler.disableFEOutput && hasCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj)) {
+		} else if (!EnergyConfigHandler.compatibility.disableFEOutput && hasCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj)) {
 			net.minecraftforge.energy.IEnergyStorage forgeEnergy = getCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj);
 			if (forgeEnergy != null && forgeEnergy.canReceive()) {
 				return forgeEnergy.receiveEnergy((int) Math.floor(toSend), simulate);
@@ -418,12 +418,12 @@ public class EnergyUtil {
 	}
 
 	public static float otherModsEnergyExtract(TileEntity tileAdj, EnumFacing inputAdj, float toPull, boolean simulate) {
-		if (isIC2Loaded && !EnergyConfigHandler.disableIC2Input && tileAdj instanceof IEnergySource) {
+		if (isIC2Loaded && !EnergyConfigHandler.compatibility.disableIC2Input && tileAdj instanceof IEnergySource) {
 			double offered = 0;
 			try {
 				offered = (Double) EnergyUtil.offeredEnergyIC2.invoke(tileAdj);
 			} catch (Exception ex) {
-				if (ConfigManagerCore.enableDebug) {
+				if (ConfigManagerCore.general.enableDebug) {
 					ex.printStackTrace();
 				}
 			}
@@ -438,7 +438,7 @@ public class EnergyUtil {
 				try {
 					resultIC2 = energySendingIC2 - (Double) EnergyUtil.drawEnergyIC2.invoke(tileAdj, energySendingIC2);
 				} catch (Exception ex) {
-					if (ConfigManagerCore.enableDebug) {
+					if (ConfigManagerCore.general.enableDebug) {
 						ex.printStackTrace();
 					}
 				}
@@ -447,13 +447,13 @@ public class EnergyUtil {
 				}
 				return (float) resultIC2 / EnergyConfigHandler.TO_IC2_RATIO;
 			}
-		} else if (isBCReallyLoaded && !EnergyConfigHandler.disableBuildCraftInput && hasCapability(tileAdj, MjAPI.CAP_PASSIVE_PROVIDER, inputAdj)) {
+		} else if (isBCReallyLoaded && !EnergyConfigHandler.compatibility.disableBuildCraftInput && hasCapability(tileAdj, MjAPI.CAP_PASSIVE_PROVIDER, inputAdj)) {
 			IMjPassiveProvider bcEmitter = getCapability(tileAdj, MjAPI.CAP_PASSIVE_PROVIDER, inputAdj);
 			long toSendBC = (long) (toPull * EnergyConfigHandler.TO_BC_RATIO);
 			return bcEmitter.extractPower(toSendBC, toSendBC, simulate) / EnergyConfigHandler.TO_BC_RATIO;
-		} else if (isRF2Loaded && !EnergyConfigHandler.disableRFInput && tileAdj instanceof IEnergyProvider) {
+		} else if (isRF2Loaded && !EnergyConfigHandler.compatibility.disableRFInput && tileAdj instanceof IEnergyProvider) {
 			return ((IEnergyProvider) tileAdj).extractEnergy(inputAdj, (int) Math.floor(toPull), simulate);
-		} else if (!EnergyConfigHandler.disableFEInput && hasCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj)) {
+		} else if (!EnergyConfigHandler.compatibility.disableFEInput && hasCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj)) {
 			net.minecraftforge.energy.IEnergyStorage forgeEnergy = getCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj);
 			if (forgeEnergy != null && forgeEnergy.canExtract()) {
 				return forgeEnergy.extractEnergy((int) Math.floor(toPull), simulate);

@@ -76,7 +76,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     public TileEntityShortRangeTelepad()
     {
         super("container.short_range_telepad.name");
-        this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 115 : 50);
+        this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 115 : 50);
         this.inventory = NonNullList.withSize(1, ItemStack.EMPTY);
     }
 

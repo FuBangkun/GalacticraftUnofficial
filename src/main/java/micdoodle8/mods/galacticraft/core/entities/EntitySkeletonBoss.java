@@ -92,7 +92,7 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
                 difficulty = 1D;
                 break;
         }
-        this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(150.0F * ConfigManagerCore.dungeonBossHealthMod);
+        this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(150.0F * ConfigManagerCore.difficulty.dungeonBossHealthMod);
         this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.25D + 0.075 * difficulty);
     }
 
@@ -212,7 +212,7 @@ public class EntitySkeletonBoss extends EntityBossBase implements IEntityBreatha
             }
         }
 
-        if (!this.world.isRemote && this.getHealth() <= 150.0F * ConfigManagerCore.dungeonBossHealthMod / 2)
+        if (!this.world.isRemote && this.getHealth() <= 150.0F * ConfigManagerCore.difficulty.dungeonBossHealthMod / 2)
         {
             this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
         }

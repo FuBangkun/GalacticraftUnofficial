@@ -54,7 +54,7 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
     public TileEntityRefinery()
     {
         super("container.refinery.name");
-        this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 90 : 60);
+        this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 90 : 60);
         this.oilTank.setFluid(new FluidStack(GCFluids.fluidOil, 0));
         this.fuelTank.setFluid(new FluidStack(GCFluids.fluidFuel, 0));
         this.inventory = NonNullList.withSize(3, ItemStack.EMPTY);
@@ -141,7 +141,7 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
             final int amountToDrain = Math.min(Math.min(oilAmount, fuelSpace), TileEntityRefinery.OUTPUT_PER_SECOND);
 
             this.oilTank.drain(amountToDrain, true);
-            this.fuelTank.fill(FluidRegistry.getFluidStack(ConfigManagerCore.useOldFuelFluidID ? "fuelgc" : "fuel", amountToDrain), true);
+            this.fuelTank.fill(FluidRegistry.getFluidStack(ConfigManagerCore.compatibility.useOldFuelFluidID ? "fuelgc" : "fuel", amountToDrain), true);
         }
     }
 

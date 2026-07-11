@@ -49,11 +49,11 @@ public class EnergyNetwork implements IElectricityNetwork {
 	public static int tickCount = 0;
 	private final Set<IConductor> conductors = new HashSet<>();
 	public int networkTierGC = 1;
-	private final boolean isMekLoaded = EnergyConfigHandler.isMekanismLoaded() && !EnergyConfigHandler.disableMekanismOutput;
-	private final boolean isRF2Loaded = EnergyConfigHandler.isRFAPIv2Loaded() && !EnergyConfigHandler.disableRFOutput;
-	private final boolean isIC2Loaded = EnergyConfigHandler.isIndustrialCraft2Loaded() && !EnergyConfigHandler.disableIC2Output;
-	private final boolean isFELoaded = !EnergyConfigHandler.disableFEOutput;
-	private final boolean isBCLoaded = EnergyConfigHandler.isBuildcraftLoaded() && !EnergyConfigHandler.disableBuildCraftOutput;
+	private final boolean isMekLoaded = EnergyConfigHandler.isMekanismLoaded() && !EnergyConfigHandler.compatibility.disableMekanismOutput;
+	private final boolean isRF2Loaded = EnergyConfigHandler.isRFAPIv2Loaded() && !EnergyConfigHandler.compatibility.disableRFOutput;
+	private final boolean isIC2Loaded = EnergyConfigHandler.isIndustrialCraft2Loaded() && !EnergyConfigHandler.compatibility.disableIC2Output;
+	private final boolean isFELoaded = !EnergyConfigHandler.compatibility.disableFEOutput;
+	private final boolean isBCLoaded = EnergyConfigHandler.isBuildcraftLoaded() && !EnergyConfigHandler.compatibility.disableBuildCraftOutput;
 	private int tickDone = -1;
 	private float totalRequested = 0F;
 	private float totalStorageExcess = 0F;
@@ -249,7 +249,7 @@ public class EnergyNetwork implements IElectricityNetwork {
 						try {
 							result = (Double) EnergyUtil.demandedEnergyIC2.invoke(acceptor);
 						} catch (Exception ex) {
-							if (ConfigManagerCore.enableDebug) {
+							if (ConfigManagerCore.general.enableDebug) {
 								ex.printStackTrace();
 							}
 						}
@@ -379,7 +379,7 @@ public class EnergyNetwork implements IElectricityNetwork {
 									result = (Double) EnergyUtil.injectEnergyIC2.invoke(tileEntity, sideFrom.getOpposite(), energySendingIC2);
 								}
 							} catch (Exception ex) {
-								if (ConfigManagerCore.enableDebug) {
+								if (ConfigManagerCore.general.enableDebug) {
 									ex.printStackTrace();
 								}
 							}

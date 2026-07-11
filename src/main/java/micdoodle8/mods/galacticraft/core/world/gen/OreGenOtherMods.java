@@ -41,7 +41,7 @@ public class OreGenOtherMods
     public static ArrayList<OreGenData> data = new ArrayList<>();
     static
     {
-        for (final String str : ConfigManagerCore.oregenIDs)
+        for (final String str : ConfigManagerCore.worldgen.oregenIDs)
         {
             try
             {

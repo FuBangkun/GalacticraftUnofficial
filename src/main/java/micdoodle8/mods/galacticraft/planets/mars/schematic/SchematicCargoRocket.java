@@ -28,7 +28,7 @@ public class SchematicCargoRocket implements ISchematicPage
     @Override
     public int getPageID()
     {
-        return ConfigManagerMars.idSchematicCargoRocket;
+        return ConfigManagerMars.schematic.idSchematicCargoRocket;
     }
 
     @Override

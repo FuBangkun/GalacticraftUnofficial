@@ -221,7 +221,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 	@Override
 	@Method(modid = CompatibilityManager.modidIC2)
 	public double getDemandedEnergy() {
-		if (EnergyConfigHandler.disableIC2Input) {
+		if (EnergyConfigHandler.compatibility.disableIC2Input) {
 			return 0.0;
 		}
 
@@ -246,7 +246,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 	public double injectEnergy(EnumFacing direction, double amount, double voltage) {
 		// IC2 in 1.8.9 seems to have reversed the sense of direction here, but
 		// not in acceptsEnergyFrom. (Seriously?!)
-		if (!EnergyConfigHandler.disableIC2Input && (direction == null || this.getElectricalInputDirections().contains(direction.getOpposite()))) {
+		if (!EnergyConfigHandler.compatibility.disableIC2Input && (direction == null || this.getElectricalInputDirections().contains(direction.getOpposite()))) {
 			float convertedEnergy = (float) amount * EnergyConfigHandler.IC2_RATIO;
 			int tierFromIC2 = ((int) voltage > 120) ? (((int) voltage > 256) ? 4 : 2) : 1;
 			float receive = this.receiveElectricity(direction == null ? null : direction.getOpposite(), convertedEnergy, tierFromIC2, true);
@@ -288,14 +288,14 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 	// BuildCraft
 	@Override
 	public boolean canReceive() {
-		return !EnergyConfigHandler.disableBuildCraftInput;
+		return !EnergyConfigHandler.compatibility.disableBuildCraftInput;
 	}
 
 	// Buildcraft 7
 	@Override
 	@Method(modid = CompatibilityManager.modBCraftEnergy)
 	public long getPowerRequested() {
-		if (EnergyConfigHandler.disableBuildCraftInput) {
+		if (EnergyConfigHandler.compatibility.disableBuildCraftInput) {
 			return 0L;
 		}
 
@@ -308,7 +308,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 	@Override
 	@Method(modid = CompatibilityManager.modBCraftEnergy)
 	public long receivePower(long microJoules, boolean simulate) {
-		if (EnergyConfigHandler.disableBuildCraftInput) {
+		if (EnergyConfigHandler.compatibility.disableBuildCraftInput) {
 			return microJoules;
 		}
 		float receiveGC = microJoules * EnergyConfigHandler.BC8_INTERNAL_RATIO;
@@ -324,7 +324,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 	}
 
 	public int receiveEnergy(EnumFacing from, int maxReceive, boolean simulate) {
-		if (EnergyConfigHandler.disableRFInput) {
+		if (EnergyConfigHandler.compatibility.disableRFInput) {
 			return 0;
 		}
 
@@ -349,7 +349,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 
 	@Method(modid = CompatibilityManager.modidMekanism)
 	public double transferEnergyToAcceptor(EnumFacing from, double amount) {
-		if (EnergyConfigHandler.disableMekanismInput) {
+		if (EnergyConfigHandler.compatibility.disableMekanismInput) {
 			return 0;
 		}
 
@@ -369,7 +369,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 	@Override
 	@Method(modid = CompatibilityManager.modidMekanism)
 	public double acceptEnergy(EnumFacing side, double amount, boolean simulate) {
-		if (EnergyConfigHandler.disableMekanismInput) {
+		if (EnergyConfigHandler.compatibility.disableMekanismInput) {
 			return 0.0;
 		}
 
@@ -382,7 +382,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 
 	@Method(modid = CompatibilityManager.modidMekanism)
 	public void setEnergy(double energy) {
-		if (EnergyConfigHandler.disableMekanismInput) {
+		if (EnergyConfigHandler.compatibility.disableMekanismInput) {
 			return;
 		}
 
@@ -391,7 +391,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 
 	@Method(modid = CompatibilityManager.modidMekanism)
 	public double getMaxEnergy() {
-		if (EnergyConfigHandler.disableMekanismInput) {
+		if (EnergyConfigHandler.compatibility.disableMekanismInput) {
 			return 0.0;
 		}
 
@@ -461,7 +461,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 
 		@Override
 		public int receiveEnergy(int maxReceive, boolean simulate) {
-			if (EnergyConfigHandler.disableFEInput) {
+			if (EnergyConfigHandler.compatibility.disableFEInput) {
 				return 0;
 			}
 
@@ -470,12 +470,12 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 
 		@Override
 		public boolean canReceive() {
-			return !EnergyConfigHandler.disableFEInput;
+			return !EnergyConfigHandler.compatibility.disableFEInput;
 		}
 
 		@Override
 		public int getEnergyStored() {
-			if (EnergyConfigHandler.disableFEInput) {
+			if (EnergyConfigHandler.compatibility.disableFEInput) {
 				return 0;
 			}
 
@@ -484,7 +484,7 @@ public abstract class TileBaseUniversalElectrical extends EnergyStorageTile impl
 
 		@Override
 		public int getMaxEnergyStored() {
-			if (EnergyConfigHandler.disableFEInput) {
+			if (EnergyConfigHandler.compatibility.disableFEInput) {
 				return 0;
 			}
 

@@ -80,7 +80,7 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
     public TileEntityTerraformer()
     {
         super("container.tile_terraformer.name");
-        this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 60 : 30);
+        this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 60 : 30);
         this.inventory = NonNullList.withSize(14, ItemStack.EMPTY);
     }
 

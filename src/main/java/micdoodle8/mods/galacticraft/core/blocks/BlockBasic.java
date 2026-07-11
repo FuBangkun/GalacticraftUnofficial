@@ -137,7 +137,7 @@ public class BlockBasic extends Block implements IDetectableResource, ISortableB
     public int quantityDropped(IBlockState state, int fortune, Random random)
     {
         int bonus = 0;
-        if (ConfigManagerCore.quickMode && this.getMetaFromState(state) == 8)
+        if (ConfigManagerCore.difficulty.quickMode && this.getMetaFromState(state) == 8)
         {
             bonus = 1;
         }

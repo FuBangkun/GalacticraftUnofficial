@@ -269,7 +269,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
             return 0;
         }
 
-        return this.fuelTank.getFluidAmount() * scale / this.getFuelTankCapacity() / ConfigManagerCore.rocketFuelFactor;
+        return this.fuelTank.getFluidAmount() * scale / this.getFuelTankCapacity() / ConfigManagerCore.compatibility.rocketFuelFactor;
     }
 
     @Override
@@ -1109,7 +1109,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     @Override
     public FluidStack removeFuel(int amount)
     {
-        return this.fuelTank.drain(amount * ConfigManagerCore.rocketFuelFactor, true);
+        return this.fuelTank.drain(amount * ConfigManagerCore.compatibility.rocketFuelFactor, true);
     }
 
     @Override

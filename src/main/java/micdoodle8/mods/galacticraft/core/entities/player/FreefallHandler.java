@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.core.dimension.SpinManager;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.GCMixinBridge;
+import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.material.Material;
@@ -302,8 +302,8 @@ public class FreefallHandler
 
         if (p.movementInput.moveForward != 0)
         {
-            p.motionX -= p.movementInput.moveForward * MathHelper.sin(p.rotationYaw / Constants.RADIANS_TO_DEGREES) / (ConfigManagerCore.hardMode ? 600F : 200F);
-            p.motionZ += p.movementInput.moveForward * MathHelper.cos(p.rotationYaw / Constants.RADIANS_TO_DEGREES) / (ConfigManagerCore.hardMode ? 600F : 200F);
+            p.motionX -= p.movementInput.moveForward * MathHelper.sin(p.rotationYaw / Constants.RADIANS_TO_DEGREES) / (ConfigManagerCore.difficulty.hardMode ? 600F : 200F);
+            p.motionZ += p.movementInput.moveForward * MathHelper.cos(p.rotationYaw / Constants.RADIANS_TO_DEGREES) / (ConfigManagerCore.difficulty.hardMode ? 600F : 200F);
         }
 
         if (jetpackBoost != 0)
@@ -319,7 +319,7 @@ public class FreefallHandler
 //              posOffsetY += 0.0268;
                 sneakLast = true;
             }
-            p.motionY -= ConfigManagerCore.hardMode ? 0.002D : 0.0032D;
+            p.motionY -= ConfigManagerCore.difficulty.hardMode ? 0.002D : 0.0032D;
         } else if (sneakLast)
         {
             sneakLast = false;
@@ -328,10 +328,10 @@ public class FreefallHandler
 
         if (!jetpackUsed && p.movementInput.jump)
         {
-            p.motionY += ConfigManagerCore.hardMode ? 0.002D : 0.0032D;
+            p.motionY += ConfigManagerCore.difficulty.hardMode ? 0.002D : 0.0032D;
         }
 
-        float speedLimit = ConfigManagerCore.hardMode ? 0.9F : 0.7F;
+        float speedLimit = ConfigManagerCore.difficulty.hardMode ? 0.9F : 0.7F;
 
         if (p.motionX > speedLimit)
         {

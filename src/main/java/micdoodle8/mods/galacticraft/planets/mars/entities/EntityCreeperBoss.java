@@ -105,7 +105,7 @@ public class EntityCreeperBoss extends EntityBossBase implements IEntityBreathab
     protected void applyEntityAttributes()
     {
         super.applyEntityAttributes();
-        this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(200.0F * ConfigManagerCore.dungeonBossHealthMod);
+        this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(200.0F * ConfigManagerCore.difficulty.dungeonBossHealthMod);
         this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.05F);
     }
 
@@ -266,10 +266,10 @@ public class EntityCreeperBoss extends EntityBossBase implements IEntityBreathab
             {
                 for (ISchematicPage page : stats.getUnlockedSchematics())
                 {
-                    if (page.getPageID() == ConfigManagerAsteroids.idSchematicRocketT3)
+                    if (page.getPageID() == ConfigManagerAsteroids.schematic.idSchematicRocketT3)
                     {
                         hasT3Rocket = true;
-                    } else if (page.getPageID() == ConfigManagerAsteroids.idSchematicRocketT3 + 1)
+                    } else if (page.getPageID() == ConfigManagerAsteroids.schematic.idSchematicAstroMiner)
                     {
                         hasAstroMiner = true;
                     }

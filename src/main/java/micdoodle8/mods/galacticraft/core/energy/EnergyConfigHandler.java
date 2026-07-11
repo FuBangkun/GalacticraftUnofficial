@@ -10,193 +10,130 @@ package micdoodle8.mods.galacticraft.core.energy;
 import buildcraft.api.mj.MjAPI;
 import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasRegistry;
+import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCFluids;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
-import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Config;
 
-import java.io.File;
-import java.util.ArrayList;
+import java.util.List;
 
-/**
- * The universal energy compatibility module allows Galacticraft to be
- * compatible with most other major power systems in Minecraft as well.
- *
- * @author Calclavia, Micdoodle, radfast
- */
+@Config(modid = Constants.MOD_ID_CORE, name = "galacticraft/energy")
 public class EnergyConfigHandler {
-	/**
-	 * Ratio of Build craft(MJ) energy to Galacticraft energy(gJ). Multiply BC3
-	 * energy by this to convert to gJ.
-	 */
+	@Config.Name("compatibility")
+	public static Compatibility compatibility = new Compatibility();
+
+	@Config.Name("display")
+	public static Display display = new Display();
+	@Config.Ignore
 	public static float BC3_RATIO = 16F;
-	/**
-	 * Ratio of RF energy to Galacticraft energy(FE). Multiply RF energy by this
-	 * to convert to FE.
-	 */
+	@Config.Ignore
 	public static float RF_RATIO = 1.0F;
-	/**
-	 * Convert FE back to RF
-	 */
+	@Config.Ignore
+	public static float IC2_RATIO = 6.557F;
+	@Config.Ignore
+	public static float MEKANISM_RATIO = 0.6557F;
+	@Config.Ignore
 	public static float TO_RF_RATIO = 1.0F;
+	@Config.Ignore
 	public static float TO_RF_RATIOdisp = 1.0F;
-
-	// Note on energy equivalence:
-	//
-	// In BuildCraft, 1 lump of coal produces 1600 MJ (Minecraft Joules)
-	// in a Stirling Engine. This is by design: coal has 1600 ticks burn time
-	// in a vanilla Furnace, which corresponds with 1600 MJ in BuildCraft.
-	//
-	// In Galacticraft, 1 lump of coal produces 38,400 gJ
-	// in a coal generator operating at 100% hull heat (less efficient at lower
-	// hull heats).
-
-	// If 1600 MJ = 38,400 gJ then strictly 1 MJ = 24 gJ.
-	// But, that feels imbalanced - for example redstone engines make too much
-	// gJ if the ratio is 24.
-	// So, the BC conversion ratio is set at 16.
-	// Think of it as the Galacticraft coal generator at full heat turning coal
-	// into
-	// electrical energy 50% more efficiently than BuildCraft's Stirling Engine
-	// can.
-	/**
-	 * Ratio of IC2 energy (EU) to Galacticraft energy(gJ). Multiply IC2 power
-	 * by this to convert to gJ.
-	 */
-	public static float IC2_RATIO = EnergyConfigHandler.BC3_RATIO / 2.44F;
-	public static float MEKANISM_RATIO = EnergyConfigHandler.IC2_RATIO / 10F;
-	public static float TO_MEKANISM_RATIO = 1 / EnergyConfigHandler.MEKANISM_RATIO;
-	public static float TO_MEKANISM_RATIOdisp = 1 / EnergyConfigHandler.MEKANISM_RATIO;
-	/**
-	 * Convert gJ back to IC2 EU
-	 */
-	public static float TO_IC2_RATIO = 1 / EnergyConfigHandler.IC2_RATIO;
-	public static float TO_IC2_RATIOdisp = 1 / EnergyConfigHandler.IC2_RATIO;
-	public static float TO_BC_RATIOdisp = 1 / EnergyConfigHandler.BC3_RATIO;
-	/**
-	 * Oxygen gas used when Mekanism is loaded. Always null otherwise.
-	 */
+	@Config.Ignore
+	public static float TO_MEKANISM_RATIO = 1 / 0.6557F;
+	@Config.Ignore
+	public static float TO_MEKANISM_RATIOdisp = 1 / 0.6557F;
+	@Config.Ignore
+	public static float TO_IC2_RATIO = 1 / 6.557F;
+	@Config.Ignore
+	public static float TO_IC2_RATIOdisp = 1 / 6.557F;
+	@Config.Ignore
+	public static float TO_BC_RATIOdisp = 1 / 16F;
+	@Config.Ignore
+	public static float TO_BC_RATIO = 1 / 16F;
+	@Config.Ignore
 	public static Object gasOxygen = null;
+	@Config.Ignore
 	public static Object gasHydrogen = null;
-	public static boolean displayEnergyUnitsBC = false;
-	public static boolean displayEnergyUnitsIC2 = false;
-	public static boolean displayEnergyUnitsMek = false;
-	public static boolean displayEnergyUnitsRF = false;
-	public static boolean disableBuildCraftInput = false;
-	public static boolean disableBuildCraftOutput = false;
-	public static boolean disableRFInput = false;
-	public static boolean disableRFOutput = false;
-	public static boolean disableFEInput = false;
-	public static boolean disableFEOutput = false;
-	public static boolean disableIC2Input = false;
-	public static boolean disableIC2Output = false;
-	public static boolean disableMekanismInput = false;
-	public static boolean disableMekanismOutput = false;
-	private static Configuration config;
+	@Config.Ignore
 	private static float BC8_MICROJOULE_RATIO = 1000000F;
+	@Config.Ignore
 	public static float BC8_INTERNAL_RATIO = BC3_RATIO / BC8_MICROJOULE_RATIO;
-	/**
-	 * Convert gJ back to Buildcraft MJ (microJoules)
-	 */
-	public static float TO_BC_RATIO = 1 / EnergyConfigHandler.BC3_RATIO * BC8_MICROJOULE_RATIO;
-	private static int conversionLossFactor = 100;
+	@Config.Ignore
 	private static boolean cachedBCRLoaded = false;
+	@Config.Ignore
 	private static boolean cachedBCRLoadedValue = false;
+	@Config.Ignore
 	private static boolean cachedRFLoaded = false;
+	@Config.Ignore
 	private static boolean cachedRFLoadedValue = false;
+	@Config.Ignore
 	private static boolean cachedRF1LoadedValue = false;
+	@Config.Ignore
 	private static boolean cachedRF2LoadedValue = false;
 
-	/**
-	 * You must call this function to enable the Universal Network module.
-	 */
-	public static void setDefaultValues(File file) {
-		if (EnergyConfigHandler.config == null) {
-			EnergyConfigHandler.config = new Configuration(file);
-		}
-
-		EnergyConfigHandler.config.load();
-		EnergyConfigHandler.IC2_RATIO =
-				(float) EnergyConfigHandler.config.get("Compatibility", "IndustrialCraft Conversion Ratio", EnergyConfigHandler.IC2_RATIO).getDouble(EnergyConfigHandler.IC2_RATIO);
-		EnergyConfigHandler.RF_RATIO = (float) EnergyConfigHandler.config.get("Compatibility", "RF Conversion Ratio", EnergyConfigHandler.RF_RATIO).getDouble(EnergyConfigHandler.RF_RATIO);
-		EnergyConfigHandler.BC3_RATIO = (float) EnergyConfigHandler.config.get("Compatibility", "BuildCraft Conversion Ratio", EnergyConfigHandler.BC3_RATIO).getDouble(EnergyConfigHandler.BC3_RATIO);
-		EnergyConfigHandler.MEKANISM_RATIO =
-				(float) EnergyConfigHandler.config.get("Compatibility", "Mekanism Conversion Ratio", EnergyConfigHandler.MEKANISM_RATIO).getDouble(EnergyConfigHandler.MEKANISM_RATIO);
-		EnergyConfigHandler.conversionLossFactor =
-				EnergyConfigHandler.config.get("Compatibility", "Loss factor when converting energy as a percentage (100 = no loss, 90 = 10% loss ...)", 100).getInt(100);
-		if (EnergyConfigHandler.conversionLossFactor > 100) {
-			EnergyConfigHandler.conversionLossFactor = 100;
-		}
-		if (EnergyConfigHandler.conversionLossFactor < 5) {
-			EnergyConfigHandler.conversionLossFactor = 5;
-		}
-
+	public static void init() {
 		updateRatios();
 
-		EnergyConfigHandler.displayEnergyUnitsBC =
-				EnergyConfigHandler.config.get("Display", "If BuildCraft is loaded, show Galacticraft machines energy as MJ instead of gJ?", false).getBoolean(false);
-		EnergyConfigHandler.displayEnergyUnitsIC2 =
-				EnergyConfigHandler.config.get("Display", "If IndustrialCraft2 is loaded, show Galacticraft machines energy as EU instead of gJ?", false).getBoolean(false);
-		EnergyConfigHandler.displayEnergyUnitsMek =
-				EnergyConfigHandler.config.get("Display", "If Mekanism is loaded, show Galacticraft machines energy as Joules (J) instead of gJ?", false).getBoolean(false);
-		EnergyConfigHandler.displayEnergyUnitsRF = EnergyConfigHandler.config.get("Display", "Show Galacticraft machines energy in RF instead of gJ?", false).getBoolean(false);
-
-		EnergyConfigHandler.disableBuildCraftInput = EnergyConfigHandler.config.get("Compatibility", "Disable INPUT of BuildCraft energy", false).getBoolean(false);
-		EnergyConfigHandler.disableBuildCraftOutput = EnergyConfigHandler.config.get("Compatibility", "Disable OUTPUT of BuildCraft energy", false).getBoolean(false);
-		EnergyConfigHandler.disableRFInput = EnergyConfigHandler.config.get("Compatibility", "Disable INPUT of RF energy", false).getBoolean(false);
-		EnergyConfigHandler.disableRFOutput = EnergyConfigHandler.config.get("Compatibility", "Disable OUTPUT of RF energy", false).getBoolean(false);
-		EnergyConfigHandler.disableFEInput = EnergyConfigHandler.config.get("Compatibility", "Disable INPUT of Forge Energy to GC machines", false).getBoolean(false);
-		EnergyConfigHandler.disableFEOutput = EnergyConfigHandler.config.get("Compatibility", "Disable OUTPUT of Forge Energy from GC machines", false).getBoolean(false);
-		EnergyConfigHandler.disableIC2Input = EnergyConfigHandler.config.get("Compatibility", "Disable INPUT of IC2 energy", false).getBoolean(false);
-		EnergyConfigHandler.disableIC2Output = EnergyConfigHandler.config.get("Compatibility", "Disable OUTPUT of IC2 energy", false).getBoolean(false);
-		EnergyConfigHandler.disableMekanismInput = EnergyConfigHandler.config.get("Compatibility", "Disable INPUT of Mekanism energy", false).getBoolean(false);
-		EnergyConfigHandler.disableMekanismOutput = EnergyConfigHandler.config.get("Compatibility", "Disable OUTPUT of Mekanism energy", false).getBoolean(false);
-
-		if (!EnergyConfigHandler.isIndustrialCraft2Loaded()) {
-			EnergyConfigHandler.displayEnergyUnitsIC2 = false;
+		if (!isIndustrialCraft2Loaded()) {
+			display.displayEnergyUnitsIC2 = false;
 		}
-		if (!EnergyConfigHandler.isMekanismLoaded()) {
-			EnergyConfigHandler.displayEnergyUnitsMek = false;
-		}
-		if (EnergyConfigHandler.displayEnergyUnitsIC2) {
-			EnergyConfigHandler.displayEnergyUnitsBC = false;
-		}
-		if (EnergyConfigHandler.displayEnergyUnitsMek) {
-			EnergyConfigHandler.displayEnergyUnitsBC = false;
-			EnergyConfigHandler.displayEnergyUnitsIC2 = false;
-		}
-		if (EnergyConfigHandler.displayEnergyUnitsRF) {
-			EnergyConfigHandler.displayEnergyUnitsBC = false;
-			EnergyConfigHandler.displayEnergyUnitsIC2 = false;
-			EnergyConfigHandler.displayEnergyUnitsMek = false;
+		if (!isMekanismLoaded()) {
+			display.displayEnergyUnitsMek = false;
 		}
 
-		EnergyConfigHandler.config.save();
+		if (display.displayEnergyUnitsIC2) {
+			display.displayEnergyUnitsBC = false;
+		}
+		if (display.displayEnergyUnitsMek) {
+			display.displayEnergyUnitsBC = false;
+			display.displayEnergyUnitsIC2 = false;
+		}
+		if (display.displayEnergyUnitsRF) {
+			display.displayEnergyUnitsBC = false;
+			display.displayEnergyUnitsIC2 = false;
+			display.displayEnergyUnitsMek = false;
+		}
+	}
+
+	private static void updateRatios() {
+		IC2_RATIO = Math.min(Math.max(compatibility.ic2ConversionRatio, 0.01F), 1000F);
+		RF_RATIO = Math.min(Math.max(compatibility.rfConversionRatio, 0.001F), 100F);
+		BC3_RATIO = Math.min(Math.max(compatibility.buildcraftConversionRatio, 0.01F), 1000F);
+		MEKANISM_RATIO = Math.min(Math.max(compatibility.mekanismConversionRatio, 0.001F), 100F);
+
+		float factor = compatibility.conversionLossFactor / 100F;
+
+		TO_BC_RATIO = factor / BC3_RATIO * BC8_MICROJOULE_RATIO;
+		TO_RF_RATIO = 1.0F / RF_RATIO;
+		TO_IC2_RATIO = factor / IC2_RATIO;
+		TO_MEKANISM_RATIO = factor / MEKANISM_RATIO;
+
+		TO_BC_RATIOdisp = 1 / BC3_RATIO;
+		TO_RF_RATIOdisp = 1 / RF_RATIO;
+		TO_IC2_RATIOdisp = 1 / IC2_RATIO;
+		TO_MEKANISM_RATIOdisp = 1 / MEKANISM_RATIO;
+
+		BC3_RATIO *= factor;
+		IC2_RATIO *= factor;
+		MEKANISM_RATIO *= factor;
 	}
 
 	public static void initGas() {
-		if (EnergyConfigHandler.isMekanismLoaded()) {
+		if (isMekanismLoaded()) {
 			Gas oxygen = GasRegistry.getGas("oxygen");
-
 			if (oxygen == null) {
-				EnergyConfigHandler.gasOxygen = GasRegistry.register(new Gas(GCFluids.fluidOxygenGas)).registerFluid();
+				gasOxygen = GasRegistry.register(new Gas(GCFluids.fluidOxygenGas)).registerFluid();
 			} else {
-				EnergyConfigHandler.gasOxygen = oxygen;
+				gasOxygen = oxygen;
 			}
-
 			Gas hydrogen = GasRegistry.getGas("hydrogen");
-
 			if (hydrogen == null) {
-				EnergyConfigHandler.gasHydrogen = GasRegistry.register(new Gas(GCFluids.fluidHydrogenGas)).registerFluid();
+				gasHydrogen = GasRegistry.register(new Gas(GCFluids.fluidHydrogenGas)).registerFluid();
 			} else {
-				EnergyConfigHandler.gasHydrogen = hydrogen;
+				gasHydrogen = hydrogen;
 			}
 		}
 	}
 
-	/**
-	 * Checks using the FML loader to see if IC2 is loaded
-	 */
 	public static boolean isIndustrialCraft2Loaded() {
 		return CompatibilityManager.isIc2Loaded();
 	}
@@ -209,13 +146,12 @@ public class EnergyConfigHandler {
 				mjAPIFound = true;
 				BC8_MICROJOULE_RATIO = MjAPI.MJ;
 				BC8_INTERNAL_RATIO = BC3_RATIO / BC8_MICROJOULE_RATIO;
-				TO_BC_RATIO = conversionLossFactor / 100F / EnergyConfigHandler.BC3_RATIO * BC8_MICROJOULE_RATIO;
+				TO_BC_RATIO = (compatibility.conversionLossFactor / 100F) / BC3_RATIO * BC8_MICROJOULE_RATIO;
 			} catch (Throwable ignore) {
 			}
 			cachedBCRLoaded = true;
 			cachedBCRLoadedValue = mjAPIFound && CompatibilityManager.isBCraftEnergyLoaded() && CompatibilityManager.classBCTransportPipeTile != null;
 		}
-
 		return cachedBCRLoadedValue;
 	}
 
@@ -223,7 +159,6 @@ public class EnergyConfigHandler {
 		if (!cachedRFLoaded) {
 			initialiseRF();
 		}
-
 		return cachedRFLoadedValue;
 	}
 
@@ -231,7 +166,6 @@ public class EnergyConfigHandler {
 		if (!cachedRFLoaded) {
 			initialiseRF();
 		}
-
 		return cachedRF1LoadedValue;
 	}
 
@@ -239,7 +173,6 @@ public class EnergyConfigHandler {
 		if (!cachedRFLoaded) {
 			initialiseRF();
 		}
-
 		return cachedRF2LoadedValue;
 	}
 
@@ -250,24 +183,20 @@ public class EnergyConfigHandler {
 		int count = 0;
 		int count2 = 0;
 		try {
-			if (Class.forName("cofh.redstoneflux.api.IEnergyConnection") != null) {
-				count++;
-			}
-			if (Class.forName("cofh.redstoneflux.api.IEnergyHandler") != null) {
-				count += 2;
-			}
+			Class.forName("cofh.redstoneflux.api.IEnergyConnection");
+			count++;
+			Class.forName("cofh.redstoneflux.api.IEnergyHandler");
+			count += 2;
 		} catch (Exception ignored) {
 		}
 		try {
-			if (Class.forName("cofh.redstoneflux.api.IEnergyProvider") != null) {
-				count2++;
-			}
+			Class.forName("cofh.redstoneflux.api.IEnergyProvider");
+			count2++;
 		} catch (Exception ignored) {
 		}
 		try {
-			if (Class.forName("cofh.redstoneflux.api.IEnergyReceiver") != null) {
-				count2++;
-			}
+			Class.forName("cofh.redstoneflux.api.IEnergyReceiver");
+			count2++;
 		} catch (Exception ignored) {
 		}
 
@@ -284,63 +213,63 @@ public class EnergyConfigHandler {
 		return CompatibilityManager.isMekanismLoaded();
 	}
 
-	private static void updateRatios() {
-		// Sense checks to avoid crazy large inverse ratios or ratios
-		if (EnergyConfigHandler.IC2_RATIO < 0.01F) {
-			EnergyConfigHandler.IC2_RATIO = 0.01F;
-		}
-		if (EnergyConfigHandler.RF_RATIO < 0.001F) {
-			EnergyConfigHandler.RF_RATIO = 0.001F;
-		}
-		if (EnergyConfigHandler.BC3_RATIO < 0.01F) {
-			EnergyConfigHandler.BC3_RATIO = 0.01F;
-		}
-		if (EnergyConfigHandler.MEKANISM_RATIO < 0.001F) {
-			EnergyConfigHandler.MEKANISM_RATIO = 0.001F;
-		}
-		if (EnergyConfigHandler.IC2_RATIO > 1000F) {
-			EnergyConfigHandler.IC2_RATIO = 1000F;
-		}
-		if (EnergyConfigHandler.RF_RATIO > 100F) {
-			EnergyConfigHandler.RF_RATIO = 100F;
-		}
-		if (EnergyConfigHandler.BC3_RATIO > 1000F) {
-			EnergyConfigHandler.BC3_RATIO = 1000F;
-		}
-		if (EnergyConfigHandler.MEKANISM_RATIO > 100F) {
-			EnergyConfigHandler.MEKANISM_RATIO = 100F;
-		}
-
-		float factor = conversionLossFactor / 100F;
-		TO_BC_RATIO = factor / EnergyConfigHandler.BC3_RATIO * BC8_MICROJOULE_RATIO;
-		// RF_RATIO is now 1:1 (internal storage is FE), no conversion loss applies
-		TO_RF_RATIO = 1.0F / EnergyConfigHandler.RF_RATIO;
-		TO_IC2_RATIO = factor / EnergyConfigHandler.IC2_RATIO;
-		TO_MEKANISM_RATIO = factor / EnergyConfigHandler.MEKANISM_RATIO;
-		TO_BC_RATIOdisp = 1 / EnergyConfigHandler.BC3_RATIO;
-		TO_RF_RATIOdisp = 1 / EnergyConfigHandler.RF_RATIO;
-		TO_IC2_RATIOdisp = 1 / EnergyConfigHandler.IC2_RATIO;
-		TO_MEKANISM_RATIOdisp = 1 / EnergyConfigHandler.MEKANISM_RATIO;
-		EnergyConfigHandler.BC3_RATIO *= factor;
-		// RF_RATIO is 1:1 (FE), no conversion loss
-		EnergyConfigHandler.IC2_RATIO *= factor;
-		EnergyConfigHandler.MEKANISM_RATIO *= factor;
-	}
-
-	public static void serverConfigOverride(ArrayList<Object> returnList) {
-		returnList.add(EnergyConfigHandler.BC3_RATIO);
-		returnList.add(EnergyConfigHandler.RF_RATIO);
-		returnList.add(EnergyConfigHandler.IC2_RATIO);
-		returnList.add(EnergyConfigHandler.MEKANISM_RATIO);
-		returnList.add(EnergyConfigHandler.conversionLossFactor);
+	public static void serverConfigOverride(List<Object> returnList) {
+		returnList.add(BC3_RATIO);
+		returnList.add(RF_RATIO);
+		returnList.add(IC2_RATIO);
+		returnList.add(MEKANISM_RATIO);
+		returnList.add(compatibility.conversionLossFactor);
 	}
 
 	public static void setConfigOverride(float sBC3, float sRF, float sIC2, float sMEK, int sLossRatio) {
-		EnergyConfigHandler.BC3_RATIO = sBC3;
-		EnergyConfigHandler.RF_RATIO = sRF;
-		EnergyConfigHandler.IC2_RATIO = sIC2;
-		EnergyConfigHandler.MEKANISM_RATIO = sMEK;
-		EnergyConfigHandler.conversionLossFactor = sLossRatio;
+		BC3_RATIO = sBC3;
+		RF_RATIO = sRF;
+		IC2_RATIO = sIC2;
+		MEKANISM_RATIO = sMEK;
+		compatibility.conversionLossFactor = sLossRatio;
 		updateRatios();
+	}
+
+	public static class Compatibility {
+		@Config.Comment("Ratio of IndustrialCraft energy (EU) to Galacticraft energy(gJ).")
+		public float ic2ConversionRatio = 16F / 2.44F;
+
+		@Config.Comment("Ratio of RF energy to Galacticraft energy(FE).")
+		public float rfConversionRatio = 1.0F;
+
+		@Config.Comment("Ratio of Buildcraft(MJ) energy to Galacticraft energy(gJ).")
+		public float buildcraftConversionRatio = 16F;
+
+		@Config.Comment("Ratio of Mekanism energy (J) to Galacticraft energy(gJ).")
+		public float mekanismConversionRatio = (16F / 2.44F) / 10F;
+
+		@Config.Comment("Loss factor when converting energy as a percentage (100 = no loss, 90 = 10% loss ...)")
+		@Config.RangeInt(min = 5, max = 100)
+		public int conversionLossFactor = 100;
+
+		public boolean disableBuildCraftInput = false;
+		public boolean disableBuildCraftOutput = false;
+		public boolean disableRFInput = false;
+		public boolean disableRFOutput = false;
+		public boolean disableFEInput = false;
+		public boolean disableFEOutput = false;
+		public boolean disableIC2Input = false;
+		public boolean disableIC2Output = false;
+		public boolean disableMekanismInput = false;
+		public boolean disableMekanismOutput = false;
+	}
+
+	public static class Display {
+		@Config.Comment("If BuildCraft is loaded, show Galacticraft machines energy as MJ instead of gJ?")
+		public boolean displayEnergyUnitsBC = false;
+
+		@Config.Comment("If IndustrialCraft2 is loaded, show Galacticraft machines energy as EU instead of gJ?")
+		public boolean displayEnergyUnitsIC2 = false;
+
+		@Config.Comment("If Mekanism is loaded, show Galacticraft machines energy as Joules (J) instead of gJ?")
+		public boolean displayEnergyUnitsMek = false;
+
+		@Config.Comment("Show Galacticraft machines energy in RF instead of gJ?")
+		public boolean displayEnergyUnitsRF = false;
 	}
 }

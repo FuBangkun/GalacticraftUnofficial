@@ -174,7 +174,7 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
 
                 if (movingObjPos.entityHit != null)
                 {
-                    movingObjPos.entityHit.attackEntityFrom(EntityMeteor.causeMeteorDamage(this, this.shootingEntity), ConfigManagerCore.hardMode ? 12F : 6F);
+                    movingObjPos.entityHit.attackEntityFrom(EntityMeteor.causeMeteorDamage(this, this.shootingEntity), ConfigManagerCore.difficulty.hardMode ? 12F : 6F);
                 }
             }
         }
@@ -185,7 +185,7 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
     @Override
     public boolean canExplosionDestroyBlock(Explosion explosionIn, World worldIn, BlockPos pos, IBlockState blockStateIn, float p_174816_5_)
     {
-        return ConfigManagerCore.meteorBlockDamageEnabled;
+        return ConfigManagerCore.difficulty.meteorBlockDamageEnabled;
     }
 
     public static DamageSource causeMeteorDamage(EntityMeteor par0EntityMeteor, Entity par1Entity)

@@ -32,7 +32,7 @@ public class ItemOilCanister extends ItemCanisterGeneric implements ISortableIte
     public ItemOilCanister(String assetName)
     {
         super(assetName);
-        this.setAllowedFluid(ConfigManagerCore.useOldOilFluidID ? "oilgc" : "oil");
+        this.setAllowedFluid(ConfigManagerCore.compatibility.useOldOilFluidID ? "oilgc" : "oil");
         this.setContainerItem(this);
     }
 

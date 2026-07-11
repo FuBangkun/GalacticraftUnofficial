@@ -71,7 +71,7 @@ public class AsteroidsPlayerHandler
 
     public void onPlayerUpdate(EntityPlayerMP player)
     {
-        if (!ConfigManagerAsteroids.disableSmallAsteroids)
+        if (!ConfigManagerAsteroids.general.disableSmallAsteroids)
         {
             if (!player.world.isRemote && player.world.provider instanceof WorldProviderAsteroids)
             {

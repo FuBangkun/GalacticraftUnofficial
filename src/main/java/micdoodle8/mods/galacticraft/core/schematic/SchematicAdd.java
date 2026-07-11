@@ -28,7 +28,7 @@ public class SchematicAdd extends SchematicPage
     @Override
     public int getPageID()
     {
-        return ConfigManagerCore.idSchematicAddSchematic;
+        return ConfigManagerCore.schematic.idSchematicAddSchematic;
     }
 
     @Override

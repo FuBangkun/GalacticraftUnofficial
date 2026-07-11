@@ -278,7 +278,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
         this.rand.setSeed(x * k + z * l ^ this.world.getSeed());
         boolean flag = false;
         ForgeEventFactory.onChunkPopulate(true, this, this.world, this.rand, x, z, flag);
-        if (!ConfigManagerCore.disableMoonVillageGen)
+        if (!ConfigManagerCore.worldgen.disableMoonVillageGen)
         {
             flag = this.villageGenerator.generateStructure(this.world, this.rand, new ChunkPos(x, z));
         }
@@ -300,7 +300,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
     @Override
     public void recreateStructures(Chunk chunk, int x, int z)
     {
-        if (!ConfigManagerCore.disableMoonVillageGen)
+        if (!ConfigManagerCore.worldgen.disableMoonVillageGen)
         {
             this.villageGenerator.generate(this.world, x, z, null);
         }

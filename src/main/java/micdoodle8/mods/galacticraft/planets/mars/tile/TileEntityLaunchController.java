@@ -167,7 +167,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
     @Override
     public void onTicketLoaded(Ticket ticket, boolean placed)
     {
-        if (!this.world.isRemote && ConfigManagerMars.launchControllerChunkLoad)
+        if (!this.world.isRemote && ConfigManagerMars.general.launchControllerChunkLoad)
         {
             if (ticket == null)
             {

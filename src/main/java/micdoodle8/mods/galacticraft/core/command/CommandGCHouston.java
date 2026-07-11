@@ -115,7 +115,7 @@ public class CommandGCHouston extends CommandBase
                     playerBase = PlayerUtil.getPlayerBaseServerFromPlayerUsername(sender.getName(), true);
                     if (!playerBase.capabilities.isCreativeMode)
                     {
-                        if (ConfigManagerCore.challengeMode || !(playerBase.world.provider instanceof IGalacticraftWorldProvider))
+                        if (ConfigManagerCore.difficulty.challengeMode || !(playerBase.world.provider instanceof IGalacticraftWorldProvider))
                         {
                             CommandBase.notifyCommandListener(sender, this, "commands.gchouston.fail");
                             return;
@@ -146,7 +146,7 @@ public class CommandGCHouston extends CommandBase
 
                 if (playerBase != null)
                 {
-                    int dimID = ConfigManagerCore.idDimensionOverworld;
+                    int dimID = ConfigManagerCore.dimensions.idDimensionOverworld;
                     WorldServer worldserver = server.getWorld(dimID);
                     if (worldserver == null)
                     {

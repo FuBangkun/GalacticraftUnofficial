@@ -42,7 +42,7 @@ public class TickHandlerClientVenus
     {
         final Minecraft      minecraft = FMLClientHandler.instance().getClient();
         final EntityPlayerSP player    = minecraft.player;
-        if (player != null && !ConfigManagerVenus.disableAmbientLightning)
+        if (player != null && !ConfigManagerVenus.general.disableAmbientLightning)
         {
             Iterator<Map.Entry<BlockPos, Integer>> it = lightning.entrySet().iterator();
             while (it.hasNext())
@@ -96,7 +96,7 @@ public class TickHandlerClientVenus
             // Maybe check for the right provider before we continue
             if (player.world.provider instanceof WorldProviderVenus)
             {
-                if (!ConfigManagerVenus.disableAmbientLightning)
+                if (!ConfigManagerVenus.general.disableAmbientLightning)
                 {
                     Iterator<Map.Entry<BlockPos, Integer>> it = lightning.entrySet().iterator();
                     while (it.hasNext())

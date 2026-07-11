@@ -29,7 +29,7 @@ public class ItemFuelCanister extends ItemCanisterGeneric implements ISortableIt
     public ItemFuelCanister(String assetName)
     {
         super(assetName);
-        this.setAllowedFluid(ConfigManagerCore.useOldFuelFluidID ? "fuelgc" : "fuel");
+        this.setAllowedFluid(ConfigManagerCore.compatibility.useOldFuelFluidID ? "fuelgc" : "fuel");
     }
 
     @Override

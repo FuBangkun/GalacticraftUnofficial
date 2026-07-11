@@ -180,7 +180,7 @@ public class TickHandlerClient
     {
         ClientProxyCore.detectableBlocks.clear();
 
-        for (final String s : ConfigManagerCore.detectableIDs)
+        for (final String s : ConfigManagerCore.compatibility.detectableIDs)
         {
             //BlockTuple bt = ConfigManagerCore.stringToBlock(s, "External Detectable IDs", logging);
             BlockTuple bt = BlockUtil.getBlockTupleFromString(s);
@@ -316,7 +316,7 @@ public class TickHandlerClient
                 }
 
                 int thermalLevel = stats.getThermalLevel() + 22;
-                OverlayOxygenTanks.renderOxygenTankIndicator(minecraft, thermalLevel, var6, var7, !ConfigManagerCore.oxygenIndicatorLeft, !ConfigManagerCore.oxygenIndicatorBottom,
+                OverlayOxygenTanks.renderOxygenTankIndicator(minecraft, thermalLevel, var6, var7, !ConfigManagerCore.client.oxygenIndicatorLeft, !ConfigManagerCore.client.oxygenIndicatorBottom,
                     Math.abs(thermalLevel - 22) >= 10 && !stats.isThermalLevelNormalising());
             }
 
@@ -425,7 +425,7 @@ public class TickHandlerClient
                     // steel in hard mode
                     // Update JEI to hide adventure mode recipes when not in
                     // adventure mode
-                    GalacticraftJEI.updateHidden(CompressorRecipes.steelIngotsPresent && ConfigManagerCore.hardMode && !ConfigManagerCore.challengeRecipes, !ConfigManagerCore.challengeRecipes);
+                    GalacticraftJEI.updateHidden(CompressorRecipes.steelIngotsPresent && ConfigManagerCore.difficulty.hardMode && !ConfigManagerCore.challengeRecipes, !ConfigManagerCore.challengeRecipes);
                 }
 
                 for (List<Footprint> fpList : FootprintRenderer.footprints.values())
@@ -510,7 +510,7 @@ public class TickHandlerClient
             if (ClientProxyCore.leakTrace != null)
                 this.spawnLeakParticles();
 
-            if (world != null && TickHandlerClient.spaceRaceGuiScheduled && minecraft.currentScreen == null && ConfigManagerCore.enableSpaceRaceManagerPopup)
+            if (world != null && TickHandlerClient.spaceRaceGuiScheduled && minecraft.currentScreen == null && ConfigManagerCore.general.enableSpaceRaceManagerPopup)
             {
                 player.openGui(GalacticraftCore.instance, GuiIdsCore.SPACE_RACE_START, player.world, (int) player.posX, (int) player.posY, (int) player.posZ);
                 TickHandlerClient.spaceRaceGuiScheduled = false;

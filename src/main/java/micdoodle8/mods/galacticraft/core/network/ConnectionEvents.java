@@ -99,7 +99,7 @@ public class ConnectionEvents
     @SubscribeEvent
     public void onConnectionReceived(ServerConnectionFromClientEvent event)
     {
-        if (ConfigManagerCore.enableDebug)
+        if (ConfigManagerCore.general.enableDebug)
         {
             Integer[] idList = (Integer[]) WorldUtil.getPlanetList().get(0);
             String ids = "";

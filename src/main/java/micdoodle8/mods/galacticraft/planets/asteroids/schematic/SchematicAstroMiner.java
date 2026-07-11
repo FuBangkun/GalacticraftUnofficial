@@ -28,7 +28,7 @@ public class SchematicAstroMiner implements ISchematicPage
     @Override
     public int getPageID()
     {
-        return ConfigManagerAsteroids.idSchematicRocketT3 + 1;
+        return ConfigManagerAsteroids.schematic.idSchematicAstroMiner;
     }
 
     @Override

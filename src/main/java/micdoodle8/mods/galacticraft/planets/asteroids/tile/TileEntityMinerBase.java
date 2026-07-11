@@ -103,7 +103,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     public TileEntityMinerBase()
     {
         super("tile.miner_base.name");
-        this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 20 : 12);
+        this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 20 : 12);
         this.slotArray = new int[HOLDSIZE];
         for (int i = 0; i < HOLDSIZE; i++)
         {

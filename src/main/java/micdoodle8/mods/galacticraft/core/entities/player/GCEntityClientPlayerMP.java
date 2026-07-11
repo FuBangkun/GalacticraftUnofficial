@@ -504,7 +504,7 @@ public class GCEntityClientPlayerMP extends EntityPlayerSP
             this.checkedCape = true;
         }
 
-        if ((ConfigManagerCore.overrideCapes || vanillaCape == null) && galacticraftCape != null)
+        if ((ConfigManagerCore.client.overrideCapes || vanillaCape == null) && galacticraftCape != null)
         {
             return galacticraftCape;
         }

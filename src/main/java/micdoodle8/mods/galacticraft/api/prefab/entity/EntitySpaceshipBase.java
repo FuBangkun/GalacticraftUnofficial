@@ -72,7 +72,7 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     public float shipDamage;
     private ArrayList<BlockVec3Dim> telemetryList = new ArrayList<BlockVec3Dim>();
     private boolean addToTelemetry = false;
-    public FluidTank fuelTank = new FluidTank(this.getFuelTankCapacity() * ConfigManagerCore.rocketFuelFactor);
+    public FluidTank fuelTank = new FluidTank(this.getFuelTankCapacity() * ConfigManagerCore.compatibility.rocketFuelFactor);
     private double syncAdjustX = 0D;
     private double syncAdjustY = 0D;
     private double syncAdjustZ = 0D;
@@ -460,7 +460,7 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
             passenger.attackEntityFrom(DamageSourceGC.spaceshipCrash, (int) (4.0D * 20 + 1.0D));
         }
 
-        if (!ConfigManagerCore.disableSpaceshipGrief)
+        if (!ConfigManagerCore.difficulty.disableSpaceshipGrief)
         {
             this.world.createExplosion(this, this.posX, this.posY, this.posZ, 5, true);
         }

@@ -32,15 +32,9 @@ public class Constants
 
     public static final float  LOX_GAS_RATIO                         = 5F / 54;
 
-    public static final String CONFIG_FILE                           = "Galacticraft/core.cfg";
-    public static final String POWER_CONFIG_FILE                     = "Galacticraft/energy.cfg";
-    public static final String CHUNKLOADER_CONFIG_FILE               = "Galacticraft/chunkloading.cfg";
-    public static final String PLANETS_CONFIG_FILE                   = "Galacticraft/planets.cfg";
-
-    public static final String ASSET_PREFIX                          = "galacticraftcore";
+	public static final String ASSET_PREFIX                          = "galacticraftcore";
     public static final String TEXTURE_PREFIX                        = ASSET_PREFIX + ":";
-    public static final String PREFIX                                = "micdoodle8.";
-    public static final String GCDATAFOLDER                          = "../galacticraft/";
+	public static final String GCDATAFOLDER                          = "../galacticraft/";
 
     public static final int    GEAR_ID_OXYGEN_MASK                   = 0;
     public static final int    GEAR_ID_OXYGEN_GEAR                   = 1;

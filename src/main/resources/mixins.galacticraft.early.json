@@ -1,5 +1,5 @@
 {
-  "package": "micdoodle8.mods.galacticraft.mixin",
+  "package": "micdoodle8.mods.galacticraft.mixin.early",
   "required": true,
   "refmap": "mixins.galacticraft.refmap.json",
   "target": "@env(DEFAULT)",
@@ -15,7 +15,7 @@
     "ForgeHooksClientMixin",
     "IntCacheMixin",
     "PlayerListMixin",
-    "WorldMixin",
+    "WorldMixin"
   ],
   "server": [],
   "client": [

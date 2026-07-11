@@ -43,7 +43,7 @@ public class OxygenPressureProtocol
     public final static List<Block>                 nonPermeableBlockList         = new ArrayList<>();
     static
     {
-        BlockUtil.getBlockStateHolderList(BlockUtil.getListFromStringArray(ConfigManagerCore.sealableIDs)).forEach(mbsh -> newNonPermeableBlockStateList.add(mbsh));
+        BlockUtil.getBlockStateHolderList(BlockUtil.getListFromStringArray(ConfigManagerCore.compatibility.sealableIDs)).forEach(mbsh -> newNonPermeableBlockStateList.add(mbsh));
         newNonPermeableBlockStateList.forEach(mbsh -> nonPermeableBlockList.add(mbsh.getBlock()));
         //        for (final String s : ConfigManagerCore.sealableIDs)
         //        {
@@ -93,7 +93,7 @@ public class OxygenPressureProtocol
 
     public static void onEdgeBlockUpdated(World world, BlockPos vec)
     {
-        if (ConfigManagerCore.enableSealerEdgeChecks)
+        if (ConfigManagerCore.server.enableSealerEdgeChecks)
         {
             TickHandlerServer.scheduleNewEdgeCheck(GCCoreUtil.getDimensionID(world), vec);
         }

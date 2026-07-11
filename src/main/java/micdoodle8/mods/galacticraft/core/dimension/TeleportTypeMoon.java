@@ -28,7 +28,7 @@ public class TeleportTypeMoon implements ITeleportType
     @Override
     public boolean useParachute()
     {
-        return ConfigManagerCore.disableLander;
+        return ConfigManagerCore.general.disableLander;
     }
 
     @Override
@@ -39,7 +39,7 @@ public class TeleportTypeMoon implements ITeleportType
             GCPlayerStats stats = GCPlayerStats.get(player);
             double x = stats.getCoordsTeleportedFromX();
             double z = stats.getCoordsTeleportedFromZ();
-            int limit = ConfigManagerCore.otherPlanetWorldBorders - 2;
+            int limit = ConfigManagerCore.server.otherPlanetWorldBorders - 2;
             if (limit > 20)
             {
                 if (x > limit)
@@ -61,7 +61,7 @@ public class TeleportTypeMoon implements ITeleportType
                     z = -limit;
                 }
             }
-            return new Vector3(x, ConfigManagerCore.disableLander ? 250.0 : 900.0, z);
+            return new Vector3(x, ConfigManagerCore.general.disableLander ? 250.0 : 900.0, z);
         }
 
         return null;
@@ -70,13 +70,13 @@ public class TeleportTypeMoon implements ITeleportType
     @Override
     public Vector3 getEntitySpawnLocation(WorldServer world, Entity entity)
     {
-        return new Vector3(entity.posX, ConfigManagerCore.disableLander ? 250.0 : 900.0, entity.posZ);
+        return new Vector3(entity.posX, ConfigManagerCore.general.disableLander ? 250.0 : 900.0, entity.posZ);
     }
 
     @Override
     public Vector3 getParaChestSpawnLocation(WorldServer world, EntityPlayerMP player, Random rand)
     {
-        if (ConfigManagerCore.disableLander)
+        if (ConfigManagerCore.general.disableLander)
         {
             final double x = (rand.nextDouble() * 2 - 1.0D) * 4.0D;
             final double z = (rand.nextDouble() * 2 - 1.0D) * 4.0D;
@@ -90,7 +90,7 @@ public class TeleportTypeMoon implements ITeleportType
     public void onSpaceDimensionChanged(World newWorld, EntityPlayerMP player, boolean ridingAutoRocket)
     {
         GCPlayerStats stats = GCPlayerStats.get(player);
-        if (!ridingAutoRocket && !ConfigManagerCore.disableLander && stats.getTeleportCooldown() <= 0)
+        if (!ridingAutoRocket && !ConfigManagerCore.general.disableLander && stats.getTeleportCooldown() <= 0)
         {
             if (player.capabilities.isFlying)
             {

@@ -113,7 +113,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 	public TileEntityDeconstructor()
 	{
 		super("tile.machine2.10.name");
-		this.storage.setMaxExtract(ConfigManagerCore.hardMode ? 90 : 75);
+		this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 90 : 75);
 		this.setTierGC(2);
 		this.inventory = NonNullList.withSize(11, ItemStack.EMPTY);
 	}

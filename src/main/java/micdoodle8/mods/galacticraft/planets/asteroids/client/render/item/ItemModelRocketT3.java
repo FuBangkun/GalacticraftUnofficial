@@ -54,7 +54,7 @@ public class ItemModelRocketT3 extends ModelTransformWrapper
             mul.setTranslation(trans);
             ret.mul(mul);
             mul.setIdentity();
-            if(!ConfigManagerCore.disableRocketIconRotation) {
+            if(!ConfigManagerCore.client.disableRocketIconRotation) {
                 mul.rotY(ClientUtil.getClientTimeTotal() / 1000.0F);
             }
             ret.mul(mul);

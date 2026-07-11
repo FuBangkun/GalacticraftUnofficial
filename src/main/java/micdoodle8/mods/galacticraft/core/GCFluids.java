@@ -66,8 +66,8 @@ public class GCFluids
         // fuel first. The other mod may not be so happy if GC registers oil or
         // fuel first.
 
-        String oilID = ConfigManagerCore.useOldOilFluidID ? "oilgc" : "oil";
-        String fuelID = ConfigManagerCore.useOldFuelFluidID ? "fuelgc" : "fuel";
+        String oilID = ConfigManagerCore.compatibility.useOldOilFluidID ? "oilgc" : "oil";
+        String fuelID = ConfigManagerCore.compatibility.useOldFuelFluidID ? "fuelgc" : "fuel";
 
         // Oil:
         if (!FluidRegistry.isFluidRegistered(oilID))

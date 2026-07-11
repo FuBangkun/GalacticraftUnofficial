@@ -141,7 +141,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
             case BlockMachineMars.LAUNCH_CONTROLLER_METADATA:
                 WorldUtil.markAdjacentPadForUpdate(worldIn, pos);
                 TileEntity var8 = worldIn.getTileEntity(pos);
-                if (var8 instanceof IChunkLoader && !worldIn.isRemote && ConfigManagerMars.launchControllerChunkLoad && placer instanceof EntityPlayer)
+                if (var8 instanceof IChunkLoader && !worldIn.isRemote && ConfigManagerMars.general.launchControllerChunkLoad && placer instanceof EntityPlayer)
                 {
                     ((IChunkLoader) var8).setOwnerName(placer.getName());
                     ((IChunkLoader) var8).onTicketLoaded(ForgeChunkManager.requestTicket(GalacticraftCore.instance, var8.getWorld(), Type.NORMAL), true);

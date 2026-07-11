@@ -52,7 +52,7 @@ public class GCEntityOtherPlayerMP extends EntityOtherPlayerMP
             this.checkedCape = true;
         }
 
-        if ((ConfigManagerCore.overrideCapes || vanillaCape == null) && galacticraftCape != null)
+        if ((ConfigManagerCore.client.overrideCapes || vanillaCape == null) && galacticraftCape != null)
         {
             return galacticraftCape;
         }

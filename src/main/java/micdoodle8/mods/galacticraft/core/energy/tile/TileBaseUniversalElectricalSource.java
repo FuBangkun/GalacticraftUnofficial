@@ -160,7 +160,7 @@ public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversa
 	@Override
 	@Method(modid = CompatibilityManager.modidIC2)
 	public double getOfferedEnergy() {
-		if (EnergyConfigHandler.disableIC2Output) {
+		if (EnergyConfigHandler.compatibility.disableIC2Output) {
 			return 0.0;
 		}
 
@@ -170,7 +170,7 @@ public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversa
 	@Override
 	@Method(modid = CompatibilityManager.modidIC2)
 	public void drawEnergy(double amount) {
-		if (EnergyConfigHandler.disableIC2Output) {
+		if (EnergyConfigHandler.compatibility.disableIC2Output) {
 			return;
 		}
 
@@ -278,7 +278,7 @@ public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversa
 	}
 
 	public int extractEnergy(EnumFacing from, int maxExtract, boolean simulate) {
-		if (EnergyConfigHandler.disableRFOutput) {
+		if (EnergyConfigHandler.compatibility.disableRFOutput) {
 			return 0;
 		}
 

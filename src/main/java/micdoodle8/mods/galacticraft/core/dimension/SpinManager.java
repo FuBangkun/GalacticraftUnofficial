@@ -147,7 +147,7 @@ public class SpinManager
         this.spinCentreZ = z;
         if (this.clientSide)
         {
-            if (ConfigManagerCore.enableDebug)
+            if (ConfigManagerCore.general.enableDebug)
             {
                 GalacticraftCore.logger.info("Clientside update to spin centre: " + x + "," + z);
             }
@@ -337,7 +337,7 @@ public class SpinManager
             {
                 // The thruster was not placed on the existing contiguous space
                 // station: it must be.
-                if (ConfigManagerCore.enableDebug)
+                if (ConfigManagerCore.general.enableDebug)
                 {
                     GalacticraftCore.logger.info("Thruster placed on wrong part of space station: base at " + this.oneSSBlock + " - baseBlock was " + baseBlock + " - found " + foundThrusters.size());
                 }
@@ -494,7 +494,7 @@ public class SpinManager
                     this.angularVelocityTarget = spinCap;
                 }
 
-                if (ConfigManagerCore.enableDebug)
+                if (ConfigManagerCore.general.enableDebug)
                 {
                     GalacticraftCore.logger.info("MaxR = " + maxR + " Angular vel = " + this.angularVelocityTarget + " Angular accel = " + this.angularVelocityAccel);
                 }
@@ -516,7 +516,7 @@ public class SpinManager
             {
                 this.savefile = OrbitSpinSaveData.initWorldData(this.worldProvider.world);
                 this.readFromNBT(this.savefile.datacompound);
-                if (ConfigManagerCore.enableDebug)
+                if (ConfigManagerCore.general.enableDebug)
                 {
                     GalacticraftCore.logger.info("Loading data from save: " + this.savefile.datacompound.getFloat("omegaSky"));
                 }

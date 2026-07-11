@@ -28,7 +28,7 @@ public class SchematicTier2Rocket implements ISchematicPage
     @Override
     public int getPageID()
     {
-        return ConfigManagerMars.idSchematicRocketT2;
+        return ConfigManagerMars.schematic.idSchematicRocketT2;
     }
 
     @Override
