@@ -170,8 +170,8 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
 
                                 if (containedEntities.size() > 0)
                                 {
-                                    this.storage.setEnergyStored(this.storage.getEnergyStoredGC() - ENERGY_USE_ON_TELEPORT);
-                                    destTelepad.storage.setEnergyStored(this.storage.getEnergyStoredGC() - ENERGY_USE_ON_TELEPORT);
+                                    this.storage.setEnergyStored(this.storage.getEnergyStored() - ENERGY_USE_ON_TELEPORT);
+                                    destTelepad.storage.setEnergyStored(this.storage.getEnergyStored() - ENERGY_USE_ON_TELEPORT);
                                 }
                             } else
                             {

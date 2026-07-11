@@ -212,10 +212,10 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
 
             if (master != null)
             {
-                float energyLimit = master.storage.getCapacityGC() - master.storage.getEnergyStoredGC();
-                if (energyLimit < 0F)
+                int energyLimit = master.storage.getMaxEnergyStored() - master.storage.getEnergyStored();
+                if (energyLimit < 0)
                 {
-                    energyLimit = 0F;
+                    energyLimit = 0;
                 }
                 this.storage.setCapacity(energyLimit);
                 this.storage.setMaxExtract(energyLimit);

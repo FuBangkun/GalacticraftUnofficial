@@ -279,7 +279,7 @@ public class TileEntityDish extends TileBaseUniversalElectrical implements IMult
     public void readFromNBT(NBTTagCompound nbt)
     {
         super.readFromNBT(nbt);
-        this.storage.setCapacity(nbt.getFloat("maxEnergy"));
+        this.storage.setCapacity(Math.round(nbt.getFloat("maxEnergy")));
         this.currentAngle = nbt.getFloat("currentAngle");
         this.targetAngle = nbt.getFloat("targetAngle");
         this.setDisabled(0, nbt.getBoolean("disabled"));

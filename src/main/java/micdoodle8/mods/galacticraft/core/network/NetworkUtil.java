@@ -78,10 +78,10 @@ public class NetworkUtil
             } else if (dataValue instanceof EnergyStorage)
             {
                 EnergyStorage storage = (EnergyStorage) dataValue;
-                buffer.writeFloat(storage.getCapacityGC());
-                buffer.writeFloat(storage.getMaxReceive());
-                buffer.writeFloat(storage.getMaxExtract());
-                buffer.writeFloat(storage.getEnergyStoredGC());
+                buffer.writeInt(storage.getMaxEnergyStored());
+                buffer.writeInt(storage.getMaxReceive());
+                buffer.writeInt(storage.getMaxExtract());
+                buffer.writeInt(storage.getEnergyStored());
             } else if (dataValue instanceof NBTTagCompound)
             {
                 NetworkUtil.writeNBTTagCompound((NBTTagCompound) dataValue, buffer);
@@ -233,8 +233,8 @@ public class NetworkUtil
                 objList.add(bytes);
             } else if (clazz.equals(EnergyStorage.class))
             {
-                EnergyStorage storage = new EnergyStorage(buffer.readFloat(), buffer.readFloat(), buffer.readFloat());
-                storage.setEnergyStored(buffer.readFloat());
+                EnergyStorage storage = new EnergyStorage(buffer.readInt(), buffer.readInt(), buffer.readInt());
+                storage.setEnergyStored(buffer.readInt());
                 objList.add(storage);
             } else if (clazz.equals(NBTTagCompound.class))
             {
@@ -365,11 +365,11 @@ public class NetworkUtil
             return bytes;
         } else if (dataValue.equals(EnergyStorage.class))
         {
-            float capacity = buffer.readFloat();
-            float maxReceive = buffer.readFloat();
-            float maxExtract = buffer.readFloat();
+            int capacity = buffer.readInt();
+            int maxReceive = buffer.readInt();
+            int maxExtract = buffer.readInt();
             EnergyStorage storage = new EnergyStorage(capacity, maxReceive, maxExtract);
-            storage.setEnergyStored(buffer.readFloat());
+            storage.setEnergyStored(buffer.readInt());
             return storage;
         } else if (dataValue.equals(EnumFacing.class))
         {
@@ -580,8 +580,8 @@ public class NetworkUtil
         if (a instanceof EnergyStorage)
         {
             EnergyStorage prevStorage = (EnergyStorage) a;
-            EnergyStorage storage = new EnergyStorage(prevStorage.getCapacityGC(), prevStorage.getMaxReceive(), prevStorage.getMaxExtract());
-            storage.setEnergyStored(prevStorage.getEnergyStoredGC());
+            EnergyStorage storage = new EnergyStorage(prevStorage.getMaxEnergyStored(), prevStorage.getMaxReceive(), prevStorage.getMaxExtract());
+            storage.setEnergyStored(prevStorage.getEnergyStored());
             return storage;
         } else if (a instanceof FluidTankGC)
         {

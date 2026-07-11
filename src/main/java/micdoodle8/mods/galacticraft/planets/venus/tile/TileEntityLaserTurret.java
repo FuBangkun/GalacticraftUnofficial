@@ -404,7 +404,7 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
                         toTarget.setDead();
                     }
                     this.world.playSound(null, getPos().up(), GCSounds.laserShoot, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                    storage.setEnergyStored(storage.getEnergyStoredGC() - 1000);
+                    storage.setEnergyStored(storage.getEnergyStored() - 1000);
                     chargeLevel = 0;
                 }
             } else if (chargeLevel == 22)

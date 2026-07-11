@@ -38,7 +38,7 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
     @NetworkedField(targetSide = Side.CLIENT) public EnumFacing facing = null;
     private int preLoadFacing = -1;
     private float maxRate = 1500;
-    private EnergyStorage storage = new EnergyStorage(10 * maxRate, maxRate); // In
+    private EnergyStorage storage = new EnergyStorage((int) (10 * maxRate), (int) maxRate); // In
                                                                               // broken
                                                                               // circuits,
                                                                               // Beam
@@ -208,7 +208,7 @@ public class TileEntityBeamReceiver extends TileEntityBeamOutput implements IEne
         if (tile instanceof EnergyStorageTile)
         {
             EnergyStorage attachedStorage = ((EnergyStorageTile) tile).storage;
-            this.storage.setCapacity(attachedStorage.getCapacityGC() - attachedStorage.getEnergyStoredGC());
+            this.storage.setCapacity(attachedStorage.getMaxEnergyStored() - attachedStorage.getEnergyStored());
             this.storage.setMaxExtract(attachedStorage.getMaxExtract());
             this.storage.setMaxReceive(attachedStorage.getMaxReceive());
         }

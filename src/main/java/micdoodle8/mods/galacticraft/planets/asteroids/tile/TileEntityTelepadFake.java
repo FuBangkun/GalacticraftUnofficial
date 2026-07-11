@@ -89,7 +89,7 @@ public class TileEntityTelepadFake extends TileBaseElectricBlock
 
         if (telepad != null)
         {
-            this.storage.setCapacity(telepad.storage.getCapacityGC());
+            this.storage.setCapacity(telepad.storage.getMaxEnergyStored());
             this.storage.setMaxExtract(telepad.storage.getMaxExtract());
             this.storage.setMaxReceive(telepad.storage.getMaxReceive());
             this.extractEnergyGC(null, telepad.receiveEnergyGC(null, this.getEnergyStoredGC(), false), false);

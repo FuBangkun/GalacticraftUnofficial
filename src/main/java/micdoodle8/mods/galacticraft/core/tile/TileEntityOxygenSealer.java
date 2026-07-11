@@ -65,9 +65,9 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
     {
         super("container.oxygensealer.name", 10000, UNSEALED_OXYGENPERTICK);
         this.noRedstoneControl = true;
-        this.storage.setMaxExtract(5.0F); // Half of a standard machine's power
+        this.storage.setMaxExtract(5); // Half of a standard machine's power
                                           // draw
-        this.storage.setMaxReceive(25.0F);
+        this.storage.setMaxReceive(25);
         this.storage.setCapacity(EnergyStorageTile.STANDARD_CAPACITY * 2);
         inventory = NonNullList.withSize(3, ItemStack.EMPTY);
     }
@@ -159,14 +159,14 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
 
             if (this.thermalControlEnabled())
             {
-                if (this.storage.getMaxExtract() != 20.0F)
+                if (this.storage.getMaxExtract() != 20)
                 {
-                    this.storage.setMaxExtract(20.0F);
+                    this.storage.setMaxExtract(20);
                 }
-            } else if (this.storage.getMaxExtract() != 5.0F)
+            } else if (this.storage.getMaxExtract() != 5)
             {
-                this.storage.setMaxExtract(5.0F);
-                this.storage.setMaxReceive(25.0F);
+                this.storage.setMaxExtract(5);
+                this.storage.setMaxReceive(25);
             }
         }
 

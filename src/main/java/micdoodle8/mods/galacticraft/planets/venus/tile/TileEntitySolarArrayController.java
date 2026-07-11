@@ -223,7 +223,7 @@ public class TileEntitySolarArrayController extends TileBaseUniversalElectricalS
     public void readFromNBT(NBTTagCompound nbt)
     {
         super.readFromNBT(nbt);
-        this.storage.setCapacity(nbt.getFloat("maxEnergy"));
+        this.storage.setCapacity(Math.round(nbt.getFloat("maxEnergy")));
         this.setDisabled(0, nbt.getBoolean("disabled"));
         this.disableCooldown = nbt.getInteger("disabledCooldown");
 

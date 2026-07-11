@@ -32,8 +32,8 @@ import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 public class TileEntityEnergyStorageModule extends TileBaseUniversalElectricalSource implements ISidedInventory, IInventoryDefaults, IConnector, IMachineSides
 {
 
-    private final static float BASE_CAPACITY = 500000;
-    private final static float TIER2_CAPACITY = 2500000;
+    private final static int BASE_CAPACITY = 500000;
+    private final static int TIER2_CAPACITY = 2500000;
 
     public final Set<EntityPlayer> playersUsing = new HashSet<EntityPlayer>();
     public int scaledEnergyLevel;

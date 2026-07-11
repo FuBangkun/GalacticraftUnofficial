@@ -7,170 +7,139 @@
 
 package micdoodle8.mods.galacticraft.core.energy.tile;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.power.IEnergyStorageGC;
 import net.minecraft.nbt.NBTTagCompound;
 
-public class EnergyStorage implements IEnergyStorageGC
-{
+public class EnergyStorage extends net.minecraftforge.energy.EnergyStorage implements IEnergyStorageGC {
 
-    protected float energy;
-    protected float capacity;
-    protected float maxReceive;
-    protected float maxExtract;
-    protected float maxExtractRemaining;
+    @Getter
+    protected int maxExtract;
+    /**
+     * Remaining per-tick extraction budget, used by energy source tiles.
+     * Reset at the start of each produce() cycle.
+     */
+    public int maxExtractRemaining;
 
-    public EnergyStorage(float capacity)
-    {
+    public EnergyStorage(int capacity) {
         this(capacity, 60, 30);
     }
 
-    public EnergyStorage(float capacity, float maxTransfer)
-    {
-        this(capacity, 2.5F * maxTransfer, maxTransfer);
+    public EnergyStorage(int capacity, int maxTransfer) {
+        this(capacity, (int) (2.5F * maxTransfer), maxTransfer);
     }
 
-    public EnergyStorage(float capacity, float maxReceive, float maxExtract)
-    {
-        this.capacity = capacity;
-        this.maxReceive = maxReceive;
+    public EnergyStorage(int capacity, int maxReceive, int maxExtract) {
+        super(capacity, maxReceive, maxExtract, 0);
         this.maxExtract = maxExtract;
         this.maxExtractRemaining = maxExtract;
     }
 
-    public EnergyStorage readFromNBT(NBTTagCompound nbt)
-    {
-        this.energy = nbt.getFloat("EnergyF");
+    public EnergyStorage readFromNBT(NBTTagCompound nbt) {
+        if (nbt.hasKey("EnergyF")) {
+            // Legacy: load from old float-based gJ NBT
+            this.energy = Math.round(nbt.getFloat("EnergyF"));
+        } else {
+            this.energy = nbt.getInteger("Energy");
+        }
         return this;
     }
 
-    public NBTTagCompound writeToNBT(NBTTagCompound nbt)
-    {
-        if (this.energy < 0)
-        {
+    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
+        if (this.energy < 0) {
             this.energy = 0;
         }
 
-        nbt.setFloat("EnergyF", Math.min(this.energy, this.capacity));
+        nbt.setInteger("Energy", Math.min(this.energy, this.capacity));
         return nbt;
     }
 
-    public void setCapacity(float capacity)
-    {
+    public void setCapacity(int capacity) {
         this.capacity = capacity;
 
-        if (this.energy > capacity)
-        {
+        if (this.energy > capacity) {
             this.energy = capacity;
         }
     }
 
-    /*
-     * Sets the maximum energy transfer rate on input Call this AFTER
-     * setMaxExtract().
-     */
-    public void setMaxReceive(float maxReceive)
-    {
-        this.maxReceive = maxReceive;
-    }
-
-    /*
-     * Sets the energy consumption rate in gJ/t (For machines, this is the
-     * energy used per tick.) (For energy sources, this is the maximum output.)
-     * Also sets the receive rate at a default value of 2 * the energy
-     * consumption rate - so the machine's energy store can charge up even while
-     * it is working. If that is not required, call setMaxReceive() AFTER
-     * calling setMaxExtract().
-     */
-    public void setMaxExtract(float maxExtract)
-    {
-        this.maxExtract = maxExtract;
-        this.maxExtractRemaining = maxExtract;
-        this.maxReceive = 2.5F * maxExtract;
-    }
-
-    public void setEnergyStored(float energy)
-    {
+    public void setEnergyStored(int energy) {
         this.energy = Math.max(0, Math.min(energy, this.capacity));
     }
 
-    public float getMaxReceive()
-    {
+    /**
+     * Sets the maximum energy transfer rate on input.
+     * Call this AFTER setMaxExtract().
+     */
+    public void setMaxReceive(int maxReceive) {
+        this.maxReceive = maxReceive;
+    }
+
+    /**
+     * Sets the energy consumption/output rate per tick.
+     * Also sets the receive rate to 2.5x the extract rate by default.
+     * Call setMaxReceive() after this to override.
+     */
+    public void setMaxExtract(int maxExtract) {
+        this.maxExtract = maxExtract;
+        this.maxExtractRemaining = maxExtract;
+        this.maxReceive = (int) (2.5F * maxExtract);
+    }
+
+    public int getMaxReceive() {
         return this.maxReceive;
     }
 
-    public float getMaxExtract()
-    {
-        return this.maxExtract;
+    @Override
+    public float receiveEnergyGC(float maxReceive, boolean simulate) {
+        return this.receiveEnergy(Math.round(maxReceive), simulate);
+    }
+
+    /**
+     * Convenience method: receive energy with no simulation.
+     */
+    public float receiveEnergyGC(float maxReceive) {
+        return this.receiveEnergy(Math.round(maxReceive), false);
     }
 
     @Override
-    public float receiveEnergyGC(float maxReceive, boolean simulate)
-    {
-        float energyReceived = Math.min(this.capacity - this.energy, Math.min(this.maxReceive, maxReceive));
-
-        if (!simulate)
-        {
-            this.energy += energyReceived;
-        }
-
-        return energyReceived;
+    public float extractEnergyGC(float amount, boolean simulate) {
+        return this.extractEnergy(Math.round(amount), simulate);
     }
 
-    public float receiveEnergyGC(float amount)
-    {
-        float energyReceived = Math.min(this.capacity - this.energy, Math.min(this.maxReceive, amount));
-        this.energy += energyReceived;
-        return energyReceived;
-    }
-
-    @Override
-    public float extractEnergyGC(float amount, boolean simulate)
-    {
-        float energyExtracted = Math.min(this.energy, Math.min(this.maxExtractRemaining, amount));
-
-        if (!simulate)
-        {
-            this.energy -= energyExtracted;
-        }
-
-        return energyExtracted;
-    }
-
-    public float extractEnergyGCnoMax(float amount, boolean simulate)
-    {
+    /**
+     * Extract energy bypassing the per-tick maxExtract limit.
+     */
+    public float extractEnergyGCnoMax(float amount, boolean simulate) {
         float energyExtracted = Math.min(this.energy, amount);
 
-        if (!simulate)
-        {
-            this.energy -= energyExtracted;
+        if (!simulate) {
+            this.energy -= (int) energyExtracted;
         }
 
         return energyExtracted;
     }
 
     @Override
-    public float getEnergyStoredGC()
-    {
-        return this.energy;
+    public float getEnergyStoredGC() {
+        return this.getEnergyStored();
     }
 
     @Override
-    public float getCapacityGC()
-    {
-        return this.capacity;
+    public float getCapacityGC() {
+        return this.getMaxEnergyStored();
     }
 
     @Override
-    public boolean equals(Object obj)
-    {
-        if (obj == null)
-        {
+    public boolean equals(Object obj) {
+        if (obj == null) {
             return false;
         }
-        if (obj instanceof EnergyStorage)
-        {
+        if (obj instanceof EnergyStorage) {
             EnergyStorage storage = (EnergyStorage) obj;
-            return (storage.getEnergyStoredGC() == energy && storage.getCapacityGC() == capacity && storage.getMaxReceive() == maxReceive && storage.getMaxExtract() == maxExtract);
+            return storage.getEnergyStored() == this.getEnergyStored()
+                    && storage.getMaxEnergyStored() == this.getMaxEnergyStored()
+                    && storage.getMaxReceive() == this.getMaxReceive()
+                    && storage.getMaxExtract() == this.getMaxExtract();
         }
         return false;
     }
