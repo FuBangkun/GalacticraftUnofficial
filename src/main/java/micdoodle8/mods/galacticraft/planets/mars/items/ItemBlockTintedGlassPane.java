@@ -13,31 +13,26 @@ import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemDye;
 import net.minecraft.item.ItemStack;
 
-public class ItemBlockTintedGlassPane extends ItemBlock implements GCRarity
-{
+public class ItemBlockTintedGlassPane extends ItemBlock implements GCRarity {
 
-    public ItemBlockTintedGlassPane(Block block)
-    {
-        super(block);
-        this.setMaxDamage(0);
-        this.setHasSubtypes(true);
-    }
+	public ItemBlockTintedGlassPane(Block block) {
+		super(block);
+		this.setMaxDamage(0);
+		this.setHasSubtypes(true);
+	}
 
-    @Override
-    public int getMetadata(int damage)
-    {
-        return damage;
-    }
+	@Override
+	public int getMetadata(int damage) {
+		return damage;
+	}
 
-    @Override
-    public String getTranslationKey(ItemStack itemstack)
-    {
-        return this.getBlock().getTranslationKey() + "." + ItemDye.DYE_COLORS[~itemstack.getItemDamage() & 15];
-    }
+	@Override
+	public String getTranslationKey(ItemStack itemstack) {
+		return this.getBlock().getTranslationKey() + "." + ItemDye.DYE_COLORS[~itemstack.getItemDamage() & 15];
+	}
 
-    @Override
-    public String getTranslationKey()
-    {
-        return this.getBlock().getTranslationKey() + ".0";
-    }
+	@Override
+	public String getTranslationKey() {
+		return this.getBlock().getTranslationKey() + ".0";
+	}
 }

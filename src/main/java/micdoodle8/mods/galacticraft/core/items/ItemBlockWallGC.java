@@ -7,40 +7,32 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
+public class ItemBlockWallGC extends ItemBlock implements GCRarity {
+	private static final String[] types = new String[]{"tin", "tin", "moon", "mars"};
 
-public class ItemBlockWallGC extends ItemBlock implements GCRarity
-{
+	public ItemBlockWallGC(Block block) {
+		super(block);
+		this.setMaxDamage(0);
+		this.setHasSubtypes(true);
+	}
 
-    private static final String[] types = new String[]
-    {"tin", "tin", "moon", "moon_bricks", "mars", "mars_bricks"};
+	@Override
+	public int getMetadata(int meta) {
+		return meta;
+	}
 
-    public ItemBlockWallGC(Block block)
-    {
-        super(block);
-        this.setMaxDamage(0);
-        this.setHasSubtypes(true);
-    }
+	@Override
+	public String getTranslationKey(ItemStack itemstack) {
+		int meta = itemstack.getItemDamage();
 
-    @Override
-    public int getMetadata(int meta)
-    {
-        return meta;
-    }
-
-    @Override
-    public String getTranslationKey(ItemStack itemstack)
-    {
-        int meta = itemstack.getItemDamage();
-
-        if (meta < 0 || meta >= types.length)
-        {
-            meta = 0;
-        }
-        return super.getTranslationKey() + "." + types[meta];
-    }
+		if (meta < 0 || meta >= types.length) {
+			meta = 0;
+		}
+		return super.getTranslationKey() + "." + types[meta];
+	}
 }

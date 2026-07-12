@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.tile;
 
-import java.util.Random;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityInventory;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -23,175 +22,146 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.world.storage.loot.LootContext;
 import net.minecraft.world.storage.loot.LootTable;
 
-public class TileEntityCrashedProbe extends TileEntityInventory
-{
+import java.util.Random;
 
-    private boolean hasCoreToDrop;
-    protected ResourceLocation lootTable;
-    protected long lootTableSeed;
+public class TileEntityCrashedProbe extends TileEntityInventory {
 
-    public TileEntityCrashedProbe()
-    {
-        super("container.crashed_probe.name");
-        inventory = NonNullList.withSize(6, ItemStack.EMPTY);
-    }
+	protected ResourceLocation lootTable;
+	protected long lootTableSeed;
+	private boolean hasCoreToDrop;
 
-    protected void fillWithLoot(EntityPlayer player)
-    {
-        if (this.lootTable != null)
-        {
-            LootTable loottable = this.world.getLootTableManager().getLootTableFromLocation(this.lootTable);
-            this.lootTable = null;
-            Random random;
+	public TileEntityCrashedProbe() {
+		super("container.crashed_probe.name");
+		inventory = NonNullList.withSize(6, ItemStack.EMPTY);
+	}
 
-            if (this.lootTableSeed == 0L)
-            {
-                random = new Random();
-            } else
-            {
-                random = new Random(this.lootTableSeed);
-            }
+	protected void fillWithLoot(EntityPlayer player) {
+		if (this.lootTable != null) {
+			LootTable loottable = this.world.getLootTableManager().getLootTableFromLocation(this.lootTable);
+			this.lootTable = null;
+			Random random;
 
-            LootContext.Builder lootcontext$builder = new LootContext.Builder((WorldServer) this.world);
+			if (this.lootTableSeed == 0L) {
+				random = new Random();
+			} else {
+				random = new Random(this.lootTableSeed);
+			}
 
-            if (player != null)
-            {
-                lootcontext$builder.withLuck(player.getLuck());
-            }
+			LootContext.Builder lootcontext$builder = new LootContext.Builder((WorldServer) this.world);
 
-            loottable.fillInventory(this, random, lootcontext$builder.build());
-        }
-    }
+			if (player != null) {
+				lootcontext$builder.withLuck(player.getLuck());
+			}
 
-    @Override
-    protected boolean handleInventory()
-    {
-        return false;
-    }
+			loottable.fillInventory(this, random, lootcontext$builder.build());
+		}
+	}
 
-    @Override
-    public void readFromNBT(NBTTagCompound nbt)
-    {
-        super.readFromNBT(nbt);
-        if (nbt.hasKey("ctd"))
-        {
-            this.hasCoreToDrop = nbt.getBoolean("ctd");
-        } else
-        {
-            this.hasCoreToDrop = true; // Legacy compatibility with worlds
-                                       // generated before this key used
-        }
+	@Override
+	protected boolean handleInventory() {
+		return false;
+	}
 
-        if (!this.checkLootAndRead(nbt))
-        {
-            this.inventory = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
-            ItemStackHelper.loadAllItems(nbt, this.getInventory());
-        }
-    }
+	@Override
+	public void readFromNBT(NBTTagCompound nbt) {
+		super.readFromNBT(nbt);
+		if (nbt.hasKey("ctd")) {
+			this.hasCoreToDrop = nbt.getBoolean("ctd");
+		} else {
+			this.hasCoreToDrop = true; // Legacy compatibility with worlds
+			// generated before this key used
+		}
 
-    @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound nbt)
-    {
-        super.writeToNBT(nbt);
-        nbt.setBoolean("ctd", this.hasCoreToDrop);
+		if (!this.checkLootAndRead(nbt)) {
+			this.inventory = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
+			ItemStackHelper.loadAllItems(nbt, this.getInventory());
+		}
+	}
 
-        if (!this.checkLootAndWrite(nbt))
-        {
-            ItemStackHelper.saveAllItems(nbt, this.getInventory());
-        }
-        return nbt;
-    }
+	@Override
+	public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
+		super.writeToNBT(nbt);
+		nbt.setBoolean("ctd", this.hasCoreToDrop);
 
-    @Override
-    public int[] getSlotsForFace(EnumFacing side)
-    {
-        return new int[0];
-    }
+		if (!this.checkLootAndWrite(nbt)) {
+			ItemStackHelper.saveAllItems(nbt, this.getInventory());
+		}
+		return nbt;
+	}
 
-    @Override
-    public ItemStack getStackInSlot(int slot)
-    {
-        this.fillWithLoot(null);
-        return super.getStackInSlot(slot);
-    }
+	@Override
+	public int[] getSlotsForFace(EnumFacing side) {
+		return new int[0];
+	}
 
-    @Override
-    public ItemStack decrStackSize(int index, int count)
-    {
-        this.fillWithLoot(null);
-        return super.decrStackSize(index, count);
-    }
+	@Override
+	public ItemStack getStackInSlot(int slot) {
+		this.fillWithLoot(null);
+		return super.getStackInSlot(slot);
+	}
 
-    @Override
-    public ItemStack removeStackFromSlot(int index)
-    {
-        this.fillWithLoot(null);
-        return super.removeStackFromSlot(index);
-    }
+	@Override
+	public ItemStack decrStackSize(int index, int count) {
+		this.fillWithLoot(null);
+		return super.decrStackSize(index, count);
+	}
 
-    @Override
-    public boolean isEmpty()
-    {
-        this.fillWithLoot(null);
-        return super.isEmpty();
-    }
+	@Override
+	public ItemStack removeStackFromSlot(int index) {
+		this.fillWithLoot(null);
+		return super.removeStackFromSlot(index);
+	}
 
-    @Override
-    public void clear()
-    {
-        this.fillWithLoot(null);
-    }
+	@Override
+	public boolean isEmpty() {
+		this.fillWithLoot(null);
+		return super.isEmpty();
+	}
 
-    @Override
-    public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newSate)
-    {
-        return oldState.getBlock() != newSate.getBlock();
-    }
+	@Override
+	public void clear() {
+		this.fillWithLoot(null);
+	}
 
-    public void setDropCore()
-    {
-        this.hasCoreToDrop = true;
-    }
+	@Override
+	public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newSate) {
+		return oldState.getBlock() != newSate.getBlock();
+	}
 
-    public boolean getDropCore()
-    {
-        return this.hasCoreToDrop;
-    }
+	public void setDropCore() {
+		this.hasCoreToDrop = true;
+	}
 
-    protected boolean checkLootAndRead(NBTTagCompound compound)
-    {
-        if (compound.hasKey("LootTable", 8))
-        {
-            this.lootTable = new ResourceLocation(compound.getString("LootTable"));
-            this.lootTableSeed = compound.getLong("LootTableSeed");
-            return true;
-        } else
-        {
-            return false;
-        }
-    }
+	public boolean getDropCore() {
+		return this.hasCoreToDrop;
+	}
 
-    protected boolean checkLootAndWrite(NBTTagCompound compound)
-    {
-        if (this.lootTable != null)
-        {
-            compound.setString("LootTable", this.lootTable.toString());
+	protected boolean checkLootAndRead(NBTTagCompound compound) {
+		if (compound.hasKey("LootTable", 8)) {
+			this.lootTable = new ResourceLocation(compound.getString("LootTable"));
+			this.lootTableSeed = compound.getLong("LootTableSeed");
+			return true;
+		} else {
+			return false;
+		}
+	}
 
-            if (this.lootTableSeed != 0L)
-            {
-                compound.setLong("LootTableSeed", this.lootTableSeed);
-            }
+	protected boolean checkLootAndWrite(NBTTagCompound compound) {
+		if (this.lootTable != null) {
+			compound.setString("LootTable", this.lootTable.toString());
 
-            return true;
-        } else
-        {
-            return false;
-        }
-    }
+			if (this.lootTableSeed != 0L) {
+				compound.setLong("LootTableSeed", this.lootTableSeed);
+			}
 
-    public void setLootTable(ResourceLocation lootTable, long lootTableSeed)
-    {
-        this.lootTable = lootTable;
-        this.lootTableSeed = lootTableSeed;
-    }
+			return true;
+		} else {
+			return false;
+		}
+	}
+
+	public void setLootTable(ResourceLocation lootTable, long lootTableSeed) {
+		this.lootTable = lootTable;
+		this.lootTableSeed = lootTableSeed;
+	}
 }

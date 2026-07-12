@@ -24,59 +24,50 @@ import net.minecraft.item.ItemSword;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class ItemSwordAsteroids extends ItemSword implements ISortableItem, GCRarity
-{
+public class ItemSwordAsteroids extends ItemSword implements ISortableItem, GCRarity {
 
-    private double attackDamageD;
+	private final double attackDamageD;
 
-    public ItemSwordAsteroids(String assetName)
-    {
-        super(AsteroidsItems.TOOL_TITANIUM);
-        this.setTranslationKey(assetName);
-        this.attackDamageD = 9.0D;
-    }
+	public ItemSwordAsteroids(String assetName) {
+		super(AsteroidsItems.TOOL_TITANIUM);
+		this.setTranslationKey(assetName);
+		this.attackDamageD = 9.0D;
+	}
 
-    @Override
-    public float getAttackDamage()
-    {
-        return 6.0F;
-    }
+	@Override
+	public float getAttackDamage() {
+		return 6.0F;
+	}
 
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.TOOLS;
-    }
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.TOOLS;
+	}
 
-    @Override
-    public Multimap<String, AttributeModifier> getItemAttributeModifiers(EntityEquipmentSlot equipmentSlot)
-    {
-        Multimap<String, AttributeModifier> multimap = super.getItemAttributeModifiers(equipmentSlot);
+	@Override
+	public Multimap<String, AttributeModifier> getItemAttributeModifiers(EntityEquipmentSlot equipmentSlot) {
+		Multimap<String, AttributeModifier> multimap = super.getItemAttributeModifiers(equipmentSlot);
 
-        if (equipmentSlot == EntityEquipmentSlot.MAINHAND)
-        {
-            multimap.put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Weapon modifier", this.attackDamageD, 0));
-            multimap.put(SharedMonsterAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER, "Weapon modifier", -2.8D, 0));
-        }
+		if (equipmentSlot == EntityEquipmentSlot.MAINHAND) {
+			multimap.put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Weapon modifier", this.attackDamageD, 0));
+			multimap.put(SharedMonsterAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER, "Weapon modifier", -2.8D, 0));
+		}
 
-        return multimap;
-    }
+		return multimap;
+	}
 
-    @Override
-    public boolean onBlockDestroyed(ItemStack stack, World worldIn, IBlockState state, BlockPos pos, EntityLivingBase entityLiving)
-    {
-        float hardness = state.getBlockHardness(worldIn, pos);
-        if (hardness > 0F)
-        {
-            stack.damageItem(hardness > 0.2001F ? 2 : 1, entityLiving);
-        }
+	@Override
+	public boolean onBlockDestroyed(ItemStack stack, World worldIn, IBlockState state, BlockPos pos, EntityLivingBase entityLiving) {
+		float hardness = state.getBlockHardness(worldIn, pos);
+		if (hardness > 0F) {
+			stack.damageItem(hardness > 0.2001F ? 2 : 1, entityLiving);
+		}
 
-        return true;
-    }
+		return true;
+	}
 }

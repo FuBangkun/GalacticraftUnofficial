@@ -90,7 +90,6 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
-import micdoodle8.mods.galacticraft.core.world.gen.dungeon.MapGenDungeon;
 import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemArmorAsteroids;
@@ -102,11 +101,11 @@ public class GCPlayerHandler
     private static final int              OXYGENHEIGHTLIMIT = 450;
     public static final int               GEAR_NOT_PRESENT  = -1;
 
-    private List<Item>                    torchItemsSpace   = new ArrayList<>(2);
-    private List<Item>                    torchItemsRegular = new ArrayList<>(2);
-    private List<ItemStack>               itemChangesPre    = new ArrayList<>(6);
-    private List<ItemStack>               itemChangesPost   = new ArrayList<>(6);
-    private static HashMap<UUID, Integer> deathTimes        = new HashMap<>();
+    private final List<Item>                    torchItemsSpace   = new ArrayList<>(2);
+    private final List<Item>                    torchItemsRegular = new ArrayList<>(2);
+    private final List<ItemStack>               itemChangesPre    = new ArrayList<>(6);
+    private final List<ItemStack>               itemChangesPost   = new ArrayList<>(6);
+    private static final HashMap<UUID, Integer> deathTimes        = new HashMap<>();
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerLoggedInEvent event)
@@ -155,7 +154,7 @@ public class GCPlayerHandler
         {
             event.addCapability(GCCapabilities.GC_PLAYER_PROP, new CapabilityProviderStats((EntityPlayerMP) event.getObject()));
         }
-        else if (event.getObject() instanceof EntityPlayer && ((EntityPlayer) event.getObject()).world.isRemote)
+        else if (event.getObject() instanceof EntityPlayer && event.getObject().world.isRemote)
         {
             this.onAttachCapabilityClient(event);
         }
@@ -1228,7 +1227,7 @@ public class GCPlayerHandler
 
         for (Entry<String, Integer> entry : map.entrySet())
         {
-            temp = temp.concat(entry.getKey() + (count < map.entrySet().size() - 1 ? "?" : ""));
+            temp = temp.concat(entry.getKey() + (count < map.size() - 1 ? "?" : ""));
             count++;
         }
 
@@ -1254,12 +1253,7 @@ public class GCPlayerHandler
         GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_THERMAL_LEVEL, GCCoreUtil.getDimensionID(player.world), new Object[] {stats.getThermalLevel(), stats.isThermalLevelNormalising()}), player);
     }
 
-    protected void sendDungeonDirectionPacket(EntityPlayerMP player, GCPlayerStats stats)
-    {
-        GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_DUNGEON_DIRECTION, GCCoreUtil.getDimensionID(player.world), new Object[] {MapGenDungeon.directionToNearestDungeon(player.world, player.posX + player.motionX, player.posZ + player.motionZ)}), player);
-    }
-
-    public static void sendGearUpdatePacket(EntityPlayerMP player, EnumModelPacketType packetType, EnumExtendedInventorySlot gearType)
+	public static void sendGearUpdatePacket(EntityPlayerMP player, EnumModelPacketType packetType, EnumExtendedInventorySlot gearType)
     {
         GCPlayerHandler.sendGearUpdatePacket(player, packetType, gearType, GCPlayerHandler.GEAR_NOT_PRESENT);
     }
@@ -1426,34 +1420,6 @@ public class GCPlayerHandler
 
         if (isInGCDimension)
         {
-            if (tick % 10 == 0)
-            {
-                boolean doneDungeon = false;
-                ItemStack current = player.inventory.getCurrentItem();
-                if (current != null && current.getItem() == GCItems.dungeonFinder)
-                {
-                    this.sendDungeonDirectionPacket(player, stats);
-                    doneDungeon = true;
-                }
-                if (tick % 30 == 0)
-                {
-                    GCPlayerHandler.sendAirRemainingPacket(player, stats);
-                    this.sendThermalLevelPacket(player, stats);
-
-                    if (!doneDungeon)
-                    {
-                        for (ItemStack stack : player.inventory.mainInventory)
-                        {
-                            if (stack != null && stack.getItem() == GCItems.dungeonFinder)
-                            {
-                                this.sendDungeonDirectionPacket(player, stats);
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
             if (player.getRidingEntity() instanceof EntityLanderBase)
             {
                 stats.setInLander(true);
@@ -1558,7 +1524,7 @@ public class GCPlayerHandler
             {
                 sb.append(" ").append(EnumColor.YELLOW).append(aString2);
             }
-            player.sendMessage(new TextComponentString(EnumColor.YELLOW + GCCoreUtil.translate("gui.frequencymodule.warning0") + " " + EnumColor.AQUA + GCItems.basicItem.getItemStackDisplayName(new ItemStack(GCItems.basicItem, 1, 19)) + sb.toString()));
+            player.sendMessage(new TextComponentString(EnumColor.YELLOW + GCCoreUtil.translate("gui.frequencymodule.warning0") + " " + EnumColor.AQUA + GCItems.basicItem.getItemStackDisplayName(new ItemStack(GCItems.basicItem, 1, 19)) + sb));
             stats.setReceivedSoundWarning(true);
         }
 

@@ -14,6 +14,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityDeconstructor;
 import micdoodle8.mods.galacticraft.core.util.GalacticLog;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
 import micdoodle8.mods.galacticraft.planets.mars.MarsModule;
+import micdoodle8.mods.galacticraft.planets.moon.MoonModule;
 import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Config;
@@ -67,6 +68,7 @@ public class GalacticraftPlanets {
 		this.initModInfo(event.getModMetadata());
 		MinecraftForge.EVENT_BUS.register(this);
 
+		GalacticraftPlanets.commonModules.add(new MoonModule());
 		GalacticraftPlanets.commonModules.add(new MarsModule());
 		GalacticraftPlanets.commonModules.add(new AsteroidsModule());
 		GalacticraftPlanets.commonModules.add(new VenusModule());

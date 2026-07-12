@@ -39,7 +39,6 @@ public class GalacticraftRegistry {
 	private static final List<INasaWorkbenchRecipe> rocketBenchT3Recipes = new ArrayList<>();
 	private static final List<INasaWorkbenchRecipe> astroMinerRecipes = new ArrayList<>();
 	private static final Map<Class<? extends WorldProvider>, ResourceLocation> rocketGuiMap = new HashMap<>();
-	private static final Map<Integer, List<ItemStack>> dungeonLootMap = new HashMap<>();
 	private static final List<Integer> dimensionTypeIDs = new ArrayList<>();
 	private static final List<IGameScreen> gameScreens = new ArrayList<>();
 	@Getter
@@ -72,28 +71,6 @@ public class GalacticraftRegistry {
 		if (!GalacticraftRegistry.rocketGuiMap.containsKey(clazz)) {
 			GalacticraftRegistry.rocketGuiMap.put(clazz, rocketGui);
 		}
-	}
-
-	/**
-	 * Add loot to the list of items that can possibly spawn in dungeon chests,
-	 * but it is guaranteed that one will always spawn
-	 *
-	 * @param tier Tier of dungeon chest to add loot to. For example Moon is 1
-	 *             and Mars is 2
-	 * @param loot The itemstack to add to the possible list of items
-	 */
-	public static void addDungeonLoot(int tier, ItemStack loot) {
-		List<ItemStack> dungeonStacks;
-
-		if (GalacticraftRegistry.dungeonLootMap.containsKey(tier)) {
-			dungeonStacks = GalacticraftRegistry.dungeonLootMap.get(tier);
-			dungeonStacks.add(loot);
-		} else {
-			dungeonStacks = new ArrayList<>();
-			dungeonStacks.add(loot);
-		}
-
-		GalacticraftRegistry.dungeonLootMap.put(tier, dungeonStacks);
 	}
 
 	public static void addT1RocketRecipe(INasaWorkbenchRecipe recipe) {
@@ -227,10 +204,6 @@ public class GalacticraftRegistry {
 			clazz = WorldProviderSurface.class;
 		}
 		return GalacticraftRegistry.rocketGuiMap.get(clazz);
-	}
-
-	public static List<ItemStack> getDungeonLoot(int tier) {
-		return GalacticraftRegistry.dungeonLootMap.get(tier);
 	}
 
 	/***

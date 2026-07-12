@@ -7,22 +7,21 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.client.jei.methanesynth;
 
-import java.util.ArrayList;
-import java.util.List;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import net.minecraft.item.ItemStack;
 
-public class MethaneSynthRecipeMaker
-{
+import java.util.ArrayList;
+import java.util.List;
 
-    public static List<MethaneSynthRecipeWrapper> getRecipesList()
-    {
-        List<MethaneSynthRecipeWrapper> recipes = new ArrayList<>();
+public class MethaneSynthRecipeMaker {
 
-        recipes.add(new MethaneSynthRecipeWrapper(new ItemStack(AsteroidsItems.atmosphericValve), new ItemStack(AsteroidsItems.methaneCanister, 1, 1)));
-        recipes.add(new MethaneSynthRecipeWrapper(new ItemStack(MarsItems.carbonFragments, 25, 0), new ItemStack(AsteroidsItems.methaneCanister, 1, 1)));
+	public static List<MethaneSynthRecipeWrapper> getRecipesList() {
+		List<MethaneSynthRecipeWrapper> recipes = new ArrayList<>();
 
-        return recipes;
-    }
+		recipes.add(new MethaneSynthRecipeWrapper(new ItemStack(AsteroidsItems.atmosphericValve), new ItemStack(AsteroidsItems.methaneCanister, 1, 1)));
+		recipes.add(new MethaneSynthRecipeWrapper(new ItemStack(MarsItems.carbonFragments, 25, 0), new ItemStack(AsteroidsItems.methaneCanister, 1, 1)));
+
+		return recipes;
+	}
 }

@@ -20,16 +20,12 @@ import micdoodle8.mods.galacticraft.core.entities.*;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
-import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.planets.*;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockSulphuricAcid;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.TeleportTypeVenus;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.WorldProviderVenus;
 import micdoodle8.mods.galacticraft.planets.venus.entities.EntityEntryPodVenus;
-import micdoodle8.mods.galacticraft.planets.venus.entities.EntityJuicer;
-import micdoodle8.mods.galacticraft.planets.venus.entities.EntitySpiderQueen;
-import micdoodle8.mods.galacticraft.planets.venus.entities.EntityWebShot;
 import micdoodle8.mods.galacticraft.planets.venus.event.EventHandlerVenus;
 import micdoodle8.mods.galacticraft.planets.venus.inventory.ContainerCrashedProbe;
 import micdoodle8.mods.galacticraft.planets.venus.inventory.ContainerGeothermal;
@@ -66,7 +62,7 @@ public class VenusModule implements IPlanetsModule {
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
-		VenusModule.planetVenus = (Planet) new Planet("venus").setParentSolarSystem(GalacticraftCore.solarSystemSol).setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(2.0F)
+		planetVenus = (Planet) new Planet("venus").setParentSolarSystem(GalacticraftCore.solarSystemSol).setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(2.0F)
 				.setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(0.75F, 0.75F)).setRelativeOrbitTime(0.61527929901423877327491785323111F);
 		MinecraftForge.EVENT_BUS.register(new EventHandlerVenus());
 
@@ -92,12 +88,12 @@ public class VenusModule implements IPlanetsModule {
 
 		if (VenusBlocks.sulphuricAcid != null) {
 			FluidRegistry.addBucketForFluid(sulphuricAcid);
-			VenusItems.bucketSulphuricAcid = new ItemBucketGC(VenusBlocks.sulphuricAcid, VenusModule.sulphuricAcid).setTranslationKey("bucket_sulphuric_acid");
+			VenusItems.bucketSulphuricAcid = new ItemBucketGC(VenusBlocks.sulphuricAcid, sulphuricAcid).setTranslationKey("bucket_sulphuric_acid");
 			PlanetsUtil.registerItem(VenusItems.bucketSulphuricAcid);
 			EventHandlerGC.bucketList.put(VenusBlocks.sulphuricAcid, VenusItems.bucketSulphuricAcid);
 		}
 
-		VenusModule.planetVenus.setBiomeInfo(BiomeVenus.venusFlat, BiomeVenus.venusMountain, BiomeVenus.venusValley);
+		planetVenus.setBiomeInfo(BiomeVenus.venusFlat, BiomeVenus.venusMountain, BiomeVenus.venusValley);
 	}
 
 	@Override
@@ -110,22 +106,20 @@ public class VenusModule implements IPlanetsModule {
 		this.registerCreatures();
 		this.registerOtherEntities();
 
-		VenusModule.planetVenus.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/venus.png"));
-		VenusModule.planetVenus.setDimensionInfo(ConfigManagerVenus.dimensions.dimensionIDVenus, WorldProviderVenus.class).setTierRequired(3);
-		VenusModule.planetVenus.setAtmosphere(new AtmosphereInfo(false, true, true, 5.0F, 0.3F, 54.0F));
-		VenusModule.planetVenus.atmosphereComponent(EnumAtmosphericGas.CO2).atmosphereComponent(EnumAtmosphericGas.NITROGEN);
-		VenusModule.planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedZombie.class, 8, 2, 3));
-		VenusModule.planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedSpider.class, 8, 2, 3));
-		VenusModule.planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedSkeleton.class, 8, 2, 3));
-		VenusModule.planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedCreeper.class, 8, 2, 3));
-		VenusModule.planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedEnderman.class, 10, 1, 4));
-		VenusModule.planetVenus.addChecklistKeys("equip_oxygen_suit", "equip_shield_controller", "thermal_padding_t2");
+		planetVenus.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/venus.png"));
+		planetVenus.setDimensionInfo(ConfigManagerVenus.dimensions.dimensionIDVenus, WorldProviderVenus.class).setTierRequired(3);
+		planetVenus.setAtmosphere(new AtmosphereInfo(false, true, true, 5.0F, 0.3F, 54.0F));
+		planetVenus.atmosphereComponent(EnumAtmosphericGas.CO2).atmosphereComponent(EnumAtmosphericGas.NITROGEN);
+		planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedZombie.class, 8, 2, 3));
+		planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedSpider.class, 8, 2, 3));
+		planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedSkeleton.class, 8, 2, 3));
+		planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedCreeper.class, 8, 2, 3));
+		planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedEnderman.class, 10, 1, 4));
+		planetVenus.addChecklistKeys("equip_oxygen_suit", "equip_shield_controller", "thermal_padding_t2");
 
-		GalaxyRegistry.register(VenusModule.planetVenus);
+		GalaxyRegistry.register(planetVenus);
 		GalacticraftRegistry.registerTeleportType(WorldProviderVenus.class, new TeleportTypeVenus());
 		GalacticraftRegistry.registerRocketGui(WorldProviderVenus.class, new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/venus_rocket_gui.png"));
-		GalacticraftRegistry.addDungeonLoot(3, new ItemStack(VenusItems.volcanicPickaxe, 1, 0));
-		GalacticraftRegistry.addDungeonLoot(3, new ItemStack(VenusItems.basicItem, 1, 0));
 
 		GalacticraftRegistry.registerGear(Constants.GEAR_ID_SHIELD_CONTROLLER, EnumExtendedInventorySlot.SHIELD_CONTROLLER, new ItemStack(VenusItems.basicItem, 1, 0));
 		GalacticraftRegistry.registerGear(Constants.GEAR_ID_THERMAL_PADDING_T2_HELMET, EnumExtendedInventorySlot.THERMAL_HELMET, new ItemStack(VenusItems.thermalPaddingTier2, 1, 0));
@@ -133,7 +127,7 @@ public class VenusModule implements IPlanetsModule {
 		GalacticraftRegistry.registerGear(Constants.GEAR_ID_THERMAL_PADDING_T2_LEGGINGS, EnumExtendedInventorySlot.THERMAL_LEGGINGS, new ItemStack(VenusItems.thermalPaddingTier2, 1, 2));
 		GalacticraftRegistry.registerGear(Constants.GEAR_ID_THERMAL_PADDING_T2_BOOTS, EnumExtendedInventorySlot.THERMAL_BOOTS, new ItemStack(VenusItems.thermalPaddingTier2, 1, 3));
 
-		GalacticraftCore.proxy.registerFluidTexture(VenusModule.sulphuricAcid, new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/misc/underacid.png"));
+		GalacticraftCore.proxy.registerFluidTexture(sulphuricAcid, new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/misc/underacid.png"));
 
 		MinecraftForge.EVENT_BUS.register(new VenusTickHandlerServer());
 	}
@@ -158,8 +152,6 @@ public class VenusModule implements IPlanetsModule {
 
 	public void registerTileEntities() {
 		register(TileEntitySpout.class, "gc_venus_spout");
-		register(TileEntityDungeonSpawnerVenus.class, "gc_venus_dungeon_spawner");
-		register(TileEntityTreasureChestVenus.class, "gc_tier_3_treasure_chest");
 		register(TileEntityGeothermalGenerator.class, "gc_geothermal_generator");
 		register(TileEntityCrashedProbe.class, "gc_crashed_probe");
 		register(TileEntitySolarArrayModule.class, "gc_solar_array_module");
@@ -168,13 +160,11 @@ public class VenusModule implements IPlanetsModule {
 	}
 
 	public void registerCreatures() {
-		registerGalacticraftCreature(EntityJuicer.class, "juicer", ColorUtil.to32BitColor(180, 180, 50, 0), ColorUtil.to32BitColor(255, 0, 2, 0));
-		registerGalacticraftCreature(EntitySpiderQueen.class, "spider_queen", ColorUtil.to32BitColor(180, 180, 50, 0), ColorUtil.to32BitColor(255, 0, 2, 0));
+
 	}
 
 	public void registerOtherEntities() {
 		registerGalacticraftNonMobEntity(EntityEntryPodVenus.class, "entry_pod_venus", 150, 1, true);
-		registerGalacticraftNonMobEntity(EntityWebShot.class, "web_shot", 150, 1, true);
 	}
 
 	@Override

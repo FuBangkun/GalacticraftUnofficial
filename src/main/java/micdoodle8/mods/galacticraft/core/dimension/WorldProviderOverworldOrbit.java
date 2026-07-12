@@ -18,7 +18,6 @@ import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.client.CloudRenderer;
 import micdoodle8.mods.galacticraft.core.client.SkyProviderOrbit;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.world.gen.dungeon.RoomTreasure;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
@@ -201,16 +200,6 @@ public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation imple
 		if (this.getCloudRenderer() == null) {
 			this.setCloudRenderer(new CloudRenderer());
 		}
-	}
-
-	@Override
-	public int getDungeonSpacing() {
-		return 0;
-	}
-
-	@Override
-	public ResourceLocation getDungeonChestType() {
-		return RoomTreasure.MOONCHEST;
 	}
 
 	@Override

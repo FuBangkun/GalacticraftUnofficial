@@ -26,103 +26,86 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class ItemBasicVenus extends ItemDesc implements ISortableItem, GCRarity
-{
+public class ItemBasicVenus extends ItemDesc implements ISortableItem, GCRarity {
 
-    public static String[] names =
-    {"shield_controller", "ingot_lead", "radioisotope_core", "thermal_fabric", "solar_dust", "solar_module_2", "thin_solar_wafer"};
+	public static String[] names =
+			{"shield_controller", "ingot_lead", "radioisotope_core", "thermal_fabric", "solar_dust", "solar_module_2", "thin_solar_wafer"};
 
-    public ItemBasicVenus(String name)
-    {
-        super();
-        this.setMaxDamage(0);
-        this.setHasSubtypes(true);
-        this.setTranslationKey(name);
-    }
+	public ItemBasicVenus(String name) {
+		super();
+		this.setMaxDamage(0);
+		this.setHasSubtypes(true);
+		this.setTranslationKey(name);
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
 
-    @Override
-    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
-        {
-            for (int i = 0; i < ItemBasicVenus.names.length; i++)
-            {
-                list.add(new ItemStack(this, 1, i));
-            }
-        }
-    }
+	@Override
+	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
+		if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+			for (int i = 0; i < ItemBasicVenus.names.length; i++) {
+				list.add(new ItemStack(this, 1, i));
+			}
+		}
+	}
 
-    @Override
-    public String getTranslationKey(ItemStack par1ItemStack)
-    {
-        if (names.length > par1ItemStack.getItemDamage())
-        {
-            return "item." + ItemBasicVenus.names[par1ItemStack.getItemDamage()];
-        }
+	@Override
+	public String getTranslationKey(ItemStack par1ItemStack) {
+		if (names.length > par1ItemStack.getItemDamage()) {
+			return "item." + ItemBasicVenus.names[par1ItemStack.getItemDamage()];
+		}
 
-        return "unnamed";
-    }
+		return "unnamed";
+	}
 
-    @Override
-    public int getMetadata(int par1)
-    {
-        return par1;
-    }
+	@Override
+	public int getMetadata(int par1) {
+		return par1;
+	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        switch (meta)
-        {
-            case 0:
-                return EnumSortCategoryItem.GEAR;
-            case 1:
-                return EnumSortCategoryItem.INGOT;
-            default:
-                return EnumSortCategoryItem.GENERAL;
-        }
-    }
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		switch (meta) {
+			case 0:
+				return EnumSortCategoryItem.GEAR;
+			case 1:
+				return EnumSortCategoryItem.INGOT;
+			default:
+				return EnumSortCategoryItem.GENERAL;
+		}
+	}
 
-    @Override
-    public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer player, EnumHand hand)
-    {
-        ItemStack itemStack = player.getHeldItem(hand);
+	@Override
+	public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer player, EnumHand hand) {
+		ItemStack itemStack = player.getHeldItem(hand);
 
-        if (player instanceof EntityPlayerMP && itemStack.getItemDamage() == 0)
-        {
-            GCPlayerStats stats = GCPlayerStats.get(player);
-            ItemStack gear = stats.getExtendedInventory().getStackInSlot(10);
+		if (player instanceof EntityPlayerMP && itemStack.getItemDamage() == 0) {
+			GCPlayerStats stats = GCPlayerStats.get(player);
+			ItemStack gear = stats.getExtendedInventory().getStackInSlot(10);
 
-            if (gear.isEmpty())
-            {
-                stats.getExtendedInventory().setInventorySlotContents(10, itemStack.copy());
-                itemStack.setCount(0);
-            }
-        }
-        return new ActionResult<>(EnumActionResult.SUCCESS, itemStack);
-    }
+			if (gear.isEmpty()) {
+				stats.getExtendedInventory().setInventorySlotContents(10, itemStack.copy());
+				itemStack.setCount(0);
+			}
+		}
+		return new ActionResult<>(EnumActionResult.SUCCESS, itemStack);
+	}
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        if (meta == 0)
-        {
-            return GCCoreUtil.translate("item.shield_controller.description");
-        }
+	@Override
+	public String getShiftDescription(int meta) {
+		if (meta == 0) {
+			return GCCoreUtil.translate("item.shield_controller.description");
+		}
 
-        return "";
-    }
+		return "";
+	}
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return meta == 0;
-    }
+	@Override
+	public boolean showDescription(int meta) {
+		return meta == 0;
+	}
 }

@@ -7,8 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.items;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
@@ -22,87 +20,75 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.world.World;
 
-public class ItemBatteryAtomic extends ItemElectricBase implements ISortableItem, GCRarity
-{
+import javax.annotation.Nullable;
+import java.util.List;
 
-    public ItemBatteryAtomic(String assetName)
-    {
-        super();
-        this.setTranslationKey(assetName);
-    }
+public class ItemBatteryAtomic extends ItemElectricBase implements ISortableItem, GCRarity {
 
-    @Override
-    protected void setMaxTransfer()
-    {
-        this.transferMax = 7;
-    }
+	public ItemBatteryAtomic(String assetName) {
+		super();
+		this.setTranslationKey(assetName);
+	}
 
-    @Override
-    public int getTierGC(ItemStack itemStack)
-    {
-        return 2;
-    }
+	@Override
+	protected void setMaxTransfer() {
+		this.transferMax = 7;
+	}
 
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
+	@Override
+	public int getTierGC(ItemStack itemStack) {
+		return 2;
+	}
 
-    @Override
-    public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn)
-    {
-        tooltip.add(EnumColor.DARK_GREEN + GCCoreUtil.translate("gui.infinite_item.desc"));
-        tooltip.add(EnumColor.ORANGE + GCCoreUtil.translate("gui.message.low_energy_output.name"));
-    }
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
 
-    @Override
-    public float getElectricityStored(ItemStack itemStack)
-    {
-        return this.getMaxElectricityStored(itemStack);
-    }
+	@Override
+	public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+		tooltip.add(EnumColor.DARK_GREEN + GCCoreUtil.translate("gui.infinite_item.desc"));
+		tooltip.add(EnumColor.ORANGE + GCCoreUtil.translate("gui.message.low_energy_output.name"));
+	}
 
-    @Override
-    public void setElectricity(ItemStack itemStack, float joules)
-    {
-    }
+	@Override
+	public float getElectricityStored(ItemStack itemStack) {
+		return this.getMaxElectricityStored(itemStack);
+	}
 
-    @Override
-    public float getMaxElectricityStored(ItemStack itemStack)
-    {
-        return Float.POSITIVE_INFINITY;
-    }
+	@Override
+	public void setElectricity(ItemStack itemStack, float joules) {
+	}
 
-    @Override
-    public float getTransfer(ItemStack itemStack)
-    {
-        return 0.0F;
-    }
+	@Override
+	public float getMaxElectricityStored(ItemStack itemStack) {
+		return Float.POSITIVE_INFINITY;
+	}
 
-    @Override
-    public float recharge(ItemStack theItem, float energy, boolean doReceive)
-    {
-        return 0F;
-    }
+	@Override
+	public float getTransfer(ItemStack itemStack) {
+		return 0.0F;
+	}
 
-    @Override
-    public float discharge(ItemStack theItem, float energy, boolean doTransfer)
-    {
-        return super.discharge(theItem, energy, doTransfer);
-    }
+	@Override
+	public float recharge(ItemStack theItem, float energy, boolean doReceive) {
+		return 0F;
+	}
 
-    @Override
-    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> par3List)
-    {
-        if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
-        {
-            par3List.add(new ItemStack(this, 1, 0));
-        }
-    }
+	@Override
+	public float discharge(ItemStack theItem, float energy, boolean doTransfer) {
+		return super.discharge(theItem, energy, doTransfer);
+	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.GENERAL;
-    }
+	@Override
+	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> par3List) {
+		if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+			par3List.add(new ItemStack(this, 1, 0));
+		}
+	}
+
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.GENERAL;
+	}
 }

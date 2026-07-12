@@ -153,48 +153,45 @@ public class MapGenCavesMoon extends MapGenBaseMeta
                         }
                     }
 
-                    if (true)
-                    {
-                        Block testBlock = GCBlocks.blockMoon;
-                        for (int localY = j2; localY < k2; localY++)
-                        {
-                            final double yfactor = (localY + 0.5D - par8) / d7;
-                            final double yfactorSq = yfactor * yfactor;
+	                Block testBlock = GCBlocks.blockMoon;
+	                for (int localY = j2; localY < k2; localY++)
+	                {
+	                    final double yfactor = (localY + 0.5D - par8) / d7;
+	                    final double yfactorSq = yfactor * yfactor;
 
-                            for (int localX = l1; localX < i2; localX++)
-                            {
-                                final double zfactor = (localX + par3 * 16 + 0.5D - par6) / d6;
-                                final double zfactorSq = zfactor * zfactor;
+	                    for (int localX = l1; localX < i2; localX++)
+	                    {
+	                        final double zfactor = (localX + par3 * 16 + 0.5D - par6) / d6;
+	                        final double zfactorSq = zfactor * zfactor;
 
-                                for (int localZ = l2; localZ < i3; localZ++)
-                                {
-                                    final double xfactor = (localZ + par4 * 16 + 0.5D - par10) / d6;
-                                    final double xfactorSq = xfactor * xfactor;
+	                        for (int localZ = l2; localZ < i3; localZ++)
+	                        {
+	                            final double xfactor = (localZ + par4 * 16 + 0.5D - par10) / d6;
+	                            final double xfactorSq = xfactor * xfactor;
 
-                                    if (xfactorSq + zfactorSq < 1.0D)
-                                    {
-                                        if (yfactor > -0.7D && xfactorSq + yfactorSq + zfactorSq < 1.0D)
-                                        {
-                                            IBlockState state = primer.getBlockState(localX, localY, localZ);
-                                            if (state.getBlock() == testBlock)
-                                            {
-                                                int meta = state.getBlock().getMetaFromState(state);
-                                                if (meta == 3 || meta == 4 || meta == 5)
-                                                {
-                                                    primer.setBlockState(localX, localY, localZ, Blocks.AIR.getDefaultState());
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+	                            if (xfactorSq + zfactorSq < 1.0D)
+	                            {
+	                                if (yfactor > -0.7D && xfactorSq + yfactorSq + zfactorSq < 1.0D)
+	                                {
+	                                    IBlockState state = primer.getBlockState(localX, localY, localZ);
+	                                    if (state.getBlock() == testBlock)
+	                                    {
+	                                        int meta = state.getBlock().getMetaFromState(state);
+	                                        if (meta == 3 || meta == 4 || meta == 5)
+	                                        {
+	                                            primer.setBlockState(localX, localY, localZ, Blocks.AIR.getDefaultState());
+	                                        }
+	                                    }
+	                                }
+	                            }
+	                        }
+	                    }
+	                }
 
-                        if (flag)
-                        {
-                            break;
-                        }
-                    }
+	                if (flag)
+	                {
+	                    break;
+	                }
                 }
             }
         }

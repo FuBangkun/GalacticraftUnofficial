@@ -7,8 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.client.render;
 
-import java.util.ArrayList;
-import java.util.List;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityBeamOutput;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -20,76 +18,71 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import org.lwjgl.opengl.GL11;
 
-public class NetworkRenderer
-{
+import java.util.ArrayList;
+import java.util.List;
 
-    public static void renderNetworks(World world, float partialTicks)
-    {
-        List<TileEntityBeamOutput> nodes = new ArrayList<TileEntityBeamOutput>();
+public class NetworkRenderer {
 
-        for (Object o : new ArrayList<TileEntity>(world.loadedTileEntityList))
-        {
-            if (o instanceof TileEntityBeamOutput)
-            {
-                nodes.add((TileEntityBeamOutput) o);
-            }
-        }
+	public static void renderNetworks(World world, float partialTicks) {
+		List<TileEntityBeamOutput> nodes = new ArrayList<TileEntityBeamOutput>();
 
-        if (nodes.isEmpty())
-        {
-            return;
-        }
+		for (Object o : new ArrayList<TileEntity>(world.loadedTileEntityList)) {
+			if (o instanceof TileEntityBeamOutput) {
+				nodes.add((TileEntityBeamOutput) o);
+			}
+		}
 
-        Tessellator tess = Tessellator.getInstance();
-        EntityPlayerSP player = FMLClientHandler.instance().getClient().player;
-        double interpPosX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks;
-        double interpPosY = player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks;
-        double interpPosZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
+		if (nodes.isEmpty()) {
+			return;
+		}
 
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
+		Tessellator tess = Tessellator.getInstance();
+		EntityPlayerSP player = FMLClientHandler.instance().getClient().player;
+		double interpPosX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks;
+		double interpPosY = player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks;
+		double interpPosZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
 
-        for (TileEntityBeamOutput tileEntity : nodes)
-        {
-            if (tileEntity.getTarget() == null)
-            {
-                continue;
-            }
+		GL11.glDisable(GL11.GL_TEXTURE_2D);
 
-            GL11.glPushMatrix();
+		for (TileEntityBeamOutput tileEntity : nodes) {
+			if (tileEntity.getTarget() == null) {
+				continue;
+			}
 
-            Vector3 outputPoint = tileEntity.getOutputPoint(true);
-            Vector3 targetInputPoint = tileEntity.getTarget().getInputPoint();
+			GL11.glPushMatrix();
 
-            Vector3 direction = Vector3.subtract(outputPoint, targetInputPoint);
-            float directionLength = (float) direction.getMagnitude();
+			Vector3 outputPoint = tileEntity.getOutputPoint(true);
+			Vector3 targetInputPoint = tileEntity.getTarget().getInputPoint();
 
-            float posX = (float) (tileEntity.getPos().getX() - interpPosX);
-            float posY = (float) (tileEntity.getPos().getY() - interpPosY);
-            float posZ = (float) (tileEntity.getPos().getZ() - interpPosZ);
-            GL11.glTranslatef(posX, posY, posZ);
+			Vector3 direction = Vector3.subtract(outputPoint, targetInputPoint);
+			float directionLength = (float) direction.getMagnitude();
 
-            GL11.glTranslatef(outputPoint.floatX() - tileEntity.getPos().getX(), outputPoint.floatY() - tileEntity.getPos().getY(), outputPoint.floatZ() - tileEntity.getPos().getZ());
-            GL11.glRotatef(tileEntity.yaw + 180, 0, 1, 0);
-            GL11.glRotatef(-tileEntity.pitch, 1, 0, 0);
-            GL11.glRotatef(tileEntity.ticks * 10, 0, 0, 1);
+			float posX = (float) (tileEntity.getPos().getX() - interpPosX);
+			float posY = (float) (tileEntity.getPos().getY() - interpPosY);
+			float posZ = (float) (tileEntity.getPos().getZ() - interpPosZ);
+			GL11.glTranslatef(posX, posY, posZ);
 
-            tess.getBuffer().begin(GL11.GL_LINES, DefaultVertexFormats.POSITION_COLOR);
+			GL11.glTranslatef(outputPoint.floatX() - tileEntity.getPos().getX(), outputPoint.floatY() - tileEntity.getPos().getY(), outputPoint.floatZ() - tileEntity.getPos().getZ());
+			GL11.glRotatef(tileEntity.yaw + 180, 0, 1, 0);
+			GL11.glRotatef(-tileEntity.pitch, 1, 0, 0);
+			GL11.glRotatef(tileEntity.ticks * 10, 0, 0, 1);
 
-            for (EnumFacing dir : EnumFacing.VALUES)
-            {
-                tess.getBuffer().pos(dir.getXOffset() / 40.0F, dir.getYOffset() / 40.0F, dir.getZOffset() / 40.0F)
-                    .color(tileEntity.getColor().floatX(), tileEntity.getColor().floatY(), tileEntity.getColor().floatZ(), 1.0F).endVertex();
-                tess.getBuffer().pos(dir.getXOffset() / 40.0F, dir.getYOffset() / 40.0F, directionLength + dir.getZOffset() / 40.0F)
-                    .color(tileEntity.getColor().floatX(), tileEntity.getColor().floatY(), tileEntity.getColor().floatZ(), 1.0F).endVertex();
-            }
+			tess.getBuffer().begin(GL11.GL_LINES, DefaultVertexFormats.POSITION_COLOR);
 
-            tess.draw();
+			for (EnumFacing dir : EnumFacing.VALUES) {
+				tess.getBuffer().pos(dir.getXOffset() / 40.0F, dir.getYOffset() / 40.0F, dir.getZOffset() / 40.0F)
+						.color(tileEntity.getColor().floatX(), tileEntity.getColor().floatY(), tileEntity.getColor().floatZ(), 1.0F).endVertex();
+				tess.getBuffer().pos(dir.getXOffset() / 40.0F, dir.getYOffset() / 40.0F, directionLength + dir.getZOffset() / 40.0F)
+						.color(tileEntity.getColor().floatX(), tileEntity.getColor().floatY(), tileEntity.getColor().floatZ(), 1.0F).endVertex();
+			}
 
-            GL11.glPopMatrix();
-        }
+			tess.draw();
 
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
+			GL11.glPopMatrix();
+		}
 
-        GL11.glColor4f(1, 1, 1, 1);
-    }
+		GL11.glEnable(GL11.GL_TEXTURE_2D);
+
+		GL11.glColor4f(1, 1, 1, 1);
+	}
 }

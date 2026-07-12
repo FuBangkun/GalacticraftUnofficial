@@ -76,6 +76,6 @@ public class AsteroidBlocks implements IPlanetsBlocks {
 		registerOre("oreNaturalAluminum", blockBasic, 3);
 		registerOre("oreIlmenite", blockBasic, 4);
 		registerOre("oreIron", blockBasic, 5);
-		registerOre("blockTitanium", blockBasic, 7);
+		registerOre("blockTitanium", blockBasic, 6);
 	}
 }

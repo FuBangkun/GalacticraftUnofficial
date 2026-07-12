@@ -15,24 +15,20 @@ import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemHoe;
 
-public class ItemHoeAsteroids extends ItemHoe implements ISortableItem, GCRarity
-{
+public class ItemHoeAsteroids extends ItemHoe implements ISortableItem, GCRarity {
 
-    public ItemHoeAsteroids(String assetName)
-    {
-        super(AsteroidsItems.TOOL_TITANIUM);
-        this.setTranslationKey(assetName);
-    }
+	public ItemHoeAsteroids(String assetName) {
+		super(AsteroidsItems.TOOL_TITANIUM);
+		this.setTranslationKey(assetName);
+	}
 
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.TOOLS;
-    }
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.TOOLS;
+	}
 }

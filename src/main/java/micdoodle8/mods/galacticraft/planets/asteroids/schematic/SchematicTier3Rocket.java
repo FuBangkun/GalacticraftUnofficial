@@ -22,49 +22,40 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class SchematicTier3Rocket implements ISchematicPage
-{
+public class SchematicTier3Rocket implements ISchematicPage {
 
-    @Override
-    public int getPageID()
-    {
-        return ConfigManagerAsteroids.schematic.idSchematicRocketT3;
-    }
+	@Override
+	public int getPageID() {
+		return ConfigManagerAsteroids.schematic.idSchematicRocketT3;
+	}
 
-    @Override
-    public int getGuiID()
-    {
-        return GuiIdsPlanets.NASA_WORKBENCH_TIER_3_ROCKET + Constants.MOD_ID_PLANETS.hashCode();
-    }
+	@Override
+	public int getGuiID() {
+		return GuiIdsPlanets.NASA_WORKBENCH_TIER_3_ROCKET + Constants.MOD_ID_PLANETS.hashCode();
+	}
 
-    @Override
-    public ItemStack getRequiredItem()
-    {
-        return new ItemStack(MarsItems.schematic, 1, 0);
-    }
+	@Override
+	public ItemStack getRequiredItem() {
+		return new ItemStack(MarsItems.schematic, 1, 0);
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public GuiScreen getResultScreen(EntityPlayer player, BlockPos pos)
-    {
-        return new GuiSchematicTier3Rocket(player.inventory, pos);
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public GuiScreen getResultScreen(EntityPlayer player, BlockPos pos) {
+		return new GuiSchematicTier3Rocket(player.inventory, pos);
+	}
 
-    @Override
-    public Container getResultContainer(EntityPlayer player, BlockPos pos)
-    {
-        return new ContainerSchematicTier3Rocket(player.inventory, pos);
-    }
+	@Override
+	public Container getResultContainer(EntityPlayer player, BlockPos pos) {
+		return new ContainerSchematicTier3Rocket(player.inventory, pos);
+	}
 
-    @Override
-    public int compareTo(ISchematicPage o)
-    {
-        if (this.getPageID() > o.getPageID())
-        {
-            return 1;
-        } else
-        {
-            return -1;
-        }
-    }
+	@Override
+	public int compareTo(ISchematicPage o) {
+		if (this.getPageID() > o.getPageID()) {
+			return 1;
+		} else {
+			return -1;
+		}
+	}
 }

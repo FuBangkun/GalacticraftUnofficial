@@ -14,19 +14,6 @@ public class Constants
     public static final String MOD_ID_PLANETS                        = "galacticraftplanets";
     public static final String MOD_NAME_SIMPLE                       = "Galacticraft";
 
-	public static final String CONFIG_CATEGORY_DIMENSIONS            = "dimensions";
-    public static final String CONFIG_CATEGORY_ENTITIES              = "entities";
-    public static final String CONFIG_CATEGORY_SCHEMATIC             = "schematic";
-    public static final String CONFIG_CATEGORY_GENERAL               = "general";
-    public static final String CONFIG_CATEGORY_WORLDGEN              = "worldgen";
-    public static final String CONFIG_CATEGORY_ACHIEVEMENTS          = "achievements";
-    public static final String CONFIG_CATEGORY_CLIENT                = "client";
-    public static final String CONFIG_CATEGORY_SERVER                = "server";
-    public static final String CONFIG_CATEGORY_CONTROLS              = "controls";
-    public static final String CONFIG_CATEGORY_KEYS                  = "keybindings_initial";
-    public static final String CONFIG_CATEGORY_DIFFICULTY            = "difficulty";
-    public static final String CONFIG_CATEGORY_COMPATIBILITY         = "compatibility";
-
     public static final int    OVERWORLD_SKYPROVIDER_STARTHEIGHT     = 200;
     public static final int    OVERWORLD_CLOUD_HEIGHT                = 130;
 

@@ -33,6 +33,7 @@ import java.util.Objects;
 public class PacketSimpleAsteroids extends PacketBase {
 	private EnumSimplePacketAsteroids type;
 	private List<Object> data;
+
 	public PacketSimpleAsteroids() {
 		super();
 	}

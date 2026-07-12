@@ -17,32 +17,27 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class ItemCarbonFragments extends Item implements ISortableItem, GCRarity
-{
+public class ItemCarbonFragments extends Item implements ISortableItem, GCRarity {
 
-    public ItemCarbonFragments()
-    {
-        super();
-        this.setMaxStackSize(64);
-        this.setMaxDamage(0);
-    }
+	public ItemCarbonFragments() {
+		super();
+		this.setMaxStackSize(64);
+		this.setMaxDamage(0);
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.GENERAL;
-    }
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.GENERAL;
+	}
 
-    @Override
-    public int getItemBurnTime(ItemStack itemStack)
-    {
-        return 200;
-    }
+	@Override
+	public int getItemBurnTime(ItemStack itemStack) {
+		return 200;
+	}
 }

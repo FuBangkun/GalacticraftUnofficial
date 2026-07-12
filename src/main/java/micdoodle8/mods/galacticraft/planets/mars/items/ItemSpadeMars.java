@@ -16,24 +16,20 @@ import net.minecraft.item.ItemSpade;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class ItemSpadeMars extends ItemSpade implements ISortableItem, GCRarity
-{
+public class ItemSpadeMars extends ItemSpade implements ISortableItem, GCRarity {
 
-    public ItemSpadeMars(ToolMaterial par2EnumToolMaterial)
-    {
-        super(par2EnumToolMaterial);
-    }
+	public ItemSpadeMars(ToolMaterial par2EnumToolMaterial) {
+		super(par2EnumToolMaterial);
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.TOOLS;
-    }
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.TOOLS;
+	}
 }

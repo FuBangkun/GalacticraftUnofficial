@@ -358,10 +358,6 @@ public class ConfigManagerCore {
 		@Config.LangKey("gc.configgui.suffocation_damage")
 		public int suffocationDamage = 2;
 
-		@Config.Comment("Change this if you wish to balance the mod (if you have more powerful weapon mods).")
-		@Config.LangKey("gc.configgui.dungeon_boss_health_mod")
-		public double dungeonBossHealthMod = 1.0;
-
 		@Config.Comment("Set to a value between 0.0 and 1.0 to decrease meteor spawn chance (all dimensions).")
 		@Config.LangKey("gc.configgui.meteor_spawn_mod")
 		@Config.RangeDouble(min = 0.0, max = 1.0)
@@ -528,7 +524,6 @@ public class ConfigManagerCore {
 		modeFlags += challengeRecipes ? 32 : 0;
 		modeFlags += general.allowLiquidGratings ? 64 : 0;
 		returnList.add(modeFlags);
-		returnList.add(difficulty.dungeonBossHealthMod);
 		returnList.add(difficulty.suffocationDamage);
 		returnList.add(difficulty.suffocationCooldown);
 		returnList.add(compatibility.rocketFuelFactor);
@@ -550,7 +545,6 @@ public class ConfigManagerCore {
 		compatibility.recipesRequireGCAdvancedMetals = (modeFlag & 16) != 0;
 		challengeRecipes = (modeFlag & 32) != 0;
 		general.allowLiquidGratings = (modeFlag & 64) != 0;
-		difficulty.dungeonBossHealthMod = (Double) configs.get(dataCount++);
 		difficulty.suffocationDamage = (Integer) configs.get(dataCount++);
 		difficulty.suffocationCooldown = (Integer) configs.get(dataCount++);
 		compatibility.rocketFuelFactor = (Integer) configs.get(dataCount++);

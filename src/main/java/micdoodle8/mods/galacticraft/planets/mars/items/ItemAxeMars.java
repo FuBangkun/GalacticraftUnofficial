@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.planets.mars.items;
 
 import com.google.common.collect.Sets;
-import java.util.Set;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
@@ -23,37 +22,33 @@ import net.minecraft.item.ItemTool;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class ItemAxeMars extends ItemTool implements ISortableItem, GCRarity
-{
+import java.util.Set;
 
-    private static final Set<Block> EFFECTIVE_ON = Sets.newHashSet(new Block[]
-    {Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN, Blocks.MELON_BLOCK, Blocks.LADDER, Blocks.WOODEN_BUTTON,
-            Blocks.WOODEN_PRESSURE_PLATE});
+public class ItemAxeMars extends ItemTool implements ISortableItem, GCRarity {
 
-    public ItemAxeMars(ToolMaterial material)
-    {
-        super(material, EFFECTIVE_ON);
-        this.attackDamage = 6.0F;
-        this.attackSpeed = -3.0F;
-    }
+	private static final Set<Block> EFFECTIVE_ON = Sets.newHashSet(Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN, Blocks.MELON_BLOCK, Blocks.LADDER, Blocks.WOODEN_BUTTON,
+			Blocks.WOODEN_PRESSURE_PLATE);
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
+	public ItemAxeMars(ToolMaterial material) {
+		super(material, EFFECTIVE_ON);
+		this.attackDamage = 6.0F;
+		this.attackSpeed = -3.0F;
+	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.TOOLS;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
 
-    @Override
-    public float getDestroySpeed(ItemStack stack, IBlockState state)
-    {
-        Material material = state.getMaterial();
-        return material != Material.WOOD && material != Material.PLANTS && material != Material.VINE ? super.getDestroySpeed(stack, state) : this.efficiency;
-    }
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.TOOLS;
+	}
+
+	@Override
+	public float getDestroySpeed(ItemStack stack, IBlockState state) {
+		Material material = state.getMaterial();
+		return material != Material.WOOD && material != Material.PLANTS && material != Material.VINE ? super.getDestroySpeed(stack, state) : this.efficiency;
+	}
 }

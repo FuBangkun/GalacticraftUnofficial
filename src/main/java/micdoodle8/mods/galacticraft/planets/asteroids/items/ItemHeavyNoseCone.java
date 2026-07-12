@@ -14,32 +14,27 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 
-public class ItemHeavyNoseCone extends Item implements ISortableItem, GCRarity
-{
+public class ItemHeavyNoseCone extends Item implements ISortableItem, GCRarity {
 
-    public ItemHeavyNoseCone(String assetName)
-    {
-        super();
-        this.setMaxDamage(0);
-        this.setHasSubtypes(true);
-        this.setTranslationKey(assetName);
-    }
+	public ItemHeavyNoseCone(String assetName) {
+		super();
+		this.setMaxDamage(0);
+		this.setHasSubtypes(true);
+		this.setTranslationKey(assetName);
+	}
 
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
 
-    @Override
-    public int getMetadata(int par1)
-    {
-        return par1;
-    }
+	@Override
+	public int getMetadata(int par1) {
+		return par1;
+	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.GENERAL;
-    }
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.GENERAL;
+	}
 }

@@ -99,8 +99,6 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
 
 		if (type == EnumBlockBasicVenus.ROCK_HARD) {
 			return 6.0F;
-		} else if (type == EnumBlockBasicVenus.DUNGEON_BRICK_1 || type == EnumBlockBasicVenus.DUNGEON_BRICK_2) {
-			return 40.0F;
 		} else if (type == EnumBlockBasicVenus.ORE_ALUMINUM || type == EnumBlockBasicVenus.ORE_COPPER || type == EnumBlockBasicVenus.ORE_GALENA || type == EnumBlockBasicVenus.ORE_QUARTZ
 				|| type == EnumBlockBasicVenus.ORE_SILICON || type == EnumBlockBasicVenus.ORE_TIN || type == EnumBlockBasicVenus.ORE_SOLAR_DUST) {
 			return 3.0F;
@@ -119,10 +117,6 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
 
 		if (type == EnumBlockBasicVenus.ROCK_SOFT) {
 			return 0.9F;
-		}
-
-		if (type == EnumBlockBasicVenus.DUNGEON_BRICK_1 || type == EnumBlockBasicVenus.DUNGEON_BRICK_2) {
-			return 4.0F;
 		}
 
 		if (type == EnumBlockBasicVenus.ORE_ALUMINUM || type == EnumBlockBasicVenus.ORE_COPPER || type == EnumBlockBasicVenus.ORE_GALENA || type == EnumBlockBasicVenus.ORE_QUARTZ
@@ -293,9 +287,6 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
 			case ORE_TIN:
 			case ORE_SOLAR_DUST:
 				return EnumSortCategoryBlock.ORE;
-			case DUNGEON_BRICK_1:
-			case DUNGEON_BRICK_2:
-				return EnumSortCategoryBlock.BRICKS;
 			case LEAD_BLOCK:
 				return EnumSortCategoryBlock.INGOT_BLOCK;
 			default:
@@ -309,16 +300,14 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
 		ROCK_HARD(1, "venus_rock_1"),
 		ROCK_MAGMA(2, "venus_rock_2"),
 		ROCK_VOLCANIC_DEPOSIT(3, "venus_rock_3"),
-		DUNGEON_BRICK_1(4, "dungeon_brick_venus_1"),
-		DUNGEON_BRICK_2(5, "dungeon_brick_venus_2"),
-		ORE_ALUMINUM(6, "venus_ore_aluminum"),
-		ORE_COPPER(7, "venus_ore_copper"),
-		ORE_GALENA(8, "venus_ore_galena"),
-		ORE_QUARTZ(9, "venus_ore_quartz"),
-		ORE_SILICON(10, "venus_ore_silicon"),
-		ORE_TIN(11, "venus_ore_tin"),
-		LEAD_BLOCK(12, "lead_block"),
-		ORE_SOLAR_DUST(13, "venus_ore_solar");
+		ORE_ALUMINUM(4, "venus_ore_aluminum"),
+		ORE_COPPER(5, "venus_ore_copper"),
+		ORE_GALENA(6, "venus_ore_galena"),
+		ORE_QUARTZ(7, "venus_ore_quartz"),
+		ORE_SILICON(8, "venus_ore_silicon"),
+		ORE_TIN(9, "venus_ore_tin"),
+		LEAD_BLOCK(10, "lead_block"),
+		ORE_SOLAR_DUST(11, "venus_ore_solar");
 
 		private final static EnumBlockBasicVenus[] values = values();
 		@Getter

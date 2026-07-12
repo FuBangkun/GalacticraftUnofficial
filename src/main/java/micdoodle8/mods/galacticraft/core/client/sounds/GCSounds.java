@@ -14,11 +14,6 @@ import net.minecraftforge.registries.IForgeRegistry;
 
 public class GCSounds
 {
-
-    public static SoundEvent bossDeath;
-    public static SoundEvent bossLaugh;
-    public static SoundEvent bossOoh;
-    public static SoundEvent bossOuch;
     public static SoundEvent slimeDeath;
     public static SoundEvent astroMiner;
     public static SoundEvent shuttle;
@@ -36,10 +31,6 @@ public class GCSounds
 
     public static void registerSounds(IForgeRegistry<SoundEvent> registry)
     {
-        bossDeath = registerSound("entity.bossdeath", registry);
-        bossLaugh = registerSound("entity.bosslaugh", registry);
-        bossOoh = registerSound("entity.ooh", registry);
-        bossOuch = registerSound("entity.ouch", registry);
         slimeDeath = registerSound("entity.slime_death", registry);
         astroMiner = registerSound("entity.astrominer", registry);
         shuttle = registerSound("shuttle.shuttle", registry);

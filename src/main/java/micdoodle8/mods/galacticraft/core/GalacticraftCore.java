@@ -19,7 +19,6 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.AtmosphereInfo;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
-import micdoodle8.mods.galacticraft.core.advancement.GCTriggers;
 import micdoodle8.mods.galacticraft.core.blocks.BlockGrating;
 import micdoodle8.mods.galacticraft.core.client.gui.GuiHandler;
 import micdoodle8.mods.galacticraft.core.client.screen.GameScreenBasic;
@@ -50,7 +49,6 @@ import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.tile.*;
 import micdoodle8.mods.galacticraft.core.util.*;
 import micdoodle8.mods.galacticraft.core.world.ChunkLoadingCallback;
-import micdoodle8.mods.galacticraft.core.world.gen.BiomeMoon;
 import micdoodle8.mods.galacticraft.core.world.gen.BiomeOrbit;
 import micdoodle8.mods.galacticraft.core.world.gen.OreGenOtherMods;
 import micdoodle8.mods.galacticraft.core.world.gen.OverworldGenerator;
@@ -70,7 +68,6 @@ import net.minecraft.world.DimensionType;
 import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldProviderSurface;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.Biome.SpawnListEntry;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.ForgeChunkManager;
@@ -128,14 +125,11 @@ public class GalacticraftCore {
 
 	public static SolarSystem solarSystemSol;
 	public static Planet planetMercury;
-	public static Planet planetVenus;
-	public static Planet planetMars;
 	public static Planet planetOverworld;
 	public static Planet planetJupiter;
 	public static Planet planetSaturn;
 	public static Planet planetUranus;
 	public static Planet planetNeptune;
-	public static Moon moonMoon;
 	public static Satellite satelliteSpaceStation;
 
 	public static LinkedList<ItemStack> itemList = new LinkedList<>();
@@ -189,7 +183,6 @@ public class GalacticraftCore {
 
 		GalacticraftCore.solarSystemSol = new SolarSystem("sol", "milky_way").setMapPosition(new Vector3(0.0F, 0.0F, 0.0F));
 		GalacticraftCore.planetOverworld = (Planet) new Planet("overworld").setParentSolarSystem(GalacticraftCore.solarSystemSol).setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(0.0F);
-		GalacticraftCore.moonMoon = (Moon) new Moon("moon").setParentPlanet(GalacticraftCore.planetOverworld).setRelativeSize(0.2667F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(13F, 13F)).setRelativeOrbitTime(1 / 0.01F);
 		GalacticraftCore.satelliteSpaceStation = (Satellite) new Satellite("spacestation.overworld").setParentBody(GalacticraftCore.planetOverworld).setRelativeSize(0.2667F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(9F, 9F)).setRelativeOrbitTime(1 / 0.05F);
 
 		MinecraftForge.EVENT_BUS.register(new EventHandlerGC());
@@ -220,7 +213,6 @@ public class GalacticraftCore {
 		// - this helps BiomeTweaker by initialising mod biomes in a fixed order
 		// during mod loading
 		GalacticraftCore.satelliteSpaceStation.setBiomeInfo(BiomeOrbit.space);
-		GalacticraftCore.moonMoon.setBiomeInfo(BiomeMoon.moonFlat);
 	}
 
 	@EventHandler
@@ -246,16 +238,6 @@ public class GalacticraftCore {
 		GalacticraftCore.planetOverworld.atmosphereComponent(EnumAtmosphericGas.NITROGEN).atmosphereComponent(EnumAtmosphericGas.OXYGEN).atmosphereComponent(EnumAtmosphericGas.ARGON).atmosphereComponent(EnumAtmosphericGas.WATER);
 		GalacticraftCore.planetOverworld.addChecklistKeys("equip_parachute");
 
-		GalacticraftCore.moonMoon.setDimensionInfo(ConfigManagerCore.dimensions.idDimensionMoon, WorldProviderMoon.class).setTierRequired(1);
-		GalacticraftCore.moonMoon.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/moon.png"));
-		GalacticraftCore.moonMoon.setAtmosphere(new AtmosphereInfo(false, false, false, 0.0F, 0.0F, 0.0F));
-		GalacticraftCore.moonMoon.addMobInfo(new SpawnListEntry(EntityEvolvedZombie.class, 8, 2, 3));
-		GalacticraftCore.moonMoon.addMobInfo(new SpawnListEntry(EntityEvolvedSpider.class, 8, 2, 3));
-		GalacticraftCore.moonMoon.addMobInfo(new SpawnListEntry(EntityEvolvedSkeleton.class, 8, 2, 3));
-		GalacticraftCore.moonMoon.addMobInfo(new SpawnListEntry(EntityEvolvedCreeper.class, 8, 2, 3));
-		GalacticraftCore.moonMoon.addMobInfo(new SpawnListEntry(EntityEvolvedEnderman.class, 10, 1, 4));
-		GalacticraftCore.moonMoon.addChecklistKeys("equip_oxygen_suit");
-
 		// Satellites must always have a WorldProvider implementing
 		// IOrbitDimension
 		GalacticraftCore.satelliteSpaceStation.setDimensionInfo(ConfigManagerCore.dimensions.idDimensionOverworldOrbit, ConfigManagerCore.dimensions.idDimensionOverworldOrbitStatic, WorldProviderOverworldOrbit.class).setTierRequired(1);
@@ -279,7 +261,6 @@ public class GalacticraftCore {
 
 		GalaxyRegistry.register(GalacticraftCore.solarSystemSol);
 		GalaxyRegistry.register(GalacticraftCore.planetOverworld);
-		GalaxyRegistry.register(GalacticraftCore.moonMoon);
 		GalaxyRegistry.register(GalacticraftCore.satelliteSpaceStation);
 		GCDimensions.ORBIT = GalacticraftRegistry.registerDimension("Space Station", "_orbit", ConfigManagerCore.dimensions.idDimensionOverworldOrbit, WorldProviderOverworldOrbit.class, false);
 		if (GCDimensions.ORBIT == null) {
@@ -295,8 +276,6 @@ public class GalacticraftCore {
 		GalacticraftRegistry.registerRocketGui(WorldProviderOverworldOrbit.class, new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/overworld_rocket_gui.png"));
 		GalacticraftRegistry.registerRocketGui(WorldProviderSurface.class, new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/overworld_rocket_gui.png"));
 		GalacticraftRegistry.registerRocketGui(WorldProviderMoon.class, new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/moon_rocket_gui.png"));
-		GalacticraftRegistry.addDungeonLoot(1, new ItemStack(GCItems.schematic, 1, 0));
-		GalacticraftRegistry.addDungeonLoot(1, new ItemStack(GCItems.schematic, 1, 1));
 
 		if (ConfigManagerCore.worldgen.enableCopperOreGen) {
 			GameRegistry.registerWorldGenerator(new OverworldGenerator(GCBlocks.basicBlock, 5, 24, 0, 75, 7), 4);
@@ -339,8 +318,6 @@ public class GalacticraftCore {
 		GalacticraftCore.proxy.registerFluidTexture(GCFluids.fluidFuel, new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/underfuel.png"));
 
 		PermissionAPI.registerNode(Constants.PERMISSION_CREATE_STATION, DefaultPermissionLevel.ALL, "Allows players to create space stations");
-
-		GCTriggers.registerTriggers();
 	}
 
 	@EventHandler
@@ -348,14 +325,6 @@ public class GalacticraftCore {
 		GalacticraftCore.planetMercury = makeDummyPlanet("mercury", GalacticraftCore.solarSystemSol);
 		if (GalacticraftCore.planetMercury != null) {
 			GalacticraftCore.planetMercury.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(1.45F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(0.5F, 0.5F)).setRelativeOrbitTime(0.24096385542168674698795180722892F);
-		}
-		GalacticraftCore.planetVenus = makeDummyPlanet("venus", GalacticraftCore.solarSystemSol);
-		if (GalacticraftCore.planetVenus != null) {
-			GalacticraftCore.planetVenus.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(2.0F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(0.75F, 0.75F)).setRelativeOrbitTime(0.61527929901423877327491785323111F);
-		}
-		GalacticraftCore.planetMars = makeDummyPlanet("mars", GalacticraftCore.solarSystemSol);
-		if (GalacticraftCore.planetMars != null) {
-			GalacticraftCore.planetMars.setRingColorRGB(0.67F, 0.1F, 0.1F).setPhaseShift(0.1667F).setRelativeSize(0.5319F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(1.25F, 1.25F)).setRelativeOrbitTime(1.8811610076670317634173055859803F);
 		}
 		GalacticraftCore.planetJupiter = makeDummyPlanet("jupiter", GalacticraftCore.solarSystemSol);
 		if (GalacticraftCore.planetJupiter != null) {
@@ -527,7 +496,6 @@ public class GalacticraftCore {
 	}
 
 	private void registerTileEntities() {
-		register(TileEntityTreasureChest.class, "gc_treasure_chest");
 		register(TileEntityOxygenDistributor.class, "gc_air_distributor");
 		register(TileEntityOxygenCollector.class, "gc_air_collector");
 		register(TileEntityFluidPipe.class, "gc_oxygen_pipe");
@@ -543,7 +511,6 @@ public class GalacticraftCore {
 		register(TileEntitySpaceStationBase.class, "gc_space_station");
 		register(TileEntityMulti.class, "gc_dummy_block");
 		register(TileEntityOxygenSealer.class, "gc_air_sealer");
-		register(TileEntityDungeonSpawner.class, "gc_dungeon_boss_spawner");
 		register(TileEntityOxygenDetector.class, "gc_oxygen_detector");
 		register(TileEntityBuggyFueler.class, "gc_buggy_fueler");
 		register(TileEntityBuggyFuelerSingle.class, "gc_buggy_fueler_single");
@@ -590,7 +557,6 @@ public class GalacticraftCore {
 		GCCoreUtil.registerGalacticraftCreature(EntityEvolvedZombie.class, "evolved_zombie", 44975, 7969893);
 		GCCoreUtil.registerGalacticraftCreature(EntityEvolvedCreeper.class, "evolved_creeper", 894731, 0);
 		GCCoreUtil.registerGalacticraftCreature(EntityEvolvedSkeleton.class, "evolved_skeleton", 12698049, 4802889);
-		GCCoreUtil.registerGalacticraftCreature(EntitySkeletonBoss.class, "evolved_skeleton_boss", 12698049, 4802889);
 		GCCoreUtil.registerGalacticraftCreature(EntityAlienVillager.class, "alien_villager", ColorUtil.to32BitColor(255, 103, 145, 181), 12422002);
 		GCCoreUtil.registerGalacticraftCreature(EntityEvolvedEnderman.class, "evolved_enderman", 1447446, 0);
 		GCCoreUtil.registerGalacticraftCreature(EntityEvolvedWitch.class, "evolved_witch", 3407872, 5349438);

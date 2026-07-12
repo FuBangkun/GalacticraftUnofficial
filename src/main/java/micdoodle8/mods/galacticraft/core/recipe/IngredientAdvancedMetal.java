@@ -59,6 +59,6 @@ public class IngredientAdvancedMetal implements IIngredientFactory
         {
             return Ingredient.fromStacks(new ItemStack(VenusItems.basicItem, 1, 1));
         }
-        return Ingredient.fromItem(GCItems.infiniteBatery);
+        return Ingredient.fromItem(GCItems.infiniteBattery);
     }
 }

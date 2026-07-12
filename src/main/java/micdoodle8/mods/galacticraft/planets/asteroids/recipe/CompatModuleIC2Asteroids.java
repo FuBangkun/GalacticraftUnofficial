@@ -26,6 +26,6 @@ public class CompatModuleIC2Asteroids {
 		// Asteroids and Venus versions of aluminium ore (because IC2 oredicting
 		// or .ini will not pick up aluminium ores)
 		Recipes.macerator.addRecipe(Recipes.inputFactory.forStack(new ItemStack(AsteroidBlocks.blockBasic, 1, 3), 1), null, false, new ItemStack(GCItems.ic2compat, 2, 2));
-		Recipes.macerator.addRecipe(Recipes.inputFactory.forStack(new ItemStack(VenusBlocks.venusBlock, 1, 6), 1), null, false, new ItemStack(GCItems.ic2compat, 2, 2));
+		Recipes.macerator.addRecipe(Recipes.inputFactory.forStack(new ItemStack(VenusBlocks.venusBlock, 1, 4), 1), null, false, new ItemStack(GCItems.ic2compat, 2, 2));
 	}
 }

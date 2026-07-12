@@ -18,7 +18,6 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
 import micdoodle8.mods.galacticraft.api.world.IExitHeight;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.advancement.GCTriggers;
 import micdoodle8.mods.galacticraft.core.client.screen.GameScreenText;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
@@ -57,7 +56,7 @@ import org.lwjgl.opengl.GL11;
 public abstract class EntitySpaceshipBase extends Entity implements IPacketReceiver, IIgnoreShift, ITelemetry
 {
 
-    public static enum EnumLaunchPhase
+    public enum EnumLaunchPhase
     {
         UNIGNITED, IGNITED, LAUNCHED, LANDING
     }
@@ -70,7 +69,7 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     public float timeSinceLaunch;
     public float rollAmplitude;
     public float shipDamage;
-    private ArrayList<BlockVec3Dim> telemetryList = new ArrayList<BlockVec3Dim>();
+    private final ArrayList<BlockVec3Dim> telemetryList = new ArrayList<BlockVec3Dim>();
     private boolean addToTelemetry = false;
     public FluidTank fuelTank = new FluidTank(this.getFuelTankCapacity() * ConfigManagerCore.compatibility.rocketFuelFactor);
     private double syncAdjustX = 0D;
@@ -194,7 +193,7 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
 
             if (item.hasTagCompound())
             {
-                entityItem.getItem().setTagCompound((NBTTagCompound) item.getTagCompound().copy());
+                entityItem.getItem().setTagCompound(item.getTagCompound().copy());
             }
         }
     }
@@ -380,19 +379,6 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
             // PacketDispatcher.sendPacketToAllInDimension(GCCorePacketManager.getPacket(GalacticraftCore.CHANNELENTITIES,
             // this, this.getNetworkedData(new ArrayList())),
             // this.world.provider.getDimension());
-        }
-
-        if (this.launchPhase >= EnumLaunchPhase.LAUNCHED.ordinal())
-        {
-            if (getPassengers().size() >= 1) // When the screen changes to the
-                                             // map, the player is not riding
-                                             // the rocket anymore.
-            {
-                if (getPassengers().get(0) instanceof EntityPlayerMP)
-                {
-                    GCTriggers.LAUNCH_ROCKET.trigger(((EntityPlayerMP) getPassengers().get(0)));
-                }
-            }
         }
     }
 

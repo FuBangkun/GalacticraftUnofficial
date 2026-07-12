@@ -12,12 +12,9 @@ import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
-import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
-import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.MapColor;
@@ -33,7 +30,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
-import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
@@ -58,9 +54,7 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
 	@Override
 	@Nonnull
 	public MapColor getMapColor(IBlockState state, @Nonnull IBlockAccess worldIn, @Nonnull BlockPos pos) {
-		if (state.getValue(BASIC_TYPE) == EnumBlockBasic.DUNGEON_BRICK) {
-			return MapColor.GREEN;
-		} else if (state.getValue(BASIC_TYPE) == EnumBlockBasic.SURFACE) {
+		if (state.getValue(BASIC_TYPE) == EnumBlockBasic.SURFACE) {
 			return MapColor.DIRT;
 		}
 
@@ -71,9 +65,7 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
 	public float getExplosionResistance(World world, @Nonnull BlockPos pos, Entity exploder, @Nonnull Explosion explosion) {
 		EnumBlockBasic type = world.getBlockState(pos).getValue(BASIC_TYPE);
 
-		if (type == EnumBlockBasic.DUNGEON_BRICK) {
-			return 40.0F;
-		} else if (type == EnumBlockBasic.DESH_BLOCK) {
+		if (type == EnumBlockBasic.DESH_BLOCK) {
 			return 60.0F;
 		}
 
@@ -88,11 +80,7 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
 	}
 
 	@Override
-	public float getBlockHardness(IBlockState blockState, @Nonnull World worldIn, @Nonnull BlockPos pos) {
-		if (blockState.getValue(BASIC_TYPE) == EnumBlockBasic.DUNGEON_BRICK) {
-			return 4.0F;
-		}
-
+	public float getBlockHardness(@Nonnull IBlockState blockState, @Nonnull World worldIn, @Nonnull BlockPos pos) {
 		return this.blockHardness;
 	}
 
@@ -164,20 +152,6 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
 	}
 
 	@Override
-	@SideOnly(Side.CLIENT)
-	public void randomDisplayTick(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, Random rand) {
-		if (rand.nextInt(10) == 0) {
-			if (state.getBlock() == this && state.getValue(BASIC_TYPE) == EnumBlockBasic.DUNGEON_BRICK) {
-				GalacticraftPlanets.spawnParticle("sludgeDrip", new Vector3(pos.getX() + rand.nextDouble(), pos.getY(), pos.getZ() + rand.nextDouble()), new Vector3(0, 0, 0));
-
-				if (rand.nextInt(100) == 0) {
-					worldIn.playSound(null, pos.getX(), pos.getY(), pos.getZ(), GCSounds.singleDrip, SoundCategory.AMBIENT, 1, 0.8F + rand.nextFloat() / 5.0F);
-				}
-			}
-		}
-	}
-
-	@Override
 	public boolean isTerraformable(World world, BlockPos pos) {
 		IBlockState state = world.getBlockState(pos);
 		IBlockState stateAbove = world.getBlockState(pos.up());
@@ -226,8 +200,6 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
 			case 3:
 				return EnumSortCategoryBlock.ORE;
 			case 7:
-				return EnumSortCategoryBlock.BRICKS;
-			case 8:
 				return EnumSortCategoryBlock.INGOT_BLOCK;
 		}
 		return EnumSortCategoryBlock.GENERAL;
@@ -256,9 +228,8 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
 		COBBLESTONE(4, "cobblestone"),
 		SURFACE(5, "mars_surface"),
 		MIDDLE(6, "mars_middle"),
-		DUNGEON_BRICK(7, "dungeon_brick"),
-		DESH_BLOCK(8, "desh_block"),
-		MARS_STONE(9, "mars_stone");
+		DESH_BLOCK(7, "desh_block"),
+		MARS_STONE(8, "mars_stone");
 
 		private final static EnumBlockBasic[] values = values();
 		@Getter

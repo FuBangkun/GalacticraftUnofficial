@@ -17,16 +17,14 @@ import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.entities.*;
-import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
-import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
-import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
-import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.planets.*;
-import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockSludge;
 import micdoodle8.mods.galacticraft.planets.mars.dimension.TeleportTypeMars;
 import micdoodle8.mods.galacticraft.planets.mars.dimension.WorldProviderMars;
-import micdoodle8.mods.galacticraft.planets.mars.entities.*;
+import micdoodle8.mods.galacticraft.planets.mars.entities.EntityCargoRocket;
+import micdoodle8.mods.galacticraft.planets.mars.entities.EntityLandingBalloons;
+import micdoodle8.mods.galacticraft.planets.mars.entities.EntityProjectileTNT;
+import micdoodle8.mods.galacticraft.planets.mars.entities.EntityTier2Rocket;
 import micdoodle8.mods.galacticraft.planets.mars.event.EventHandlerMars;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.*;
 import micdoodle8.mods.galacticraft.planets.mars.items.ItemSchematicTier2;
@@ -36,19 +34,13 @@ import micdoodle8.mods.galacticraft.planets.mars.schematic.SchematicCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.schematic.SchematicTier2Rocket;
 import micdoodle8.mods.galacticraft.planets.mars.tile.*;
 import micdoodle8.mods.galacticraft.planets.mars.world.gen.BiomeMars;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.material.MaterialLiquid;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fml.common.event.*;
 import net.minecraftforge.fml.relauncher.Side;
 
@@ -56,49 +48,15 @@ import java.util.List;
 
 public class MarsModule implements IPlanetsModule {
 	public static Planet planetMars;
-	public static Fluid sludge;
-	public static Fluid sludgeGC;
-	public static Material sludgeMaterial = new MaterialLiquid(MapColor.FOLIAGE);
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
-		MarsModule.planetMars = (Planet) new Planet("mars").setParentSolarSystem(GalacticraftCore.solarSystemSol).setRingColorRGB(0.67F, 0.1F, 0.1F).setPhaseShift(0.1667F).setRelativeSize(0.5319F)
+		planetMars = (Planet) new Planet("mars").setParentSolarSystem(GalacticraftCore.solarSystemSol).setRingColorRGB(0.67F, 0.1F, 0.1F).setPhaseShift(0.1667F).setRelativeSize(0.5319F)
 				.setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(1.25F, 1.25F)).setRelativeOrbitTime(1.8811610076670317634173055859803F);
 
 		MinecraftForge.EVENT_BUS.register(new EventHandlerMars());
 
-		if (!FluidRegistry.isFluidRegistered("bacterialsludge")) {
-			ResourceLocation stillIcon = new ResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + "blocks/fluids/sludge_still");
-			ResourceLocation flowingIcon = new ResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + "blocks/fluids/sludge_flow");
-			sludgeGC = new Fluid("bacterialsludge", stillIcon, flowingIcon).setDensity(800).setViscosity(1500);
-			FluidRegistry.registerFluid(sludgeGC);
-		} else {
-			GalacticraftPlanets.logger.info("Galacticraft sludge is not default, issues may occur.");
-		}
-
-		sludge = FluidRegistry.getFluid("bacterialsludge");
-
-		if (sludge.getBlock() == null) {
-			MarsBlocks.blockSludge = new BlockSludge("sludge");
-			((BlockSludge) MarsBlocks.blockSludge).setQuantaPerBlock(3);
-			PlanetsUtil.registerBlock(MarsBlocks.blockSludge, ItemBlockDesc.class);
-			sludge.setBlock(MarsBlocks.blockSludge);
-		} else {
-			MarsBlocks.blockSludge = sludge.getBlock();
-		}
-
-		if (MarsBlocks.blockSludge != null) {
-			FluidRegistry.addBucketForFluid(sludge); // Create a Universal
-			// Bucket AS WELL AS our
-			// type, this is needed to
-			// pull fluids out of other
-			// mods tanks
-			MarsItems.bucketSludge = new ItemBucketGC(MarsBlocks.blockSludge, sludge).setTranslationKey("bucket_sludge");
-			PlanetsUtil.registerItem(MarsItems.bucketSludge);
-			EventHandlerGC.bucketList.put(MarsBlocks.blockSludge, MarsItems.bucketSludge);
-		}
-
-		MarsModule.planetMars.setBiomeInfo(BiomeMars.marsFlat);
+		planetMars.setBiomeInfo(BiomeMars.marsFlat);
 	}
 
 	@Override
@@ -113,25 +71,20 @@ public class MarsModule implements IPlanetsModule {
 		registerCreatures();
 		registerOtherEntities();
 
-		MarsModule.planetMars.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/mars.png"));
-		MarsModule.planetMars.setDimensionInfo(ConfigManagerMars.dimensions.dimensionIDMars, WorldProviderMars.class).setTierRequired(2);
-		MarsModule.planetMars.setAtmosphere(new AtmosphereInfo(false, false, false, -1.0F, 0.3F, 0.1F));
-		MarsModule.planetMars.atmosphereComponent(EnumAtmosphericGas.CO2).atmosphereComponent(EnumAtmosphericGas.ARGON).atmosphereComponent(EnumAtmosphericGas.NITROGEN);
-		MarsModule.planetMars.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedZombie.class, 8, 2, 3));
-		MarsModule.planetMars.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedSpider.class, 8, 2, 3));
-		MarsModule.planetMars.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedSkeleton.class, 8, 2, 3));
-		MarsModule.planetMars.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedCreeper.class, 8, 2, 3));
-		MarsModule.planetMars.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedEnderman.class, 10, 1, 4));
-		MarsModule.planetMars.addChecklistKeys("equip_oxygen_suit", "thermal_padding");
+		planetMars.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/mars.png"));
+		planetMars.setDimensionInfo(ConfigManagerMars.dimensions.dimensionIDMars, WorldProviderMars.class).setTierRequired(2);
+		planetMars.setAtmosphere(new AtmosphereInfo(false, false, false, -1.0F, 0.3F, 0.1F));
+		planetMars.atmosphereComponent(EnumAtmosphericGas.CO2).atmosphereComponent(EnumAtmosphericGas.ARGON).atmosphereComponent(EnumAtmosphericGas.NITROGEN);
+		planetMars.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedZombie.class, 8, 2, 3));
+		planetMars.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedSpider.class, 8, 2, 3));
+		planetMars.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedSkeleton.class, 8, 2, 3));
+		planetMars.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedCreeper.class, 8, 2, 3));
+		planetMars.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedEnderman.class, 10, 1, 4));
+		planetMars.addChecklistKeys("equip_oxygen_suit", "thermal_padding");
 
-		GalaxyRegistry.register(MarsModule.planetMars);
+		GalaxyRegistry.register(planetMars);
 		GalacticraftRegistry.registerTeleportType(WorldProviderMars.class, new TeleportTypeMars());
 		GalacticraftRegistry.registerRocketGui(WorldProviderMars.class, new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/mars_rocket_gui.png"));
-		GalacticraftRegistry.addDungeonLoot(2, new ItemStack(MarsItems.schematic, 1, 0));
-		GalacticraftRegistry.addDungeonLoot(2, new ItemStack(MarsItems.schematic, 1, 1));
-		GalacticraftRegistry.addDungeonLoot(2, new ItemStack(MarsItems.schematic, 1, 2));
-
-		GalacticraftCore.proxy.registerFluidTexture(MarsModule.sludge, new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/misc/underbecterial.png"));
 	}
 
 	@Override
@@ -154,27 +107,20 @@ public class MarsModule implements IPlanetsModule {
 		this.registerMicroBlock(MarsBlocks.marsBlock, 4, "tile.mars.marscobblestone");
 		this.registerMicroBlock(MarsBlocks.marsBlock, 5, "tile.mars.marsgrass");
 		this.registerMicroBlock(MarsBlocks.marsBlock, 6, "tile.mars.marsdirt");
-		this.registerMicroBlock(MarsBlocks.marsBlock, 7, "tile.mars.marsdungeon");
-		this.registerMicroBlock(MarsBlocks.marsBlock, 8, "tile.mars.marsdeco");
-		this.registerMicroBlock(MarsBlocks.marsBlock, 9, "tile.mars.marsstone");
+		this.registerMicroBlock(MarsBlocks.marsBlock, 7, "tile.mars.marsdeco");
+		this.registerMicroBlock(MarsBlocks.marsBlock, 8, "tile.mars.marsstone");
 	}
 
 	public void registerTileEntities() {
-		register(TileEntitySlimelingEgg.class, "gc_slimeling_egg");
-		register(TileEntityTreasureChestMars.class, "gc_tier_2_treasure_chest");
 		register(TileEntityTerraformer.class, "gc_planet_terraformer");
 		register(TileEntityCryogenicChamber.class, "gc_cryogenic_chamber");
 		register(TileEntityGasLiquefier.class, "gc_gas_liquefier");
 		register(TileEntityMethaneSynthesizer.class, "gc_methane_synthesizer");
 		register(TileEntityElectrolyzer.class, "gc_water_electrolyzer");
-		register(TileEntityDungeonSpawnerMars.class, "gc_mars_dungeon_spawner");
 		register(TileEntityLaunchController.class, "gc_launch_controller");
 	}
 
 	public void registerCreatures() {
-		registerGalacticraftCreature(EntitySludgeling.class, "sludgeling", ColorUtil.to32BitColor(255, 0, 50, 0), ColorUtil.to32BitColor(255, 0, 150, 0));
-		registerGalacticraftCreature(EntitySlimeling.class, "slimeling", ColorUtil.to32BitColor(255, 0, 50, 0), ColorUtil.to32BitColor(255, 0, 150, 0));
-		registerGalacticraftCreature(EntityCreeperBoss.class, "creeper_boss", ColorUtil.to32BitColor(255, 0, 50, 0), ColorUtil.to32BitColor(255, 0, 150, 0));
 	}
 
 	public void registerOtherEntities() {

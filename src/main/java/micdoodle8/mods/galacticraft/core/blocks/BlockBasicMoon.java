@@ -7,11 +7,18 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-
+import com.google.common.base.Predicate;
+import lombok.Getter;
+import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
+import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
+import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
+import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
+import micdoodle8.mods.galacticraft.core.GCItems;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFlower;
 import net.minecraft.block.material.Material;
@@ -33,373 +40,292 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-
 import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
-import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
-import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
-import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
-import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
+import javax.annotation.Nonnull;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
-import com.google.common.base.Predicate;
+public class BlockBasicMoon extends Block implements IDetectableResource, IPlantableBlock, ITerraformableBlock, ISortableBlock {
+	public static final PropertyEnum<EnumBlockBasicMoon> BASIC_TYPE_MOON = PropertyEnum.create("basictypemoon", EnumBlockBasicMoon.class);
 
-public class BlockBasicMoon extends Block implements IDetectableResource, IPlantableBlock, ITerraformableBlock, ISortableBlock
-{
+	public BlockBasicMoon(String assetName) {
+		super(Material.ROCK);
+		this.blockHardness = 1.5F;
+		this.blockResistance = 2.5F;
+		this.setDefaultState(this.blockState.getBaseState().withProperty(BASIC_TYPE_MOON, EnumBlockBasicMoon.ORE_COPPER_MOON));
+		this.setTranslationKey(assetName);
+	}
 
-    public static final PropertyEnum<EnumBlockBasicMoon> BASIC_TYPE_MOON = PropertyEnum.create("basictypemoon", EnumBlockBasicMoon.class);
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftBlocksTab;
+	}
 
-    public enum EnumBlockBasicMoon implements IStringSerializable
-    {
+	@Override
+	public float getExplosionResistance(World world, @Nonnull BlockPos pos, Entity exploder, @Nonnull Explosion explosion) {
+		EnumBlockBasicMoon type = world.getBlockState(pos).getValue(BASIC_TYPE_MOON);
 
-        ORE_COPPER_MOON(0, "ore_copper_moon"),
-        ORE_TIN_MOON(1, "ore_tin_moon"),
-        ORE_CHEESE_MOON(2, "ore_cheese_moon"),
-        MOON_DIRT(3, "moon_dirt_moon"),
-        MOON_STONE(4, "moon_stone"),
-        MOON_TURF(5, "moon_turf"),
-        ORE_SAPPHIRE(6, "ore_sapphire_moon"),
-        MOON_DUNGEON_BRICK(14, "moon_dungeon_brick");
+		if (type == EnumBlockBasicMoon.MOON_STONE) {
+			return 6.0F;
+		} else if (type == EnumBlockBasicMoon.ORE_COPPER_MOON || type == EnumBlockBasicMoon.ORE_TIN_MOON || type == EnumBlockBasicMoon.ORE_SAPPHIRE || type == EnumBlockBasicMoon.ORE_CHEESE_MOON) {
+			return 3.0F;
+		}
 
-        private final int meta;
-        private final String name;
+		return this.blockResistance / 5.0F;
+	}
 
-        EnumBlockBasicMoon(int meta, String name)
-        {
-            this.meta = meta;
-            this.name = name;
-        }
+	@Override
+	public float getBlockHardness(IBlockState blockState, @Nonnull World worldIn, @Nonnull BlockPos pos) {
+		EnumBlockBasicMoon type = blockState.getValue(BASIC_TYPE_MOON);
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
+		if (type == EnumBlockBasicMoon.MOON_DIRT || type == EnumBlockBasicMoon.MOON_TURF) {
+			return 0.5F;
+		}
 
-        private final static EnumBlockBasicMoon[] values = values();
+		if (type == EnumBlockBasicMoon.ORE_COPPER_MOON || type == EnumBlockBasicMoon.ORE_TIN_MOON || type == EnumBlockBasicMoon.ORE_SAPPHIRE) {
+			return 5.0F;
+		}
 
-        public static EnumBlockBasicMoon byMetadata(int meta)
-        {
-            if (meta < 7)
-            {
-                return values[meta];
-            }
+		if (type == EnumBlockBasicMoon.ORE_CHEESE_MOON) {
+			return 3.0F;
+		}
 
-            return MOON_DUNGEON_BRICK;
-        }
+		return this.blockHardness;
+	}
 
-        @Override
-        public String getName()
-        {
-            return this.name;
-        }
-    }
+	@Override
+	public boolean canHarvestBlock(IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
+		IBlockState bs = world.getBlockState(pos);
+		if (bs.getBlock() != this) {
+			return false;
+		}
+		EnumBlockBasicMoon type = bs.getValue(BASIC_TYPE_MOON);
+		if (type == EnumBlockBasicMoon.MOON_DIRT || type == EnumBlockBasicMoon.MOON_TURF) {
+			return true;
+		}
 
-    public BlockBasicMoon(String assetName)
-    {
-        super(Material.ROCK);
-        this.blockHardness = 1.5F;
-        this.blockResistance = 2.5F;
-        this.setDefaultState(this.blockState.getBaseState().withProperty(BASIC_TYPE_MOON, EnumBlockBasicMoon.ORE_COPPER_MOON));
-        this.setTranslationKey(assetName);
-    }
+		return super.canHarvestBlock(world, pos, player);
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+	@Override
+	public Item getItemDropped(IBlockState state, @Nonnull Random rand, int fortune) {
+		EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
+		switch (type) {
+			case ORE_CHEESE_MOON:
+				return GCItems.cheeseCurd;
+			case ORE_SAPPHIRE:
+				return GCItems.itemBasicMoon;
+			default:
+				return Item.getItemFromBlock(this);
+		}
+	}
 
-    @Override
-    public float getExplosionResistance(World world, BlockPos pos, Entity exploder, Explosion explosion)
-    {
-        EnumBlockBasicMoon type = world.getBlockState(pos).getValue(BASIC_TYPE_MOON);
+	@Override
+	public int damageDropped(IBlockState state) {
+		EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
+		if (type == EnumBlockBasicMoon.ORE_CHEESE_MOON) {
+			return 0;
+		} else if (type == EnumBlockBasicMoon.ORE_SAPPHIRE) {
+			return 2;
+		} else {
+			return getMetaFromState(state);
+		}
+	}
 
-        if (type == EnumBlockBasicMoon.MOON_DUNGEON_BRICK)
-        {
-            return 40.0F;
-        } else if (type == EnumBlockBasicMoon.MOON_STONE)
-        {
-            return 6.0F;
-        } else if (type == EnumBlockBasicMoon.ORE_COPPER_MOON || type == EnumBlockBasicMoon.ORE_TIN_MOON || type == EnumBlockBasicMoon.ORE_SAPPHIRE || type == EnumBlockBasicMoon.ORE_CHEESE_MOON)
-        {
-            return 3.0F;
-        }
+	@Override
+	public int quantityDropped(IBlockState state, int fortune, @Nonnull Random random) {
+		EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
+		switch (type) {
+			case ORE_CHEESE_MOON:
+				if (fortune >= 1) {
+					return (random.nextFloat() < fortune * 0.29F - 0.25F) ? 2 : 1;
+				}
+			case ORE_SAPPHIRE:
+				if (fortune >= 1) {
+					return (random.nextFloat() < fortune * 0.29F - 0.25F) ? 2 : 1;
+				}
+				return 1;
+			default:
+				return 1;
+		}
+	}
 
-        return this.blockResistance / 5.0F;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public void getSubBlocks(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
+		for (EnumBlockBasicMoon type : EnumBlockBasicMoon.values()) {
+			list.add(new ItemStack(this, 1, type.getMeta()));
+		}
+	}
 
-    @Override
-    public float getBlockHardness(IBlockState blockState, World worldIn, BlockPos pos)
-    {
-        EnumBlockBasicMoon type = blockState.getValue(BASIC_TYPE_MOON);
+	@Override
+	public boolean isValueable(IBlockState state) {
+		EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
+		switch (type) {
+			case ORE_CHEESE_MOON:
+			case ORE_COPPER_MOON:
+			case ORE_SAPPHIRE:
+			case ORE_TIN_MOON:
+				return true;
+			default:
+				return false;
+		}
+	}
 
-        if (type == EnumBlockBasicMoon.MOON_DIRT || type == EnumBlockBasicMoon.MOON_TURF)
-        {
-            return 0.5F;
-        }
+	@Override
+	public boolean canSustainPlant(IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EnumFacing direction, @Nonnull IPlantable plantable) {
+		EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
 
-        if (type == EnumBlockBasicMoon.MOON_DUNGEON_BRICK)
-        {
-            return 4.0F;
-        }
+		if (type != EnumBlockBasicMoon.MOON_TURF) {
+			return false;
+		}
 
-        if (type == EnumBlockBasicMoon.ORE_COPPER_MOON || type == EnumBlockBasicMoon.ORE_TIN_MOON || type == EnumBlockBasicMoon.ORE_SAPPHIRE)
-        {
-            return 5.0F;
-        }
+		plantable.getPlant(world, pos.offset(EnumFacing.UP));
 
-        if (type == EnumBlockBasicMoon.ORE_CHEESE_MOON)
-        {
-            return 3.0F;
-        }
+		return plantable instanceof BlockFlower;
+	}
 
-        return this.blockHardness;
-    }
+	@Override
+	public int requiredLiquidBlocksNearby() {
+		return 4;
+	}
 
-    @Override
-    public boolean canHarvestBlock(IBlockAccess world, BlockPos pos, EntityPlayer player)
-    {
-        IBlockState bs = world.getBlockState(pos);
-        if (bs.getBlock() != this)
-            return false;
-        EnumBlockBasicMoon type = bs.getValue(BASIC_TYPE_MOON);
-        if (type == EnumBlockBasicMoon.MOON_DIRT || type == EnumBlockBasicMoon.MOON_TURF)
-        {
-            return true;
-        }
+	@Override
+	public boolean isPlantable(IBlockState state) {
+		return state.getValue(BASIC_TYPE_MOON) == EnumBlockBasicMoon.MOON_TURF;
+	}
 
-        return super.canHarvestBlock(world, pos, player);
-    }
+	@Override
+	public boolean isTerraformable(World world, BlockPos pos) {
+		EnumBlockBasicMoon type = world.getBlockState(pos).getValue(BASIC_TYPE_MOON);
 
-    @Override
-    public Item getItemDropped(IBlockState state, Random rand, int fortune)
-    {
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON));
-        switch (type)
-        {
-            case ORE_CHEESE_MOON:
-                return GCItems.cheeseCurd;
-            case ORE_SAPPHIRE:
-                return GCItems.itemBasicMoon;
-            default:
-                return Item.getItemFromBlock(this);
-        }
-    }
+		if (type == EnumBlockBasicMoon.MOON_TURF) {
+			BlockPos above = pos.offset(EnumFacing.UP);
+			IBlockState stateAbove = world.getBlockState(above);
+			return stateAbove.getBlock().isAir(stateAbove, world, above);
+		}
 
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON));
-        if (type == EnumBlockBasicMoon.ORE_CHEESE_MOON)
-        {
-            return 0;
-        } else if (type == EnumBlockBasicMoon.ORE_SAPPHIRE)
-        {
-            return 2;
-        } else
-        {
-            return getMetaFromState(state);
-        }
-    }
+		return false;
+	}
 
-    @Override
-    public int quantityDropped(IBlockState state, int fortune, Random random)
-    {
-        EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
-        switch (type)
-        {
-            case ORE_CHEESE_MOON:
-                if (fortune >= 1)
-                {
-                    return (random.nextFloat() < fortune * 0.29F - 0.25F) ? 2 : 1;
-                }
-	        case ORE_SAPPHIRE:
-		        if (fortune >= 1)
-		        {
-			        return (random.nextFloat() < fortune * 0.29F - 0.25F) ? 2 : 1;
-		        }
-                return 1;
-            default:
-                return 1;
-        }
-    }
+	@Override
+	public ItemStack getPickBlock(@Nonnull IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
+		return new ItemStack(Item.getItemFromBlock(this), 1, this.getMetaFromState(state));
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        for (EnumBlockBasicMoon type : EnumBlockBasicMoon.values())
-        {
-            list.add(new ItemStack(this, 1, type.getMeta()));
-        }
-    }
+	@Override
+	public void breakBlock(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
+		super.breakBlock(worldIn, pos, state);
+		EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
 
-    @Override
-    public boolean isValueable(IBlockState state)
-    {
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON));
-        switch (type)
-        {
-            case ORE_CHEESE_MOON:
-            case ORE_COPPER_MOON:
-            case ORE_SAPPHIRE:
-            case ORE_TIN_MOON:
-                return true;
-            default:
-                return false;
-        }
-    }
+		if (!worldIn.isRemote && type == EnumBlockBasicMoon.MOON_TURF) {
+			Map<Long, List<Footprint>> footprintChunkMap = TickHandlerServer.serverFootprintMap.get(GCCoreUtil.getDimensionID(worldIn));
 
-    @Override
-    public boolean canSustainPlant(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing direction, IPlantable plantable)
-    {
-        EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
+			if (footprintChunkMap != null) {
+				long chunkKey = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
+				List<Footprint> footprintList = footprintChunkMap.get(chunkKey);
 
-        if (type != EnumBlockBasicMoon.MOON_TURF)
-        {
-            return false;
-        }
+				if (footprintList != null && !footprintList.isEmpty()) {
+					List<Footprint> toRemove = new ArrayList<>();
 
-        plantable.getPlant(world, pos.offset(EnumFacing.UP));
+					for (Footprint footprint : footprintList) {
+						if (footprint.position.x > pos.getX() && footprint.position.x < pos.getX() + 1 && footprint.position.z > pos.getZ() && footprint.position.z < pos.getZ() + 1) {
+							toRemove.add(footprint);
+						}
+					}
 
-        return plantable instanceof BlockFlower;
-    }
+					if (!toRemove.isEmpty()) {
+						footprintList.removeAll(toRemove);
+					}
+				}
+			}
 
-    @Override
-    public int requiredLiquidBlocksNearby()
-    {
-        return 4;
-    }
+			TickHandlerServer.footprintBlockChanges.add(new BlockVec3Dim(pos, GCCoreUtil.getDimensionID(worldIn)));
+		}
+	}
 
-    @Override
-    public boolean isPlantable(IBlockState state)
-    {
-        return state.getValue(BASIC_TYPE_MOON) == EnumBlockBasicMoon.MOON_TURF;
+	@Override
+	public boolean isReplaceableOreGen(IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull Predicate<IBlockState> target) {
+		EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
+		return type == EnumBlockBasicMoon.MOON_STONE || type == EnumBlockBasicMoon.MOON_DIRT;
+	}
 
-    }
+	@Override
+	public IBlockState getStateFromMeta(int meta) {
+		return this.getDefaultState().withProperty(BASIC_TYPE_MOON, EnumBlockBasicMoon.byMetadata(meta));
+	}
 
-    @Override
-    public boolean isTerraformable(World world, BlockPos pos)
-    {
-        EnumBlockBasicMoon type = world.getBlockState(pos).getValue(BASIC_TYPE_MOON);
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return state.getValue(BASIC_TYPE_MOON).getMeta();
+	}
 
-        if (type == EnumBlockBasicMoon.MOON_TURF)
-        {
-            BlockPos above = pos.offset(EnumFacing.UP);
-            IBlockState stateAbove = world.getBlockState(above);
-            return stateAbove.getBlock().isAir(stateAbove, world, above);
-        }
+	@Override
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, BASIC_TYPE_MOON);
+	}
 
-        return false;
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		EnumBlockBasicMoon type = getStateFromMeta(meta).getValue(BASIC_TYPE_MOON);
+		switch (type) {
+			case ORE_CHEESE_MOON:
+			case ORE_COPPER_MOON:
+			case ORE_SAPPHIRE:
+			case ORE_TIN_MOON:
+				return EnumSortCategoryBlock.ORE;
+			default:
+				return EnumSortCategoryBlock.GENERAL;
+		}
+	}
 
-    @Override
-    public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player)
-    {
-        return new ItemStack(Item.getItemFromBlock(this), 1, this.getMetaFromState(state));
-    }
+	@Override
+	public int getExpDrop(IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, int fortune) {
+		if (state.getBlock() != this) {
+			return 0;
+		}
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        super.breakBlock(worldIn, pos, state);
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON));
+		EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
+		if (type == EnumBlockBasicMoon.ORE_CHEESE_MOON || type == EnumBlockBasicMoon.ORE_SAPPHIRE) {
+			Random rand = world instanceof World ? ((World) world).rand : new Random();
+			return MathHelper.getInt(rand, 2, 5) + (type == EnumBlockBasicMoon.ORE_SAPPHIRE ? 1 : 0);
+		}
+		return 0;
+	}
 
-        if (!worldIn.isRemote && type == EnumBlockBasicMoon.MOON_TURF)
-        {
-            Map<Long, List<Footprint>> footprintChunkMap = TickHandlerServer.serverFootprintMap.get(GCCoreUtil.getDimensionID(worldIn));
+	public enum EnumBlockBasicMoon implements IStringSerializable {
 
-            if (footprintChunkMap != null)
-            {
-                long chunkKey = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
-                List<Footprint> footprintList = footprintChunkMap.get(chunkKey);
+		ORE_COPPER_MOON(0, "ore_copper_moon"),
+		ORE_TIN_MOON(1, "ore_tin_moon"),
+		ORE_CHEESE_MOON(2, "ore_cheese_moon"),
+		MOON_DIRT(3, "moon_dirt_moon"),
+		MOON_STONE(4, "moon_stone"),
+		MOON_TURF(5, "moon_turf"),
+		ORE_SAPPHIRE(6, "ore_sapphire_moon");
 
-                if (footprintList != null && !footprintList.isEmpty())
-                {
-                    List<Footprint> toRemove = new ArrayList<Footprint>();
+		private final static EnumBlockBasicMoon[] values = values();
+		@Getter
+		private final int meta;
+		private final String name;
 
-                    for (Footprint footprint : footprintList)
-                    {
-                        if (footprint.position.x > pos.getX() && footprint.position.x < pos.getX() + 1 && footprint.position.z > pos.getZ() && footprint.position.z < pos.getZ() + 1)
-                        {
-                            toRemove.add(footprint);
-                        }
-                    }
+		EnumBlockBasicMoon(int meta, String name) {
+			this.meta = meta;
+			this.name = name;
+		}
 
-                    if (!toRemove.isEmpty())
-                    {
-                        footprintList.removeAll(toRemove);
-                    }
-                }
-            }
+		public static EnumBlockBasicMoon byMetadata(int meta) {
+			return values[meta];
+		}
 
-            TickHandlerServer.footprintBlockChanges.add(new BlockVec3Dim(pos, GCCoreUtil.getDimensionID(worldIn)));
-        }
-    }
-
-    @Override
-    public boolean isReplaceableOreGen(IBlockState state, IBlockAccess world, BlockPos pos, Predicate<IBlockState> target)
-    {
-        EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
-        return type == EnumBlockBasicMoon.MOON_STONE || type == EnumBlockBasicMoon.MOON_DIRT;
-    }
-
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState().withProperty(BASIC_TYPE_MOON, EnumBlockBasicMoon.byMetadata(meta));
-    }
-
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return ((EnumBlockBasicMoon) state.getValue(BASIC_TYPE_MOON)).getMeta();
-    }
-
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, BASIC_TYPE_MOON);
-    }
-
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        EnumBlockBasicMoon type = ((EnumBlockBasicMoon) getStateFromMeta(meta).getValue(BASIC_TYPE_MOON));
-        switch (type)
-        {
-            case ORE_CHEESE_MOON:
-            case ORE_COPPER_MOON:
-            case ORE_SAPPHIRE:
-            case ORE_TIN_MOON:
-                return EnumSortCategoryBlock.ORE;
-            case MOON_DUNGEON_BRICK:
-                return EnumSortCategoryBlock.BRICKS;
-            default:
-                return EnumSortCategoryBlock.GENERAL;
-        }
-    }
-
-    @Override
-    public int getExpDrop(IBlockState state, IBlockAccess world, BlockPos pos, int fortune)
-    {
-        if (state.getBlock() != this)
-            return 0;
-
-        EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
-        if (type == EnumBlockBasicMoon.ORE_CHEESE_MOON || type == EnumBlockBasicMoon.ORE_SAPPHIRE)
-        {
-            Random rand = world instanceof World ? ((World) world).rand : new Random();
-            return MathHelper.getInt(rand, 2, 5) + (type == EnumBlockBasicMoon.ORE_SAPPHIRE ? 1 : 0);
-        }
-        return 0;
-    }
+		@Override
+		public String getName() {
+			return this.name;
+		}
+	}
 }

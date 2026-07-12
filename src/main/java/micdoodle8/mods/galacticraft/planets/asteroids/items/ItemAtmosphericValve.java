@@ -16,27 +16,23 @@ import net.minecraft.item.Item;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class ItemAtmosphericValve extends Item implements ISortableItem, GCRarity
-{
+public class ItemAtmosphericValve extends Item implements ISortableItem, GCRarity {
 
-    public ItemAtmosphericValve(String assetName)
-    {
-        super();
-        this.setMaxDamage(0);
-        this.setTranslationKey(assetName);
-        this.setMaxStackSize(64);
-    }
+	public ItemAtmosphericValve(String assetName) {
+		super();
+		this.setMaxDamage(0);
+		this.setTranslationKey(assetName);
+		this.setMaxStackSize(64);
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.GENERAL;
-    }
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.GENERAL;
+	}
 }

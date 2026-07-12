@@ -18,9 +18,7 @@
             { "model": "galacticraftplanets:venus_rock_3_model", "y": 90 },
             { "model": "galacticraftplanets:venus_rock_3_model", "y": 180 },
             { "model": "galacticraftplanets:venus_rock_3_model", "y": 270 }
-        ], 
-        "basictypevenus=dungeon_brick_venus_1": { "model": "galacticraftplanets:dungeon_brick_venus_1_model" },
-        "basictypevenus=dungeon_brick_venus_2": { "model": "galacticraftplanets:dungeon_brick_venus_2_model" },
+        ],
 		"basictypevenus=venus_ore_aluminum": { "model": "galacticraftplanets:venus_ore_aluminum" },
         "basictypevenus=venus_ore_copper": { "model": "galacticraftplanets:venus_ore_copper" },
         "basictypevenus=venus_ore_galena": { "model": "galacticraftplanets:venus_ore_galena" },

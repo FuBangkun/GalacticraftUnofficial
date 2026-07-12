@@ -200,7 +200,7 @@ public class GCFluids
             {
                 ItemBucketGC itembucket = (ItemBucketGC) stack.getItem();
                 BlockPos blockpos = source.getBlockPos().offset(source.getBlockState().getValue(BlockDispenser.FACING));
-                if (itembucket.tryPlaceContainedLiquid((EntityPlayer) null, source.getWorld(), blockpos))
+                if (itembucket.tryPlaceContainedLiquid(null, source.getWorld(), blockpos))
                 {
                     return new ItemStack(Items.BUCKET);
                 }
@@ -217,10 +217,6 @@ public class GCFluids
         if (GCItems.bucketOil != null)
         {
             BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(GCItems.bucketOil, ibehaviordispenseitem);
-        }
-        if (MarsItems.bucketSludge != null)
-        {
-            BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MarsItems.bucketSludge, ibehaviordispenseitem);
         }
         if (VenusItems.bucketSulphuricAcid != null)
         {

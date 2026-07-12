@@ -51,9 +51,6 @@ public class ItemBase extends Item implements ISortableItem, GCRarity
         if (par1ItemStack != null && this == GCItems.heavyPlatingTier1)
         {
             tooltip.add(GCCoreUtil.translate("item.tier1.desc"));
-        } else if (par1ItemStack != null && this == GCItems.dungeonFinder)
-        {
-            tooltip.add(EnumColor.RED + GCCoreUtil.translate("gui.creative_only.desc"));
         }
     }
 

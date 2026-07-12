@@ -77,7 +77,7 @@ public interface IPlanetsModule {
 		return null;
 	}
 
-	 default IPlanetsItems getPlanetsItems() {
-	     return null;
-	 }
+	default IPlanetsItems getPlanetsItems() {
+		return null;
+	}
 }

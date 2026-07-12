@@ -8,7 +8,10 @@
 package micdoodle8.mods.galacticraft.planets.venus;
 
 import micdoodle8.mods.galacticraft.planets.IPlanetsItems;
-import micdoodle8.mods.galacticraft.planets.venus.items.*;
+import micdoodle8.mods.galacticraft.planets.venus.items.ItemBasicVenus;
+import micdoodle8.mods.galacticraft.planets.venus.items.ItemBatteryAtomic;
+import micdoodle8.mods.galacticraft.planets.venus.items.ItemThermalPaddingTier2;
+import micdoodle8.mods.galacticraft.planets.venus.items.ItemVolcanicPickaxe;
 import net.minecraft.item.Item;
 import net.minecraftforge.common.util.EnumHelper;
 
@@ -18,7 +21,6 @@ public class VenusItems implements IPlanetsItems {
 	public static Item thermalPaddingTier2;
 	public static Item basicItem;
 	public static Item volcanicPickaxe;
-	public static Item key;
 	public static Item bucketSulphuricAcid;
 	public static Item atomicBattery;
 
@@ -29,7 +31,6 @@ public class VenusItems implements IPlanetsItems {
 		thermalPaddingTier2 = new ItemThermalPaddingTier2("thermal_padding_t2");
 		basicItem = new ItemBasicVenus("basic_item_venus");
 		volcanicPickaxe = new ItemVolcanicPickaxe("volcanic_pickaxe");
-		key = new ItemKeyVenus("key_t3");
 		atomicBattery = new ItemBatteryAtomic("atomic_battery");
 	}
 
@@ -38,7 +39,6 @@ public class VenusItems implements IPlanetsItems {
 		registerItem(thermalPaddingTier2);
 		registerItem(basicItem);
 		registerItem(volcanicPickaxe);
-		registerItem(key);
 		registerItem(atomicBattery);
 	}
 

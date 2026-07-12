@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import lombok.Getter;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.multiplayer.WorldClient;
@@ -70,7 +71,6 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.advancement.GCTriggers;
 import micdoodle8.mods.galacticraft.core.blocks.BlockPanelLighting;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSpaceGlass;
 import micdoodle8.mods.galacticraft.core.client.FootprintRenderer;
@@ -79,7 +79,6 @@ import micdoodle8.mods.galacticraft.core.client.gui.GuiIdsCore;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiBuggy;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiParaChest;
 import micdoodle8.mods.galacticraft.core.client.gui.screen.GuiCelestialSelection;
-import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
 import micdoodle8.mods.galacticraft.core.command.CommandGCEnergyUnits;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRace;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
@@ -182,7 +181,6 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
         C_UPDATE_CONFIGS(
             Side.CLIENT,
             Integer.class,
-            Double.class,
             Integer.class,
             Integer.class,
             Integer.class,
@@ -218,9 +216,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                             // StatsCapability.getMiscNetworkedStats()
         C_ADD_NEW_SCHEMATIC(Side.CLIENT, Integer.class),
         C_UPDATE_SCHEMATIC_LIST(Side.CLIENT, Integer[].class),
-        C_PLAY_SOUND_BOSS_DEATH(Side.CLIENT, Float.class),
-        C_PLAY_SOUND_EXPLODE(Side.CLIENT),
-        C_PLAY_SOUND_BOSS_LAUGH(Side.CLIENT),
+	    C_PLAY_SOUND_EXPLODE(Side.CLIENT),
         C_PLAY_SOUND_BOW(Side.CLIENT),
         C_UPDATE_OXYGEN_VALIDITY(Side.CLIENT, Boolean.class),
         C_OPEN_PARACHEST_GUI(Side.CLIENT, Integer.class, Integer.class, Integer.class),
@@ -229,7 +225,6 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
         C_UPDATE_SPACE_RACE_DATA(Side.CLIENT, Integer.class, String.class, FlagData.class, Vector3.class, String[].class),
         C_OPEN_JOIN_RACE_GUI(Side.CLIENT, Integer.class),
         C_UPDATE_FOOTPRINT_LIST(Side.CLIENT, Long.class, Footprint[].class),
-        C_UPDATE_DUNGEON_DIRECTION(Side.CLIENT, Float.class),
         C_FOOTPRINTS_REMOVED(Side.CLIENT, Long.class, BlockVec3.class),
         C_UPDATE_STATION_SPIN(Side.CLIENT, Float.class, Boolean.class),
         C_UPDATE_STATION_DATA(Side.CLIENT, Double.class, Double.class),
@@ -265,8 +260,9 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
         C_SPAWN_HANGING_SCHEMATIC(Side.CLIENT, BlockPos.class, Integer.class, Integer.class, Integer.class),
         C_LEAK_DATA(Side.CLIENT, BlockPos.class, Integer[].class);
 
-        private Side targetSide;
-        private Class<?>[] decodeAs;
+        @Getter
+        private final Side targetSide;
+        private final Class<?>[] decodeAs;
 
         EnumSimplePacket(Side targetSide, Class<?>... decodeAs)
         {
@@ -274,12 +270,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
             this.decodeAs = decodeAs;
         }
 
-        public Side getTargetSide()
-        {
-            return this.targetSide;
-        }
-
-        public Class<?>[] getDecodeClasses()
+	    public Class<?>[] getDecodeClasses()
         {
             return this.decodeAs;
         }
@@ -288,7 +279,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
     private EnumSimplePacket type;
     private List<Object> data;
     static private String spamCheckString;
-    static private Map<EntityPlayerMP, GameType> savedSettings = new HashMap<>();
+    static private final Map<EntityPlayerMP, GameType> savedSettings = new HashMap<>();
 
     public PacketSimple()
     {
@@ -351,7 +342,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
             }
         } catch (Exception e)
         {
-            System.err.println("[Galacticraft] Error handling simple packet type: " + this.type.toString() + " " + buffer.toString());
+            System.err.println("[Galacticraft] Error handling simple packet type: " + this.type.toString() + " " + buffer);
             e.printStackTrace();
             throw e;
         }
@@ -604,14 +595,8 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                     }
                 }
                 break;
-            case C_PLAY_SOUND_BOSS_DEATH:
-                player.playSound(GCSounds.bossDeath, 10.0F, (Float) this.data.get(0));
-                break;
             case C_PLAY_SOUND_EXPLODE:
                 player.playSound(SoundEvents.ENTITY_GENERIC_EXPLODE, 10.0F, 0.7F);
-                break;
-            case C_PLAY_SOUND_BOSS_LAUGH:
-                player.playSound(GCSounds.bossLaugh, 10.0F, 0.2F);
                 break;
             case C_PLAY_SOUND_BOW:
                 player.playSound(SoundEvents.ENTITY_ARROW_SHOOT, 10.0F, 0.2F);
@@ -684,9 +669,6 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
             case C_OPEN_JOIN_RACE_GUI:
                 stats.setSpaceRaceInviteTeamID((Integer) this.data.get(0));
                 player.openGui(GalacticraftCore.instance, GuiIdsCore.SPACE_RACE_JOIN, player.world, (int) player.posX, (int) player.posY, (int) player.posZ);
-                break;
-            case C_UPDATE_DUNGEON_DIRECTION:
-                stats.setDungeonDirection((Float) this.data.get(0));
                 break;
             case C_UPDATE_FOOTPRINT_LIST:
                 List<Footprint> printList = new ArrayList<>();
@@ -939,7 +921,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
 
                 if (entity instanceof EntityLivingBase)
                 {
-                    ((EntityLivingBase) entity).setFire(3);
+                    entity.setFire(3);
                 }
                 break;
             case S_BIND_SPACE_STATION_ID:
@@ -949,7 +931,6 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 {
                     if (playerBase.capabilities.isCreativeMode || WorldUtil.getSpaceStationRecipe(homeID).matches(playerBase, true))
                     {
-                        GCTriggers.CREATE_SPACE_STATION.trigger(playerBase);
                         WorldUtil.bindSpaceStationToNewDimension(playerBase.world, playerBase, homeID);
                     }
                 }
@@ -1290,7 +1271,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 if (player instanceof GCEntityPlayerMP)
                 {
                     GalacticraftCore.proxy.player.setNoClip((EntityPlayerMP) player, noClip);
-                    if (noClip == false)
+                    if (!noClip)
                     {
                         player.fallDistance = 0.0F;
                         ((EntityPlayerMP) player).connection.floatingTickCount = 0;
@@ -1302,7 +1283,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                     {
                         Field f = emp.interactionManager.getClass().getDeclaredField(GCCoreUtil.isDeobfuscated() ? "gameType" : "field_73091_c");
                         f.setAccessible(true);
-                        if (noClip == false)
+                        if (!noClip)
                         {
                             emp.fallDistance = 0.0F;
                             emp.connection.floatingTickCount = 0;

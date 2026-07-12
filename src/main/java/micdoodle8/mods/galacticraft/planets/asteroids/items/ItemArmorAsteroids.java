@@ -19,50 +19,40 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 
-public class ItemArmorAsteroids extends ItemArmor implements ISortableItem, GCRarity
-{
+public class ItemArmorAsteroids extends ItemArmor implements ISortableItem, GCRarity {
 
-    public ItemArmorAsteroids(EntityEquipmentSlot armorIndex, String assetSuffix)
-    {
-        super(AsteroidsItems.ARMOR_TITANIUM, 0, armorIndex);
-        this.setTranslationKey("titanium_" + assetSuffix);
-    }
+	public ItemArmorAsteroids(EntityEquipmentSlot armorIndex, String assetSuffix) {
+		super(AsteroidsItems.ARMOR_TITANIUM, 0, armorIndex);
+		this.setTranslationKey("titanium_" + assetSuffix);
+	}
 
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
+	@Override
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
 
-    @Override
-    public String getArmorTexture(ItemStack stack, Entity entity, EntityEquipmentSlot slot, String type)
-    {
-        if (this.getArmorMaterial() == AsteroidsItems.ARMOR_TITANIUM)
-        {
-            if (stack.getItem() == AsteroidsItems.titaniumHelmet)
-            {
-                return GalacticraftPlanets.TEXTURE_PREFIX + "textures/model/armor/titanium_1.png";
-            } else if (stack.getItem() == AsteroidsItems.titaniumChestplate || stack.getItem() == AsteroidsItems.titaniumBoots)
-            {
-                return GalacticraftPlanets.TEXTURE_PREFIX + "textures/model/armor/titanium_2.png";
-            } else if (stack.getItem() == AsteroidsItems.titaniumLeggings)
-            {
-                return GalacticraftPlanets.TEXTURE_PREFIX + "textures/model/armor/titanium_3.png";
-            }
-        }
+	@Override
+	public String getArmorTexture(ItemStack stack, Entity entity, EntityEquipmentSlot slot, String type) {
+		if (this.getArmorMaterial() == AsteroidsItems.ARMOR_TITANIUM) {
+			if (stack.getItem() == AsteroidsItems.titaniumHelmet) {
+				return GalacticraftPlanets.TEXTURE_PREFIX + "textures/model/armor/titanium_1.png";
+			} else if (stack.getItem() == AsteroidsItems.titaniumChestplate || stack.getItem() == AsteroidsItems.titaniumBoots) {
+				return GalacticraftPlanets.TEXTURE_PREFIX + "textures/model/armor/titanium_2.png";
+			} else if (stack.getItem() == AsteroidsItems.titaniumLeggings) {
+				return GalacticraftPlanets.TEXTURE_PREFIX + "textures/model/armor/titanium_3.png";
+			}
+		}
 
-        return null;
-    }
+		return null;
+	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.ARMOR;
-    }
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.ARMOR;
+	}
 
-    @Override
-    public boolean getIsRepairable(ItemStack toRepair, ItemStack repair)
-    {
-        return repair.getItem() == AsteroidsItems.basicItem && repair.getItemDamage() == 6;
-    }
+	@Override
+	public boolean getIsRepairable(ItemStack toRepair, ItemStack repair) {
+		return repair.getItem() == AsteroidsItems.basicItem && repair.getItemDamage() == 6;
+	}
 }

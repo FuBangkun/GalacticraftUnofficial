@@ -30,10 +30,6 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.core.perlin.generator.GradientNoise;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.world.gen.dungeon.DungeonConfiguration;
-import micdoodle8.mods.galacticraft.core.world.gen.dungeon.MapGenDungeon;
-import micdoodle8.mods.galacticraft.core.world.gen.dungeon.RoomBoss;
-import micdoodle8.mods.galacticraft.core.world.gen.dungeon.RoomTreasure;
 
 public class ChunkProviderMoon extends ChunkProviderBase
 {
@@ -51,10 +47,6 @@ public class ChunkProviderMoon extends ChunkProviderBase
 
     private final World world;
     private final MapGenVillageMoon villageGenerator = new MapGenVillageMoon();
-
-    private final MapGenDungeon dungeonGeneratorMoon =
-        new MapGenDungeon(new DungeonConfiguration(GCBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_DUNGEON_BRICK), 25, 8, 16,
-            5, 6, RoomBoss.class, RoomTreasure.class));
 
     private final MapGenBaseMeta caveGenerator = new MapGenCavesMoon();
 
@@ -184,7 +176,6 @@ public class ChunkProviderMoon extends ChunkProviderBase
 
         this.caveGenerator.generate(this.world, x, z, chunkprimer);
 
-        this.dungeonGeneratorMoon.generate(this.world, x, z, chunkprimer);
         this.villageGenerator.generate(this.world, x, z, chunkprimer);
 
         Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
@@ -212,7 +203,7 @@ public class ChunkProviderMoon extends ChunkProviderBase
                         if (Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000)) < this.noiseGen4.evalNoise(x * ChunkProviderMoon.CHUNK_SIZE_X + x, cz * ChunkProviderMoon.CHUNK_SIZE_Z + z)
                             / ChunkProviderMoon.CRATER_PROB)
                         {
-                            final Random random = new Random(cx * 16 + x + (cz * 16 + z) * 5000);
+                            final Random random = new Random(cx * 16L + x + (cz * 16L + z) * 5000);
                             final EnumCraterSize cSize = EnumCraterSize.sizeArray[random.nextInt(EnumCraterSize.sizeArray.length)];
                             final int size = random.nextInt(cSize.MAX_SIZE - cSize.MIN_SIZE) + cSize.MIN_SIZE;
                             this.makeCrater(cx * 16 + x, cz * 16 + z, chunkX * 16, chunkZ * 16, size, primer);
@@ -283,8 +274,6 @@ public class ChunkProviderMoon extends ChunkProviderBase
             flag = this.villageGenerator.generateStructure(this.world, this.rand, new ChunkPos(x, z));
         }
 
-        this.dungeonGeneratorMoon.generateStructure(this.world, this.rand, new ChunkPos(x, z));
-
         biomegenbase.decorate(this.world, this.rand, new BlockPos(i, 0, j));
         ForgeEventFactory.onChunkPopulate(false, this, this.world, this.rand, x, z, flag);
         BlockFalling.fallInstantly = false;
@@ -304,7 +293,5 @@ public class ChunkProviderMoon extends ChunkProviderBase
         {
             this.villageGenerator.generate(this.world, x, z, null);
         }
-
-        this.dungeonGeneratorMoon.generate(this.world, x, z, null);
     }
 }

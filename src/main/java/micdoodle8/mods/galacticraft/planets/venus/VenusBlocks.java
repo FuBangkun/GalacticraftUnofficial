@@ -7,14 +7,12 @@
 
 package micdoodle8.mods.galacticraft.planets.venus;
 
-import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockGC;
 import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemBlockLaser;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.*;
 import micdoodle8.mods.galacticraft.planets.venus.items.ItemBlockBasicVenus;
-import micdoodle8.mods.galacticraft.planets.venus.items.ItemBlockTorchWeb;
 import net.minecraft.block.Block;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -23,9 +21,6 @@ public class VenusBlocks implements IPlanetsBlocks {
 
 	public static Block venusBlock;
 	public static Block spout;
-	public static Block bossSpawner;
-	public static Block treasureChestTier3;
-	public static Block torchWeb;
 	public static Block sulphuricAcid;
 	public static Block geothermalGenerator;
 	public static Block crashedProbe;
@@ -38,17 +33,12 @@ public class VenusBlocks implements IPlanetsBlocks {
 	public void initBlocks() {
 		venusBlock = new BlockBasicVenus("venus");
 		spout = new BlockSpout("spout");
-		bossSpawner = new BlockBossSpawnerVenus("boss_spawner_venus");
-		treasureChestTier3 = new BlockTier3TreasureChest("treasure_t3");
-		torchWeb = new BlockTorchWeb("web_torch");
 		geothermalGenerator = new BlockGeothermalGenerator("geothermal_generator");
 		crashedProbe = new BlockCrashedProbe("crashed_probe");
 		scorchedRock = new BlockScorchedRock("venus_rock_scorched");
 		solarArrayModule = new BlockSolarArrayModule("solar_array_module");
 		solarArrayController = new BlockSolarArrayController("solar_array_controller");
 		laserTurret = new BlockLaserTurret("laser_turret");
-
-		GCBlocks.hiddenBlocks.add(bossSpawner);
 	}
 
 	@Override
@@ -64,9 +54,6 @@ public class VenusBlocks implements IPlanetsBlocks {
 	public void registerBlocks() {
 		registerBlock(venusBlock, ItemBlockBasicVenus.class);
 		registerBlock(spout, ItemBlockGC.class);
-		registerBlock(bossSpawner, ItemBlockGC.class);
-		registerBlock(treasureChestTier3, ItemBlockDesc.class);
-		registerBlock(torchWeb, ItemBlockTorchWeb.class);
 		registerBlock(geothermalGenerator, ItemBlockDesc.class);
 		registerBlock(crashedProbe, ItemBlockDesc.class);
 		registerBlock(scorchedRock, ItemBlockGC.class);

@@ -7,8 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.items;
 
-import java.util.List;
-import javax.annotation.Nullable;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.items.ItemCanisterGeneric;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
@@ -31,106 +29,90 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class ItemCanisterLiquidNitrogen extends ItemCanisterGeneric implements ISortableItem
-{
+import javax.annotation.Nullable;
+import java.util.List;
 
-    public ItemCanisterLiquidNitrogen(String assetName)
-    {
-        super(assetName);
-        this.setAllowedFluid("liquidnitrogen");
-    }
+public class ItemCanisterLiquidNitrogen extends ItemCanisterGeneric implements ISortableItem {
 
-    @Override
-    public String getTranslationKey(ItemStack itemStack)
-    {
-        if (itemStack.getMaxDamage() - itemStack.getItemDamage() == 0)
-        {
-            return "item.empty_gas_canister";
-        }
+	public ItemCanisterLiquidNitrogen(String assetName) {
+		super(assetName);
+		this.setAllowedFluid("liquidnitrogen");
+	}
 
-        if (itemStack.getItemDamage() == 1)
-        {
-            return "item.canister.liquid_nitrogen.full";
-        }
+	@Override
+	public String getTranslationKey(ItemStack itemStack) {
+		if (itemStack.getMaxDamage() - itemStack.getItemDamage() == 0) {
+			return "item.empty_gas_canister";
+		}
 
-        return "item.canister.liquid_nitrogen.partial";
-    }
+		if (itemStack.getItemDamage() == 1) {
+			return "item.canister.liquid_nitrogen.full";
+		}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn)
-    {
-        if (par1ItemStack.getMaxDamage() - par1ItemStack.getItemDamage() > 0)
-        {
-            tooltip.add(GCCoreUtil.translate("item.canister.liquid_nitrogen.name") + ": " + (par1ItemStack.getMaxDamage() - par1ItemStack.getItemDamage()));
-        }
-    }
+		return "item.canister.liquid_nitrogen.partial";
+	}
 
-    private Block canFreeze(Block b)
-    {
-        if (b == Blocks.WATER)
-        {
-            return Blocks.ICE;
-        }
-        if (b == Blocks.LAVA)
-        {
-            return Blocks.OBSIDIAN;
-        }
-        return null;
-    }
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+		if (par1ItemStack.getMaxDamage() - par1ItemStack.getItemDamage() > 0) {
+			tooltip.add(GCCoreUtil.translate("item.canister.liquid_nitrogen.name") + ": " + (par1ItemStack.getMaxDamage() - par1ItemStack.getItemDamage()));
+		}
+	}
 
-    @Override
-    public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer playerIn, EnumHand hand)
-    {
-        ItemStack itemStack = playerIn.getHeldItem(hand);
+	private Block canFreeze(Block b) {
+		if (b == Blocks.WATER) {
+			return Blocks.ICE;
+		}
+		if (b == Blocks.LAVA) {
+			return Blocks.OBSIDIAN;
+		}
+		return null;
+	}
 
-        int damage = itemStack.getItemDamage() + 125;
-        if (damage > itemStack.getMaxDamage())
-        {
-            return new ActionResult<>(EnumActionResult.PASS, itemStack);
-        }
+	@Override
+	public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer playerIn, EnumHand hand) {
+		ItemStack itemStack = playerIn.getHeldItem(hand);
 
-        RayTraceResult movingobjectposition = this.rayTrace(worldIn, playerIn, true);
+		int damage = itemStack.getItemDamage() + 125;
+		if (damage > itemStack.getMaxDamage()) {
+			return new ActionResult<>(EnumActionResult.PASS, itemStack);
+		}
 
-        if (movingobjectposition == null || movingobjectposition.typeOfHit == RayTraceResult.Type.MISS)
-        {
-            return new ActionResult<>(EnumActionResult.PASS, itemStack);
-        } else
-        {
-            if (movingobjectposition.typeOfHit == RayTraceResult.Type.BLOCK)
-            {
-                BlockPos pos = movingobjectposition.getBlockPos();
+		RayTraceResult movingobjectposition = this.rayTrace(worldIn, playerIn, true);
 
-                if (!worldIn.canMineBlockBody(playerIn, pos))
-                {
-                    return new ActionResult<>(EnumActionResult.PASS, itemStack);
-                }
+		if (movingobjectposition == null || movingobjectposition.typeOfHit == RayTraceResult.Type.MISS) {
+			return new ActionResult<>(EnumActionResult.PASS, itemStack);
+		} else {
+			if (movingobjectposition.typeOfHit == RayTraceResult.Type.BLOCK) {
+				BlockPos pos = movingobjectposition.getBlockPos();
 
-                if (!playerIn.canPlayerEdit(pos, movingobjectposition.sideHit, itemStack))
-                {
-                    return new ActionResult<>(EnumActionResult.PASS, itemStack);
-                }
+				if (!worldIn.canMineBlockBody(playerIn, pos)) {
+					return new ActionResult<>(EnumActionResult.PASS, itemStack);
+				}
 
-                IBlockState state = worldIn.getBlockState(pos);
-                Block b = state.getBlock();
+				if (!playerIn.canPlayerEdit(pos, movingobjectposition.sideHit, itemStack)) {
+					return new ActionResult<>(EnumActionResult.PASS, itemStack);
+				}
 
-                Block result = this.canFreeze(b);
-                if (result != null)
-                {
-                    this.setNewDamage(itemStack, damage);
-                    worldIn.playSound(null, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.NEUTRAL, 1.0F, Item.itemRand.nextFloat() * 0.4F + 0.8F);
-                    worldIn.setBlockState(pos, result.getDefaultState(), 3);
-                    return new ActionResult<>(EnumActionResult.SUCCESS, itemStack);
-                }
-            }
+				IBlockState state = worldIn.getBlockState(pos);
+				Block b = state.getBlock();
 
-            return new ActionResult<>(EnumActionResult.PASS, itemStack);
-        }
-    }
+				Block result = this.canFreeze(b);
+				if (result != null) {
+					this.setNewDamage(itemStack, damage);
+					worldIn.playSound(null, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.NEUTRAL, 1.0F, Item.itemRand.nextFloat() * 0.4F + 0.8F);
+					worldIn.setBlockState(pos, result.getDefaultState(), 3);
+					return new ActionResult<>(EnumActionResult.SUCCESS, itemStack);
+				}
+			}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.CANISTER;
-    }
+			return new ActionResult<>(EnumActionResult.PASS, itemStack);
+		}
+	}
+
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.CANISTER;
+	}
 }

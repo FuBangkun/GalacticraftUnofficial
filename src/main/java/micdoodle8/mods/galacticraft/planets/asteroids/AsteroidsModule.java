@@ -75,7 +75,7 @@ public class AsteroidsModule implements IPlanetsModule {
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
-		AsteroidsModule.planetAsteroids = new Planet("asteroids").setParentSolarSystem(GalacticraftCore.solarSystemSol);
+		planetAsteroids = new Planet("asteroids").setParentSolarSystem(GalacticraftCore.solarSystemSol);
 
 		playerHandler = new AsteroidsPlayerHandler();
 		MinecraftForge.EVENT_BUS.register(playerHandler);
@@ -93,16 +93,16 @@ public class AsteroidsModule implements IPlanetsModule {
 		registerFluid("argon", 1, 4, 295, true);
 		registerFluid("liquidargon", 900, 100, 87, false);
 		registerFluid("helium", 1, 1, 295, true);
-		AsteroidsModule.fluidMethaneGas = FluidRegistry.getFluid("methane");
-		AsteroidsModule.fluidAtmosphericGases = FluidRegistry.getFluid("atmosphericgases");
-		AsteroidsModule.fluidLiquidMethane = FluidRegistry.getFluid("liquidmethane");
-		AsteroidsModule.fluidLiquidOxygen = FluidRegistry.getFluid("liquidoxygen");
-		AsteroidsModule.fluidOxygenGas = FluidRegistry.getFluid("oxygen");
-		AsteroidsModule.fluidLiquidNitrogen = FluidRegistry.getFluid("liquidnitrogen");
-		AsteroidsModule.fluidLiquidArgon = FluidRegistry.getFluid("liquidargon");
-		AsteroidsModule.fluidNitrogenGas = FluidRegistry.getFluid("nitrogen");
+		fluidMethaneGas = FluidRegistry.getFluid("methane");
+		fluidAtmosphericGases = FluidRegistry.getFluid("atmosphericgases");
+		fluidLiquidMethane = FluidRegistry.getFluid("liquidmethane");
+		fluidLiquidOxygen = FluidRegistry.getFluid("liquidoxygen");
+		fluidOxygenGas = FluidRegistry.getFluid("oxygen");
+		fluidLiquidNitrogen = FluidRegistry.getFluid("liquidnitrogen");
+		fluidLiquidArgon = FluidRegistry.getFluid("liquidargon");
+		fluidNitrogenGas = FluidRegistry.getFluid("nitrogen");
 
-		AsteroidsModule.planetAsteroids.setBiomeInfo(BiomeAsteroids.asteroid);
+		planetAsteroids.setBiomeInfo(BiomeAsteroids.asteroid);
 		// This enables Endermen on Asteroids in Asteroids Challenge mode
 		((BiomeAsteroids) BiomeAsteroids.asteroid).resetMonsterListByMode(ConfigManagerCore.challengeMobDropsAndSpawning);
 	}
@@ -125,13 +125,13 @@ public class AsteroidsModule implements IPlanetsModule {
 
 		RecipeManagerAsteroids.loadCompatibilityRecipes();
 
-		AsteroidsModule.planetAsteroids.setDimensionInfo(ConfigManagerAsteroids.dimensions.dimensionIDAsteroids, WorldProviderAsteroids.class).setTierRequired(3);
-		AsteroidsModule.planetAsteroids.setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(1.375F, 1.375F)).setRelativeOrbitTime(45.0F).setPhaseShift((float) (Math.random() * (2 * Math.PI)));
-		AsteroidsModule.planetAsteroids.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/asteroid.png"));
-		AsteroidsModule.planetAsteroids.setAtmosphere(new AtmosphereInfo(false, false, false, -1.5F, 0.05F, 0.0F));
-		AsteroidsModule.planetAsteroids.addChecklistKeys("equip_oxygen_suit", "craft_grapple_hook", "thermal_padding");
+		planetAsteroids.setDimensionInfo(ConfigManagerAsteroids.dimensions.dimensionIDAsteroids, WorldProviderAsteroids.class).setTierRequired(3);
+		planetAsteroids.setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(1.375F, 1.375F)).setRelativeOrbitTime(45.0F).setPhaseShift((float) (Math.random() * (2 * Math.PI)));
+		planetAsteroids.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/asteroid.png"));
+		planetAsteroids.setAtmosphere(new AtmosphereInfo(false, false, false, -1.5F, 0.05F, 0.0F));
+		planetAsteroids.addChecklistKeys("equip_oxygen_suit", "craft_grapple_hook", "thermal_padding");
 
-		GalaxyRegistry.register(AsteroidsModule.planetAsteroids);
+		GalaxyRegistry.register(planetAsteroids);
 		GalacticraftRegistry.registerTeleportType(WorldProviderAsteroids.class, new TeleportTypeAsteroids());
 
 		GalacticraftRegistry.registerGear(Constants.GEAR_ID_THERMAL_PADDING_T1_HELMET, EnumExtendedInventorySlot.THERMAL_HELMET, new ItemStack(AsteroidsItems.thermalPadding, 1, 0));

@@ -28,6 +28,7 @@ import java.util.List;
 public class PacketSimpleVenus extends PacketBase {
 	private EnumSimplePacketVenus type;
 	private List<Object> data;
+
 	public PacketSimpleVenus() {
 		super();
 	}

@@ -7,27 +7,27 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.client.jei.methanesynth;
 
-import javax.annotation.Nonnull;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.item.ItemStack;
 
-public class MethaneSynthRecipeWrapper implements IRecipeWrapper
-{
+import javax.annotation.Nonnull;
 
-    @Nonnull private final ItemStack input;
-    @Nonnull private final ItemStack output;
+public class MethaneSynthRecipeWrapper implements IRecipeWrapper {
 
-    public MethaneSynthRecipeWrapper(@Nonnull ItemStack input, @Nonnull ItemStack output)
-    {
-        this.input = input;
-        this.output = output;
-    }
+	@Nonnull
+	private final ItemStack input;
+	@Nonnull
+	private final ItemStack output;
 
-    @Override
-    public void getIngredients(IIngredients ingredients)
-    {
-        ingredients.setInput(ItemStack.class, this.input);
-        ingredients.setOutput(ItemStack.class, this.output);
-    }
+	public MethaneSynthRecipeWrapper(@Nonnull ItemStack input, @Nonnull ItemStack output) {
+		this.input = input;
+		this.output = output;
+	}
+
+	@Override
+	public void getIngredients(IIngredients ingredients) {
+		ingredients.setInput(ItemStack.class, this.input);
+		ingredients.setOutput(ItemStack.class, this.output);
+	}
 }

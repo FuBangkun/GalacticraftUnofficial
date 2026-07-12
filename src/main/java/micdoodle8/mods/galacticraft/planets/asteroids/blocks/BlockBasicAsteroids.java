@@ -167,8 +167,6 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
 			case 5:
 				return EnumSortCategoryBlock.ORE;
 			case 6:
-				return EnumSortCategoryBlock.DECORATION;
-			case 7:
 				return EnumSortCategoryBlock.INGOT_BLOCK;
 		}
 		return EnumSortCategoryBlock.GENERAL;
@@ -196,8 +194,7 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
 		ORE_ALUMINUM(3, "ore_aluminum_asteroids"),
 		ORE_ILMENITE(4, "ore_ilmenite_asteroids"),
 		ORE_IRON(5, "ore_iron_asteroids"),
-		DECO(6, "asteroid_deco"),
-		TITANIUM_BLOCK(7, "titanium_block");
+		TITANIUM_BLOCK(6, "titanium_block");
 
 		private final static EnumBlockBasic[] values = values();
 		@Getter

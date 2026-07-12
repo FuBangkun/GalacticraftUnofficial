@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.util;
 
-import javax.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.InventorySchematicAstroMiner;
@@ -16,62 +15,51 @@ import micdoodle8.mods.galacticraft.planets.mars.inventory.InventorySchematicCar
 import micdoodle8.mods.galacticraft.planets.mars.inventory.InventorySchematicTier2Rocket;
 import net.minecraft.item.ItemStack;
 
-public class RecipeUtilMars
-{
+import javax.annotation.Nonnull;
 
-    @Nonnull
-    public static ItemStack findMatchingSpaceshipT2Recipe(InventorySchematicTier2Rocket inventoryRocketBench)
-    {
-        for (INasaWorkbenchRecipe recipe : GalacticraftRegistry.getRocketT2Recipes())
-        {
-            if (recipe.matches(inventoryRocketBench))
-            {
-                return recipe.getRecipeOutput();
-            }
-        }
+public class RecipeUtilMars {
 
-        return ItemStack.EMPTY;
-    }
+	@Nonnull
+	public static ItemStack findMatchingSpaceshipT2Recipe(InventorySchematicTier2Rocket inventoryRocketBench) {
+		for (INasaWorkbenchRecipe recipe : GalacticraftRegistry.getRocketT2Recipes()) {
+			if (recipe.matches(inventoryRocketBench)) {
+				return recipe.getRecipeOutput();
+			}
+		}
 
-    @Nonnull
-    public static ItemStack findMatchingCargoRocketRecipe(InventorySchematicCargoRocket inventoryRocketBench)
-    {
-        for (INasaWorkbenchRecipe recipe : GalacticraftRegistry.getCargoRocketRecipes())
-        {
-            if (recipe.matches(inventoryRocketBench))
-            {
-                return recipe.getRecipeOutput();
-            }
-        }
+		return ItemStack.EMPTY;
+	}
 
-        return ItemStack.EMPTY;
-    }
+	@Nonnull
+	public static ItemStack findMatchingCargoRocketRecipe(InventorySchematicCargoRocket inventoryRocketBench) {
+		for (INasaWorkbenchRecipe recipe : GalacticraftRegistry.getCargoRocketRecipes()) {
+			if (recipe.matches(inventoryRocketBench)) {
+				return recipe.getRecipeOutput();
+			}
+		}
 
-    @Nonnull
-    public static ItemStack findMatchingSpaceshipT3Recipe(InventorySchematicTier3Rocket inventoryRocketBench)
-    {
-        for (INasaWorkbenchRecipe recipe : GalacticraftRegistry.getRocketT3Recipes())
-        {
-            if (recipe.matches(inventoryRocketBench))
-            {
-                return recipe.getRecipeOutput();
-            }
-        }
+		return ItemStack.EMPTY;
+	}
 
-        return ItemStack.EMPTY;
-    }
+	@Nonnull
+	public static ItemStack findMatchingSpaceshipT3Recipe(InventorySchematicTier3Rocket inventoryRocketBench) {
+		for (INasaWorkbenchRecipe recipe : GalacticraftRegistry.getRocketT3Recipes()) {
+			if (recipe.matches(inventoryRocketBench)) {
+				return recipe.getRecipeOutput();
+			}
+		}
 
-    @Nonnull
-    public static ItemStack findMatchingAstroMinerRecipe(InventorySchematicAstroMiner craftMatrix)
-    {
-        for (INasaWorkbenchRecipe recipe : GalacticraftRegistry.getAstroMinerRecipes())
-        {
-            if (recipe.matches(craftMatrix))
-            {
-                return recipe.getRecipeOutput();
-            }
-        }
+		return ItemStack.EMPTY;
+	}
 
-        return ItemStack.EMPTY;
-    }
+	@Nonnull
+	public static ItemStack findMatchingAstroMinerRecipe(InventorySchematicAstroMiner craftMatrix) {
+		for (INasaWorkbenchRecipe recipe : GalacticraftRegistry.getAstroMinerRecipes()) {
+			if (recipe.matches(craftMatrix)) {
+				return recipe.getRecipeOutput();
+			}
+		}
+
+		return ItemStack.EMPTY;
+	}
 }

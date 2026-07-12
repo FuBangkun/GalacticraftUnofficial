@@ -45,19 +45,19 @@ public class CompatibilityManager
     public static boolean      PlayerAPILoaded        = Loader.isModLoaded("PlayerAPI");
     public static boolean      RenderPlayerAPILoaded  = Loader.isModLoaded("RenderPlayerAPI");
     public static boolean      modJEILoaded           = Loader.isModLoaded("jei");
-    private static boolean     modIc2Loaded           = Loader.isModLoaded(modidIC2);
+    private static final boolean     modIc2Loaded           = Loader.isModLoaded(modidIC2);
     private static boolean     modICClassicLoaded;
     public static boolean      modBCraftLoaded        = Loader.isModLoaded(modidBuildcraft);
-    private static boolean     modBCraftEnergyLoaded  = Loader.isModLoaded(modBCraftEnergy);
+    private static final boolean     modBCraftEnergyLoaded  = Loader.isModLoaded(modBCraftEnergy);
     private static boolean     modBCraftTransportLoaded;
     private static boolean     modGTLoaded;
-    private static boolean     modTELoaded            = Loader.isModLoaded("thermalexpansion");
-    private static boolean     modMekLoaded           = Loader.isModLoaded(modidMekanism);
+    private static final boolean     modTELoaded            = Loader.isModLoaded("thermalexpansion");
+    private static final boolean     modMekLoaded           = Loader.isModLoaded(modidMekanism);
     private static boolean     modAetherIILoaded;
     private static boolean     modAppEngLoaded;
     private static boolean     modPneumaticCraftLoaded;
-    private static boolean     modBOPLoaded           = Loader.isModLoaded("biomesoplenty");
-    private static boolean     modEIOLoaded           = Loader.isModLoaded("enderio");
+    private static final boolean     modBOPLoaded           = Loader.isModLoaded("biomesoplenty");
+    private static final boolean     modEIOLoaded           = Loader.isModLoaded("enderio");
     public static boolean      modAALoaded            = Loader.isModLoaded("actuallyadditions");
     private static boolean     spongeLoaded;
     private static boolean     modMatterOverdriveLoaded;
@@ -430,7 +430,6 @@ public class CompatibilityManager
                 registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 3), "tile.moonBlock.moondirt");
                 registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 4), "tile.moonBlock.moonstone");
                 registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 5), "tile.moonBlock.moongrass");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 14), "tile.moonBlock.bricks");
                 GalacticraftCore.logger.info("Activating CodeChicken Microblocks compatibility.");
             }
         } catch (Exception e)

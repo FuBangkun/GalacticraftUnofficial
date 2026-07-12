@@ -32,13 +32,13 @@ public class BiomeDecoratorVenus extends BiomeDecorator {
 	private World world;
 
 	public BiomeDecoratorVenus() {
-		this.aluminumGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 6, true, VenusBlocks.venusBlock, 1);
-		this.copperGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 7, true, VenusBlocks.venusBlock, 1);
-		this.galenaGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 8, true, VenusBlocks.venusBlock, 1);
-		this.quartzGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 9, true, VenusBlocks.venusBlock, 1);
-		this.siliconGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 10, true, VenusBlocks.venusBlock, 1);
-		this.tinGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 11, true, VenusBlocks.venusBlock, 1);
-		this.solarGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 5, 13, true, VenusBlocks.venusBlock, 1);
+		this.aluminumGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 4, true, VenusBlocks.venusBlock, 1);
+		this.copperGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 5, true, VenusBlocks.venusBlock, 1);
+		this.galenaGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 6, true, VenusBlocks.venusBlock, 1);
+		this.quartzGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 7, true, VenusBlocks.venusBlock, 1);
+		this.siliconGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 8, true, VenusBlocks.venusBlock, 1);
+		this.tinGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 6, 9, true, VenusBlocks.venusBlock, 1);
+		this.solarGen = new WorldGenMinableMeta(VenusBlocks.venusBlock, 5, 11, true, VenusBlocks.venusBlock, 1);
 	}
 
 	@Override

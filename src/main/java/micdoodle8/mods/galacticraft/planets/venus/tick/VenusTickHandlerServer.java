@@ -8,9 +8,6 @@
 package micdoodle8.mods.galacticraft.planets.venus.tick;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
 import micdoodle8.mods.galacticraft.planets.venus.tile.SolarModuleNetwork;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntitySolarTransmitter;
 import net.minecraft.server.MinecraftServer;
@@ -19,61 +16,53 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 
-public class VenusTickHandlerServer
-{
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
 
-    private static List<SolarModuleNetwork> solarModuleNetworks = Lists.newArrayList();
-    public static LinkedList<TileEntitySolarTransmitter> solarTransmitterUpdates = new LinkedList<>();
+public class VenusTickHandlerServer {
 
-    public static void addSolarNetwork(SolarModuleNetwork network)
-    {
-        solarModuleNetworks.add(network);
-    }
+	public static LinkedList<TileEntitySolarTransmitter> solarTransmitterUpdates = new LinkedList<>();
+	private static final List<SolarModuleNetwork> solarModuleNetworks = Lists.newArrayList();
 
-    public static void removeSolarNetwork(SolarModuleNetwork network)
-    {
-        solarModuleNetworks.remove(network);
-    }
+	public static void addSolarNetwork(SolarModuleNetwork network) {
+		solarModuleNetworks.add(network);
+	}
 
-    @SubscribeEvent
-    public void onServerTick(TickEvent.ServerTickEvent event)
-    {
-        MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
-        // Prevent issues when clients switch to LAN servers
-        if (server == null)
-        {
-            return;
-        }
+	public static void removeSolarNetwork(SolarModuleNetwork network) {
+		solarModuleNetworks.remove(network);
+	}
 
-        if (event.phase == Phase.END)
-        {
-            for (SolarModuleNetwork network : new ArrayList<>(solarModuleNetworks))
-            {
-                if (network.getTransmitters().isEmpty())
-                {
-                    solarModuleNetworks.remove(network);
-                }
-            }
+	@SubscribeEvent
+	public void onServerTick(TickEvent.ServerTickEvent event) {
+		MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+		// Prevent issues when clients switch to LAN servers
+		if (server == null) {
+			return;
+		}
 
-            int maxPasses = 10;
-            while (!solarTransmitterUpdates.isEmpty())
-            {
-                LinkedList<TileEntitySolarTransmitter> pass = new LinkedList<>();
-                pass.addAll(solarTransmitterUpdates);
-                solarTransmitterUpdates.clear();
-                for (TileEntitySolarTransmitter newTile : pass)
-                {
-                    if (!newTile.isInvalid())
-                    {
-                        newTile.refresh();
-                    }
-                }
+		if (event.phase == Phase.END) {
+			for (SolarModuleNetwork network : new ArrayList<>(solarModuleNetworks)) {
+				if (network.getTransmitters().isEmpty()) {
+					solarModuleNetworks.remove(network);
+				}
+			}
 
-                if (--maxPasses <= 0)
-                {
-                    break;
-                }
-            }
-        }
-    }
+			int maxPasses = 10;
+			while (!solarTransmitterUpdates.isEmpty()) {
+				LinkedList<TileEntitySolarTransmitter> pass = new LinkedList<>();
+				pass.addAll(solarTransmitterUpdates);
+				solarTransmitterUpdates.clear();
+				for (TileEntitySolarTransmitter newTile : pass) {
+					if (!newTile.isInvalid()) {
+						newTile.refresh();
+					}
+				}
+
+				if (--maxPasses <= 0) {
+					break;
+				}
+			}
+		}
+	}
 }

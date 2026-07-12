@@ -83,25 +83,11 @@
 					"wall_top": "galacticraftcore:blocks/bottom"
 				}
 			},
-			"moon_dungeon_brick_wall": {
-				"textures": {
-					"wall": "galacticraftcore:blocks/brick",
-					"wall_bot": "galacticraftcore:blocks/brick",
-					"wall_top": "galacticraftcore:blocks/brick"
-				}
-			},
 			"mars_cobblestone_wall": {
 				"textures": {
 					"wall": "galacticraftplanets:blocks/cobblestone",
 					"wall_bot": "galacticraftplanets:blocks/cobblestone",
 					"wall_top": "galacticraftplanets:blocks/cobblestone"
-				}
-			},
-			"mars_dungeon_brick_wall": {
-				"textures": {
-					"wall": "galacticraftplanets:blocks/brick",
-					"wall_bot": "galacticraftplanets:blocks/brick",
-					"wall_top": "galacticraftplanets:blocks/brick"
 				}
 			}
 		}
