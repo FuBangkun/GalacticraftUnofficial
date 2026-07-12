@@ -43,8 +43,6 @@ import micdoodle8.mods.galacticraft.core.network.GalacticraftChannelHandler;
 import micdoodle8.mods.galacticraft.core.proxy.CommonProxyCore;
 import micdoodle8.mods.galacticraft.core.recipe.RecipeManagerGC;
 import micdoodle8.mods.galacticraft.core.schematic.SchematicAdd;
-import micdoodle8.mods.galacticraft.core.schematic.SchematicMoonBuggy;
-import micdoodle8.mods.galacticraft.core.schematic.SchematicRocketT1;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.tile.*;
 import micdoodle8.mods.galacticraft.core.util.*;
@@ -55,6 +53,7 @@ import micdoodle8.mods.galacticraft.core.world.gen.OverworldGenerator;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.asteroids.recipe.RecipeManagerAsteroids;
 import micdoodle8.mods.galacticraft.planets.mars.recipe.RecipeManagerMars;
+import micdoodle8.mods.galacticraft.planets.moon.ConfigManagerMoon;
 import micdoodle8.mods.galacticraft.planets.venus.recipe.RecipeManagerVenus;
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
@@ -248,8 +247,6 @@ public class GalacticraftCore {
 		ForgeChunkManager.setForcedChunkLoadingCallback(this, new ChunkLoadingCallback());
 		MinecraftForge.EVENT_BUS.register(new ConnectionEvents());
 
-		SchematicRegistry.registerSchematicRecipe(new SchematicRocketT1());
-		SchematicRegistry.registerSchematicRecipe(new SchematicMoonBuggy());
 		SchematicRegistry.registerSchematicRecipe(new SchematicAdd());
 		ChunkPowerHandler.initiate();
 		EnergyConfigHandler.initGas();
@@ -272,10 +269,8 @@ public class GalacticraftCore {
 		}
 		GalacticraftRegistry.registerTeleportType(WorldProviderSurface.class, new TeleportTypeOverworld());
 		GalacticraftRegistry.registerTeleportType(WorldProviderOverworldOrbit.class, new TeleportTypeOrbit());
-		GalacticraftRegistry.registerTeleportType(WorldProviderMoon.class, new TeleportTypeMoon());
 		GalacticraftRegistry.registerRocketGui(WorldProviderOverworldOrbit.class, new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/overworld_rocket_gui.png"));
 		GalacticraftRegistry.registerRocketGui(WorldProviderSurface.class, new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/overworld_rocket_gui.png"));
-		GalacticraftRegistry.registerRocketGui(WorldProviderMoon.class, new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/moon_rocket_gui.png"));
 
 		if (ConfigManagerCore.worldgen.enableCopperOreGen) {
 			GameRegistry.registerWorldGenerator(new OverworldGenerator(GCBlocks.basicBlock, 5, 24, 0, 75, 7), 4);
@@ -370,7 +365,7 @@ public class GalacticraftCore {
 			}
 		}
 
-		GCDimensions.MOON = WorldUtil.getDimensionTypeById(ConfigManagerCore.dimensions.idDimensionMoon);
+		GCDimensions.MOON = WorldUtil.getDimensionTypeById(ConfigManagerMoon.dimensions.idDimensionMoon);
 
 		CompatibilityManager.checkForCompatibleMods();
 		RecipeManagerGC.loadCompatibilityRecipes();

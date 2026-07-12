@@ -24,7 +24,7 @@ import micdoodle8.mods.galacticraft.planets.asteroids.client.render.tile.TileEnt
 import micdoodle8.mods.galacticraft.planets.asteroids.client.render.tile.TileEntityMinerBaseRenderer;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.render.tile.TileEntityShortRangeTelepadRenderer;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.*;
-import micdoodle8.mods.galacticraft.planets.asteroids.event.AsteroidsEventHandlerClient;
+import micdoodle8.mods.galacticraft.planets.asteroids.event.EventHandlerClientAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityBeamReceiver;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityBeamReflector;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityMinerBase;
@@ -170,8 +170,7 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient {
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-		AsteroidsEventHandlerClient clientEventHandler = new AsteroidsEventHandlerClient();
-		MinecraftForge.EVENT_BUS.register(clientEventHandler);
+		MinecraftForge.EVENT_BUS.register(new EventHandlerClientAsteroids());
 		FluidTexturesGC.init();
 		registerBlockRenderers();
 	}

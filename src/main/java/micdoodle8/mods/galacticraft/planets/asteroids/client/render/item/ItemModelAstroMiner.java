@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.planets.asteroids.client.render.item;
 
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.wrappers.ModelTransformWrapper;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
@@ -45,7 +46,9 @@ public class ItemModelAstroMiner extends ModelTransformWrapper {
 			mul.setTranslation(trans);
 			ret.mul(mul);
 			mul.setIdentity();
-			mul.rotY(ClientUtil.getClientTimeTotal() / 1000.0F);
+			if(!ConfigManagerCore.client.disableRocketIconRotation) {
+				mul.rotY(ClientUtil.getClientTimeTotal() / 1000.0F);
+			}
 			ret.mul(mul);
 			mul.setIdentity();
 			trans.scale(-1.0F);

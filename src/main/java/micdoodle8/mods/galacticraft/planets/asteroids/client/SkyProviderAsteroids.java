@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.planets.asteroids.client;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.renderer.*;
@@ -28,9 +27,7 @@ import java.util.Random;
 
 @SideOnly(Side.CLIENT)
 public class SkyProviderAsteroids extends IRenderHandler {
-
 	private static final ResourceLocation overworldTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png");
-	private static final ResourceLocation galaxyTexture = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/planets/galaxy.png");
 	private static final ResourceLocation sunTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/planets/orbitalsun.png");
 
 	public int starGLCallList = GLAllocation.generateDisplayLists(3);
@@ -87,8 +84,6 @@ public class SkyProviderAsteroids extends IRenderHandler {
 
 	@Override
 	public void render(float partialTicks, WorldClient world, Minecraft mc) {
-		float var10;
-		float var11;
 		float var12;
 		final Tessellator var23 = Tessellator.getInstance();
 		BufferBuilder worldRenderer = var23.getBuffer();
@@ -166,7 +161,6 @@ public class SkyProviderAsteroids extends IRenderHandler {
 
 		GL11.glDisable(GL11.GL_TEXTURE_2D);
 		GL11.glColor3f(0.0F, 0.0F, 0.0F);
-		final double var25 = mc.player.getPosition().getY() - world.getHorizon();
 
 		GL11.glColor3f(70F / 256F, 70F / 256F, 70F / 256F);
 

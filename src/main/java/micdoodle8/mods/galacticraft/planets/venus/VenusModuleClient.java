@@ -13,7 +13,7 @@ import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.GuiIdsPlanets;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModuleClient;
-import micdoodle8.mods.galacticraft.planets.venus.client.TickHandlerClientVenus;
+import micdoodle8.mods.galacticraft.planets.venus.event.EventHandlerClientVenus;
 import micdoodle8.mods.galacticraft.planets.venus.client.fx.ParticleAcidExhaust;
 import micdoodle8.mods.galacticraft.planets.venus.client.fx.ParticleAcidVapor;
 import micdoodle8.mods.galacticraft.planets.venus.client.gui.GuiCrashedProbe;
@@ -119,7 +119,7 @@ public class VenusModuleClient implements IPlanetsModuleClient {
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-		MinecraftForge.EVENT_BUS.register(new TickHandlerClientVenus());
+		MinecraftForge.EVENT_BUS.register(new EventHandlerClientVenus());
 		registerBlockRenderers();
 	}
 

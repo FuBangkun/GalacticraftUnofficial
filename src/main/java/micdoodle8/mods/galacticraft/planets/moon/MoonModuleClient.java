@@ -2,8 +2,10 @@ package micdoodle8.mods.galacticraft.planets.moon;
 
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModuleClient;
+import micdoodle8.mods.galacticraft.planets.moon.event.EventHandlerClientMoon;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -24,7 +26,7 @@ public class MoonModuleClient implements IPlanetsModuleClient {
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-
+		MinecraftForge.EVENT_BUS.register(new EventHandlerClientMoon());
 	}
 
 	@Override

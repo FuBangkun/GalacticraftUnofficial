@@ -1,15 +1,19 @@
 package micdoodle8.mods.galacticraft.planets.moon;
 
+import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.galaxies.Moon;
+import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.api.world.AtmosphereInfo;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.dimension.WorldProviderMoon;
+import micdoodle8.mods.galacticraft.planets.moon.dimension.TeleportTypeMoon;
+import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
 import micdoodle8.mods.galacticraft.core.entities.*;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.world.gen.BiomeMoon;
+import micdoodle8.mods.galacticraft.planets.moon.schematic.SchematicMoonBuggy;
+import micdoodle8.mods.galacticraft.planets.moon.schematic.SchematicRocketT1;
+import micdoodle8.mods.galacticraft.planets.moon.world.gen.BiomeMoon;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModule;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
@@ -32,7 +36,10 @@ public class MoonModule implements IPlanetsModule {
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-		moonMoon.setDimensionInfo(ConfigManagerCore.dimensions.idDimensionMoon, WorldProviderMoon.class).setTierRequired(1);
+		SchematicRegistry.registerSchematicRecipe(new SchematicRocketT1());
+		SchematicRegistry.registerSchematicRecipe(new SchematicMoonBuggy());
+
+		moonMoon.setDimensionInfo(ConfigManagerMoon.dimensions.idDimensionMoon, WorldProviderMoon.class).setTierRequired(1);
 		moonMoon.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/moon.png"));
 		moonMoon.setAtmosphere(new AtmosphereInfo(false, false, false, 0.0F, 0.0F, 0.0F));
 		moonMoon.addMobInfo(new Biome.SpawnListEntry(EntityEvolvedZombie.class, 8, 2, 3));
@@ -43,6 +50,8 @@ public class MoonModule implements IPlanetsModule {
 		moonMoon.addChecklistKeys("equip_oxygen_suit");
 
 		GalaxyRegistry.register(moonMoon);
+		GalacticraftRegistry.registerTeleportType(WorldProviderMoon.class, new TeleportTypeMoon());
+		GalacticraftRegistry.registerRocketGui(WorldProviderMoon.class, new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/moon_rocket_gui.png"));
 	}
 
 	@Override

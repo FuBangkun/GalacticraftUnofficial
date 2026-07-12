@@ -23,7 +23,6 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class SchematicTier2Rocket implements ISchematicPage {
-
 	@Override
 	public int getPageID() {
 		return ConfigManagerMars.schematic.idSchematicRocketT2;

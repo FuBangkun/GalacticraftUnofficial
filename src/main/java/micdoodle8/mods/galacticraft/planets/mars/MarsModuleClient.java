@@ -9,15 +9,12 @@ package micdoodle8.mods.galacticraft.planets.mars;
 
 import com.google.common.collect.ImmutableList;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
-import micdoodle8.mods.galacticraft.core.client.CloudRenderer;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.GuiIdsPlanets;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModuleClient;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.render.item.ItemModelCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockBasicMars;
-import micdoodle8.mods.galacticraft.planets.mars.client.SkyProviderMars;
 import micdoodle8.mods.galacticraft.planets.mars.client.fx.ParticleDrip;
 import micdoodle8.mods.galacticraft.planets.mars.client.gui.*;
 import micdoodle8.mods.galacticraft.planets.mars.client.render.entity.RenderCargoRocket;
@@ -25,15 +22,14 @@ import micdoodle8.mods.galacticraft.planets.mars.client.render.entity.RenderLand
 import micdoodle8.mods.galacticraft.planets.mars.client.render.entity.RenderProjectileTNT;
 import micdoodle8.mods.galacticraft.planets.mars.client.render.entity.RenderTier2Rocket;
 import micdoodle8.mods.galacticraft.planets.mars.client.render.item.ItemModelRocketT2;
-import micdoodle8.mods.galacticraft.planets.mars.dimension.WorldProviderMars;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityLandingBalloons;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityProjectileTNT;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityTier2Rocket;
+import micdoodle8.mods.galacticraft.planets.mars.event.EventHandlerClientMars;
 import micdoodle8.mods.galacticraft.planets.mars.items.ItemSchematicTier2;
 import micdoodle8.mods.galacticraft.planets.mars.tile.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.entity.player.EntityPlayer;
@@ -51,7 +47,6 @@ import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.TickEvent.ClientTickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -113,7 +108,7 @@ public class MarsModuleClient implements IPlanetsModuleClient {
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-		MinecraftForge.EVENT_BUS.register(new TickHandlerClient());
+		MinecraftForge.EVENT_BUS.register(new EventHandlerClientMars());
 		registerBlockRenderers();
 	}
 
@@ -186,28 +181,5 @@ public class MarsModuleClient implements IPlanetsModuleClient {
 	@Override
 	public void getGuiIDs(List<Integer> idList) {
 		idList.add(GuiIdsPlanets.MACHINE_MARS);
-	}
-
-	public static class TickHandlerClient {
-
-		@SideOnly(Side.CLIENT)
-		@SubscribeEvent
-		public void onClientTick(ClientTickEvent event) {
-			final Minecraft minecraft = FMLClientHandler.instance().getClient();
-
-			final WorldClient world = minecraft.world;
-
-			if (world != null) {
-				if (world.provider instanceof WorldProviderMars) {
-					if (world.provider.getSkyRenderer() == null) {
-						world.provider.setSkyRenderer(new SkyProviderMars((IGalacticraftWorldProvider) world.provider));
-					}
-
-					if (world.provider.getCloudRenderer() == null) {
-						world.provider.setCloudRenderer(new CloudRenderer());
-					}
-				}
-			}
-		}
 	}
 }

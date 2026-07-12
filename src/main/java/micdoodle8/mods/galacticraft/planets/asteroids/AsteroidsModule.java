@@ -24,7 +24,7 @@ import micdoodle8.mods.galacticraft.planets.asteroids.dimension.TeleportTypeAste
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.*;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.player.AsteroidsPlayerHandler;
-import micdoodle8.mods.galacticraft.planets.asteroids.event.AsteroidsEventHandler;
+import micdoodle8.mods.galacticraft.planets.asteroids.event.EventHandlerAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.ContainerAstroMinerDock;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.ContainerShortRangeTelepad;
 import micdoodle8.mods.galacticraft.planets.asteroids.network.PacketSimpleAsteroids;
@@ -79,7 +79,7 @@ public class AsteroidsModule implements IPlanetsModule {
 
 		playerHandler = new AsteroidsPlayerHandler();
 		MinecraftForge.EVENT_BUS.register(playerHandler);
-		AsteroidsEventHandler eventHandler = new AsteroidsEventHandler();
+		EventHandlerAsteroids eventHandler = new EventHandlerAsteroids();
 		MinecraftForge.EVENT_BUS.register(eventHandler);
 		RecipeSorter.register("galacticraftplanets:canisterRecipe", CanisterRecipes.class, RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
 

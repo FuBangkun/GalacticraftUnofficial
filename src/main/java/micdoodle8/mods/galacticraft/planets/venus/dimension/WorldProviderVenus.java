@@ -42,7 +42,6 @@ import java.util.List;
 import java.util.Random;
 
 public class WorldProviderVenus extends WorldProviderSpace implements IGalacticraftWorldProvider, ISolarLevel, IWeatherProvider {
-
 	private double solarMultiplier = -0.36D;
 	private float prevRainingStrength;
 	private float rainingStrength;

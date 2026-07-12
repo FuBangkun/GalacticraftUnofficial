@@ -14,10 +14,7 @@ import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
 import micdoodle8.mods.galacticraft.core.recipe.RecipeManagerGC;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import net.minecraftforge.common.config.Config;
-import net.minecraftforge.common.config.ConfigElement;
 import net.minecraftforge.common.config.ConfigManager;
-import net.minecraftforge.common.config.Configuration;
-import net.minecraftforge.fml.client.config.IConfigElement;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.input.Keyboard;
@@ -55,8 +52,6 @@ public class ConfigManagerCore {
 	public static Server server = new Server();
 	@Config.Name("schematic")
 	public static Schematic schematic = new Schematic();
-	@Config.Name("achievements")
-	public static Achievements achievements = new Achievements();
 	@Config.Name("client")
 	public static Client client = new Client();
 	@Config.Name("worldgen")
@@ -85,10 +80,6 @@ public class ConfigManagerCore {
 		@Config.LangKey("gc.configgui.disable_lander")
 		public boolean disableLander = false;
 
-		@Config.Comment("Update check will not run if this is set to true.")
-		@Config.LangKey("gc.configgui.disable_update_check")
-		public boolean disableUpdateCheck = false;
-
 		@Config.Comment("Liquids will not flow into Grating block if this is set to false.")
 		@Config.LangKey("gc.configgui.allow_liquids_grating")
 		@Config.RequiresMcRestart
@@ -104,11 +95,6 @@ public class ConfigManagerCore {
 		@Config.LangKey("gc.configgui.id_dimension_overworld")
 		@Config.RequiresMcRestart
 		public int idDimensionOverworld = 0;
-
-		@Config.Comment("Dimension ID for the Moon")
-		@Config.LangKey("gc.configgui.id_dimension_moon")
-		@Config.RequiresMcRestart
-		public int idDimensionMoon = -28;
 
 		@Config.Comment("WorldProvider ID for Overworld Space Stations (advanced: do not change unless you have conflicts)")
 		@Config.LangKey("gc.configgui.id_dimension_overworld_orbit")
@@ -162,23 +148,9 @@ public class ConfigManagerCore {
 	}
 
 	public static class Schematic {
-		@Config.Comment("Schematic ID for Tier 1 Rocket, must be unique.")
-		@Config.LangKey("gc.configgui.id_schematic_rocket_t1")
-		public int idSchematicRocketT1 = 0;
-
-		@Config.Comment("Schematic ID for Moon Buggy, must be unique.")
-		@Config.LangKey("gc.configgui.id_schematic_moon_buggy")
-		public int idSchematicMoonBuggy = 1;
-
 		@Config.Comment("Schematic ID for \"Add Schematic\" Page, must be unique")
 		@Config.LangKey("gc.configgui.id_schematic_add_schematic")
 		public int idSchematicAddSchematic = Integer.MAX_VALUE;
-	}
-
-	public static class Achievements {
-		@Config.Comment("Base Achievement ID. All achievement IDs will start at this number.")
-		@Config.LangKey("gc.configgui.id_achiev_base")
-		public int idAchievBase = 1784;
 	}
 
 	public static class Client {
@@ -205,10 +177,6 @@ public class ConfigManagerCore {
 		@Config.Comment("If you have FPS problems, setting this to true will disable GC Rocket icons from rotating in GUI's")
 		@Config.LangKey("gc.configgui.disable_rocket_icon_rotation")
 		public boolean disableRocketIconRotation = false;
-
-		@Config.Comment("By default, Galacticraft will override capes with the mod's donor cape. Set to false to disable.")
-		@Config.LangKey("gc.configgui.override_capes")
-		public boolean overrideCapes = true;
 	}
 
 	public static class Worldgen {
@@ -243,26 +211,6 @@ public class ConfigManagerCore {
 		@Config.LangKey("gc.configgui.enable_silicon_ore_gen")
 		@Config.RequiresMcRestart
 		public boolean enableSiliconOreGen = true;
-
-		@Config.Comment("Disable Cheese Ore Gen on Moon.")
-		@Config.LangKey("gc.configgui.disable_cheese_moon")
-		public boolean disableCheeseMoon = false;
-
-		@Config.Comment("Disable Tin Ore Gen on Moon.")
-		@Config.LangKey("gc.configgui.disable_tin_moon")
-		public boolean disableTinMoon = false;
-
-		@Config.Comment("Disable Copper Ore Gen on Moon.")
-		@Config.LangKey("gc.configgui.disable_copper_moon")
-		public boolean disableCopperMoon = false;
-
-		@Config.Comment("Disable Sapphire Ore Gen on Moon.")
-		@Config.LangKey("gc.configgui.disable_sapphire_moon")
-		public boolean disableSapphireMoon = false;
-
-		@Config.Comment("If true, moon villages will not generate.")
-		@Config.LangKey("gc.configgui.disable_moon_village_gen")
-		public boolean disableMoonVillageGen = false;
 
 		@Config.Comment("If this is enabled, other mods' standard ores and all other features (eg. plants) can generate on the Moon and planets. Apart from looking wrong, this make cause 'Already Decorating!' type crashes.  NOT RECOMMENDED!")
 		@Config.LangKey("gc.configgui.enable_other_mods_features")
@@ -487,31 +435,6 @@ public class ConfigManagerCore {
 			challengeAsteroidPopulation = false;
 			challengeSpawnHandling = false;
 		}
-	}
-
-	public static List<IConfigElement> getConfigElements() {
-		List<IConfigElement> list = new ArrayList<>();
-		try {
-			java.lang.reflect.Method getConfiguration = ConfigManager.class.getDeclaredMethod("getConfiguration", String.class, String.class);
-			getConfiguration.setAccessible(true);
-			Configuration config = (Configuration) getConfiguration.invoke(null, Constants.MOD_ID_CORE, "galacticraft/core");
-
-			list.addAll(new ConfigElement(config.getCategory("general")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("dimensions")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("server")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("schematic")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("achievements")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("client")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("worldgen")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("compatibility")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("difficulty")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("keys")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("controls")).getChildElements());
-			list.addAll(new ConfigElement(config.getCategory("chunkloading")).getChildElements());
-		} catch (Exception e) {
-			GalacticraftCore.logger.error("Failed to inject config elements for GuiConfig", e);
-		}
-		return list;
 	}
 
 	public static List<Object> getServerConfigOverride() {
