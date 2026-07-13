@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.world.gen;
 
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
 import micdoodle8.mods.galacticraft.planets.venus.world.gen.layer.GenLayerVenus;
@@ -33,7 +33,7 @@ public class BiomeProviderVenus extends BiomeProvider {
 	private GenLayer zoomedBiomes;
 	private final BiomeCache biomeCache;
 	private final List<Biome> biomesToSpawnIn;
-	private final CelestialBody body;
+	private final CelestialNode body;
 
 	protected BiomeProviderVenus() {
 		body = VenusModule.planetVenus;
@@ -83,7 +83,8 @@ public class BiomeProviderVenus extends BiomeProvider {
 
 		for (int i = 0; i < length * width; ++i) {
 			if (intArray[i] >= 0) {
-				biomes[i] = Biome.getBiome(intArray[i]);
+				Biome b = Biome.getBiome(intArray[i]);
+				biomes[i] = b != null ? b : BiomeAdaptive.biomeDefault;
 			} else {
 				biomes[i] = BiomeAdaptive.biomeDefault;
 			}
@@ -116,7 +117,8 @@ public class BiomeProviderVenus extends BiomeProvider {
 
 		for (int i = 0; i < width * length; ++i) {
 			if (zoomed[i] >= 0) {
-				listToReuse[i] = Biome.getBiome(zoomed[i]);
+				Biome b = Biome.getBiome(zoomed[i]);
+				listToReuse[i] = b != null ? b : BiomeAdaptive.biomeDefault;
 			} else {
 				listToReuse[i] = BiomeAdaptive.biomeDefault;
 			}

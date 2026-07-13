@@ -1,4 +1,4 @@
-command.gcastrominer.count=El contador de astro miner para el jugador %s es %s
+﻿command.gcastrominer.count=El contador de astro miner para el jugador %s es %s
 commands.dimensionteleport=%s fue enviado a la atmósfera%s
 commands.dimensiontp.too_many=Demasiados argumentos de comando! Uso: %s
 commands.gcenergyunits.invalid_units=Unidades inválidas en comando /GCEnergyUnits. Uso: %s
@@ -507,7 +507,7 @@ planet.overworld=Mundo principal
 planet.saturn=Saturno
 planet.uranus=Urano
 planet.venus=Venus
-satellite.spacestation.overworld=Estación espacial del mundo principal
+spacestation.overworld=Estación espacial del mundo principal
 schematic.moonbuggy.name=Buggy lunar
 schematic.rocket_t1.name=Cohete nivel 1
 schematic.rocket_t2.name=Cohete nivel 2

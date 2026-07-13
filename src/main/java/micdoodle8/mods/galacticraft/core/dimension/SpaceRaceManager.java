@@ -22,7 +22,7 @@ import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.WorldServer;
 
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
@@ -64,13 +64,13 @@ public class SpaceRaceManager
             {
                 if (race.getPlayerNames().contains(PlayerUtil.getName(player)))
                 {
-                    CelestialBody body = GalaxyRegistry.getCelestialBodyFromDimensionID(player.world.provider.getDimension());
+                    CelestialNode body = GalaxyRegistry.getCelestialBodyFromDimensionID(player.world.provider.getDimension());
 
                     if (body != null)
                     {
-                        if (!race.getCelestialBodyStatusList().containsKey(body))
+                        if (!race.getCelestialNodeStatusList().containsKey(body))
                         {
-                            race.setCelestialBodyReached(body);
+                            race.setCelestialNodeReached(body);
                         }
                     }
 

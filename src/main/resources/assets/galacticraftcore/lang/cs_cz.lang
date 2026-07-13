@@ -1,4 +1,4 @@
-command.gcastrominer.count=Hráč %s má  %s těžebních souprav.
+﻿command.gcastrominer.count=Hráč %s má  %s těžebních souprav.
 commands.dimensionteleport=%s byl/a odeslán do atmosféry%s
 commands.dimensiontp.too_many=Příliž mnoho argumentů! Použití: %s
 commands.gcenergyunits.invalid_units=Neplatné jednotky v příkazu /GCEnergyUnits. Použití: %s
@@ -507,7 +507,7 @@ planet.overworld=Zemský povrh
 planet.saturn=Saturn
 planet.uranus=Uran
 planet.venus=Venuše
-satellite.spacestation.overworld=Vesmírná stanice kolem Země
+spacestation.overworld=Vesmírná stanice kolem Země
 schematic.moonbuggy.name=Bugina
 schematic.rocket_t1.name=Raketa typ 1
 schematic.rocket_t2.name=Raketa typ 2

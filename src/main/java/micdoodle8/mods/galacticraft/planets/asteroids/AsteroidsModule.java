@@ -8,12 +8,16 @@
 package micdoodle8.mods.galacticraft.planets.asteroids;
 
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.UniversalRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.traits.AtmosphereTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.BiomeSpawnTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.HazardTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
-import micdoodle8.mods.galacticraft.api.galaxies.Planet;
 import micdoodle8.mods.galacticraft.api.item.EnumExtendedInventorySlot;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
-import micdoodle8.mods.galacticraft.api.world.AtmosphereInfo;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.command.CommandGCAstroMiner;
@@ -42,6 +46,8 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProvider;
+import net.minecraft.world.DimensionType;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -52,7 +58,7 @@ import net.minecraftforge.oredict.RecipeSorter;
 import java.util.List;
 
 public class AsteroidsModule implements IPlanetsModule {
-	public static Planet planetAsteroids;
+	public static CelestialNode planetAsteroids;
 	public static AsteroidsPlayerHandler playerHandler;
 	public static Fluid fluidMethaneGas;
 	public static Fluid fluidOxygenGas;
@@ -75,7 +81,12 @@ public class AsteroidsModule implements IPlanetsModule {
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
-		planetAsteroids = new Planet("asteroids").setParentSolarSystem(GalacticraftCore.solarSystemSol);
+		CelestialNode nodeAsteroids = new CelestialNode(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "asteroids"))
+				.setUnlocalizedName("planet.asteroids")
+				.addTrait(new BiomeSpawnTrait().setBiomeInfo(BiomeAsteroids.asteroid));
+		UniversalRegistry.register(GalacticraftCore.solarSystemSol, nodeAsteroids);
+		planetAsteroids = nodeAsteroids;
+		GalaxyRegistry.register(planetAsteroids);
 
 		playerHandler = new AsteroidsPlayerHandler();
 		MinecraftForge.EVENT_BUS.register(playerHandler);
@@ -102,14 +113,11 @@ public class AsteroidsModule implements IPlanetsModule {
 		fluidLiquidArgon = FluidRegistry.getFluid("liquidargon");
 		fluidNitrogenGas = FluidRegistry.getFluid("nitrogen");
 
-		planetAsteroids.setBiomeInfo(BiomeAsteroids.asteroid);
-		// This enables Endermen on Asteroids in Asteroids Challenge mode
 		((BiomeAsteroids) BiomeAsteroids.asteroid).resetMonsterListByMode(ConfigManagerCore.challengeMobDropsAndSpawning);
 	}
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-		// Set creative tab item to AstroMiner
 		GalacticraftCore.galacticraftItemsTab.setItemForTab(new ItemStack(AsteroidsItems.astroMiner));
 
 		registerMicroBlocks();
@@ -125,13 +133,19 @@ public class AsteroidsModule implements IPlanetsModule {
 
 		RecipeManagerAsteroids.loadCompatibilityRecipes();
 
-		planetAsteroids.setDimensionInfo(ConfigManagerAsteroids.dimensions.dimensionIDAsteroids, WorldProviderAsteroids.class).setTierRequired(3);
-		planetAsteroids.setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(1.375F, 1.375F)).setRelativeOrbitTime(45.0F).setPhaseShift((float) (Math.random() * (2 * Math.PI)));
-		planetAsteroids.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/asteroid.png"));
-		planetAsteroids.setAtmosphere(new AtmosphereInfo(false, false, false, -1.5F, 0.05F, 0.0F));
-		planetAsteroids.addChecklistKeys("equip_oxygen_suit", "craft_grapple_hook", "thermal_padding");
+		CelestialNode nodeAsteroids = planetAsteroids;
+		nodeAsteroids
+				.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/asteroid.png"))
+				.addTrait(new OrbitableTrait()
+						.setRelativeDistance(1.375F, 1.375F)
+						.setRelativeOrbitTime(45.0F)
+						.setPhaseShift((float) (Math.random() * (2 * Math.PI))))
+				.addTrait(new LandableTrait(ConfigManagerAsteroids.dimensions.dimensionIDAsteroids, WorldProviderAsteroids.class, 3)
+						.addChecklistKeys("equip_oxygen_suit", "craft_grapple_hook", "thermal_padding"))
+				.addTrait(new AtmosphereTrait(false, false, false, -1.5F, 0.05F, 0.0F))
+				.addTrait(new HazardTrait(HazardTrait.HazardType.EXTREME_COLD, HazardTrait.HazardType.VACUUM));
+		nodeAsteroids.biomesToGenerate = new java.util.LinkedList<>(java.util.Collections.singletonList(BiomeAsteroids.asteroid));
 
-		GalaxyRegistry.register(planetAsteroids);
 		GalacticraftRegistry.registerTeleportType(WorldProviderAsteroids.class, new TeleportTypeAsteroids());
 
 		GalacticraftRegistry.registerGear(Constants.GEAR_ID_THERMAL_PADDING_T1_HELMET, EnumExtendedInventorySlot.THERMAL_HELMET, new ItemStack(AsteroidsItems.thermalPadding, 1, 0));
@@ -142,7 +156,37 @@ public class AsteroidsModule implements IPlanetsModule {
 
 	@Override
 	public void postInit(FMLPostInitializationEvent event) {
+		LandableTrait land = planetAsteroids.getTrait(LandableTrait.class);
+		if (land != null) {
+			String suffix = land.getDimensionSuffix();
+			if (suffix == null || suffix.isEmpty()) {
+				suffix = "_asteroids";
+			}
+			DimensionType type = GalacticraftRegistry.registerDimension(
+					planetAsteroids.getTranslationKey(),
+					suffix,
+					land.getDimensionId(),
+					land.getProviderClass(),
+					land.shouldForceStaticLoad());
+			if (type != null) {
+				GalacticraftPlanets.logger.info("Asteroids DimensionType registered OK: id=%d typeName=%s",
+						type.getId(), type.getName());
+			} else {
+				GalacticraftPlanets.logger.error("FAILED to register Asteroids DimensionType! id=%d may be already registered",
+						land.getDimensionId());
+			}
+		}
+
 		GCPlanetDimensions.ASTEROIDS = WorldUtil.getDimensionTypeById(ConfigManagerAsteroids.dimensions.dimensionIDAsteroids);
+		if (GCPlanetDimensions.ASTEROIDS != null) {
+			GalacticraftPlanets.logger.info("GCPlanetDimensions.ASTEROIDS set OK: id=%d typeName=%s expectedProvider=%s",
+					GCPlanetDimensions.ASTEROIDS.getId(),
+					GCPlanetDimensions.ASTEROIDS.getName(),
+					WorldProviderAsteroids.class.getName());
+		} else {
+			GalacticraftPlanets.logger.error("FATAL: GCPlanetDimensions.ASTEROIDS is NULL! Asteroids dimension ID %d not registered correctly!",
+					ConfigManagerAsteroids.dimensions.dimensionIDAsteroids);
+		}
 	}
 
 	@Override

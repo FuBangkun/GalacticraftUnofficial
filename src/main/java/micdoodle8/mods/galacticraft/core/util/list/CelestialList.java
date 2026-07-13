@@ -13,23 +13,23 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialObject;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 
 import com.google.common.collect.ImmutableMap;
 
-public class CelestialList<T extends CelestialObject> extends ArrayList<T>
+public class CelestialList<T extends CelestialNode> extends ArrayList<T>
 {
 
     private static final long serialVersionUID = 1L;
     private Map<String, T>    celestialListMap;
 
-    public static <E extends CelestialObject> CelestialList<E> create()
+    public static <E extends CelestialNode> CelestialList<E> create()
     {
         return new CelestialList<>();
     }
 
     @SafeVarargs
-    public static <E extends CelestialObject> CelestialList<E> of(CelestialList<E>... lists)
+    public static <E extends CelestialNode> CelestialList<E> of(CelestialList<E>... lists)
     {
         List<E> temp = new ArrayList<>();
         for (List<E> l : lists)

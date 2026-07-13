@@ -19,8 +19,9 @@ import net.minecraft.world.storage.WorldSavedData;
 
 import net.minecraftforge.common.DimensionManager;
 
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
-import micdoodle8.mods.galacticraft.api.galaxies.Satellite;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
@@ -236,12 +237,15 @@ public class SpaceStationWorldData extends WorldSavedData
 
         boolean foundMatch = false;
 
-        // Loop through all registered satellites, checking for a provider ID
+        // Loop through all registered space stations, checking for a provider ID
         // match. If none is found, this method is
         // being called on an incorrect
-        for (Satellite satellite : GalaxyRegistry.getSatellites())
+        for (CelestialNode spaceStation : GalaxyRegistry.getSpaceStations())
         {
-            if (satellite.getDimensionIdStatic() == providerType.getId() || satellite.getDimensionID() == providerType.getId())
+            LandableTrait land = spaceStation.getTrait(LandableTrait.class);
+            int dimId = land != null ? land.getDimensionId() : spaceStation.getDimensionID();
+            int dimIdStatic = land != null ? land.getDimensionIdStatic() : spaceStation.getDimensionID();
+            if (dimIdStatic == providerType.getId() || dimId == providerType.getId())
             {
                 foundMatch = true;
                 break;

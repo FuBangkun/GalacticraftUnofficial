@@ -96,7 +96,7 @@ public class ChunkProviderMoon extends ChunkProviderBase {
 		final int var5 = 20;
 		for (int i = 0; i < 16; ++i) {
 			for (int j = 0; j < 16; ++j) {
-				final int var12 = (int) (this.noiseGen4.evalNoise(i + x * 16, j * z * 16) / 3.0D + 3.0D + this.rand.nextDouble() * 0.25D);
+				final int var12 = (int) (this.noiseGen4.evalNoise(i + x * 16, j + z * 16) / 3.0D + 3.0D + this.rand.nextDouble() * 0.25D);
 				int var13 = -1;
 				IBlockState state0 = BLOCK_TOP;
 				IBlockState state1 = BLOCK_FILL;

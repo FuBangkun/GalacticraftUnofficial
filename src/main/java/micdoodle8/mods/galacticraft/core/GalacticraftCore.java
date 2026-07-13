@@ -10,8 +10,11 @@ package micdoodle8.mods.galacticraft.core;
 import api.player.server.ServerPlayerAPI;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.UniversalRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.traits.*;
 import micdoodle8.mods.galacticraft.api.client.IGameScreen;
-import micdoodle8.mods.galacticraft.api.galaxies.*;
+import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.item.EnumExtendedInventorySlot;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -19,6 +22,7 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.AtmosphereInfo;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
+import net.minecraft.util.ResourceLocation;
 import micdoodle8.mods.galacticraft.core.blocks.BlockGrating;
 import micdoodle8.mods.galacticraft.core.client.gui.GuiHandler;
 import micdoodle8.mods.galacticraft.core.client.screen.GameScreenBasic;
@@ -54,6 +58,7 @@ import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.asteroids.recipe.RecipeManagerAsteroids;
 import micdoodle8.mods.galacticraft.planets.mars.recipe.RecipeManagerMars;
 import micdoodle8.mods.galacticraft.planets.moon.ConfigManagerMoon;
+import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
 import micdoodle8.mods.galacticraft.planets.venus.recipe.RecipeManagerVenus;
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
@@ -122,14 +127,15 @@ public class GalacticraftCore {
 	public static CreativeTabGC galacticraftBlocksTab;
 	public static CreativeTabGC galacticraftItemsTab;
 
-	public static SolarSystem solarSystemSol;
-	public static Planet planetMercury;
-	public static Planet planetOverworld;
-	public static Planet planetJupiter;
-	public static Planet planetSaturn;
-	public static Planet planetUranus;
-	public static Planet planetNeptune;
-	public static Satellite satelliteSpaceStation;
+	public static CelestialNode solarSystemSol;
+	public static CelestialNode planetMercury;
+	public static CelestialNode planetOverworld;
+	public static CelestialNode planetJupiter;
+	public static CelestialNode planetSaturn;
+	public static CelestialNode planetUranus;
+	public static CelestialNode planetNeptune;
+	public static CelestialNode spaceStationOverworld;
+	public static CelestialNode starSol;
 
 	public static LinkedList<ItemStack> itemList = new LinkedList<>();
 	public static LinkedList<Item> itemListTrue = new LinkedList<>();
@@ -156,7 +162,7 @@ public class GalacticraftCore {
 			IGameScreen rendererCelest = new GameScreenCelestial();
 			// Type 0 - blank
 			GalacticraftRegistry.registerScreen(rendererBasic);
-			// Type 1 - local satellite view
+			// Type 1 - local space station view
 			GalacticraftRegistry.registerScreen(rendererBasic);
 			// Type 2 - solar system
 			GalacticraftRegistry.registerScreen(rendererCelest);
@@ -180,9 +186,35 @@ public class GalacticraftCore {
 			isHeightConflictingModInstalled = true;
 		}
 
-		GalacticraftCore.solarSystemSol = new SolarSystem("sol", "milky_way").setMapPosition(new Vector3(0.0F, 0.0F, 0.0F));
-		GalacticraftCore.planetOverworld = (Planet) new Planet("overworld").setParentSolarSystem(GalacticraftCore.solarSystemSol).setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(0.0F);
-		GalacticraftCore.satelliteSpaceStation = (Satellite) new Satellite("spacestation.overworld").setParentBody(GalacticraftCore.planetOverworld).setRelativeSize(0.2667F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(9F, 9F)).setRelativeOrbitTime(1 / 0.05F);
+		CelestialNode nodeSolarSystemSol = new CelestialNode(new ResourceLocation(Constants.MOD_ID_CORE, "sol"))
+				.setUnlocalizedName("solarsystem.sol")
+				.setUnlocalizedGalaxyName("milky_way")
+				.addTrait(new OrbitableTrait()
+						.setOrbitType(OrbitableTrait.OrbitType.STATIC)
+						.setMapPosition(new Vector3(0.0D, 0.0D, 0.0D)));
+		UniversalRegistry.register(nodeSolarSystemSol);
+		GalacticraftCore.solarSystemSol = nodeSolarSystemSol;
+		GalaxyRegistry.register(GalacticraftCore.solarSystemSol);
+
+		CelestialNode nodeOverworld = new CelestialNode(new ResourceLocation(Constants.MOD_ID_CORE, "overworld"))
+				.setUnlocalizedName("planet.overworld")
+				.addTrait(new OrbitableTrait()
+						.setRingColorRGB(0.1F, 0.9F, 0.6F)
+						.setPhaseShift(0.0F));
+		UniversalRegistry.register(nodeSolarSystemSol, nodeOverworld);
+		GalacticraftCore.planetOverworld = nodeOverworld;
+		GalaxyRegistry.register(GalacticraftCore.planetOverworld);
+
+		CelestialNode nodeSpaceStation = new CelestialNode(new ResourceLocation(Constants.MOD_ID_CORE, "spacestation_overworld"))
+				.setUnlocalizedName("spacestation.overworld")
+				.addTrait(new SpaceStationTrait())
+				.addTrait(new OrbitableTrait()
+						.setRelativeSize(0.2667F)
+						.setRelativeDistance(9F, 9F)
+						.setRelativeOrbitTime(1 / 0.05F));
+		UniversalRegistry.register(nodeOverworld, nodeSpaceStation);
+		GalacticraftCore.spaceStationOverworld = nodeSpaceStation;
+		GalaxyRegistry.register(GalacticraftCore.spaceStationOverworld);
 
 		MinecraftForge.EVENT_BUS.register(new EventHandlerGC());
 		handler = new GCPlayerHandler();
@@ -211,7 +243,7 @@ public class GalacticraftCore {
 		// Force initialisation of GC biome types in preinit (after config load)
 		// - this helps BiomeTweaker by initialising mod biomes in a fixed order
 		// during mod loading
-		GalacticraftCore.satelliteSpaceStation.setBiomeInfo(BiomeOrbit.space);
+		GalacticraftCore.spaceStationOverworld.setBiomeInfo(BiomeOrbit.space);
 	}
 
 	@EventHandler
@@ -228,21 +260,36 @@ public class GalacticraftCore {
 
 		GalacticraftCore.packetPipeline = GalacticraftChannelHandler.init();
 
-		Star starSol = (Star) new Star("sol").setParentSolarSystem(GalacticraftCore.solarSystemSol).setTierRequired(-1);
-		starSol.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/sun.png"));
-		GalacticraftCore.solarSystemSol.setMainStar(starSol);
+		CelestialNode nodeStarSol = new CelestialNode(new ResourceLocation(Constants.MOD_ID_CORE, "star_sol"))
+				.setUnlocalizedName("star.sol")
+				.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/sun.png"))
+				.addTrait(new LandableTrait(-1, null, -1)
+						.setAutoRegisterDimension(false))
+				.addTrait(new EnergyEmitterTrait(10.0F))
+				.addTrait(new HazardTrait(HazardTrait.HazardType.EXTREME_HEAT, HazardTrait.HazardType.HIGH_RADIATION))
+				.addTrait(new micdoodle8.mods.galacticraft.api.celestial.traits.SelfLuminousTrait(1.0F, 1.5F, 0xFFFFFF));
+		UniversalRegistry.register(GalacticraftCore.solarSystemSol, nodeStarSol);
+		GalacticraftCore.starSol = nodeStarSol;
+		GalaxyRegistry.register(GalacticraftCore.starSol);
 
-		GalacticraftCore.planetOverworld.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png"));
-		GalacticraftCore.planetOverworld.setDimensionInfo(ConfigManagerCore.dimensions.idDimensionOverworld, WorldProvider.class, false).setTierRequired(1);
-		GalacticraftCore.planetOverworld.atmosphereComponent(EnumAtmosphericGas.NITROGEN).atmosphereComponent(EnumAtmosphericGas.OXYGEN).atmosphereComponent(EnumAtmosphericGas.ARGON).atmosphereComponent(EnumAtmosphericGas.WATER);
-		GalacticraftCore.planetOverworld.addChecklistKeys("equip_parachute");
+		CelestialNode nodeOverworld = GalacticraftCore.planetOverworld;
+		nodeOverworld
+				.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png"))
+				.addTrait(new LandableTrait(ConfigManagerCore.dimensions.idDimensionOverworld, WorldProvider.class, 1)
+						.setAutoRegisterDimension(false)
+						.addChecklistKeys("equip_parachute"))
+				.addTrait(new AtmosphereTrait(null, false, false, 0.0F, 0.0F, 1.0F)
+						.addGases(EnumAtmosphericGas.NITROGEN, EnumAtmosphericGas.OXYGEN, EnumAtmosphericGas.ARGON, EnumAtmosphericGas.WATER));
 
-		// Satellites must always have a WorldProvider implementing
-		// IOrbitDimension
-		GalacticraftCore.satelliteSpaceStation.setDimensionInfo(ConfigManagerCore.dimensions.idDimensionOverworldOrbit, ConfigManagerCore.dimensions.idDimensionOverworldOrbitStatic, WorldProviderOverworldOrbit.class).setTierRequired(1);
-		GalacticraftCore.satelliteSpaceStation.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/space_station.png"));
-		GalacticraftCore.satelliteSpaceStation.setAtmosphere(new AtmosphereInfo(false, false, false, 0.0F, 0.1F, 0.02F));
-		GalacticraftCore.satelliteSpaceStation.addChecklistKeys("equip_oxygen_suit", "create_grapple");
+		CelestialNode nodeSpaceStation = GalacticraftCore.spaceStationOverworld;
+		nodeSpaceStation
+				.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/space_station.png"))
+				.addTrait(new BiomeSpawnTrait().setBiomeInfo(BiomeOrbit.space))
+				.addTrait(new LandableTrait(ConfigManagerCore.dimensions.idDimensionOverworldOrbit, WorldProviderOverworldOrbit.class, 1)
+						.setDimensionIdStatic(ConfigManagerCore.dimensions.idDimensionOverworldOrbitStatic)
+						.addChecklistKeys("equip_oxygen_suit", "create_grapple"))
+				.addTrait(new AtmosphereTrait(false, false, false, 0.0F, 0.1F, 0.02F));
+		nodeSpaceStation.setBiomeInfo(BiomeOrbit.space);
 
 		ForgeChunkManager.setForcedChunkLoadingCallback(this, new ChunkLoadingCallback());
 		MinecraftForge.EVENT_BUS.register(new ConnectionEvents());
@@ -256,9 +303,11 @@ public class GalacticraftCore {
 		this.registerOtherEntities();
 		this.registerTileEntities();
 
-		GalaxyRegistry.register(GalacticraftCore.solarSystemSol);
-		GalaxyRegistry.register(GalacticraftCore.planetOverworld);
-		GalaxyRegistry.register(GalacticraftCore.satelliteSpaceStation);
+		// UniversalRegistry.register() already called during node creation
+		// Initialise mob spawns for reachable nodes
+		for (CelestialNode node : UniversalRegistry.getAllReachableNodes()) {
+			node.initialiseMobSpawns();
+		}
 		GCDimensions.ORBIT = GalacticraftRegistry.registerDimension("Space Station", "_orbit", ConfigManagerCore.dimensions.idDimensionOverworldOrbit, WorldProviderOverworldOrbit.class, false);
 		if (GCDimensions.ORBIT == null) {
 			GalacticraftCore.logger.error("Failed to register space station dimension type with ID " + ConfigManagerCore.dimensions.idDimensionOverworldOrbit);
@@ -317,55 +366,63 @@ public class GalacticraftCore {
 
 	@EventHandler
 	public void postInit(FMLPostInitializationEvent event) {
-		GalacticraftCore.planetMercury = makeDummyPlanet("mercury", GalacticraftCore.solarSystemSol);
-		if (GalacticraftCore.planetMercury != null) {
-			GalacticraftCore.planetMercury.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(1.45F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(0.5F, 0.5F)).setRelativeOrbitTime(0.24096385542168674698795180722892F);
-		}
-		GalacticraftCore.planetJupiter = makeDummyPlanet("jupiter", GalacticraftCore.solarSystemSol);
-		if (GalacticraftCore.planetJupiter != null) {
-			GalacticraftCore.planetJupiter.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift((float) Math.PI).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(1.5F, 1.5F)).setRelativeOrbitTime(11.861993428258488499452354874042F);
-		}
-		GalacticraftCore.planetSaturn = makeDummyPlanet("saturn", GalacticraftCore.solarSystemSol);
-		if (GalacticraftCore.planetSaturn != null) {
-			GalacticraftCore.planetSaturn.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(5.45F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(1.75F, 1.75F)).setRelativeOrbitTime(29.463307776560788608981380065717F);
-		}
-		GalacticraftCore.planetUranus = makeDummyPlanet("uranus", GalacticraftCore.solarSystemSol);
-		if (GalacticraftCore.planetUranus != null) {
-			GalacticraftCore.planetUranus.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(1.38F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(2.0F, 2.0F)).setRelativeOrbitTime(84.063526834611171960569550930997F);
-		}
-		GalacticraftCore.planetNeptune = makeDummyPlanet("neptune", GalacticraftCore.solarSystemSol);
-		if (GalacticraftCore.planetNeptune != null) {
-			GalacticraftCore.planetNeptune.setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(1.0F).setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(2.25F, 2.25F)).setRelativeOrbitTime(164.84118291347207009857612267251F);
-		}
+		GalacticraftCore.planetMercury = makeDummyNode("mercury", 0.1F, 0.9F, 0.6F, 1.45F, 0.5F, 0.5F, 0.24096385542168674698795180722892F);
+		GalacticraftCore.planetJupiter = makeDummyNode("jupiter", 0.1F, 0.9F, 0.6F, (float) Math.PI, 1.5F, 1.5F, 11.861993428258488499452354874042F);
+		GalacticraftCore.planetSaturn = makeDummyNode("saturn", 0.1F, 0.9F, 0.6F, 5.45F, 1.75F, 1.75F, 29.463307776560788608981380065717F);
+		GalacticraftCore.planetUranus = makeDummyNode("uranus", 0.1F, 0.9F, 0.6F, 1.38F, 2.0F, 2.0F, 84.063526834611171960569550930997F);
+		GalacticraftCore.planetNeptune = makeDummyNode("neptune", 0.1F, 0.9F, 0.6F, 1.0F, 2.25F, 2.25F, 164.84118291347207009857612267251F);
 
 		MinecraftForge.EVENT_BUS.register(new OreGenOtherMods());
 
 		GalacticraftCore.proxy.postInit(event);
 
-		ArrayList<CelestialBody> cBodyList = new ArrayList<>();
-		cBodyList.addAll(GalaxyRegistry.getPlanets());
-		cBodyList.addAll(GalaxyRegistry.getMoons());
+		for (CelestialNode node : UniversalRegistry.getAllReachableNodes()) {
+			LandableTrait land = node.getTrait(LandableTrait.class);
+			if (land == null || !land.shouldAutoRegisterDimension()) continue;
 
-		for (CelestialBody body : cBodyList) {
-			if (body.shouldAutoRegister()) {
-				int id = Arrays.binarySearch(ConfigManagerCore.dimensions.staticLoadDimensions, body.getDimensionID());
-				// It's important this is done in the same order as planets will
-				// be registered by WorldUtil.registerPlanet();
-				DimensionType type = GalacticraftRegistry.registerDimension(body.getTranslationKey(), body.getDimensionSuffix(), body.getDimensionID(), body.getWorldProvider(), body.getForceStaticLoad() || id < 0);
-				if (type != null) {
-					body.initialiseMobSpawns();
-				} else {
-					body.setUnreachable();
-					GalacticraftCore.logger.error("Tried to register dimension for body: " + body.getTranslationKey() + " hit conflict with ID " + body.getDimensionID());
-				}
+			int dimId = land.getDimensionId();
+			if (GalacticraftRegistry.isDimensionTypeIDRegistered(dimId)) {
+				GalacticraftCore.logger.info("DimensionType already registered: node=%s id=%d - skipping",
+						node.getTranslationKey(), dimId);
+				continue;
 			}
 
-			if (body.getSurfaceBlocks() != null) {
-				GCMixinBridge.spawnListAE2_GC.addAll(body.getSurfaceBlocks());
+			int id = Arrays.binarySearch(ConfigManagerCore.dimensions.staticLoadDimensions, dimId);
+			Class<? extends net.minecraft.world.WorldProvider> providerClass = land.getProviderClass();
+			GalacticraftCore.logger.info("Registering DimensionType: node=%s id=%d provider=%s suffix=%s",
+					node.getTranslationKey(), dimId,
+					providerClass != null ? providerClass.getName() : "NULL",
+					land.getDimensionSuffix());
+			DimensionType type = GalacticraftRegistry.registerDimension(
+					node.getTranslationKey(),
+					land.getDimensionSuffix(),
+					dimId,
+					providerClass,
+					land.shouldForceStaticLoad() || id < 0);
+			if (type != null) {
+				GalacticraftCore.logger.info("DimensionType REGISTERED OK: node=%s id=%d typeId=%d expectedProvider=%s",
+						node.getTranslationKey(), dimId, type.getId(),
+						providerClass != null ? providerClass.getName() : "NULL");
+				node.initialiseMobSpawns();
+			} else {
+				DimensionType conflictType = WorldUtil.getDimensionTypeById(dimId);
+				GalacticraftCore.logger.error("DIMENSION ID CONFLICT: node=%s id=%d expectedProvider=%s EXISTING typeName=%s",
+						node.getTranslationKey(), dimId,
+						providerClass != null ? providerClass.getName() : "NULL",
+						conflictType != null ? conflictType.getName() : "N/A");
 			}
 		}
 
 		GCDimensions.MOON = WorldUtil.getDimensionTypeById(ConfigManagerMoon.dimensions.idDimensionMoon);
+		if (GCDimensions.MOON != null) {
+			GalacticraftCore.logger.info("GCDimensions.MOON set OK: id=%d typeName=%s expectedProvider=%s",
+					GCDimensions.MOON.getId(),
+					GCDimensions.MOON.getName(),
+					WorldProviderMoon.class.getName());
+		} else {
+			GalacticraftCore.logger.error("FATAL: GCDimensions.MOON is NULL! Moon dimension ID %d not found!",
+					ConfigManagerMoon.dimensions.idDimensionMoon);
+		}
 
 		CompatibilityManager.checkForCompatibleMods();
 		RecipeManagerGC.loadCompatibilityRecipes();
@@ -424,14 +481,11 @@ public class GalacticraftCore {
 		WorldUtil.initialiseDimensionNames();
 		WorldUtil.registerSpaceStations(event.getServer(), new File(worldFolder, "galacticraft"));
 
-		ArrayList<CelestialBody> cBodyList = new ArrayList<>();
-		cBodyList.addAll(GalaxyRegistry.getPlanets());
-		cBodyList.addAll(GalaxyRegistry.getMoons());
-
-		for (CelestialBody body : cBodyList) {
-			if (body.shouldAutoRegister()) {
-				if (!WorldUtil.registerPlanet(body.getDimensionID(), body.isReachable(), 0)) {
-					body.setUnreachable();
+		for (CelestialNode node : UniversalRegistry.getAllReachableNodes()) {
+			LandableTrait land = node.getTrait(LandableTrait.class);
+			if (land != null && land.shouldAutoRegisterDimension()) {
+				if (!WorldUtil.registerPlanet(land.getDimensionId(), true, 0)) {
+					// unreachable state tracked internally
 				}
 			}
 		}
@@ -569,21 +623,23 @@ public class GalacticraftCore {
 		GCCoreUtil.registerGalacticraftNonMobEntity(EntityHangingSchematic.class, "hanging_schematic", 150, 5, false);
 	}
 
-	private Planet makeDummyPlanet(String name, SolarSystem system) {
-		// Loop through all planets to make sure it's not registered as a
-		// reachable dimension first
-		for (Planet body : new ArrayList<>(GalaxyRegistry.getPlanets())) {
-			if (body.isEqualTo(CelestialType.PLANET, name)) {
-				if (body.getParentSolarSystem() == system) {
-					return null;
-				}
-			}
+	private CelestialNode makeDummyNode(String name, float ringR, float ringG, float ringB, float phaseShift, float distUnscaled, float distScaled, float orbitTime) {
+		ResourceLocation regName = new ResourceLocation(Constants.MOD_ID_CORE, name);
+		CelestialNode existing = UniversalRegistry.getNode(regName);
+		if (existing != null) {
+			return existing;
 		}
-
-		Planet planet = new Planet(name).setParentSolarSystem(system);
-		planet.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/" + name + ".png"));
-		GalaxyRegistry.register(planet);
-		return planet;
+		CelestialNode node = new CelestialNode(regName)
+				.setUnlocalizedName("planet." + name)
+				.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/" + name + ".png"))
+				.addTrait(new OrbitableTrait()
+						.setRingColorRGB(ringR, ringG, ringB)
+						.setPhaseShift(phaseShift)
+						.setRelativeDistance(distUnscaled, distScaled)
+						.setRelativeOrbitTime(orbitTime));
+		UniversalRegistry.register(GalacticraftCore.solarSystemSol, node);
+		GalaxyRegistry.register(node);
+		return node;
 	}
 
 	private void initModInfo(ModMetadata info) {

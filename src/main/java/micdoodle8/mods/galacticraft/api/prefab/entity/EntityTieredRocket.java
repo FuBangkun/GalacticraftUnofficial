@@ -8,12 +8,13 @@
 package micdoodle8.mods.galacticraft.api.prefab.entity;
 
 import io.netty.buffer.ByteBuf;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
 import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
 import micdoodle8.mods.galacticraft.api.entity.IDockable;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType;
 import micdoodle8.mods.galacticraft.api.entity.IWorldTransferCallback;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
-import micdoodle8.mods.galacticraft.api.galaxies.Planet;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IExitHeight;
@@ -88,11 +89,13 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 		// chunks won't be pre-generated but that's probably OK
 		if (this.destinationFrequency == -1 && !EntityTieredRocket.preGenInProgress) {
 			ArrayList<Integer> toPreGen = new ArrayList<>();
-			for (Planet planet : GalaxyRegistry.getPlanets()) {
+			for (CelestialNode planet : GalaxyRegistry.getPlanets()) {
 				if (planet.getDimensionID() == this.dimension) {
 					continue;
 				}
-				if (planet.isReachable() && planet.getTierRequirement() <= this.getRocketTier() && !"planet.asteroids".equals(planet.getTranslationKey())) {
+				LandableTrait land = planet.getTrait(LandableTrait.class);
+				int tierRequired = land != null ? land.getTierRequired() : 0;
+				if (planet.isReachable() && tierRequired <= this.getRocketTier() && !"planet.asteroids".equals(planet.getTranslationKey())) {
 					toPreGen.add(planet.getDimensionID());
 				}
 			}

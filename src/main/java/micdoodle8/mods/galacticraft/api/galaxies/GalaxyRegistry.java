@@ -7,234 +7,284 @@
 
 package micdoodle8.mods.galacticraft.api.galaxies;
 
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.UniversalRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.traits.EnergyEmitterTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.SelfLuminousTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.SpaceStationTrait;
 import micdoodle8.mods.galacticraft.api.event.celestial.RegisterEvent;
-import micdoodle8.mods.galacticraft.api.util.stream.CelestialCollector;
-import micdoodle8.mods.galacticraft.core.util.list.CelestialList;
-import micdoodle8.mods.galacticraft.core.util.list.ImmutableCelestialList;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Loader;
-import net.minecraftforge.fml.common.ModContainer;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 public class GalaxyRegistry {
-	static CelestialList<SolarSystem> solarSystems = CelestialList.create();
-	static CelestialList<Planet> planets = CelestialList.create();
-	static CelestialList<Moon> moons = CelestialList.create();
-	static CelestialList<Satellite> satellites = CelestialList.create();
-	static CelestialList<CelestialObject> objects = CelestialList.create();
-	static Map<Planet, CelestialList<Moon>> moonList = new HashMap<>();
-	static Map<CelestialBody, CelestialList<Satellite>> satelliteList = new HashMap<>();
-	static Map<SolarSystem, CelestialList<Planet>> solarSystemList = new HashMap<>();
 
 	public static void refreshGalaxies() {
-		moonList.clear();
-		satelliteList.clear();
-		solarSystemList.clear();
-		for (Moon moon : getMoons()) {
-			Planet planet = moon.getParentPlanet();
-			CelestialList<Moon> list = moonList.get(planet);
-			if (list == null) {
-				list = CelestialList.create();
-			}
-			list.add(moon);
-			moonList.put(planet, list);
-		}
-		for (Satellite satellite : getSatellites()) {
-			CelestialBody celestialBody = satellite.getParentPlanet();
-			CelestialList<Satellite> list = satelliteList.get(celestialBody);
-			if (list == null) {
-				list = CelestialList.create();
-			}
-			list.add(satellite);
-			satelliteList.put(celestialBody, list);
-		}
-		for (Planet planet : getPlanets()) {
-			SolarSystem solarSystem = planet.getParentSolarSystem();
-			CelestialList<Planet> list = solarSystemList.get(solarSystem);
-			if (list == null) {
-				list = CelestialList.create();
-			}
-			list.add(planet);
-			solarSystemList.put(solarSystem, list);
-		}
 	}
 
-	/**
-	 * Returns the CelestialObject that matches the given TranslationKey. Iterates through EVERY registered object
-	 *
-	 * @return CelestialObject
-	 */
-	public static CelestialObject getCelestialObjectFromTranslationKey(String translationkey) {
-		for (CelestialObject celestialObject : objects) {
-			if (celestialObject.getTranslationKey().equals(translationkey)) {
-				return celestialObject;
+	public static List<CelestialNode> getSolarSystems() {
+		return UniversalRegistry.streamAll()
+				.filter(n -> n.getUnlocalizedGalaxyName() != null)
+				.collect(Collectors.toList());
+	}
+
+	public static List<CelestialNode> getStars() {
+		return UniversalRegistry.streamAll()
+				.filter(n -> n.hasTrait(SelfLuminousTrait.class) || n.hasTrait(EnergyEmitterTrait.class))
+				.collect(Collectors.toList());
+	}
+
+	public static List<CelestialNode> getPlanets() {
+		return UniversalRegistry.streamAll()
+				.filter(n -> n.hasTrait(OrbitableTrait.class)
+						&& !n.hasTrait(SelfLuminousTrait.class)
+						&& !n.hasTrait(EnergyEmitterTrait.class)
+						&& !isSpaceStation(n)
+						&& n.getParent() != null
+						&& n.getParent().getUnlocalizedGalaxyName() != null)
+				.sorted(Comparator.comparingDouble(GalaxyRegistry::distanceUnscaled))
+				.collect(Collectors.toList());
+	}
+
+	public static List<CelestialNode> getMoons() {
+		return UniversalRegistry.streamAll()
+				.filter(n -> n.hasTrait(LandableTrait.class)
+						&& !n.hasTrait(SelfLuminousTrait.class)
+						&& n.getParent() != null
+						&& n.getParent().hasTrait(LandableTrait.class)
+						&& !isSpaceStation(n))
+				.sorted(Comparator.comparingDouble(GalaxyRegistry::distanceUnscaled))
+				.collect(Collectors.toList());
+	}
+
+	public static boolean isSpaceStation(CelestialNode n) {
+		if (n == null) {
+			return false;
+		}
+		if (n.getUnlocalizedGalaxyName() != null) {
+			return false;
+		}
+		if (n.hasTrait(SpaceStationTrait.class)) {
+			return true;
+		}
+		if (!n.hasTrait(OrbitableTrait.class)) {
+			return false;
+		}
+		if (n.hasTrait(SelfLuminousTrait.class) || n.hasTrait(EnergyEmitterTrait.class)) {
+			return false;
+		}
+		if (n.hasTrait(LandableTrait.class)
+				&& n.getParent() != null
+				&& n.getParent().getUnlocalizedGalaxyName() != null) {
+			return false;
+		}
+		if (n.hasTrait(LandableTrait.class)
+				&& n.getParent() != null
+				&& n.getParent().hasTrait(LandableTrait.class)
+				&& n.getParent().getParent() != null
+				&& n.getParent().getParent().getUnlocalizedGalaxyName() != null) {
+			return false;
+		}
+		if (n.getParent() != null && n.getParent().getUnlocalizedGalaxyName() != null) {
+			return false;
+		}
+		return n.getParent() != null;
+	}
+
+	public static List<CelestialNode> getSpaceStations() {
+		return UniversalRegistry.streamAll()
+				.filter(GalaxyRegistry::isSpaceStation)
+				.collect(Collectors.toList());
+	}
+
+	public static List<CelestialNode> getReachable() {
+		return new ArrayList<>(UniversalRegistry.getAllReachableNodes());
+	}
+
+	public static CelestialNode getMainStar(CelestialNode solarSystem) {
+		if (solarSystem == null) {
+			return null;
+		}
+		for (CelestialNode child : solarSystem.getChildren()) {
+			if (child.hasTrait(SelfLuminousTrait.class)) {
+				return child;
+			}
+		}
+		for (CelestialNode child : solarSystem.getChildren()) {
+			if (child.hasTrait(EnergyEmitterTrait.class)) {
+				return child;
+			}
+		}
+		for (CelestialNode child : solarSystem.getChildren()) {
+			String n = child.getName();
+			if (n != null && (n.contains("sol") || n.contains("star") || n.contains("sun"))) {
+				return child;
 			}
 		}
 		return null;
 	}
 
-	/**
-	 * Returns the CelestialBody of the given DimensionID. Iterates through, Planets, Moons & Satellites only
-	 *
-	 * @param dimensionID the DIM ID of the CelestialBody
-	 * @return CelestialBody with the DimensionID provided
-	 */
-	public static CelestialBody getCelestialBodyFromDimensionID(int dimensionID) {
-		for (Planet planet : planets) {
-			if (planet.getDimensionID() == dimensionID) {
-				return planet;
+	public static List<CelestialNode> getPlanetsForSolarSystem(CelestialNode solarSystem) {
+		if (solarSystem == null) {
+			return new ArrayList<>();
+		}
+		List<CelestialNode> result = new ArrayList<>();
+		for (CelestialNode planet : getPlanets()) {
+			if (solarSystem.equals(planet.getParent())) {
+				result.add(planet);
 			}
 		}
-		for (Moon moon : moons) {
-			if (moon.getDimensionID() == dimensionID) {
-				return moon;
+		return result;
+	}
+
+	public static List<CelestialNode> getMoonsForPlanet(CelestialNode planet) {
+		if (planet == null) {
+			return new ArrayList<>();
+		}
+		List<CelestialNode> result = new ArrayList<>();
+		for (CelestialNode moon : getMoons()) {
+			if (planet.equals(moon.getParent())) {
+				result.add(moon);
 			}
 		}
-		for (Satellite satellite : satellites) {
-			if (satellite.getDimensionID() == dimensionID) {
-				return satellite;
+		return result;
+	}
+
+	public static List<CelestialNode> getSpaceStationsForPlanet(CelestialNode planet) {
+		if (planet == null) {
+			return new ArrayList<>();
+		}
+		int homeDim = getDimensionId(planet);
+		List<CelestialNode> result = new ArrayList<>();
+		for (CelestialNode sat : getSpaceStations()) {
+			CelestialNode parent = sat.getParent();
+			if (parent == null) {
+				continue;
+			}
+			if (planet.equals(parent)) { result.add(sat); continue; }
+			if (getDimensionId(parent) == homeDim) {
+				result.add(sat);
+			}
+		}
+		return result;
+	}
+
+	public static CelestialNode getParentSolarSystem(CelestialNode body) {
+		if (body == null) {
+			return null;
+		}
+		CelestialNode cur = body.getParent();
+		while (cur != null) {
+			if (cur.getUnlocalizedGalaxyName() != null) {
+				return cur;
+			}
+			cur = cur.getParent();
+		}
+		return null;
+	}
+
+	public static CelestialNode getParentPlanet(CelestialNode child) {
+		if (child == null) {
+			return null;
+		}
+		CelestialNode p = child.getParent();
+		if (p != null && p.hasTrait(LandableTrait.class) && p.getParent() != null && p.getParent().getUnlocalizedGalaxyName() != null) {
+			return p;
+		}
+		return null;
+	}
+
+	public static int getDimensionId(CelestialNode node) {
+		if (node == null) {
+			return 0;
+		}
+		LandableTrait land = node.getTrait(LandableTrait.class);
+		return land != null ? land.getDimensionId() : 0;
+	}
+
+	public static int getTierRequirement(CelestialNode node) {
+		if (node == null) {
+			return -1;
+		}
+		LandableTrait land = node.getTrait(LandableTrait.class);
+		return land != null ? land.getTierRequired() : -1;
+	}
+
+	public static boolean isReachable(CelestialNode node) {
+		if (node == null) {
+			return false;
+		}
+		LandableTrait land = node.getTrait(LandableTrait.class);
+		return land != null && land.isReachable();
+	}
+
+	public static CelestialNode getNodeFromDimensionId(int dimId) {
+		return UniversalRegistry.getNodeFromDimensionID(dimId);
+	}
+
+	public static CelestialNode getNodeFromTranslationKey(String key) {
+		if (key == null) {
+			return null;
+		}
+		for (CelestialNode n : UniversalRegistry.streamAll().collect(Collectors.toList())) {
+			if (key.equals(n.getTranslationKey())) {
+				return n;
 			}
 		}
 		return null;
 	}
 
-	public static List<Planet> getPlanetsForSolarSystem(SolarSystem solarSystem) {
-		if (solarSystemList.get(solarSystem) == null) {
-			return new ArrayList<>();
-		}
-		return solarSystemList.get(solarSystem);
+	private static double distanceUnscaled(CelestialNode n) {
+		OrbitableTrait o = n.getTrait(OrbitableTrait.class);
+		return o != null ? o.getRelativeDistanceUnscaled() : 0d;
 	}
 
-	public static List<Moon> getMoonsForPlanet(Planet planet) {
-		if (moonList.get(planet) == null) {
-			return new ArrayList<>();
-		}
-		return moonList.get(planet);
+	public static CelestialNode getCelestialObjectFromTranslationKey(String translationkey) {
+		return getNodeFromTranslationKey(translationkey);
 	}
 
-	public static List<Satellite> getSatellitesForCelestialBody(CelestialBody celestialBody) {
-		if (satelliteList.get(celestialBody) == null) {
-			return new ArrayList<>();
-		}
-		return satelliteList.get(celestialBody);
+	public static CelestialNode getCelestialBodyFromDimensionID(int dimensionID) {
+		return getNodeFromDimensionId(dimensionID);
 	}
 
-	public static CelestialBody getPlanetOrMoonFromTranslationkey(String translationKey) {
-		for (Planet planet : planets) {
-			if (planet.getTranslationKey().equals(translationKey)) {
-				return planet;
-			}
+	public static CelestialNode getRegisteredBody(int dimID) {
+		return UniversalRegistry.streamAll()
+				.filter(n -> n.getDimensionID() == dimID)
+				.findFirst()
+				.orElse(null);
+	}
+
+	public static CelestialNode getRegisteredGalaxyObject(String name) {
+		if (name == null) {
+			return null;
 		}
-		for (Moon moon : moons) {
-			if (moon.getTranslationKey().equals(translationKey)) {
-				return moon;
+		for (CelestialNode n : UniversalRegistry.streamAll().collect(Collectors.toList())) {
+			if (name.equals(n.getName()) || name.equals(n.getTranslationKey())) {
+				return n;
 			}
 		}
 		return null;
 	}
 
 	public static void register(Object object) {
-		if (object instanceof SolarSystem) {
-			SolarSystem solarSystem = (SolarSystem) object;
-			RegisterEvent registerEvent = new RegisterEvent(solarSystem, Loader.instance().activeModContainer());
-			solarSystems.add(solarSystem);
-			objects.add(solarSystem);
+		if (object instanceof CelestialNode) {
+			RegisterEvent registerEvent = new RegisterEvent((CelestialNode) object, Loader.instance().activeModContainer());
 			MinecraftForge.EVENT_BUS.post(registerEvent);
 		}
-		if (object instanceof Planet) {
-			Planet planet = (Planet) object;
-			RegisterEvent registerEvent = new RegisterEvent(planet, Loader.instance().activeModContainer());
-			planets.add(planet);
-			objects.add(planet);
-			MinecraftForge.EVENT_BUS.post(registerEvent);
-		}
-		if (object instanceof Moon) {
-			Moon moon = (Moon) object;
-			RegisterEvent registerEvent = new RegisterEvent(moon, Loader.instance().activeModContainer());
-			moons.add(moon);
-			objects.add(moon);
-			MinecraftForge.EVENT_BUS.post(registerEvent);
-		}
-		if (object instanceof Satellite) {
-			Satellite satellite = (Satellite) object;
-			RegisterEvent registerEvent = new RegisterEvent(satellite, Loader.instance().activeModContainer());
-			satellites.add(satellite);
-			objects.add(satellite);
-			MinecraftForge.EVENT_BUS.post(registerEvent);
-		}
-		if (object instanceof CelestialBody) {
-			CelestialBody celestialType = (CelestialBody) object;
-			RegisterEvent registerEvent = new RegisterEvent(celestialType, Loader.instance().activeModContainer());
-			objects.add(celestialType);
-			MinecraftForge.EVENT_BUS.post(registerEvent);
-		}
-	}
-
-	/**
-	 * Returns a read-only list containing all registered CelestialObjects
-	 */
-	public static ImmutableCelestialList<CelestialObject> getAllRegisteredObjects() {
-		return ImmutableCelestialList.of(objects);
-	}
-
-	/**
-	 * Returns a read-only list containing all registered Solar Systems
-	 */
-	public static ImmutableCelestialList<SolarSystem> getSolarSystems() {
-		return ImmutableCelestialList.of(solarSystems);
-	}
-
-	/**
-	 * Returns a read-only list containing all registered Planets
-	 */
-	public static ImmutableCelestialList<Planet> getPlanets() {
-		return ImmutableCelestialList.of(planets);
-	}
-
-	/**
-	 * Returns a read-only list containing all registered Moons
-	 */
-	public static ImmutableCelestialList<Moon> getMoons() {
-		return ImmutableCelestialList.of(moons);
-	}
-
-	/**
-	 * Returns a read-only list containing all registered Satellites
-	 */
-	public static ImmutableCelestialList<Satellite> getSatellites() {
-		return ImmutableCelestialList.of(satellites);
-	}
-
-	/**
-	 * Returns a read-only list containing all CelestialObjects that are reachable
-	 */
-	public static ImmutableCelestialList<CelestialBody> getAllReachableBodies() {//@noformat
-		return ImmutableCelestialList.from(
-				planets.stream().filter(CelestialBody.filterReachable()).collect(CelestialCollector.toList()),
-				moons.stream().filter(CelestialBody.filterReachable()).collect(CelestialCollector.toList())
-		);
-	}
-
-	/**
-	 * Returns a read-only list containing all CelestialObjects registered by the provided ModContainer
-	 */
-	public static ImmutableCelestialList<CelestialObject> getCelestialObjectsFromMod(ModContainer modContainer) {
-		return getCelestialObjectsFromMod(modContainer.getModId());
-	}
-
-	/**
-	 * Returns a read-only list containing all CelestialObjects registered by the provided modId
-	 */
-	public static ImmutableCelestialList<CelestialObject> getCelestialObjectsFromMod(String modId) {
-		return objects.stream().filter(CelestialObject.filter(modId)).collect(CelestialCollector.toList()).toUnmodifiableList();
 	}
 
 	public static String[] getAllTransltionKeys() {
-		return objects.stream().map(CelestialObject::getTranslationKey).collect(Collectors.toList()).toArray(new String[objects.size()]);
+		List<CelestialNode> all = UniversalRegistry.streamAll().collect(Collectors.toList());
+		String[] arr = new String[all.size()];
+		for (int i = 0; i < all.size(); i++) {
+			arr[i] = all.get(i).getTranslationKey();
+		}
+		return arr;
 	}
 }

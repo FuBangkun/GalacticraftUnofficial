@@ -251,7 +251,9 @@ public abstract class ChunkProviderSpace extends ChunkProviderBase
 
         for (int var6 = 0; var6 < var5.length; ++var6)
         {
-            var5[var6] = (byte) Biome.getIdForBiome(this.biomesForGeneration[var6]);
+            Biome b = this.biomesForGeneration[var6];
+            if (b == null) b = BiomeAdaptive.biomeDefault;
+            var5[var6] = (byte) Biome.getIdForBiome(b);
         }
 
         var4.generateSkylightMap();

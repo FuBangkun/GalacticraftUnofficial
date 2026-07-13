@@ -1,4 +1,4 @@
-checklist.create_grapple.key=グラップリングフック
+﻿checklist.create_grapple.key=グラップリングフック
 checklist.equip_oxygen_suit.key=酸素装備一式を装備
 checklist.equip_parachute.key=パラシュートを装備
 command.gcastrominer.count=%s のアストロ採掘機の数は %s 個です
@@ -564,7 +564,7 @@ planet.overworld=地球
 planet.saturn=土星
 planet.uranus=天王星
 planet.venus=金星
-satellite.spacestation.overworld=オーバーワールド宇宙ステーション
+spacestation.overworld=オーバーワールド宇宙ステーション
 schematic.moonbuggy.name=ムーンバギー
 schematic.rocket_t1.name=レベル1 ロケット
 schematic.rocket_t2.name=レベル2 ロケット

@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.api.prefab.world.gen;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.world.BiomeData;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
@@ -73,12 +73,12 @@ public class BiomeAdaptive extends BiomeGenBaseGC
         return biomeList.get(index);
     }
 
-    public static BiomeGenBaseGC getDefaultBiomeFor(CelestialBody body)
+    public static BiomeGenBaseGC getDefaultBiomeFor(CelestialNode body)
     {
-        return body.biomesToAdapt[0];
+        return body.getBiomesToAdapt()[0];
     }
 
-    public static void setBody(CelestialBody body)
+    public static void setBody(CelestialNode body)
     {
         biomeDefault.setBodyInstance(body);
     }
@@ -97,7 +97,7 @@ public class BiomeAdaptive extends BiomeGenBaseGC
      * length, boolean cacheFlag) <br>also from your WorldProvider in: <br>--
      * getBiomeProviderClass() <p> See BiomeProviderVenus for an example.
      */
-    public static void setBodyMultiBiome(CelestialBody body)
+    public static void setBodyMultiBiome(CelestialNode body)
     {
         for (BiomeAdaptive b : biomeList)
         {
@@ -110,21 +110,21 @@ public class BiomeAdaptive extends BiomeGenBaseGC
      * @param body
      * @return true if end of list
      */
-    protected boolean setBodyInstance(CelestialBody body)
+    protected boolean setBodyInstance(CelestialNode body)
     {
-        this.biomeTrue = body.biomesToAdapt[this.index];
+        this.biomeTrue = body.getBiomesToAdapt()[this.index];
         this.fillerBlock = this.biomeTrue.fillerBlock;
         this.topBlock = this.biomeTrue.topBlock;
         this.decorator = this.biomeTrue.decorator;
-        return this.index == body.biomesToAdapt.length - 1;
+        return this.index == body.getBiomesToAdapt().length - 1;
     }
 
-    public static List<Biome> getBiomesListFor(CelestialBody body)
+    public static List<Biome> getBiomesListFor(CelestialNode body)
     {
         List<Biome> result = new LinkedList<>();
         for (BiomeAdaptive b : biomeList)
         {
-            if (result.size() >= body.biomesToAdapt.length)
+            if (result.size() >= body.getBiomesToAdapt().length)
             {
                 break;
             }

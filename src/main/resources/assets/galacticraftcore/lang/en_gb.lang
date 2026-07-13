@@ -1,4 +1,4 @@
-checklist.create_grapple.key=Create Grappling Hook
+﻿checklist.create_grapple.key=Create Grappling Hook
 checklist.equip_oxygen_suit.key=Equip Oxygen Suit
 checklist.equip_parachute.key=Equip Parachute
 command.gcastrominer.count=The Astro Miner count for player %s is %s
@@ -529,7 +529,7 @@ planet.overworld=Overworld
 planet.saturn=Saturn
 planet.uranus=Uranus
 planet.venus=Venus
-satellite.spacestation.overworld=Overworld Space Station
+spacestation.overworld=Overworld Space Station
 schematic.moonbuggy.name=Moon Buggy
 schematic.rocket_t1.name=Tier 1 Rocket
 schematic.rocket_t2.name=Tier 2 Rocket

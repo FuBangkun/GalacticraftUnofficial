@@ -1,4 +1,4 @@
-checklist.create_grapple.key=Створити гак
+﻿checklist.create_grapple.key=Створити гак
 checklist.equip_oxygen_suit.key=Одягти кисневе обладнання
 checklist.equip_parachute.key=Одягти парашут
 command.gcastrominer.count=Для гравця %s є %s астрошахтерів
@@ -570,7 +570,7 @@ planet.overworld=Земля
 planet.saturn=Сатурн
 planet.uranus=Уран
 planet.venus=Венера
-satellite.spacestation.overworld=Космічна станція Землі
+spacestation.overworld=Космічна станція Землі
 schematic.moonbuggy.name=Місячний баггі
 schematic.rocket_t1.name=Ракета 1-го рівня
 schematic.rocket_t2.name=Ракета 2-го рівня

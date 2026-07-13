@@ -1,4 +1,4 @@
-command.gcastrominer.count=The Astro Miner count for player %s is %s
+﻿command.gcastrominer.count=The Astro Miner count for player %s is %s
 commands.dimensionteleport=%s was sent into the atmosphere%s
 commands.dimensiontp.too_many=Too many command arguments! Usage: %s
 commands.gcenergyunits.invalid_units=Invalid units in /GCEnergyUnits command. Usage: %s
@@ -507,7 +507,7 @@ planet.overworld=Terra
 planet.saturn=Saturno
 planet.uranus=Urano
 planet.venus=Venere
-satellite.spacestation.overworld=Stazione Spaziale Terrestre
+spacestation.overworld=Stazione Spaziale Terrestre
 schematic.moonbuggy.name=Rover della luna
 schematic.rocket_t1.name=Razzo di livello 1
 schematic.rocket_t2.name=Razzo di livello 2

@@ -25,15 +25,13 @@ import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.traits.EnergyEmitterTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.SelfLuminousTrait;
 import micdoodle8.mods.galacticraft.api.event.client.CelestialBodyRenderEvent;
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
-import micdoodle8.mods.galacticraft.api.galaxies.IChildBody;
-import micdoodle8.mods.galacticraft.api.galaxies.Moon;
-import micdoodle8.mods.galacticraft.api.galaxies.Planet;
-import micdoodle8.mods.galacticraft.api.galaxies.Satellite;
-import micdoodle8.mods.galacticraft.api.galaxies.SolarSystem;
-import micdoodle8.mods.galacticraft.api.galaxies.Star;
 import micdoodle8.mods.galacticraft.api.recipe.SpaceStationRecipe;
 import micdoodle8.mods.galacticraft.api.world.SpaceStationType;
 import micdoodle8.mods.galacticraft.core.Constants;
@@ -99,9 +97,9 @@ public class GuiCelestialSelection extends GuiScreen
     protected float ticksTotalF = 0;
     protected int animateGrandchildren = 0;
     protected Vector2f position = new Vector2f(0, 0);
-    protected Map<CelestialBody, Vector3f> planetPosMap = Maps.newHashMap();
-    protected CelestialBody selectedBody;
-    protected CelestialBody lastSelectedBody;
+    protected Map<CelestialNode, Vector3f> planetPosMap = Maps.newHashMap();
+    protected CelestialNode selectedBody;
+    protected CelestialNode lastSelectedBody;
     protected static int BORDER_SIZE = 0;
     protected static int BORDER_EDGE_SIZE = 0;
     protected int canCreateOffset = 24;
@@ -110,7 +108,7 @@ public class GuiCelestialSelection extends GuiScreen
     protected int zoomTooltipPos = 0;
     protected Object selectedParent = GalacticraftCore.solarSystemSol;
     protected final boolean mapMode;
-    public List<CelestialBody> possibleBodies;
+    public List<CelestialNode> possibleBodies;
 
     // Each home planet has a map of owner's names linked with their station
     // data:
@@ -126,7 +124,7 @@ public class GuiCelestialSelection extends GuiScreen
     protected int lastMovePosY = -1;
     protected boolean errorLogged = false;
     public boolean canCreateStations;
-    protected List<CelestialBody> bodiesToRender = Lists.newArrayList();
+    protected List<CelestialNode> bodiesToRender = Lists.newArrayList();
 
     // String colors
     protected static final int WHITE = ColorUtil.to32BitColor(255, 255, 255, 255);
@@ -141,7 +139,7 @@ public class GuiCelestialSelection extends GuiScreen
     protected static final int RED3 = ColorUtil.to32BitColor(255, 255, 100, 100);
     protected static final int CYAN = ColorUtil.to32BitColor(255, 150, 200, 255);
 
-    public GuiCelestialSelection(boolean mapMode, List<CelestialBody> possibleBodies, boolean canCreateStations)
+    public GuiCelestialSelection(boolean mapMode, List<CelestialNode> possibleBodies, boolean canCreateStations)
     {
         this.mapMode = mapMode;
         this.possibleBodies = possibleBodies;
@@ -154,139 +152,172 @@ public class GuiCelestialSelection extends GuiScreen
         GuiCelestialSelection.BORDER_SIZE = this.width / 65;
         GuiCelestialSelection.BORDER_EDGE_SIZE = GuiCelestialSelection.BORDER_SIZE / 4;
 
-        for (SolarSystem solarSystem : GalaxyRegistry.getSolarSystems())
+        bodiesToRender.clear();
+        for (CelestialNode solarSystem : GalaxyRegistry.getSolarSystems())
         {
-            bodiesToRender.add(solarSystem.getMainStar());
+            CelestialNode mainStar = GalaxyRegistry.getMainStar(solarSystem);
+            if (mainStar != null)
+            {
+                bodiesToRender.add(mainStar);
+            }
+            solarSystem.streamAllDescendants().forEach(descendant -> {
+                if (descendant.hasTrait(LandableTrait.class) || descendant.hasTrait(OrbitableTrait.class)
+                    || descendant.hasTrait(SelfLuminousTrait.class) || descendant.hasTrait(EnergyEmitterTrait.class))
+                {
+                    if (!bodiesToRender.contains(descendant))
+                    {
+                        bodiesToRender.add(descendant);
+                    }
+                }
+            });
         }
-        bodiesToRender.addAll(GalaxyRegistry.getPlanets());
-        bodiesToRender.addAll(GalaxyRegistry.getMoons());
-        bodiesToRender.addAll(GalaxyRegistry.getSatellites());
     }
 
     protected String getGrandparentName()
     {
-        if (this.selectedParent instanceof Planet)
+        CelestialNode parentNode = this.selectedParent instanceof CelestialNode ? (CelestialNode) this.selectedParent : null;
+        if (parentNode != null)
         {
-            SolarSystem parentSolarSystem = ((Planet) this.selectedParent).getParentSolarSystem();
-
-            if (parentSolarSystem != null)
+            if (GalaxyRegistry.getPlanets().contains(parentNode))
             {
-                return parentSolarSystem.getTranslatedName();
-            }
-        } else if (this.selectedParent instanceof IChildBody)
-        {
-            Planet parentPlanet = ((IChildBody) this.selectedParent).getParentPlanet();
-
-            if (parentPlanet != null)
-            {
-                SolarSystem parentSolarSystem = parentPlanet.getParentSolarSystem();
-
+                CelestialNode parentSolarSystem = GalaxyRegistry.getParentSolarSystem(parentNode);
                 if (parentSolarSystem != null)
                 {
                     return parentSolarSystem.getTranslatedName();
                 }
             }
-        } else if (this.selectedParent instanceof Star)
-        {
-            SolarSystem parentSolarSystem = ((Star) this.selectedParent).getParentSolarSystem();
-
-            if (parentSolarSystem != null)
+            else if (GalaxyRegistry.getMoons().contains(parentNode) || GalaxyRegistry.isSpaceStation(parentNode))
             {
-                return parentSolarSystem.getTranslatedParentGalaxyName();
+                CelestialNode parentPlanet = GalaxyRegistry.getParentPlanet(parentNode);
+                if (parentPlanet != null)
+                {
+                    CelestialNode parentSolarSystem = GalaxyRegistry.getParentSolarSystem(parentPlanet);
+                    if (parentSolarSystem != null)
+                    {
+                        return parentSolarSystem.getTranslatedName();
+                    }
+                }
             }
-        } else if (this.selectedParent instanceof SolarSystem)
-        {
-            return ((SolarSystem) this.selectedParent).getTranslatedParentGalaxyName();
+            else if (parentNode.hasTrait(SelfLuminousTrait.class) || parentNode.hasTrait(EnergyEmitterTrait.class))
+            {
+                CelestialNode parentSolarSystem = GalaxyRegistry.getParentSolarSystem(parentNode);
+                if (parentSolarSystem != null)
+                {
+                    return parentSolarSystem.getTranslatedParentGalaxyName();
+                }
+            }
+            else if (GalaxyRegistry.getSolarSystems().contains(parentNode) || parentNode.getUnlocalizedGalaxyName() != null)
+            {
+                return parentNode.getTranslatedParentGalaxyName();
+            }
         }
 
         return "Null";
     }
 
-    protected int getSatelliteParentID(Satellite satellite)
+    protected int getSpaceStationHomeID(CelestialNode spaceStationBody)
     {
-        return satellite.getParentPlanet().getDimensionID();
+        CelestialNode spaceStation = spaceStationBody instanceof CelestialNode ? (CelestialNode) spaceStationBody : null;
+        CelestialNode parentPlanet = spaceStation != null ? GalaxyRegistry.getParentPlanet(spaceStation) : null;
+        return parentPlanet != null ? parentPlanet.getDimensionID() : 0;
     }
 
     protected String getParentName()
     {
-        if (this.selectedBody instanceof Planet)
+        CelestialNode bodyNode = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
+        if (bodyNode != null)
         {
-            SolarSystem parentSolarSystem = ((Planet) this.selectedBody).getParentSolarSystem();
-
-            if (parentSolarSystem != null)
+            if (GalaxyRegistry.getPlanets().contains(bodyNode))
             {
-                return parentSolarSystem.getTranslatedName();
+                CelestialNode parentSolarSystem = GalaxyRegistry.getParentSolarSystem(bodyNode);
+                if (parentSolarSystem != null)
+                {
+                    return parentSolarSystem.getTranslatedName();
+                }
             }
-        } else if (this.selectedBody instanceof IChildBody)
-        {
-            Planet parentPlanet = ((IChildBody) this.selectedBody).getParentPlanet();
-
-            if (parentPlanet != null)
+            else if (GalaxyRegistry.getMoons().contains(bodyNode) || GalaxyRegistry.isSpaceStation(bodyNode))
             {
-                return parentPlanet.getTranslatedName();
+                CelestialNode parentPlanet = GalaxyRegistry.getParentPlanet(bodyNode);
+                if (parentPlanet != null)
+                {
+                    return parentPlanet.getTranslatedName();
+                }
             }
-        } else if (this.selectedBody instanceof Star)
-        {
-            SolarSystem parentSolarSystem = ((Star) this.selectedBody).getParentSolarSystem();
-
-            if (parentSolarSystem != null)
+            else if (bodyNode.hasTrait(SelfLuminousTrait.class) || bodyNode.hasTrait(EnergyEmitterTrait.class))
             {
-                return parentSolarSystem.getTranslatedName();
+                CelestialNode parentSolarSystem = GalaxyRegistry.getParentSolarSystem(bodyNode);
+                if (parentSolarSystem != null)
+                {
+                    return parentSolarSystem.getTranslatedName();
+                }
             }
-        } else if (this.selectedParent != null)
+        }
+        if (this.selectedParent != null)
         {
-            if (this.selectedParent instanceof SolarSystem)
+            CelestialNode parentNode = this.selectedParent instanceof CelestialNode ? (CelestialNode) this.selectedParent : null;
+            if (parentNode != null && (GalaxyRegistry.getSolarSystems().contains(parentNode) || parentNode.getUnlocalizedGalaxyName() != null))
             {
-                return ((SolarSystem) this.selectedParent).getTranslatedName();
+                return parentNode.getTranslatedName();
             }
         }
 
         return "Null";
     }
 
-    protected float getScale(CelestialBody celestialBody)
+    protected float getScale(CelestialNode celestialBody)
     {
-        return 3.0F * celestialBody.getRelativeDistanceFromCenter().unScaledDistance * (celestialBody instanceof Planet ? 25.0F : 1.0F / 5.0F);
+        if (celestialBody == null || celestialBody.getRelativeDistanceFromCenter() == null)
+        {
+            return 0.0F;
+        }
+        CelestialNode node = celestialBody instanceof CelestialNode ? (CelestialNode) celestialBody : null;
+        boolean isPlanet = node != null && GalaxyRegistry.getPlanets().contains(node);
+        return 3.0F * celestialBody.getRelativeDistanceFromCenter().unScaledDistance * (isPlanet ? 25.0F : 1.0F / 5.0F);
     }
 
-    protected List<CelestialBody> getSiblings(CelestialBody celestialBody)
+    protected List<CelestialNode> getSiblings(CelestialNode celestialBody)
     {
-        List<CelestialBody> bodyList = Lists.newArrayList();
+        List<CelestialNode> bodyList = Lists.newArrayList();
+        CelestialNode node = celestialBody instanceof CelestialNode ? (CelestialNode) celestialBody : null;
 
-        if (celestialBody instanceof Planet)
+        if (node != null)
         {
-            SolarSystem solarSystem = ((Planet) celestialBody).getParentSolarSystem();
-
-            for (Planet planet : GalaxyRegistry.getPlanets())
+            if (GalaxyRegistry.getPlanets().contains(node))
             {
-                SolarSystem solarSystem1 = planet.getParentSolarSystem();
+                CelestialNode solarSystem = GalaxyRegistry.getParentSolarSystem(node);
 
-                if (solarSystem1 != null && solarSystem1.equals(solarSystem))
+                for (CelestialNode planet : GalaxyRegistry.getPlanets())
                 {
-                    bodyList.add(planet);
+                    CelestialNode solarSystem1 = GalaxyRegistry.getParentSolarSystem(planet);
+
+                    if (solarSystem1 != null && solarSystem1.equals(solarSystem))
+                    {
+                        bodyList.add(planet);
+                    }
                 }
             }
-        } else if (celestialBody instanceof IChildBody)
-        {
-            Planet planet = ((IChildBody) celestialBody).getParentPlanet();
-
-            for (Moon moon : GalaxyRegistry.getMoons())
+            else if (GalaxyRegistry.getMoons().contains(node) || GalaxyRegistry.isSpaceStation(node))
             {
-                Planet planet1 = moon.getParentPlanet();
+                CelestialNode planet = GalaxyRegistry.getParentPlanet(node);
 
-                if (planet1 != null && planet1.equals(planet))
+                for (CelestialNode moon : GalaxyRegistry.getMoons())
                 {
-                    bodyList.add(moon);
+                    CelestialNode planet1 = GalaxyRegistry.getParentPlanet(moon);
+
+                    if (planet1 != null && planet1.equals(planet))
+                    {
+                        bodyList.add(moon);
+                    }
                 }
-            }
 
-            for (Satellite sat : GalaxyRegistry.getSatellites())
-            {
-                Planet planet1 = sat.getParentPlanet();
-
-                if (planet1 != null && planet1.equals(planet))
+                for (CelestialNode station : GalaxyRegistry.getSpaceStations())
                 {
-                    bodyList.add(sat);
+                    CelestialNode planet1 = GalaxyRegistry.getParentPlanet(station);
+
+                    if (planet1 != null && planet1.equals(planet))
+                    {
+                        bodyList.add(station);
+                    }
                 }
             }
         }
@@ -296,18 +327,27 @@ public class GuiCelestialSelection extends GuiScreen
         return bodyList;
     }
 
-    protected List<CelestialBody> getChildren(Object object)
+    protected List<CelestialNode> getChildren(Object object)
     {
-        List<CelestialBody> bodyList = Lists.newArrayList();
+        List<CelestialNode> bodyList = Lists.newArrayList();
+        CelestialNode node = object instanceof CelestialNode ? (CelestialNode) object : null;
 
-        if (object instanceof Planet)
+        if (node != null)
         {
-            List<Moon> moons = GalaxyRegistry.getMoonsForPlanet((Planet) object);
-            bodyList.addAll(moons);
-        } else if (object instanceof SolarSystem)
-        {
-            List<Planet> planets = GalaxyRegistry.getPlanetsForSolarSystem((SolarSystem) object);
-            bodyList.addAll(planets);
+            if (GalaxyRegistry.getPlanets().contains(node))
+            {
+                for (CelestialNode moon : GalaxyRegistry.getMoonsForPlanet(node))
+                {
+                    bodyList.add(moon);
+                }
+            }
+            else if (GalaxyRegistry.getSolarSystems().contains(node))
+            {
+                for (CelestialNode planet : GalaxyRegistry.getPlanetsForSolarSystem(node))
+                {
+                    bodyList.add(planet);
+                }
+            }
         }
 
         Collections.sort(bodyList);
@@ -386,10 +426,15 @@ public class GuiCelestialSelection extends GuiScreen
 
         if (!this.isZoomed())
         {
-            if (this.selectedBody instanceof IChildBody)
+            CelestialNode node = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
+            if (node != null && (GalaxyRegistry.getMoons().contains(node) || GalaxyRegistry.isSpaceStation(node)))
             {
-                Vector3f posVec = this.getCelestialBodyPosition(((IChildBody) this.selectedBody).getParentPlanet());
-                return new Vector2f(posVec.x, posVec.y);
+                CelestialNode parentPlanet = GalaxyRegistry.getParentPlanet(node);
+                if (parentPlanet != null)
+                {
+                    Vector3f posVec = this.getCelestialNodePosition(parentPlanet);
+                    return new Vector2f(posVec.x, posVec.y);
+                }
             }
 
             return new Vector2f(this.position.x + translation.x, this.position.y + translation.y);
@@ -399,12 +444,12 @@ public class GuiCelestialSelection extends GuiScreen
 
         if (this.lastSelectedBody != null)
         {
-            Vector3f pos3 = this.getCelestialBodyPosition(this.lastSelectedBody);
+            Vector3f pos3 = this.getCelestialNodePosition(this.lastSelectedBody);
             pos.x = pos3.x;
             pos.y = pos3.y;
         }
 
-        Vector3f posVec = this.getCelestialBodyPosition(this.selectedBody);
+        Vector3f posVec = this.getCelestialNodePosition(this.selectedBody);
         return this.lerpVec2(pos, new Vector2f(posVec.x, posVec.y), Math.max(0.0F, Math.min((this.ticksSinceSelectionF - 18) / 7.5F, 1.0F)));
     }
 
@@ -421,7 +466,7 @@ public class GuiCelestialSelection extends GuiScreen
         {
             if (this.selectedBody != null)
             {
-                this.unselectCelestialBody();
+                this.unselectCelestialNode();
             }
         }
 
@@ -472,7 +517,7 @@ public class GuiCelestialSelection extends GuiScreen
 
     }
 
-    protected boolean canCreateSpaceStation(CelestialBody atBody)
+    protected boolean canCreateSpaceStation(CelestialNode atBody)
     {
         if (this.mapMode || ConfigManagerCore.server.disableSpaceStationCreation || !this.canCreateStations)
         {
@@ -481,7 +526,7 @@ public class GuiCelestialSelection extends GuiScreen
 
         if (!atBody.isReachable() || (this.possibleBodies != null && !this.possibleBodies.contains(atBody)))
         {
-            // If parent body is unreachable, the satellite is also unreachable
+            // If parent body is unreachable, the space station is also unreachable
             return false;
         }
 
@@ -509,7 +554,7 @@ public class GuiCelestialSelection extends GuiScreen
         return !(resultID != 0 && resultID != -1);
     }
 
-    protected void unselectCelestialBody()
+    protected void unselectCelestialNode()
     {
         this.selectionState = EnumSelection.UNSELECTED;
         this.ticksSinceUnselectionF = 0;
@@ -566,18 +611,18 @@ public class GuiCelestialSelection extends GuiScreen
                 {
                     String dimension;
                     int dimensionID;
+                    CelestialNode node = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
 
-                    if (this.selectedBody instanceof Satellite)
+                    if (node != null && GalaxyRegistry.isSpaceStation(node))
                     {
                         if (this.spaceStationMap == null)
                         {
                             GalacticraftCore.logger.error("Please report as a BUG: spaceStationIDs was null.");
                             return;
                         }
-                        Satellite selectedSatellite = (Satellite) this.selectedBody;
-                        Integer mapping = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(this.selectedStationOwner).getStationDimensionID();
-                        // No need to check lowercase as selectedStationOwner is
-                        // taken from keys.
+                        Map<String, StationDataGUI> stationsForPlanet = this.spaceStationMap.get(getSpaceStationHomeID(this.selectedBody));
+                        StationDataGUI data = stationsForPlanet != null ? stationsForPlanet.get(this.selectedStationOwner) : null;
+                        Integer mapping = data != null ? data.getStationDimensionID() : null;
                         if (mapping == null)
                         {
                             GalacticraftCore.logger.error("Problem matching player name in space station check: " + this.selectedStationOwner);
@@ -677,7 +722,7 @@ public class GuiCelestialSelection extends GuiScreen
 
 	    if (this.selectedBody != null && x > LHS && x < LHS + 88 && y > LHS && y < LHS + 13)
         {
-            this.unselectCelestialBody();
+            this.unselectCelestialNode();
             return;
         }
 
@@ -726,7 +771,8 @@ public class GuiCelestialSelection extends GuiScreen
         {
             if (x > RHS - 88 && x < RHS && y > LHS && y < LHS + 13)
             {
-                if (!(this.selectedBody instanceof Satellite) || !this.selectedStationOwner.isEmpty())
+                CelestialNode selNode = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
+                if (!(selNode != null && GalaxyRegistry.isSpaceStation(selNode)) || !this.selectedStationOwner.isEmpty())
                 {
                     this.teleportToSelectedBody();
                 }
@@ -739,8 +785,13 @@ public class GuiCelestialSelection extends GuiScreen
         int mouseX = Mouse.getX();
         int mouseY = Mouse.getY() * -1 + Minecraft.getMinecraft().displayHeight - 1;
 
-        if (this.selectedBody instanceof Satellite)
+        CelestialNode selBodyNode = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
+        boolean selectedIsSpaceStation = selBodyNode != null && GalaxyRegistry.isSpaceStation(selBodyNode);
+
+        if (selectedIsSpaceStation)
         {
+            final int parentID = getSpaceStationHomeID(this.selectedBody);
+            final Map<String, StationDataGUI> stationsForPlanet = this.spaceStationMap.get(parentID);
             if (this.renamingSpaceStation)
             {
                 if (x >= width / 2 - 90 && x <= width / 2 + 90 && y >= this.height / 2 - 38 && y <= this.height / 2 + 38)
@@ -748,17 +799,23 @@ public class GuiCelestialSelection extends GuiScreen
                     // Apply
                     if (x >= width / 2 - 90 + 17 && x <= width / 2 - 90 + 17 + 72 && y >= this.height / 2 - 38 + 59 && y <= this.height / 2 - 38 + 59 + 12)
                     {
-                        String strName = PlayerUtil.getName(this.mc.player);
-                        Satellite selectedSatellite = (Satellite) this.selectedBody;
-                        Integer spacestationID = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(strName).getStationDimensionID();
-                        if (spacestationID == null)
+                        if (stationsForPlanet != null)
                         {
-                            spacestationID = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(strName.toLowerCase()).getStationDimensionID();
-                        }
-                        if (spacestationID != null)
-                        {
-                            this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(strName).setStationName(this.renamingString);
-                            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_RENAME_SPACE_STATION, GCCoreUtil.getDimensionID(this.mc.world), new Object[] {this.renamingString, spacestationID}));
+                            String strName = PlayerUtil.getName(this.mc.player);
+                            StationDataGUI data = stationsForPlanet.get(strName);
+                            if (data == null)
+                            {
+                                data = stationsForPlanet.get(strName.toLowerCase());
+                            }
+                            Integer spacestationID = data != null ? data.getStationDimensionID() : null;
+                            if (spacestationID != null)
+                            {
+                                if (data != null)
+                                {
+                                    data.setStationName(this.renamingString);
+                                }
+                                GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_RENAME_SPACE_STATION, GCCoreUtil.getDimensionID(this.mc.world), new Object[] {this.renamingString, spacestationID}));
+                            }
                         }
                     }
                     // Cancel
@@ -782,65 +839,67 @@ public class GuiCelestialSelection extends GuiScreen
                     }
                 }
 
-                Satellite selectedSatellite = (Satellite) this.selectedBody;
-                int stationListSize = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).size();
-                int max = Math.min((this.height / 2) / 14, stationListSize);
-
-                int xPos;
-                int yPos;
-
-                // Up button
-                xPos = RHS - 85;
-                yPos = LHS + 45;
-
-                if (x >= xPos && x <= xPos + 61 && y >= yPos && y <= yPos + 4)
+                if (stationsForPlanet != null)
                 {
-                    if (this.spaceStationListOffset > 0)
+                    int stationListSize = stationsForPlanet.size();
+                    int max = Math.min((this.height / 2) / 14, stationListSize);
+
+                    int xPos;
+                    int yPos;
+
+                    // Up button
+                    xPos = RHS - 85;
+                    yPos = LHS + 45;
+
+                    if (x >= xPos && x <= xPos + 61 && y >= yPos && y <= yPos + 4)
                     {
-                        this.spaceStationListOffset--;
-                    }
-                    clickHandled = true;
-                }
-
-                // Down button
-                xPos = RHS - 85;
-                yPos = LHS + 49 + max * 14;
-
-                if (x >= xPos && x <= xPos + 61 && y >= yPos && y <= yPos + 4)
-                {
-                    if (max + spaceStationListOffset < stationListSize)
-                    {
-                        this.spaceStationListOffset++;
-                    }
-                    clickHandled = true;
-                }
-
-                Iterator<Map.Entry<String, StationDataGUI>> it = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).entrySet().iterator();
-                int i = 0;
-                int j = 0;
-                while (it.hasNext() && i < max)
-                {
-                    Map.Entry<String, StationDataGUI> e = it.next();
-                    if (j >= this.spaceStationListOffset)
-                    {
-                        int xOffset = 0;
-
-                        if (e.getKey().equalsIgnoreCase(this.selectedStationOwner))
+                        if (this.spaceStationListOffset > 0)
                         {
-                            xOffset -= 5;
+                            this.spaceStationListOffset--;
                         }
-
-                        xPos = RHS - 95 + xOffset;
-                        yPos = LHS + 50 + i * 14;
-
-                        if (x >= xPos && x <= xPos + 93 && y >= yPos && y <= yPos + 12)
-                        {
-                            this.selectedStationOwner = e.getKey();
-                            clickHandled = true;
-                        }
-                        i++;
+                        clickHandled = true;
                     }
-                    j++;
+
+                    // Down button
+                    xPos = RHS - 85;
+                    yPos = LHS + 49 + max * 14;
+
+                    if (x >= xPos && x <= xPos + 61 && y >= yPos && y <= yPos + 4)
+                    {
+                        if (max + spaceStationListOffset < stationListSize)
+                        {
+                            this.spaceStationListOffset++;
+                        }
+                        clickHandled = true;
+                    }
+
+                    Iterator<Map.Entry<String, StationDataGUI>> it = stationsForPlanet.entrySet().iterator();
+                    int i = 0;
+                    int j = 0;
+                    while (it.hasNext() && i < max)
+                    {
+                        Map.Entry<String, StationDataGUI> e = it.next();
+                        if (j >= this.spaceStationListOffset)
+                        {
+                            int xOffset = 0;
+
+                            if (e.getKey().equalsIgnoreCase(this.selectedStationOwner))
+                            {
+                                xOffset -= 5;
+                            }
+
+                            xPos = RHS - 95 + xOffset;
+                            yPos = LHS + 50 + i * 14;
+
+                            if (x >= xPos && x <= xPos + 93 && y >= yPos && y <= yPos + 12)
+                            {
+                                this.selectedStationOwner = e.getKey();
+                                clickHandled = true;
+                            }
+                            i++;
+                        }
+                        j++;
+                    }
                 }
             }
         }
@@ -848,10 +907,11 @@ public class GuiCelestialSelection extends GuiScreen
         int xPos = LHS + 2;
         int yPos = LHS + 10;
 
-        boolean planetZoomedMoon = this.isZoomed() && this.selectedParent instanceof Planet;
+        CelestialNode parentNode = this.selectedParent instanceof CelestialNode ? (CelestialNode) this.selectedParent : null;
+        boolean planetZoomedMoon = this.isZoomed() && parentNode != null && GalaxyRegistry.getPlanets().contains(parentNode);
 
         // Top yellow button e.g. Sol
-        if (x >= xPos && x <= xPos + 93 && y >= yPos && y <= yPos + 12 && this.selectedParent instanceof CelestialBody)
+        if (x >= xPos && x <= xPos + 93 && y >= yPos && y <= yPos + 12 && this.selectedParent instanceof CelestialNode)
         {
             if (this.selectedBody == null)
             {
@@ -863,7 +923,7 @@ public class GuiCelestialSelection extends GuiScreen
 
             if (this.isSelected())
             {
-                this.unselectCelestialBody();
+                this.unselectCelestialNode();
             }
 
             if (selectionCountOld == EnumSelection.ZOOMED)
@@ -871,7 +931,7 @@ public class GuiCelestialSelection extends GuiScreen
                 this.selectionState = EnumSelection.SELECTED;
             }
 
-            this.selectedBody = (CelestialBody) this.selectedParent;
+            this.selectedBody = (CelestialNode) this.selectedParent;
             this.ticksSinceSelectionF = 0;
             this.selectionState = EnumSelection.values()[this.selectionState.ordinal() + 1];
             if (this.isZoomed() && !planetZoomedMoon)
@@ -898,14 +958,14 @@ public class GuiCelestialSelection extends GuiScreen
                 EnumSelection selectionCountOld = this.selectionState;
                 if (this.isSelected())
                 {
-                    this.unselectCelestialBody();
+                    this.unselectCelestialNode();
                 }
                 if (selectionCountOld == EnumSelection.ZOOMED)
                 {
                     this.selectionState = EnumSelection.SELECTED;
                 }
 
-                this.selectedBody = (CelestialBody) this.selectedParent;
+                this.selectedBody = (CelestialNode) this.selectedParent;
                 this.ticksSinceSelectionF = 0;
                 this.selectionState = EnumSelection.values()[this.selectionState.ordinal() + 1];
             }
@@ -914,19 +974,20 @@ public class GuiCelestialSelection extends GuiScreen
 
         if (!clickHandled)
         {
-            List<CelestialBody> children = this.getChildren(this.isZoomed() && !(this.selectedParent instanceof Planet) ? this.selectedBody : this.selectedParent);
+            boolean selectedParentIsPlanet = parentNode != null && GalaxyRegistry.getPlanets().contains(parentNode);
+            List<CelestialNode> children = this.getChildren(this.isZoomed() && !selectedParentIsPlanet ? this.selectedBody : this.selectedParent);
 
             yPos = LHS + 50;
-            for (CelestialBody child : children)
+            for (CelestialNode child : children)
             {
                 clickHandled = this.testClicked(child, child.equals(this.selectedBody) ? 5 : 0, yPos, x, y, false);
                 yPos += 14;
 
                 if (!clickHandled && !this.isZoomed() && child.equals(this.selectedBody))
                 {
-                    List<CelestialBody> grandchildren = this.getChildren(child);
+                    List<CelestialNode> grandchildren = this.getChildren(child);
                     int gOffset = 0;
-                    for (CelestialBody grandchild : grandchildren)
+                    for (CelestialNode grandchild : grandchildren)
                     {
                         if (gOffset + 14 > this.animateGrandchildren)
                         {
@@ -950,10 +1011,12 @@ public class GuiCelestialSelection extends GuiScreen
 
         if (!clickHandled)
         {
-            for (Map.Entry<CelestialBody, Vector3f> e : this.planetPosMap.entrySet())
+            for (Map.Entry<CelestialNode, Vector3f> e : this.planetPosMap.entrySet())
             {
-                CelestialBody bodyClicked = e.getKey();
-                if (this.selectedBody == null && bodyClicked instanceof IChildBody)
+                CelestialNode bodyClicked = e.getKey();
+                CelestialNode clickedNode = bodyClicked instanceof CelestialNode ? (CelestialNode) bodyClicked : null;
+                boolean clickedIsChild = clickedNode != null && (GalaxyRegistry.getMoons().contains(clickedNode) || GalaxyRegistry.isSpaceStation(clickedNode));
+                if (this.selectedBody == null && clickedIsChild)
                 {
                     continue;
                 }
@@ -966,10 +1029,14 @@ public class GuiCelestialSelection extends GuiScreen
                     {
                         if (this.isSelected() && this.selectedBody != bodyClicked)
                         {
+                            CelestialNode sbNode = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
+                            boolean sbIsChild = sbNode != null && (GalaxyRegistry.getMoons().contains(sbNode) || GalaxyRegistry.isSpaceStation(sbNode));
+                            CelestialNode sbParent = sbNode != null ? GalaxyRegistry.getParentPlanet(sbNode) : null;
+                            CelestialNode sbParentBody = sbParent;
 
-                            if (!(this.selectedBody instanceof IChildBody) || ((IChildBody) this.selectedBody).getParentPlanet() != bodyClicked)
+                            if (!sbIsChild || sbParentBody != bodyClicked)
                             {
-                                this.unselectCelestialBody();
+                                this.unselectCelestialNode();
                             } else if (this.isZoomed())
                             {
                                 this.selectionState = EnumSelection.SELECTED;
@@ -980,10 +1047,13 @@ public class GuiCelestialSelection extends GuiScreen
                         {
                             this.lastSelectedBody = this.selectedBody;
                             this.animateGrandchildren = 0;
-                            if (!(this.selectedBody instanceof IChildBody) || ((IChildBody) this.selectedBody).getParentPlanet() != bodyClicked)
+                            CelestialNode sbNode = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
+                            boolean sbIsChild = sbNode != null && (GalaxyRegistry.getMoons().contains(sbNode) || GalaxyRegistry.isSpaceStation(sbNode));
+                            CelestialNode sbParent = sbNode != null ? GalaxyRegistry.getParentPlanet(sbNode) : null;
+                            CelestialNode sbParentBody = sbParent;
+
+                            if (!sbIsChild || sbParentBody != bodyClicked)
                             {
-                                // Only unzoom if the new selected body is not
-                                // the child of the previously selected body
                                 this.selectionState = EnumSelection.UNSELECTED;
                             }
                         } else
@@ -996,7 +1066,7 @@ public class GuiCelestialSelection extends GuiScreen
                         this.ticksSinceSelectionF = 0;
                         this.selectionState = EnumSelection.values()[this.selectionState.ordinal() + 1];
 
-                        if (bodyClicked instanceof IChildBody)
+                        if (clickedIsChild)
                         {
                             this.selectionState = EnumSelection.ZOOMED;
                         }
@@ -1006,12 +1076,14 @@ public class GuiCelestialSelection extends GuiScreen
                             this.ticksSinceMenuOpenF = 0;
                         }
 
-                        // Auto select if it's a spacestation and there is only
-                        // a single entry
-                        if (this.selectedBody instanceof Satellite && this.spaceStationMap.get(this.getSatelliteParentID((Satellite) this.selectedBody)).size() == 1)
+                        if (selectedIsSpaceStation)
                         {
-                            Iterator<Map.Entry<String, StationDataGUI>> it = this.spaceStationMap.get(this.getSatelliteParentID((Satellite) this.selectedBody)).entrySet().iterator();
-                            this.selectedStationOwner = it.next().getKey();
+                            Map<String, StationDataGUI> sfp = this.spaceStationMap.get(this.getSpaceStationHomeID(this.selectedBody));
+                            if (sfp != null && sfp.size() == 1)
+                            {
+                                Iterator<Map.Entry<String, StationDataGUI>> it = sfp.entrySet().iterator();
+                                this.selectedStationOwner = it.next().getKey();
+                            }
                         }
 
                         clickHandled = true;
@@ -1025,7 +1097,7 @@ public class GuiCelestialSelection extends GuiScreen
         {
             if (this.selectedBody != null)
             {
-                this.unselectCelestialBody();
+                this.unselectCelestialNode();
                 this.planetZoom = 0.0F;
             }
 
@@ -1034,13 +1106,27 @@ public class GuiCelestialSelection extends GuiScreen
 
         Object selectedParent = this.selectedParent;
 
-        if (this.selectedBody instanceof IChildBody)
+        CelestialNode sbNode = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
+        if (sbNode != null)
         {
-            selectedParent = ((IChildBody) this.selectedBody).getParentPlanet();
-        } else if (this.selectedBody instanceof Planet)
-        {
-            selectedParent = ((Planet) this.selectedBody).getParentSolarSystem();
-        } else if (this.selectedBody == null)
+            if (GalaxyRegistry.getMoons().contains(sbNode) || GalaxyRegistry.isSpaceStation(sbNode))
+            {
+                CelestialNode pp = GalaxyRegistry.getParentPlanet(sbNode);
+                if (pp != null)
+                {
+                    selectedParent = pp;
+                }
+            }
+            else if (GalaxyRegistry.getPlanets().contains(sbNode))
+            {
+                CelestialNode ss = GalaxyRegistry.getParentSolarSystem(sbNode);
+                if (ss != null)
+                {
+                    selectedParent = ss;
+                }
+            }
+        }
+        else if (this.selectedBody == null)
         {
             selectedParent = GalacticraftCore.solarSystemSol;
         }
@@ -1051,7 +1137,7 @@ public class GuiCelestialSelection extends GuiScreen
         }
     }
 
-    protected boolean testClicked(CelestialBody body, int xOffset, int yPos, int x, int y, boolean grandchild)
+    protected boolean testClicked(CelestialNode body, int xOffset, int yPos, int x, int y, boolean grandchild)
     {
         int xPos = GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE + 2 + xOffset;
         if (x >= xPos && x <= xPos + 93 && y >= yPos && y <= yPos + 12)
@@ -1182,11 +1268,11 @@ public class GuiCelestialSelection extends GuiScreen
         this.drawCircles();
         GL11.glPopMatrix();
 
-        HashMap<CelestialBody, Matrix4f> matrixMap = this.drawCelestialBodies(worldMatrix);
+        HashMap<CelestialNode, Matrix4f> matrixMap = this.drawCelestialBodies(worldMatrix);
 
         this.planetPosMap.clear();
 
-        for (Map.Entry<CelestialBody, Matrix4f> e : matrixMap.entrySet())
+        for (Map.Entry<CelestialNode, Matrix4f> e : matrixMap.entrySet())
         {
             Matrix4f planetMatrix = e.getValue();
             Matrix4f matrix0 = Matrix4f.mul(viewMatrix, planetMatrix, planetMatrix);
@@ -1199,7 +1285,9 @@ public class GuiCelestialSelection extends GuiScreen
             scaleVec.m11 = matrix0.m11;
             scaleVec.m22 = matrix0.m22;
             Vector4f newVec = Matrix4f.transform(scaleVec, new Vector4f(2, -2, 0, 0), null);
-            float iconSize = (newVec.y * (Minecraft.getMinecraft().displayHeight / 2.0F)) * (e.getKey() instanceof Star ? 2 : 1) * (e.getKey() == this.selectedBody ? 1.5F : 1.0F);
+            CelestialNode keyNode = e.getKey() instanceof CelestialNode ? (CelestialNode) e.getKey() : null;
+            boolean isStar = keyNode != null && (keyNode.hasTrait(SelfLuminousTrait.class) || keyNode.hasTrait(EnergyEmitterTrait.class));
+            float iconSize = (newVec.y * (Minecraft.getMinecraft().displayHeight / 2.0F)) * (isStar ? 2 : 1) * (e.getKey() == this.selectedBody ? 1.5F : 1.0F);
 
             this.planetPosMap.put(e.getKey(), new Vector3f(vec.x, vec.y, iconSize)); // Store
                                                                                      // size
@@ -1249,7 +1337,9 @@ public class GuiCelestialSelection extends GuiScreen
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
                     float colMod = this.getZoomAdvanced() < 4.9F ? (float) (Math.sin(this.ticksSinceSelectionF / 2.0F) * 0.5F + 0.5F) : 1.0F;
                     GL11.glColor4f(1.0F, 1.0F, 0.0F, 1 * colMod);
-                    int width = (int) Math.floor((getWidthForCelestialBody(this.selectedBody) / 2.0) * (this.selectedBody instanceof IChildBody ? 9.0 : 30.0));
+                    CelestialNode sbNode = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
+                    boolean sbIsChild = sbNode != null && (GalaxyRegistry.getMoons().contains(sbNode) || GalaxyRegistry.isSpaceStation(sbNode));
+                    int width = (int) Math.floor((getWidthForCelestialNode(this.selectedBody) / 2.0) * (sbIsChild ? 9.0 : 30.0));
 
                     this.drawTexturedModalRect(-width, -width, width * 2, width * 2, 266, 29, 100, 100, false, false);
                 }
@@ -1265,7 +1355,7 @@ public class GuiCelestialSelection extends GuiScreen
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
                     float colMod = this.getZoomAdvanced() < 4.9F ? (float) (Math.sin(this.ticksSinceSelectionF) * 0.5F + 0.5F) : 1.0F;
                     GL11.glColor4f(0.4F, 0.8F, 1.0F, 1 * colMod);
-                    int width = getWidthForCelestialBody(this.selectedBody) * 13;
+                    int width = getWidthForCelestialNode(this.selectedBody) * 13;
                     this.drawTexturedModalRect(-width, -width, width * 2, width * 2, 266, 29, 100, 100, false, false);
                 }
                 break;
@@ -1275,75 +1365,95 @@ public class GuiCelestialSelection extends GuiScreen
         GL11.glPopMatrix();
     }
 
-    protected Vector3f getCelestialBodyPosition(CelestialBody cBody)
+    protected Vector3f getCelestialNodePosition(CelestialNode cBody)
     {
         if (cBody == null) {
 	        return new Vector3f(0.0F, 0.0F, 0.0F);
         }
-        if (cBody instanceof Star)
+        CelestialNode node = cBody instanceof CelestialNode ? (CelestialNode) cBody : null;
+        if (node != null && (node.hasTrait(SelfLuminousTrait.class) || node.hasTrait(EnergyEmitterTrait.class)))
         {
-            if ("star.sol".equalsIgnoreCase(cBody.getTranslationKey()))
-            // Return zero vector for Sol, different location for other solar
-            // systems
+            CelestialNode parentSolarSystem = GalaxyRegistry.getParentSolarSystem(node);
+            CelestialNode mainStar = parentSolarSystem != null ? GalaxyRegistry.getMainStar(parentSolarSystem) : null;
+            if (mainStar != null && mainStar == node)
             {
-                return new Vector3f();
+                micdoodle8.mods.galacticraft.api.vector.Vector3 mapPos = parentSolarSystem.getMapPosition();
+                if (mapPos != null)
+                {
+                    return mapPos.toVector3f();
+                }
             }
-            return ((Star) cBody).getParentSolarSystem().getMapPosition().toVector3f();
+            if (parentSolarSystem != null)
+            {
+                micdoodle8.mods.galacticraft.api.vector.Vector3 mapPos = parentSolarSystem.getMapPosition();
+                if (mapPos != null)
+                {
+                    return mapPos.toVector3f();
+                }
+            }
         }
 
-        float timeScale = cBody instanceof Planet ? 200.0F : 2.0F;
+        boolean isPlanet = node != null && GalaxyRegistry.getPlanets().contains(node);
+        float timeScale = isPlanet ? 200.0F : 2.0F;
         float distanceFromCenter = this.getScale(cBody);
         Vector3f cBodyPos = new Vector3f((float) Math.sin(ticksTotalF / (timeScale * cBody.getRelativeOrbitTime()) + cBody.getPhaseShift()) * distanceFromCenter, (float) Math.cos(ticksTotalF / (timeScale * cBody.getRelativeOrbitTime()) + cBody.getPhaseShift()) * distanceFromCenter, 0);
 
-        if (cBody instanceof Planet)
+        if (isPlanet)
         {
-            Vector3f parentVec = this.getCelestialBodyPosition(((Planet) cBody).getParentSolarSystem().getMainStar());
-            return Vector3f.add(cBodyPos, parentVec, null);
+            CelestialNode parentSolarSystem = GalaxyRegistry.getParentSolarSystem(node);
+            CelestialNode mainStar = parentSolarSystem != null ? GalaxyRegistry.getMainStar(parentSolarSystem) : null;
+            if (mainStar != null)
+            {
+                Vector3f parentVec = this.getCelestialNodePosition(mainStar);
+                return Vector3f.add(cBodyPos, parentVec, null);
+            }
         }
 
-        if (cBody instanceof IChildBody)
+        if (node != null && (GalaxyRegistry.getMoons().contains(node) || GalaxyRegistry.isSpaceStation(node)))
         {
-            Vector3f parentVec = this.getCelestialBodyPosition(((IChildBody) cBody).getParentPlanet());
-            return Vector3f.add(cBodyPos, parentVec, null);
+            CelestialNode parentPlanet = GalaxyRegistry.getParentPlanet(node);
+            if (parentPlanet != null)
+            {
+                Vector3f parentVec = this.getCelestialNodePosition(parentPlanet);
+                return Vector3f.add(cBodyPos, parentVec, null);
+            }
         }
 
         return cBodyPos;
     }
 
-    public int getWidthForCelestialBody(CelestialBody celestialBody)
+    public int getWidthForCelestialNode(CelestialNode celestialBody)
     {
         boolean zoomed = celestialBody == this.selectedBody && this.selectionState == EnumSelection.SELECTED;
-        return celestialBody instanceof Star ? (zoomed ? 12 : 8) : celestialBody instanceof Planet ? (zoomed ? 6 : 4) : celestialBody instanceof IChildBody ? (zoomed ? 6 : 4) : 2;
+        CelestialNode node = celestialBody instanceof CelestialNode ? (CelestialNode) celestialBody : null;
+        if (node != null)
+        {
+            if (node.hasTrait(SelfLuminousTrait.class) || node.hasTrait(EnergyEmitterTrait.class))
+            {
+                return zoomed ? 12 : 8;
+            }
+            if (GalaxyRegistry.getPlanets().contains(node))
+            {
+                return zoomed ? 6 : 4;
+            }
+            if (GalaxyRegistry.getMoons().contains(node) || GalaxyRegistry.isSpaceStation(node))
+            {
+                return zoomed ? 6 : 4;
+            }
+        }
+        return 2;
     }
 
-    //    public int getWidthForCelestialBody(CelestialBody celestialBody)
-    //    {
-    //        float size = celestialBody.getRelativeSize();
-    //        boolean zoomed = celestialBody == this.selectedBody && this.selectionState == EnumSelection.SELECTED;
-    //        if (celestialBody instanceof Star)
-    //        {
-    //            return (int) (zoomed ? (12 * size) : (8 * size));
-    //        } else if (celestialBody instanceof Planet)
-    //        {
-    //            return (int) (zoomed ? (6 * size) : (4 * size));
-    //        } else if (celestialBody instanceof IChildBody)
-    //        {
-    //            return (int) (zoomed ? (6 * size) : (4 * size));
-    //        } else
-    //        {
-    //            return 2;
-    //        }
-    //    }
-
-    public HashMap<CelestialBody, Matrix4f> drawCelestialBodies(Matrix4f worldMatrix)
+    public HashMap<CelestialNode, Matrix4f> drawCelestialBodies(Matrix4f worldMatrix)
     {
         GL11.glColor3f(1.0F, 1.0F, 1.0F);
         FloatBuffer fb = BufferUtils.createFloatBuffer(16 * Float.SIZE);
-        HashMap<CelestialBody, Matrix4f> matrixMap = Maps.newHashMap();
+        HashMap<CelestialNode, Matrix4f> matrixMap = Maps.newHashMap();
 
-        for (CelestialBody body : bodiesToRender)
+        for (CelestialNode body : bodiesToRender)
         {
-            boolean hasParent = body instanceof IChildBody;
+            CelestialNode node = body instanceof CelestialNode ? (CelestialNode) body : null;
+            boolean hasParent = node != null && (GalaxyRegistry.getMoons().contains(node) || GalaxyRegistry.isSpaceStation(node));
 
             float alpha = getAlpha(body);
 
@@ -1362,7 +1472,7 @@ public class GuiCelestialSelection extends GuiScreen
 
                 if (!preEvent.isCanceled())
                 {
-                    int size = getWidthForCelestialBody(body);
+                    int size = getWidthForCelestialNode(body);
                     this.drawTexturedModalRect((float) -size / 2, (float) -size / 2, size, size, 0, 0, preEvent.textureSize, preEvent.textureSize, false, false, preEvent.textureSize, preEvent.textureSize);
                     matrixMap.put(body, worldMatrixLocal);
                 }
@@ -1510,7 +1620,8 @@ public class GuiCelestialSelection extends GuiScreen
             this.fontRenderer.drawString(str, LHS + 40 - fontRenderer.getStringWidth(str) / 2, LHS + 1, WHITE);
 
             int scale = (int) Math.min(95, this.ticksSinceMenuOpenF * 12.0F);
-            boolean planetZoomedNotMoon = this.isZoomed() && !(this.selectedParent instanceof Planet);
+            CelestialNode selParentNode = this.selectedParent instanceof CelestialNode ? (CelestialNode) this.selectedParent : null;
+            boolean planetZoomedNotMoon = this.isZoomed() && !(selParentNode != null && GalaxyRegistry.getPlanets().contains(selParentNode));
 
             // Parent frame:
             GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
@@ -1529,7 +1640,7 @@ public class GuiCelestialSelection extends GuiScreen
             this.fontRenderer.drawString(str, LHS + 7 - 95 + scale, LHS + 16, GREY3);
             GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
 
-            List<CelestialBody> children = this.getChildren(planetZoomedNotMoon ? this.selectedBody : this.selectedParent);
+            List<CelestialNode> children = this.getChildren(planetZoomedNotMoon ? this.selectedBody : this.selectedParent);
             drawChildren(children, 0, 0, true);
 
             if (this.mapMode)
@@ -1549,10 +1660,15 @@ public class GuiCelestialSelection extends GuiScreen
                 this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain1);
                 GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
 
-                if (this.selectedBody instanceof Satellite)
+                CelestialNode sbNodeButtons = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
+                boolean selBodyIsSpaceStation = sbNodeButtons != null && GalaxyRegistry.isSpaceStation(sbNodeButtons);
+
+                if (selBodyIsSpaceStation)
                 {
-                    Satellite selectedSatellite = (Satellite) this.selectedBody;
-                    int stationListSize = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).size();
+                    Map<String, StationDataGUI> stationsForPlanet = this.spaceStationMap.get(getSpaceStationHomeID(this.selectedBody));
+                    if (stationsForPlanet == null) stationsForPlanet = Collections.emptyMap();
+
+                    int stationListSize = stationsForPlanet.size();
 
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain1);
                     int max = Math.min((this.height / 2) / 14, stationListSize);
@@ -1575,7 +1691,7 @@ public class GuiCelestialSelection extends GuiScreen
                     this.drawTexturedModalRect(RHS - 85, LHS + 49 + max * 14, 61, 4, 0, 239, 61, 4, false, true);
                     GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
 
-                    if (this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(this.selectedStationOwner) == null)
+                    if (stationsForPlanet.get(this.selectedStationOwner) == null)
                     {
                         str = GCCoreUtil.translate("gui.message.select_ss.name");
                         this.drawSplitString(str, RHS - 47, LHS + 20, 91, WHITE, false, false);
@@ -1587,7 +1703,7 @@ public class GuiCelestialSelection extends GuiScreen
                         this.fontRenderer.drawString(str, RHS - 47 - this.fontRenderer.getStringWidth(str) / 2, LHS + 30, WHITE);
                     }
 
-                    Iterator<Map.Entry<String, StationDataGUI>> it = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).entrySet().iterator();
+                    Iterator<Map.Entry<String, StationDataGUI>> it = stationsForPlanet.entrySet().iterator();
                     int i = 0;
                     int j = 0;
                     while (it.hasNext() && i < max)
@@ -1629,7 +1745,7 @@ public class GuiCelestialSelection extends GuiScreen
                     this.drawTexturedModalRect(RHS - 96, LHS, 96, 139, 63, 0, 96, 139, false, false);
                 }
 
-                if (this.canCreateSpaceStation(this.selectedBody) && (!(this.selectedBody instanceof Satellite)))
+                if (this.canCreateSpaceStation(this.selectedBody) && (!selBodyIsSpaceStation))
                 {
                     GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain1);
@@ -1847,7 +1963,7 @@ public class GuiCelestialSelection extends GuiScreen
                 // Top bar title:
                 this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
                 GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
-                if (this.selectedBody instanceof Satellite)
+                if (selBodyIsSpaceStation)
                 {
                     if (this.selectedStationOwner.isEmpty() || !this.selectedStationOwner.equalsIgnoreCase(PlayerUtil.getName(this.mc.player)))
                     {
@@ -1861,7 +1977,7 @@ public class GuiCelestialSelection extends GuiScreen
                 {
                     this.drawTexturedModalRect(width / 2 - 47, LHS, 94, 11, 0, 414, 188, 22, false, false);
                 }
-                if (this.selectedBody.getTierRequirement() >= 0 && (!(this.selectedBody instanceof Satellite)))
+                if (this.selectedBody.getTierRequirement() >= 0 && (!selBodyIsSpaceStation))
                 {
                     boolean canReach;
                     if (!this.selectedBody.isReachable() || (this.possibleBodies != null && !this.possibleBodies.contains(this.selectedBody)))
@@ -1881,7 +1997,7 @@ public class GuiCelestialSelection extends GuiScreen
 
                 str = this.selectedBody.getTranslatedName();
 
-                if (this.selectedBody instanceof Satellite)
+                if (selBodyIsSpaceStation)
                 {
                     str = GCCoreUtil.translate("gui.message.rename.name").toUpperCase();
                 }
@@ -1895,7 +2011,7 @@ public class GuiCelestialSelection extends GuiScreen
 
                 if (!this.mapMode)
                 {
-                    if (!this.selectedBody.isReachable() || (this.possibleBodies != null && !this.possibleBodies.contains(this.selectedBody)) || (this.selectedBody instanceof Satellite && this.selectedStationOwner.isEmpty()))
+                    if (!this.selectedBody.isReachable() || (this.possibleBodies != null && !this.possibleBodies.contains(this.selectedBody)) || (selBodyIsSpaceStation && this.selectedStationOwner.isEmpty()))
                     {
                         GL11.glColor4f(1.0F, 0.0F, 0.0F, 1);
                     } else
@@ -1910,7 +2026,7 @@ public class GuiCelestialSelection extends GuiScreen
                     this.fontRenderer.drawString(str, RHS - 40 - fontRenderer.getStringWidth(str) / 2, LHS + 2, WHITE);
                 }
 
-                if (this.selectionState == EnumSelection.SELECTED && !(this.selectedBody instanceof Satellite))
+                if (this.selectionState == EnumSelection.SELECTED && !selBodyIsSpaceStation)
                 {
                     handledSliderPos = true;
 
@@ -1925,8 +2041,9 @@ public class GuiCelestialSelection extends GuiScreen
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
                     this.drawTexturedModalRect(RHS - 182, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE - sliderPos, 83, 38, 512 - 166, 512 - 76, 166, 76, true, false);
 
-                    boolean flag0 = !GalaxyRegistry.getSatellitesForCelestialBody(this.selectedBody).isEmpty();
-                    boolean flag1 = this.selectedBody instanceof Planet && !GalaxyRegistry.getMoonsForPlanet((Planet) this.selectedBody).isEmpty();
+                    boolean flag0 = !GalaxyRegistry.getSpaceStationsForPlanet(this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null).isEmpty();
+                    boolean selIsPlanet = sbNodeButtons != null && GalaxyRegistry.getPlanets().contains(sbNodeButtons);
+                    boolean flag1 = selIsPlanet && !GalaxyRegistry.getMoonsForPlanet(sbNodeButtons).isEmpty();
                     if (flag0 && flag1)
                     {
                         this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.0.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 2 - sliderPos, 79, GREY5, false, false);
@@ -1943,7 +2060,7 @@ public class GuiCelestialSelection extends GuiScreen
 
                 }
 
-                if (this.selectedBody instanceof Satellite && renamingSpaceStation)
+                if (selBodyIsSpaceStation && renamingSpaceStation)
                 {
                     this.drawDefaultBackground();
                     GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
@@ -1962,13 +2079,14 @@ public class GuiCelestialSelection extends GuiScreen
 
                     if (this.renamingString == null)
                     {
-                        Satellite selectedSatellite = (Satellite) this.selectedBody;
                         String playerName = PlayerUtil.getName(this.mc.player);
-                        this.renamingString = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(playerName).getStationName();
-                        if (this.renamingString == null)
+                        Map<String, StationDataGUI> stationsForPlanet = this.spaceStationMap.get(getSpaceStationHomeID(this.selectedBody));
+                        StationDataGUI data = stationsForPlanet != null ? stationsForPlanet.get(playerName) : null;
+                        if (data == null && stationsForPlanet != null)
                         {
-                            this.renamingString = this.spaceStationMap.get(getSatelliteParentID(selectedSatellite)).get(playerName.toLowerCase()).getStationName();
+                            data = stationsForPlanet.get(playerName.toLowerCase());
                         }
+                        this.renamingString = data != null ? data.getStationName() : null;
                         if (this.renamingString == null)
                         {
                             this.renamingString = "";
@@ -1997,14 +2115,14 @@ public class GuiCelestialSelection extends GuiScreen
     /**
      * Draws child bodies (when appropriate) on the left-hand interface
      */
-    protected int drawChildren(List<CelestialBody> children, int xOffsetBase, int yOffsetPrior, boolean recursive)
+    protected int drawChildren(List<CelestialNode> children, int xOffsetBase, int yOffsetPrior, boolean recursive)
     {
         xOffsetBase += GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE;
         final int yOffsetBase = GuiCelestialSelection.BORDER_SIZE + GuiCelestialSelection.BORDER_EDGE_SIZE + 50 + yOffsetPrior;
         int yOffset = 0;
         for (int i = 0; i < children.size(); i++)
         {
-            CelestialBody child = children.get(i);
+            CelestialNode child = children.get(i);
             int xOffset = xOffsetBase + (child.equals(this.selectedBody) ? 5 : 0);
             final int scale = (int) Math.min(95.0F, Math.max(0.0F, (this.ticksSinceMenuOpenF * 25.0F) - 95 * i));
 
@@ -2031,7 +2149,7 @@ public class GuiCelestialSelection extends GuiScreen
             yOffset += 14;
             if (recursive && child.equals(this.selectedBody))
             {
-                List<CelestialBody> grandchildren = this.getChildren(child);
+                List<CelestialNode> grandchildren = this.getChildren(child);
                 if (!grandchildren.isEmpty())
                 {
                     if (this.animateGrandchildren == 14 * grandchildren.size())
@@ -2041,7 +2159,7 @@ public class GuiCelestialSelection extends GuiScreen
                     {
                         if (this.animateGrandchildren >= 14)
                         {
-                            List<CelestialBody> partial = new LinkedList<>();
+                            List<CelestialNode> partial = new LinkedList<>();
                             for (int j = 0; j < this.animateGrandchildren / 14; j++)
                             {
                                 partial.add(grandchildren.get(j));
@@ -2242,15 +2360,27 @@ public class GuiCelestialSelection extends GuiScreen
         final float cos = (float) Math.cos(theta);
         final float sin = (float) Math.sin(theta);
 
-        for (CelestialBody body : bodiesToRender)
+        for (CelestialNode body : bodiesToRender)
         {
             Vector3f systemOffset = new Vector3f(0.0F, 0.0F, 0.0F);
-            if (body instanceof IChildBody)
+            CelestialNode dcNode = body instanceof CelestialNode ? (CelestialNode) body : null;
+            boolean dcIsChild = dcNode != null && (GalaxyRegistry.getMoons().contains(dcNode) || GalaxyRegistry.isSpaceStation(dcNode));
+            boolean dcIsPlanet = dcNode != null && GalaxyRegistry.getPlanets().contains(dcNode);
+            if (dcIsChild)
             {
-                systemOffset = this.getCelestialBodyPosition(((IChildBody) body).getParentPlanet());
-            } else if (body instanceof Planet)
+                CelestialNode dcParentPlanet = GalaxyRegistry.getParentPlanet(dcNode);
+                if (dcParentPlanet != null)
+                {
+                    systemOffset = this.getCelestialNodePosition(dcParentPlanet);
+                }
+            } else if (dcIsPlanet)
             {
-                systemOffset = this.getCelestialBodyPosition(((Planet) body).getParentSolarSystem().getMainStar());
+                CelestialNode dcParentSolarSystem = GalaxyRegistry.getParentSolarSystem(dcNode);
+                CelestialNode dcMainStar = dcParentSolarSystem != null ? GalaxyRegistry.getMainStar(dcParentSolarSystem) : null;
+                if (dcMainStar != null)
+                {
+                    systemOffset = this.getCelestialNodePosition(dcMainStar);
+                }
             }
 
             float x = this.getScale(body);
@@ -2309,16 +2439,24 @@ public class GuiCelestialSelection extends GuiScreen
      * 0.0, opaque bodies will return 1.0, and ones fading in/out will pass
      * between those two values
      */
-    public float getAlpha(CelestialBody body)
+    public float getAlpha(CelestialNode body)
     {
         float alpha = 1.0F;
 
-        if (body instanceof IChildBody)
+        CelestialNode gaBodyNode = body instanceof CelestialNode ? (CelestialNode) body : null;
+        boolean gaBodyIsChild = gaBodyNode != null && (GalaxyRegistry.getMoons().contains(gaBodyNode) || GalaxyRegistry.isSpaceStation(gaBodyNode));
+        CelestialNode gaSelBodyNode = this.selectedBody instanceof CelestialNode ? (CelestialNode) this.selectedBody : null;
+        boolean gaSelIsChild = gaSelBodyNode != null && (GalaxyRegistry.getMoons().contains(gaSelBodyNode) || GalaxyRegistry.isSpaceStation(gaSelBodyNode));
+
+        if (gaBodyIsChild)
         {
-            boolean selected = body == this.selectedBody || (((IChildBody) body).getParentPlanet() == this.selectedBody && this.selectionState != EnumSelection.SELECTED);
+            CelestialNode gaParentOfBody = gaBodyNode != null ? GalaxyRegistry.getParentPlanet(gaBodyNode) : null;
+            CelestialNode gaParentLegacy = gaParentOfBody;
+            boolean selected = body == this.selectedBody || (gaParentLegacy == this.selectedBody && this.selectionState != EnumSelection.SELECTED);
             boolean ready = this.lastSelectedBody != null || this.ticksSinceSelectionF > 35;
             boolean isSibling = getSiblings(this.selectedBody).contains(body);
-            boolean isPossible = !(body instanceof Satellite) || (this.possibleBodies != null && this.possibleBodies.contains(body));
+            boolean isBodySpaceStation = gaBodyNode != null && GalaxyRegistry.isSpaceStation(gaBodyNode);
+            boolean isPossible = !isBodySpaceStation || (this.possibleBodies != null && this.possibleBodies.contains(body));
             if ((!selected && !isSibling) || !isPossible)
             {
                 alpha = 0.0F;
@@ -2329,12 +2467,13 @@ public class GuiCelestialSelection extends GuiScreen
         } else
         {
             boolean isSelected = this.selectedBody == body;
-            boolean isChildSelected = this.selectedBody instanceof IChildBody;
-            boolean isOwnChildSelected = isChildSelected && ((IChildBody) this.selectedBody).getParentPlanet() == body;
+            CelestialNode gaParentOfSel = gaSelIsChild ? GalaxyRegistry.getParentPlanet(gaSelBodyNode) : null;
+            CelestialNode gaParentOfSelLegacy = gaParentOfSel;
+            boolean isOwnChildSelected = gaSelIsChild && gaParentOfSelLegacy == body;
 
-            if (!isSelected && !isOwnChildSelected && (this.isZoomed() || isChildSelected))
+            if (!isSelected && !isOwnChildSelected && (this.isZoomed() || gaSelIsChild))
             {
-                if (this.lastSelectedBody != null || this.selectedBody instanceof IChildBody)
+                if (this.lastSelectedBody != null || gaSelIsChild)
                 {
                     alpha = 0.0F;
                 } else
@@ -2372,15 +2511,15 @@ public class GuiCelestialSelection extends GuiScreen
         return this.selectionState != EnumSelection.UNSELECTED;
     }
 
-    protected Matrix4f setupMatrix(CelestialBody body, Matrix4f worldMatrix, FloatBuffer fb)
+    protected Matrix4f setupMatrix(CelestialNode body, Matrix4f worldMatrix, FloatBuffer fb)
     {
         return setupMatrix(body, worldMatrix, fb, 1.0F);
     }
 
-    protected Matrix4f setupMatrix(CelestialBody body, Matrix4f worldMatrix, FloatBuffer fb, float scaleXZ)
+    protected Matrix4f setupMatrix(CelestialNode body, Matrix4f worldMatrix, FloatBuffer fb, float scaleXZ)
     {
         Matrix4f worldMatrix0 = new Matrix4f(worldMatrix);
-        Matrix4f.translate(this.getCelestialBodyPosition(body), worldMatrix0, worldMatrix0);
+        Matrix4f.translate(this.getCelestialNodePosition(body), worldMatrix0, worldMatrix0);
         Matrix4f worldMatrix1 = new Matrix4f();
         Matrix4f.rotate((float) Math.toRadians(45), new Vector3f(0, 0, 1), worldMatrix1, worldMatrix1);
         Matrix4f.rotate((float) Math.toRadians(-55), new Vector3f(1, 0, 0), worldMatrix1, worldMatrix1);

@@ -8,11 +8,15 @@
 package micdoodle8.mods.galacticraft.planets.venus;
 
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.UniversalRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.traits.AtmosphereTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.BiomeSpawnTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.HazardTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
-import micdoodle8.mods.galacticraft.api.galaxies.Planet;
 import micdoodle8.mods.galacticraft.api.item.EnumExtendedInventorySlot;
-import micdoodle8.mods.galacticraft.api.world.AtmosphereInfo;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
@@ -45,7 +49,9 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProvider;
 import net.minecraft.world.biome.Biome.SpawnListEntry;
+import net.minecraft.world.DimensionType;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -55,15 +61,25 @@ import net.minecraftforge.fml.relauncher.Side;
 import java.util.List;
 
 public class VenusModule implements IPlanetsModule {
-	public static Planet planetVenus;
+	public static CelestialNode planetVenus;
 	public static Fluid sulphuricAcid;
 	public static Fluid sulphuricAcidGC;
 	public static Material acidMaterial = new MaterialLiquid(MapColor.EMERALD);
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
-		planetVenus = (Planet) new Planet("venus").setParentSolarSystem(GalacticraftCore.solarSystemSol).setRingColorRGB(0.1F, 0.9F, 0.6F).setPhaseShift(2.0F)
-				.setRelativeDistanceFromCenter(new CelestialBody.ScalableDistance(0.75F, 0.75F)).setRelativeOrbitTime(0.61527929901423877327491785323111F);
+		CelestialNode nodeVenus = new CelestialNode(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "venus"))
+				.setUnlocalizedName("planet.venus")
+				.addTrait(new OrbitableTrait()
+						.setRingColorRGB(0.1F, 0.9F, 0.6F)
+						.setPhaseShift(2.0F)
+						.setRelativeDistance(0.75F, 0.75F)
+						.setRelativeOrbitTime(0.61527929901423877327491785323111F))
+				.addTrait(new BiomeSpawnTrait().setBiomeInfo(BiomeVenus.venusFlat, BiomeVenus.venusMountain, BiomeVenus.venusValley));
+		UniversalRegistry.register(GalacticraftCore.solarSystemSol, nodeVenus);
+		planetVenus = nodeVenus;
+		GalaxyRegistry.register(planetVenus);
+
 		MinecraftForge.EVENT_BUS.register(new EventHandlerVenus());
 
 		if (!FluidRegistry.isFluidRegistered("sulphuricacid")) {
@@ -92,8 +108,6 @@ public class VenusModule implements IPlanetsModule {
 			PlanetsUtil.registerItem(VenusItems.bucketSulphuricAcid);
 			EventHandlerGC.bucketList.put(VenusBlocks.sulphuricAcid, VenusItems.bucketSulphuricAcid);
 		}
-
-		planetVenus.setBiomeInfo(BiomeVenus.venusFlat, BiomeVenus.venusMountain, BiomeVenus.venusValley);
 	}
 
 	@Override
@@ -106,18 +120,25 @@ public class VenusModule implements IPlanetsModule {
 		this.registerCreatures();
 		this.registerOtherEntities();
 
-		planetVenus.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/venus.png"));
-		planetVenus.setDimensionInfo(ConfigManagerVenus.dimensions.dimensionIDVenus, WorldProviderVenus.class).setTierRequired(3);
-		planetVenus.setAtmosphere(new AtmosphereInfo(false, true, true, 5.0F, 0.3F, 54.0F));
-		planetVenus.atmosphereComponent(EnumAtmosphericGas.CO2).atmosphereComponent(EnumAtmosphericGas.NITROGEN);
-		planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedZombie.class, 8, 2, 3));
-		planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedSpider.class, 8, 2, 3));
-		planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedSkeleton.class, 8, 2, 3));
-		planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedCreeper.class, 8, 2, 3));
-		planetVenus.addMobInfo(new SpawnListEntry(EntityEvolvedEnderman.class, 10, 1, 4));
-		planetVenus.addChecklistKeys("equip_oxygen_suit", "equip_shield_controller", "thermal_padding_t2");
+		CelestialNode nodeVenus = planetVenus;
+		nodeVenus
+				.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/venus.png"))
+				.addTrait(new LandableTrait(ConfigManagerVenus.dimensions.dimensionIDVenus, WorldProviderVenus.class, 3)
+						.addChecklistKeys("equip_oxygen_suit", "equip_shield_controller", "thermal_padding_t2"))
+				.addTrait(new AtmosphereTrait(false, true, true, 5.0F, 0.3F, 54.0F)
+						.addGases(EnumAtmosphericGas.CO2, EnumAtmosphericGas.NITROGEN))
+				.addTrait(new HazardTrait(HazardTrait.HazardType.EXTREME_HEAT, HazardTrait.HazardType.CORROSIVE));
+		BiomeSpawnTrait venusBiomeTrait = nodeVenus.getTrait(BiomeSpawnTrait.class);
+		if (venusBiomeTrait != null) {
+			venusBiomeTrait
+					.addMobInfo(new SpawnListEntry(EntityEvolvedZombie.class, 8, 2, 3))
+					.addMobInfo(new SpawnListEntry(EntityEvolvedSpider.class, 8, 2, 3))
+					.addMobInfo(new SpawnListEntry(EntityEvolvedSkeleton.class, 8, 2, 3))
+					.addMobInfo(new SpawnListEntry(EntityEvolvedCreeper.class, 8, 2, 3))
+					.addMobInfo(new SpawnListEntry(EntityEvolvedEnderman.class, 10, 1, 4));
+		}
+		nodeVenus.biomesToGenerate = new java.util.LinkedList<>(java.util.Arrays.asList(BiomeVenus.venusFlat, BiomeVenus.venusMountain, BiomeVenus.venusValley));
 
-		GalaxyRegistry.register(planetVenus);
 		GalacticraftRegistry.registerTeleportType(WorldProviderVenus.class, new TeleportTypeVenus());
 		GalacticraftRegistry.registerRocketGui(WorldProviderVenus.class, new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/venus_rocket_gui.png"));
 
@@ -136,7 +157,37 @@ public class VenusModule implements IPlanetsModule {
 	public void postInit(FMLPostInitializationEvent event) {
 		RecipeManagerVenus.loadCompatibilityRecipes();
 
+		LandableTrait land = planetVenus.getTrait(LandableTrait.class);
+		if (land != null) {
+			String suffix = land.getDimensionSuffix();
+			if (suffix == null || suffix.isEmpty()) {
+				suffix = "_venus";
+			}
+			DimensionType type = GalacticraftRegistry.registerDimension(
+					planetVenus.getTranslationKey(),
+					suffix,
+					land.getDimensionId(),
+					land.getProviderClass(),
+					land.shouldForceStaticLoad());
+			if (type != null) {
+				GalacticraftPlanets.logger.info("Venus DimensionType registered OK: id=%d typeName=%s",
+						type.getId(), type.getName());
+			} else {
+				GalacticraftPlanets.logger.error("FAILED to register Venus DimensionType! id=%d may be already registered",
+						land.getDimensionId());
+			}
+		}
+
 		GCPlanetDimensions.VENUS = WorldUtil.getDimensionTypeById(ConfigManagerVenus.dimensions.dimensionIDVenus);
+		if (GCPlanetDimensions.VENUS != null) {
+			GalacticraftPlanets.logger.info("GCPlanetDimensions.VENUS set OK: id=%d typeName=%s expectedProvider=%s",
+					GCPlanetDimensions.VENUS.getId(),
+					GCPlanetDimensions.VENUS.getName(),
+					WorldProviderVenus.class.getName());
+		} else {
+			GalacticraftPlanets.logger.error("FATAL: GCPlanetDimensions.VENUS is NULL! Venus dimension ID %d not registered correctly!",
+					ConfigManagerVenus.dimensions.dimensionIDVenus);
+		}
 	}
 
 	@Override

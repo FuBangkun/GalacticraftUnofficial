@@ -14,6 +14,8 @@ import mekanism.common.capabilities.Capabilities;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.traits.AtmosphereTrait;
 import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -53,6 +55,7 @@ import net.minecraftforge.fml.common.Optional.Method;
 import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Interface(modid = CompatibilityManager.modidMekanism, iface = "mekanism.api.gas.IGasHandler")
 public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInventory implements IDisableableMachine, IFluidHandlerWrapper, IGasHandler {
@@ -211,23 +214,26 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
 	public int getAirProducts() {
 		WorldProvider WP = this.world.provider;
 		if (WP instanceof IGalacticraftWorldProvider) {
-			ArrayList<EnumAtmosphericGas> atmos = ((IGalacticraftWorldProvider) WP).getCelestialBody().atmosphere.composition;
-			if (atmos.size() > 0) {
-				if (atmos.get(0) == EnumAtmosphericGas.CO2) {
-					return 1;
+			CelestialNode node = ((IGalacticraftWorldProvider) WP).getCelestialBody();
+			AtmosphereTrait atmosTrait = node != null ? node.getTrait(AtmosphereTrait.class) : null;
+			if (atmosTrait != null) {
+				List<EnumAtmosphericGas> atmos = atmosTrait.getComposition();
+				if (atmos.size() > 0) {
+					if (atmos.get(0) == EnumAtmosphericGas.CO2) {
+						return 1;
+					}
+				}
+				if (atmos.size() > 1) {
+					if (atmos.get(1) == EnumAtmosphericGas.CO2) {
+						return 1;
+					}
+				}
+				if (atmos.size() > 2) {
+					if (atmos.get(2) == EnumAtmosphericGas.CO2) {
+						return 1;
+					}
 				}
 			}
-			if (atmos.size() > 1) {
-				if (atmos.get(1) == EnumAtmosphericGas.CO2) {
-					return 1;
-				}
-			}
-			if (atmos.size() > 2) {
-				if (atmos.get(2) == EnumAtmosphericGas.CO2) {
-					return 1;
-				}
-			}
-
 			return 0;
 		}
 

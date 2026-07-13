@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.dimension;
 
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
@@ -160,7 +160,12 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
 	}
 
 	@Override
-	public CelestialBody getCelestialBody() {
+	public CelestialNode getCelestialBody() {
+		return VenusModule.planetVenus;
+	}
+
+	@Override
+	public CelestialNode getCelestialNode() {
 		return VenusModule.planetVenus;
 	}
 

@@ -1,4 +1,4 @@
-checklist.create_grapple.key=Создать крюк
+﻿checklist.create_grapple.key=Создать крюк
 checklist.equip_oxygen_suit.key=Надеть кислородное оборудование
 checklist.equip_parachute.key=Надеть парашют
 command.gcastrominer.count=Для игрока %s доступно %s астрошахтёров
@@ -570,7 +570,7 @@ planet.overworld=Земля
 planet.saturn=Сатурн
 planet.uranus=Уран
 planet.venus=Венера
-satellite.spacestation.overworld=Космическая станция Земли
+spacestation.overworld=Космическая станция Земли
 schematic.moonbuggy.name=Лунный багги
 schematic.rocket_t1.name=Ракета 1-го уровня
 schematic.rocket_t2.name=Ракета 2-го уровня

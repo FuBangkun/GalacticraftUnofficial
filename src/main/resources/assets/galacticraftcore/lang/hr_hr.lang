@@ -1,4 +1,4 @@
-command.gcastrominer.count=Broj Astro Rudara za igrača %s je %s
+﻿command.gcastrominer.count=Broj Astro Rudara za igrača %s je %s
 commands.dimensionteleport=%s je poslan u Atmosferu%s
 commands.dimensiontp.too_many=Previše naredbenih argumenata! Upotreba: %s
 commands.gcenergyunits.invalid_units=Nepoznate jedinice /GCEnergyUnits komanda. Koristi: %s
@@ -507,7 +507,7 @@ planet.overworld=Minecraftia
 planet.saturn=Saturn
 planet.uranus=Uran
 planet.venus=Venera
-satellite.spacestation.overworld=Zemljina svemirska stanica
+spacestation.overworld=Zemljina svemirska stanica
 schematic.moonbuggy.name=Mjesečev Rover
 schematic.rocket_t1.name=Raketa Ranga 1
 schematic.rocket_t2.name=Raketa Ranga 2

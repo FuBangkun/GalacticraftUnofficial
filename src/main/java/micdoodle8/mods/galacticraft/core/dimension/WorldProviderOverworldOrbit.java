@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.dimension;
 
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IExitHeight;
 import micdoodle8.mods.galacticraft.api.world.IOrbitDimension;
@@ -105,8 +105,13 @@ public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation imple
 	}
 
 	@Override
-	public CelestialBody getCelestialBody() {
-		return GalacticraftCore.satelliteSpaceStation;
+	public CelestialNode getCelestialBody() {
+		return GalacticraftCore.spaceStationOverworld;
+	}
+
+	@Override
+	public CelestialNode getCelestialNode() {
+		return GalacticraftCore.spaceStationOverworld;
 	}
 
 	@Override

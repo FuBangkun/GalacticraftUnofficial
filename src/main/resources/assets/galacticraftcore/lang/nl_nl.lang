@@ -1,4 +1,4 @@
-command.gcastrominer.count=De hoeveelheid ruimtemijners voor speler %s is %s
+﻿command.gcastrominer.count=De hoeveelheid ruimtemijners voor speler %s is %s
 commands.dimensionteleport=%s werd naar de atmosfeer gestuurd%s
 commands.dimensiontp.too_many=Te veel argumenten! Gebruik: %s
 commands.gcenergyunits.invalid_units=Ongeschikte eenheden in /GCEnergyUnits command. Gebruik: %s
@@ -507,7 +507,7 @@ planet.overworld=Overwereld
 planet.saturn=Saturnus
 planet.uranus=Uranus
 planet.venus=Venus
-satellite.spacestation.overworld=Overwereld Ruimte Station
+spacestation.overworld=Overwereld Ruimte Station
 schematic.moonbuggy.name=Maan wagen
 schematic.rocket_t1.name=Level 1 Raket
 schematic.rocket_t2.name=Leven 2 Raket

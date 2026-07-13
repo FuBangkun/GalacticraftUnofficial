@@ -1,4 +1,4 @@
-command.gcastrominer.count=The Astro Miner count for player %s is %s ##NEEDS TRANSLATE##
+﻿command.gcastrominer.count=The Astro Miner count for player %s is %s ##NEEDS TRANSLATE##
 commands.dimensionteleport= % s fe'i anfonwyd i mewn i'r atmosffer % s
 commands.dimensiontp.too_many=Too many command arguments! Usage: %s ##NEEDS TRANSLATE##
 commands.gcenergyunits.invalid_units=Invalid units in /GCEnergyUnits command. Usage: %s ##NEEDS TRANSLATE##
@@ -507,7 +507,7 @@ planet.overworld=Overworld ##NEEDS TRANSLATE##
 planet.saturn=Saturn ##NEEDS TRANSLATE##
 planet.uranus=Uranus ##NEEDS TRANSLATE##
 planet.venus=Venus ##NEEDS TRANSLATE##
-satellite.spacestation.overworld=Overworld Space Station ##NEEDS TRANSLATE##
+spacestation.overworld=Overworld Space Station ##NEEDS TRANSLATE##
 schematic.moonbuggy.name= Moon Buggy
 schematic.rocket_t1.name= Haen 1 Roced
 schematic.rocket_t2.name= Haen 2 Roced

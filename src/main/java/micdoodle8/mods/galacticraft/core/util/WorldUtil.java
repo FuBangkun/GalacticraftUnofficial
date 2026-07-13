@@ -14,6 +14,10 @@ import it.unimi.dsi.fastutil.ints.Int2ReferenceMap;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.UniversalRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
 import micdoodle8.mods.galacticraft.api.entity.IWorldTransferCallback;
 import micdoodle8.mods.galacticraft.api.galaxies.*;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket;
@@ -196,8 +200,8 @@ public class WorldUtil {
 
 			if (!ConfigManagerCore.server.spaceStationsRequirePermission || data.getAllowedAll() || data.getAllowedPlayers().contains(PlayerUtil.getName(playerBase))
 					|| ArrayUtils.contains(playerBase.server.getPlayerList().getOppedPlayerNames(), playerBase.getName())) {
-				// Satellites always reachable from their own homeworld or from
-				// its other satellites
+				// Space stations always reachable from their own homeworld or from
+				// its other space stations
 				int currentWorld = playerBase.dimension;
 				// Player is on homeworld
 				if (currentWorld == data.getHomePlanet()) {
@@ -214,7 +218,7 @@ public class WorldUtil {
 					}
 				}
 
-				// Testing dimension is a satellite, but with a different
+				// Testing dimension is a space station, but with a different
 				// homeworld - test its tier
 				WorldProvider homeWorld = WorldUtil.getProviderForDimensionServer(data.getHomePlanet());
 
@@ -230,40 +234,56 @@ public class WorldUtil {
 			}
 		}
 
+		final int overworldID = ConfigManagerCore.dimensions.idDimensionOverworld;
+		Collections.sort(temp, new Comparator<Integer>() {
+			@Override
+			public int compare(Integer a, Integer b) {
+				if (a == overworldID && b != overworldID) return -1;
+				if (b == overworldID && a != overworldID) return 1;
+				float distA = getOrbitDistanceForDim(a);
+				float distB = getOrbitDistanceForDim(b);
+				return Float.compare(distA, distB);
+			}
+		});
+
 		return temp;
 	}
 
-	public static CelestialBody getReachableCelestialBodiesForDimensionID(int id) {
-		List<CelestialBody> celestialBodyList = Lists.newArrayList();
-		celestialBodyList.addAll(GalaxyRegistry.getMoons());
-		celestialBodyList.addAll(GalaxyRegistry.getPlanets());
-		celestialBodyList.addAll(GalaxyRegistry.getSatellites());
-
-		for (CelestialBody cBody : celestialBodyList) {
-			if (cBody.isReachable()) {
-				if (cBody.getDimensionID() == id) {
-					return cBody;
+	private static float getOrbitDistanceForDim(int dimID) {
+		CelestialNode body = getReachableCelestialBodiesForDimensionID(dimID);
+		if (body instanceof CelestialNode) {
+			CelestialNode n = (CelestialNode) body;
+			OrbitableTrait o = n.getTrait(OrbitableTrait.class);
+			if (o != null) {
+				return o.getRelativeDistanceUnscaled();
+			}
+			// Space station - use home planet distance
+			if (GalaxyRegistry.isSpaceStation(n) && n.getParent() != null) {
+				CelestialNode parent = n.getParent();
+				OrbitableTrait po = parent.getTrait(OrbitableTrait.class);
+				if (po != null) {
+					return po.getRelativeDistanceUnscaled() + 0.01F;
 				}
 			}
 		}
+		return 9999.0F;
+	}
 
+	public static CelestialNode getReachableCelestialBodiesForDimensionID(int id) {
+		for (CelestialNode n : UniversalRegistry.getAllReachableNodes()) {
+			if (n.getDimensionID() == id) {
+				return n;
+			}
+		}
 		return null;
 	}
 
-	public static CelestialBody getReachableCelestialBodiesForName(String name) {
-		List<CelestialBody> celestialBodyList = Lists.newArrayList();
-		celestialBodyList.addAll(GalaxyRegistry.getMoons());
-		celestialBodyList.addAll(GalaxyRegistry.getPlanets());
-		celestialBodyList.addAll(GalaxyRegistry.getSatellites());
-
-		for (CelestialBody cBody : celestialBodyList) {
-			if (cBody.isReachable()) {
-				if (cBody.getName().equals(name)) {
-					return cBody;
-				}
+	public static CelestialNode getReachableCelestialBodiesForName(String name) {
+		for (CelestialNode n : UniversalRegistry.getAllReachableNodes()) {
+			if (name.equals(n.getName())) {
+				return n;
 			}
 		}
-
 		return null;
 	}
 
@@ -317,14 +337,14 @@ public class WorldUtil {
 	 */
 	public static HashMap<String, Integer> getArrayOfPossibleDimensions(int tier, EntityPlayerMP playerBase) {
 		List<Integer> ids = WorldUtil.getPossibleDimensionsForSpaceshipTier(tier, playerBase);
-		final HashMap<String, Integer> map = new HashMap<>(ids.size(), 1F);
+		final HashMap<String, Integer> map = new java.util.LinkedHashMap<>(ids.size(), 1F);
 
 		for (Integer id : ids) {
-			CelestialBody celestialBody = getReachableCelestialBodiesForDimensionID(id);
+			CelestialNode celestialBody = getReachableCelestialBodiesForDimensionID(id);
 
 			// It's a space station
 			if (id > 0 && celestialBody == null) {
-				celestialBody = GalacticraftCore.satelliteSpaceStation;
+				celestialBody = GalacticraftCore.spaceStationOverworld;
 				// This no longer checks whether a WorldProvider can be created,
 				// for performance reasons (that causes the dimension to load
 				// unnecessarily at map building stage)
@@ -344,11 +364,11 @@ public class WorldUtil {
 			}
 		}
 
-		ArrayList<CelestialBody> cBodyList = new ArrayList<>();
+		ArrayList<CelestialNode> cBodyList = new ArrayList<>();
 		cBodyList.addAll(GalaxyRegistry.getPlanets());
 		cBodyList.addAll(GalaxyRegistry.getMoons());
 
-		for (CelestialBody body : cBodyList) {
+		for (CelestialNode body : cBodyList) {
 			if (!body.isReachable()) {
 				map.put(body.getTranslatedName() + "*", body.getDimensionID());
 			}
@@ -480,7 +500,11 @@ public class WorldUtil {
 
 		if (initialiseDimensionAtServerInit) {
 			if (!DimensionManager.isDimensionRegistered(id)) {
-				DimensionManager.registerDimension(id, WorldUtil.getDimensionTypeById(id));
+				DimensionType dtReg = WorldUtil.getDimensionTypeById(id);
+				GalacticraftCore.logger.info("Registering planet dimension: id=%d DimensionType=%s",
+						id,
+						dtReg != null ? dtReg.getName() : "NULL");
+				DimensionManager.registerDimension(id, dtReg);
 				GalacticraftCore.logger.info("Registered Dimension: " + id);
 				WorldUtil.registeredPlanets.add(id);
 			} else if (DimensionManager.getProviderType(id).getId() == id && GalacticraftRegistry.isDimensionTypeIDRegistered(id)) {
@@ -488,21 +512,37 @@ public class WorldUtil {
 				WorldUtil.registeredPlanets.add(id);
 			} else {
 				GalacticraftCore.logger.error("Dimension already registered: unable to register planet dimension " + id);
-				// Add 0 to the list to preserve the correct order of the
-				// other planets (e.g. if server/client initialise with
-				// different dimension IDs in configs, the order becomes
-				// important for figuring out what is going on)
 				WorldUtil.registeredPlanets.add(defaultID);
 				return false;
 			}
 			DimensionType dt = WorldUtil.getDimensionTypeById(id);
 			WorldProvider wp = dt.createDimension();
 			WorldUtil.dimNames.put(id, WorldUtil.getDimensionName(wp));
+
+			CelestialNode node = GalaxyRegistry.getNodeFromDimensionId(id);
+			if (node != null) {
+				LandableTrait land = node.getTrait(LandableTrait.class);
+				if (land != null && land.getProviderClass() != null && wp != null) {
+					Class<? extends WorldProvider> expectedProvider = land.getProviderClass();
+					Class<? extends WorldProvider> actualProvider = wp.getClass();
+					if (!expectedProvider.equals(actualProvider)) {
+						GalacticraftCore.logger.error(
+								"CRITICAL PROVIDER MISMATCH for dim %d node=%s! Expected=%s Actual=%s",
+								id, node.getTranslationKey(),
+								expectedProvider.getName(), actualProvider.getName());
+						GalacticraftCore.logger.error(
+								"This dimension (-%d) will behave as %s (weather, terrain, sounds) instead of %s!",
+								id, actualProvider.getSimpleName(), expectedProvider.getSimpleName());
+					} else {
+						GalacticraftCore.logger.info(
+								"Planet provider verified OK: dim=%d node=%s provider=%s",
+								id, node.getTranslationKey(), actualProvider.getName());
+					}
+				}
+			}
 			return true;
 		}
 
-		// Not to be initialised - still add to the registered planets list (for
-		// hotloading later?)
 		WorldUtil.registeredPlanets.add(id);
 		return true;
 	}
@@ -520,15 +560,22 @@ public class WorldUtil {
 	}
 
 	public static void registerPlanetClient(Integer dimID, int providerIndex) {
-		int typeID = GalacticraftRegistry.getDimensionTypeID(providerIndex);
+		DimensionType dimType = null;
 
-		if (typeID == 0) {
+		for (DimensionType dt : DimensionType.values()) {
+			if (dt.getId() == dimID) {
+				dimType = dt;
+				break;
+			}
+		}
+
+		if (dimType == null) {
 			GalacticraftCore.logger.error("Server dimension " + dimID + " has no match on client due to earlier registration problem.");
 		} else if (dimID == 0) {
 			GalacticraftCore.logger.error("Client dimension " + providerIndex + " has no match on server - probably a server dimension ID conflict problem.");
 		} else if (!WorldUtil.registeredPlanets.contains(dimID)) {
 			WorldUtil.registeredPlanets.add(dimID);
-			DimensionManager.registerDimension(dimID, WorldUtil.getDimensionTypeById(typeID));
+			DimensionManager.registerDimension(dimID, dimType);
 		} else {
 			GalacticraftCore.logger.error("Dimension already registered to another mod: unable to register planet dimension " + dimID);
 		}
@@ -537,10 +584,14 @@ public class WorldUtil {
 	public static SpaceStationWorldData bindSpaceStationToNewDimension(World world, EntityPlayerMP player, int homePlanetID) {
 		int dynamicProviderID = -1;
 		int staticProviderID = -1;
-		for (Satellite satellite : GalaxyRegistry.getSatellites()) {
-			if (satellite.getParentPlanet().getDimensionID() == homePlanetID) {
-				dynamicProviderID = satellite.getDimensionID();
-				staticProviderID = satellite.getDimensionIdStatic();
+		for (CelestialNode spaceStation : GalaxyRegistry.getSpaceStations()) {
+			CelestialNode parent = spaceStation.getParent();
+			if (parent != null && parent.getDimensionID() == homePlanetID) {
+				LandableTrait land = spaceStation.getTrait(LandableTrait.class);
+				if (land != null) {
+					dynamicProviderID = land.getDimensionId();
+					staticProviderID = land.getDimensionIdStatic();
+				}
 			}
 		}
 		if (dynamicProviderID == -1 || staticProviderID == -1) {
@@ -1027,7 +1078,7 @@ public class WorldUtil {
 				// Overworld Orbit dimensions
 				// (this will be iterating through
 				// GalacticraftRegistry.worldProviderIDs)
-				int providerIndex = GalaxyRegistry.getSatellites().size() * 2;
+				int providerIndex = GalaxyRegistry.getSpaceStations().size() * 2;
 				if (data.get(0) instanceof Integer) {
 					for (Object o : data) {
 						WorldUtil.registerPlanetClient((Integer) o, providerIndex);
@@ -1248,9 +1299,11 @@ public class WorldUtil {
 
 	public static String getDimensionName(WorldProvider wp) {
 		if (wp instanceof IGalacticraftWorldProvider) {
-			CelestialBody cb = ((IGalacticraftWorldProvider) wp).getCelestialBody();
-			if (cb != null && !(cb instanceof Satellite)) {
-				return cb.getTranslationKey();
+			CelestialNode cb = ((IGalacticraftWorldProvider) wp).getCelestialBody();
+			if (cb != null) {
+				if (!GalaxyRegistry.isSpaceStation(cb)) {
+					return cb.getTranslationKey();
+				}
 			}
 		}
 
@@ -1261,10 +1314,10 @@ public class WorldUtil {
 		return wp.getDimensionType().getName();
 	}
 
-	private static void insertChecklistEntries(CelestialBody body, List<CelestialBody> bodiesDone, List<List<String>> checklistValues) {
+	private static void insertChecklistEntries(CelestialNode body, List<CelestialNode> bodiesDone, List<List<String>> checklistValues) {
 		if (body.isReachable()) {
 			int insertPos = 0;
-			for (CelestialBody prevBody : bodiesDone) {
+			for (CelestialNode prevBody : bodiesDone) {
 				if (body.getTierRequirement() >= prevBody.getTierRequirement()) {
 					insertPos++;
 				}
@@ -1279,18 +1332,10 @@ public class WorldUtil {
 
 	public static List<List<String>> getAllChecklistKeys() {
 		List<List<String>> checklistValues = Lists.newArrayList();
-		List<CelestialBody> bodiesDone = Lists.newArrayList();
+		List<CelestialNode> bodiesDone = Lists.newArrayList();
 
-		for (Planet planet : GalaxyRegistry.getPlanets()) {
-			insertChecklistEntries(planet, bodiesDone, checklistValues);
-		}
-
-		for (Moon moon : GalaxyRegistry.getMoons()) {
-			insertChecklistEntries(moon, bodiesDone, checklistValues);
-		}
-
-		for (Satellite satellite : GalaxyRegistry.getSatellites()) {
-			insertChecklistEntries(satellite, bodiesDone, checklistValues);
+		for (CelestialNode n : UniversalRegistry.getAllReachableNodes()) {
+			insertChecklistEntries(n, bodiesDone, checklistValues);
 		}
 
 		return checklistValues;

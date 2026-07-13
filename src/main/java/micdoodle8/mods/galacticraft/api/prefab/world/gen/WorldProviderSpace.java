@@ -11,6 +11,9 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.traits.AtmosphereTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
@@ -60,6 +63,23 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
      * @return The sky color in this dimension
      */
     public abstract Vector3 getSkyColor();
+
+    /**
+     * @return The CelestialNode for this dimension. Internal native API
+     *         replacing the legacy getCelestialNode() - avoids going through
+     *         Legacy* wrapper objects and the stale AtmosphereInfo cache.
+     */
+    public abstract CelestialNode getCelestialNode();
+
+    @Override
+    public CelestialNode getCelestialBody() {
+        return getCelestialNode();
+    }
+
+    private AtmosphereTrait getAtmosphereTraitSafe() {
+        CelestialNode node = getCelestialNode();
+        return node == null ? null : node.getTrait(AtmosphereTrait.class);
+    }
 
     /**
      * Whether or not there will be rain or snow in this dimension
@@ -167,37 +187,49 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     @Override
     public String getSaveFolder()
     {
-        return "DIM" + this.getCelestialBody().getDimensionID();
+        CelestialNode node = getCelestialNode();
+        if (node != null) {
+            LandableTrait land = node.getTrait(LandableTrait.class);
+            if (land != null) {
+                return "DIM" + land.getDimensionId();
+            }
+        }
+        return "DIM" + this.getCelestialNode().getDimensionID();
     }
 
     @Override
     public boolean isGasPresent(EnumAtmosphericGas gas)
     {
-        return this.getCelestialBody().atmosphere.isGasPresent(gas);
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait != null && trait.isGasPresent(gas);
     }
 
     @Override
     public boolean hasNoAtmosphere()
     {
-        return this.getCelestialBody().atmosphere.hasNoGases();
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait == null || trait.hasNoGases();
     }
 
     @Override
     public boolean hasBreathableAtmosphere()
     {
-        return this.getCelestialBody().atmosphere.isBreathable();
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait != null && trait.isBreathable();
     }
 
     @Override
     public boolean shouldDisablePrecipitation()
     {
-        return !this.getCelestialBody().atmosphere.hasPrecipitation();
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait == null || !trait.hasPrecipitation();
     }
 
     @Override
     public float getSoundVolReductionAmount()
     {
-        float d = this.getCelestialBody().atmosphere.relativeDensity();
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        float d = trait == null ? 0.0F : trait.getDensity();
         if (d <= 0.0F)
         {
             return 20.0F;
@@ -212,7 +244,8 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     @Override
     public double getMeteorFrequency()
     {
-        float d = this.getCelestialBody().atmosphere.relativeDensity();
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        float d = trait == null ? 0.0F : trait.getDensity();
         if (d <= 0.0F)
         {
             return 5.0D;
@@ -223,19 +256,22 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     @Override
     public float getThermalLevelModifier()
     {
-        return this.getCelestialBody().atmosphere.thermalLevel();
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait == null ? 0.0F : trait.getThermalLevel();
     }
 
     @Override
     public float getWindLevel()
     {
-        return this.getCelestialBody().atmosphere.windLevel();
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait == null ? 0.0F : trait.getWindLevel();
     }
 
     @Override
     public boolean shouldCorrodeArmor()
     {
-        return this.getCelestialBody().atmosphere.isCorrosive();
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait != null && trait.isCorrosive();
     }
 
     @Override
@@ -260,7 +296,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     @Override
     public float getSolarSize()
     {
-        return 1.0F / this.getCelestialBody().getRelativeDistanceFromCenter().unScaledDistance;
+        return 1.0F / this.getCelestialNode().getRelativeDistanceFromCenter().unScaledDistance;
     }
 
     @Override
@@ -433,22 +469,33 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
                 Constructor<?>[] constructors = biomeProviderClass.getConstructors();
                 for (Constructor<?> constr : constructors)
                 {
-                    if (Arrays.equals(constr.getParameterTypes(), new Object[]
-                    {World.class}))
+                    Class<?>[] params = constr.getParameterTypes();
+                    if (params.length == 1 && params[0] == World.class)
                     {
                         this.biomeProvider = (BiomeProvider) constr.newInstance(this.world);
-                    } else if (constr.getParameterTypes().length == 0)
+                        break;
+                    }
+                    else if (params.length == 1 && params[0] == CelestialNode.class)
+                    {
+                        this.biomeProvider = (BiomeProvider) constr.newInstance(this.getCelestialNode());
+                        break;
+                    }
+                    else if (params.length == 0)
                     {
                         this.biomeProvider = (BiomeProvider) constr.newInstance();
+                        break;
                     }
                 }
             } catch (Exception e)
             {
                 e.printStackTrace();
             }
-        } else
+        }
+
+        if (this.biomeProvider == null)
         {
-            this.biomeProvider = new BiomeProviderDefault(this.getCelestialBody());
+            BiomeAdaptive.setBody(this.getCelestialNode());
+            this.biomeProvider = new BiomeProviderDefault(this.getCelestialNode());
         }
     }
 
@@ -457,7 +504,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     {
         if (this.getBiomeProviderClass() == null)
         {
-            BiomeAdaptive.setBody(this.getCelestialBody());
+            BiomeAdaptive.setBody(this.getCelestialNode());
         }
         return biomeProvider;
     }

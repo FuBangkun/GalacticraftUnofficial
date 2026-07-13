@@ -1,4 +1,4 @@
-checklist.create_grapple.key=쇠갈고리 제작
+﻿checklist.create_grapple.key=쇠갈고리 제작
 checklist.equip_oxygen_suit.key=산소 호흡기 장착
 checklist.equip_parachute.key=낙하산 장착
 command.gcastrominer.count=%s 의 천체 광업기계 수는 %s 입니다.
@@ -570,7 +570,7 @@ planet.overworld=오버월드 (지구)
 planet.saturn=토성
 planet.uranus=천왕성
 planet.venus=금성
-satellite.spacestation.overworld=오버월드 우주정거장
+spacestation.overworld=오버월드 우주정거장
 schematic.moonbuggy.name=월면차
 schematic.rocket_t1.name=1티어 로켓
 schematic.rocket_t2.name=2티어 로켓

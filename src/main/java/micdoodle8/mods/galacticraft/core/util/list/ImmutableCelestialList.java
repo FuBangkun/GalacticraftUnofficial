@@ -11,15 +11,15 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialObject;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 
-public class ImmutableCelestialList<E extends CelestialObject> extends Immutable<E>
+public class ImmutableCelestialList<E extends CelestialNode> extends Immutable<E>
 {
 
     private static final long serialVersionUID = -186156409078238142L;
 
     @SafeVarargs
-    public static <T extends CelestialObject> ImmutableCelestialList<T> from(CelestialList<T>... lists)
+    public static <T extends CelestialNode> ImmutableCelestialList<T> from(CelestialList<T>... lists)
     {
         List<T> temp = new ArrayList<>();
         for (List<T> l : lists)
@@ -29,12 +29,12 @@ public class ImmutableCelestialList<E extends CelestialObject> extends Immutable
         return new ImmutableCelestialList<>(temp);
     }
 
-    public static <E extends CelestialObject> ImmutableCelestialList<E> of(Collection<E> collection)
+    public static <E extends CelestialNode> ImmutableCelestialList<E> of(Collection<E> collection)
     {
         return new ImmutableCelestialList<>(collection);
     }
 
-    static <E extends CelestialObject> ImmutableCelestialList<E> unmodifiable(CelestialList<E> celestialList)
+    static <E extends CelestialNode> ImmutableCelestialList<E> unmodifiable(CelestialList<E> celestialList)
     {
         return new ImmutableCelestialList<>(celestialList);
     }

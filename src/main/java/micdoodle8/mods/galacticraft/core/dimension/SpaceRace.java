@@ -18,7 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
@@ -42,7 +42,7 @@ public class SpaceRace
     private FlagData flagData;
     private Vector3 teamColor;
     private int ticksSpent;
-    private Map<CelestialBody, Integer> celestialBodyStatusList = new HashMap<>(4, 1F);
+    private Map<CelestialNode, Integer> celestialBodyStatusList = new HashMap<>(4, 1F);
     private Map<String, List<ItemStack>> schematicsToUnlock = new HashMap<>(4, 1F);
 
     public SpaceRace()
@@ -79,12 +79,12 @@ public class SpaceRace
             this.playerNames.add(tagAt.getString("PlayerName"));
         }
 
-        tagList = nbt.getTagList("CelestialBodyList", 10);
+        tagList = nbt.getTagList("CelestialNodeList", 10);
         for (int i = 0; i < tagList.tagCount(); i++)
         {
             NBTTagCompound tagAt = tagList.getCompoundTagAt(i);
 
-            CelestialBody body = GalaxyRegistry.getPlanetOrMoonFromTranslationkey(tagAt.getString("CelestialBodyName"));
+            CelestialNode body = GalaxyRegistry.getCelestialObjectFromTranslationKey(tagAt.getString("CelestialNodeName"));
 
             if (body != null)
             {
@@ -138,14 +138,14 @@ public class SpaceRace
         nbt.setTag("PlayerList", tagList);
 
         tagList = new NBTTagList();
-        for (Entry<CelestialBody, Integer> celestialBody : this.celestialBodyStatusList.entrySet())
+        for (Entry<CelestialNode, Integer> celestialBody : this.celestialBodyStatusList.entrySet())
         {
             NBTTagCompound tagComp = new NBTTagCompound();
-            tagComp.setString("CelestialBodyName", celestialBody.getKey().getTranslationKey());
+            tagComp.setString("CelestialNodeName", celestialBody.getKey().getTranslationKey());
             tagComp.setInteger("TimeTaken", celestialBody.getValue());
             tagList.appendTag(tagComp);
         }
-        nbt.setTag("CelestialBodyList", tagList);
+        nbt.setTag("CelestialNodeList", tagList);
 
         tagList = new NBTTagList();
         for (Entry<String, List<ItemStack>> schematic : this.schematicsToUnlock.entrySet())
@@ -233,12 +233,12 @@ public class SpaceRace
         return this.spaceRaceID;
     }
 
-    public Map<CelestialBody, Integer> getCelestialBodyStatusList()
+    public Map<CelestialNode, Integer> getCelestialNodeStatusList()
     {
         return ImmutableMap.copyOf(this.celestialBodyStatusList);
     }
 
-    public void setCelestialBodyReached(CelestialBody body)
+    public void setCelestialNodeReached(CelestialNode body)
     {
         this.celestialBodyStatusList.put(body, this.ticksSpent);
     }

@@ -125,12 +125,12 @@ public class EventHandlerClient
             if (event.celestialBody == GalacticraftCore.planetSaturn)
             {
                 mc.renderEngine.bindTexture(ClientProxyCore.saturnRingTexture);
-                float size = ((GuiCelestialSelection) mc.currentScreen).getWidthForCelestialBody(event.celestialBody) / 6.0F;
+                float size = ((GuiCelestialSelection) mc.currentScreen).getWidthForCelestialNode(event.celestialBody) / 6.0F;
                 ((GuiCelestialSelection) mc.currentScreen).drawTexturedModalRect(-7.5F * size, -1.75F * size, 15.0F * size, 3.5F * size, 0, 0, 30, 7, false, false, 32, 32);
             } else if (event.celestialBody == GalacticraftCore.planetUranus)
             {
                 mc.renderEngine.bindTexture(ClientProxyCore.uranusRingTexture);
-                float size = ((GuiCelestialSelection) mc.currentScreen).getWidthForCelestialBody(event.celestialBody) / 6.0F;
+                float size = ((GuiCelestialSelection) mc.currentScreen).getWidthForCelestialNode(event.celestialBody) / 6.0F;
                 ((GuiCelestialSelection) mc.currentScreen).drawTexturedModalRect(-1.75F * size, -7.0F * size, 3.5F * size, 14.0F * size, 0, 0, 7, 28, false, false, 32, 32);
             }
         }

@@ -1,4 +1,4 @@
-checklist.create_grapple.key=Criar Gancho
+﻿checklist.create_grapple.key=Criar Gancho
 checklist.equip_oxygen_suit.key=Equipar-se de Aparelho de Respiração
 checklist.equip_parachute.key=Equipar-se de Paraquedas
 command.gcastrominer.count=O número de astromineradores do jogador %s é %s
@@ -514,7 +514,7 @@ planet.overworld=Mundo Principal
 planet.saturn=Saturno
 planet.uranus=Urano
 planet.venus=Vênus
-satellite.spacestation.overworld=Estação Espacial do Mundo Principal
+spacestation.overworld=Estação Espacial do Mundo Principal
 schematic.moonbuggy.name=Buggy
 schematic.rocket_t1.name=Foguete Nível 1
 schematic.rocket_t2.name=Foguete Nível 2

@@ -7,8 +7,8 @@
 
 package micdoodle8.mods.galacticraft.api.world;
 
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType;
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
 import net.minecraft.block.Block;
 
 import java.util.List;
@@ -135,7 +135,7 @@ public interface IGalacticraftWorldProvider {
 	 * @see micdoodle8.mods.galacticraft.api.galaxies.Planet
 	 * @see micdoodle8.mods.galacticraft.api.galaxies.Moon
 	 */
-	CelestialBody getCelestialBody();
+	CelestialNode getCelestialBody();
 
 	/**
 	 * Whether rain and snow should be disabled on this planet

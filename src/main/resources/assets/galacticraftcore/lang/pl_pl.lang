@@ -1,4 +1,4 @@
-checklist.create_grapple.key=Stwórz hak chwytak
+﻿checklist.create_grapple.key=Stwórz hak chwytak
 checklist.equip_oxygen_suit.key=Wyekwipuj strój astronauty
 checklist.equip_parachute.key=Wyekwipuj spadochron
 command.gcastrominer.count=Liczba Astro Kopaczy dla gracza %s wynosi %s
@@ -570,7 +570,7 @@ planet.overworld=Świat
 planet.saturn=Saturn
 planet.uranus=Uran
 planet.venus=Wenus
-satellite.spacestation.overworld=Stacja Kosmiczna na Świecie
+spacestation.overworld=Stacja Kosmiczna na Świecie
 schematic.moonbuggy.name=Księżycowe Buggy
 schematic.rocket_t1.name=Rakieta poziomu 1
 schematic.rocket_t2.name=Rakieta poziomu 2

@@ -155,6 +155,7 @@ public class ChunkProviderVenus extends ChunkProviderBase {
 		for (int i = 0; i < 16; ++i) {
 			for (int j = 0; j < 16; ++j) {
 				Biome biomegenbase = biomes[j + i * 16];
+				if (biomegenbase == null) biomegenbase = BiomeAdaptive.biomeDefault;
 				biomegenbase.genTerrainBlocks(this.world, this.rand, primer, x * 16 + i, z * 16 + j, this.stoneNoise[j + i * 16]);
 			}
 		}

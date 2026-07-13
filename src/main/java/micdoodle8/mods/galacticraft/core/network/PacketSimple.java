@@ -52,10 +52,9 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialBody;
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialObject;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.UniversalRegistry;
 import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
-import micdoodle8.mods.galacticraft.api.galaxies.Satellite;
 import micdoodle8.mods.galacticraft.api.item.EnumExtendedInventorySlot;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntitySpaceshipBase;
@@ -389,7 +388,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                         }
                     }
                     final String[] destinations = dimensionList.split("\\?");
-                    List<CelestialBody> possibleCelestialBodies = Lists.newArrayList();
+                    List<CelestialNode> possibleCelestialBodies = Lists.newArrayList();
                     Map<Integer, Map<String, GuiCelestialSelection.StationDataGUI>> spaceStationData = Maps.newHashMap();
 //                Map<String, String> spaceStationNames = Maps.newHashMap();
 //                Map<String, Integer> spaceStationIDs = Maps.newHashMap();
@@ -397,7 +396,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
 
                     for (String str : destinations)
                     {
-                        CelestialBody celestialBody = WorldUtil.getReachableCelestialBodiesForName(str);
+                        CelestialNode celestialBody = WorldUtil.getReachableCelestialBodiesForName(str);
 
                         if (celestialBody == null && str.contains("$"))
                         {
@@ -405,11 +404,12 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
 
                             int homePlanetID = Integer.parseInt(values[4]);
 
-                            for (Satellite satellite : GalaxyRegistry.getSatellites())
+                            for (CelestialNode spaceStation : GalaxyRegistry.getSpaceStations())
                             {
-                                if (satellite.getParentPlanet().getDimensionID() == homePlanetID)
+                                CelestialNode parent = spaceStation.getParent();
+                                if (parent != null && parent.getDimensionID() == homePlanetID)
                                 {
-                                    celestialBody = satellite;
+                                    celestialBody = spaceStation;
                                     break;
                                 }
                             }
@@ -1190,15 +1190,16 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler>
                 }
                 break;
             case S_COMPLETE_CBODY_HANDSHAKE:
-                List<CelestialObject> clientObjects = new ArrayList<>();
+                List<CelestialNode> clientObjects = new ArrayList<>();
                 for (int i = 0; i < this.data.size(); i++)
                 {
                     clientObjects.add(GalaxyRegistry.getCelestialObjectFromTranslationKey((String) this.data.get(i)));
                 }
-                List<CelestialObject> serverObjects = GalaxyRegistry.getAllRegisteredObjects();
+                List<CelestialNode> serverObjects = UniversalRegistry.streamAll()
+                        .collect(java.util.stream.Collectors.toList());
                 String missingObjects = "";
 
-                for (CelestialObject celestialObject : serverObjects)
+                for (CelestialNode celestialObject : serverObjects)
                 {
                     if (!clientObjects.contains(celestialObject))
                     {

@@ -1,4 +1,4 @@
-command.gcastrominer.count= Antalet aktiva astrobrytare %s har är %s
+﻿command.gcastrominer.count= Antalet aktiva astrobrytare %s har är %s
 commands.dimensionteleport=%s teleporterades till en annan himlakropp%s
 commands.dimensiontp.too_many=För många argument! Användning: %s
 commands.gcenergyunits.invalid_units=Invalid units in /GCEnergyUnits command. Usage: %s
@@ -507,7 +507,7 @@ planet.overworld=Midgård
 planet.saturn=Saturnus
 planet.uranus=Uranus
 planet.venus=Venus
-satellite.spacestation.overworld=Terrestriell rymdstation
+spacestation.overworld=Terrestriell rymdstation
 schematic.moonbuggy.name=Månbil
 schematic.rocket_t1.name=N1-raket
 schematic.rocket_t2.name=N2-raket

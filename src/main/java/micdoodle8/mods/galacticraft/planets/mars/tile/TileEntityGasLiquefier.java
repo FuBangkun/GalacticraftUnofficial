@@ -14,6 +14,8 @@ import mekanism.common.capabilities.Capabilities;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.traits.AtmosphereTrait;
 import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IOxygenReceiver;
@@ -55,6 +57,7 @@ import net.minecraftforge.fml.common.Optional.Method;
 import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Interface(modid = CompatibilityManager.modidMekanism, iface = "mekanism.api.gas.IGasHandler")
 public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory implements IDisableableMachine, IFluidHandlerWrapper, IOxygenReceiver, IGasHandler {
@@ -328,19 +331,23 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
 	public int getAirProducts() {
 		WorldProvider WP = this.world.provider;
 		if (WP instanceof IGalacticraftWorldProvider) {
-			int result = 0;
-			ArrayList<EnumAtmosphericGas> atmos = ((IGalacticraftWorldProvider) WP).getCelestialBody().atmosphere.composition;
-			if (atmos.size() > 0) {
-				result = this.getIdFromName(atmos.get(0).name().toLowerCase()) + 1;
-			}
-			if (atmos.size() > 1) {
-				result += 16 * (this.getIdFromName(atmos.get(1).name().toLowerCase()) + 1);
-			}
-			if (atmos.size() > 2) {
-				result += 256 * (this.getIdFromName(atmos.get(2).name().toLowerCase()) + 1);
-			}
+			CelestialNode node = ((IGalacticraftWorldProvider) WP).getCelestialBody();
+			AtmosphereTrait atmosTrait = node != null ? node.getTrait(AtmosphereTrait.class) : null;
+			if (atmosTrait != null) {
+				List<EnumAtmosphericGas> atmos = atmosTrait.getComposition();
+				int result = 0;
+				if (atmos.size() > 0) {
+					result = this.getIdFromName(atmos.get(0).name().toLowerCase()) + 1;
+				}
+				if (atmos.size() > 1) {
+					result += 16 * (this.getIdFromName(atmos.get(1).name().toLowerCase()) + 1);
+				}
+				if (atmos.size() > 2) {
+					result += 256 * (this.getIdFromName(atmos.get(2).name().toLowerCase()) + 1);
+				}
 
-			return result;
+				return result;
+			}
 		}
 
 		return 35;

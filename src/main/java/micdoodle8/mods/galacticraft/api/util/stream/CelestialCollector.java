@@ -10,7 +10,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collector;
 
-import micdoodle8.mods.galacticraft.api.galaxies.CelestialObject;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.core.util.list.CelestialList;
 
 import lombok.experimental.UtilityClass;
@@ -86,7 +86,7 @@ public final class CelestialCollector
         }
     }
     
-    public static <T extends CelestialObject>
+    public static <T extends CelestialNode>
     Collector<T, ?, CelestialList<T>> toList() {
         return new AccumulatorImpl<>((Supplier<CelestialList<T>>) CelestialList::new, CelestialList::add, (left, right) -> { left.addAll(right); return left; }, CH_ID);
     }
