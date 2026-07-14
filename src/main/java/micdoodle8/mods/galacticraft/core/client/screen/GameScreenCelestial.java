@@ -98,12 +98,12 @@ public class GameScreenCelestial implements IGameScreen
                 }
                 if (body == null)
                 {
-                    body = GalacticraftCore.planetOverworld;
+                    body = GalacticraftCore.nodeEarth;
                 }
                 drawCelestialBodies(body, ticks);
                 break;
             case 3:
-                drawCelestialBodiesZ(GalacticraftCore.planetOverworld, ticks);
+                drawCelestialBodiesZ(GalacticraftCore.nodeEarth, ticks);
                 break;
             case 4:
                 drawPlanetsTest(ticks);
@@ -138,7 +138,7 @@ public class GameScreenCelestial implements IGameScreen
     private void drawCelestialBodies(CelestialNode body, float ticks)
     {
         CelestialNode bodyNode = body instanceof CelestialNode ? (CelestialNode) body : null;
-        CelestialNode defaultSystem = GalacticraftCore.solarSystemSol;
+        CelestialNode defaultSystem = GalacticraftCore.nodeSun;
         CelestialNode solarSystemNode = bodyNode != null ? GalaxyRegistry.getParentSolarSystem(bodyNode) : null;
         if (solarSystemNode == null) {
             solarSystemNode = defaultSystem;
@@ -291,10 +291,10 @@ public class GameScreenCelestial implements IGameScreen
     }
 
     private static boolean isPlanetLevel(CelestialNode node) {
-        if (node == null || node.getParent() == null) return true;
-        CelestialNode parent = node.getParent();
-        return !parent.hasTrait(micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait.class);
-    }
+		if (node == null || node.getParent() == null) return true;
+		CelestialNode parent = node.getParent();
+		return !parent.isReachable();
+	}
 
     private float getScale(CelestialNode celestialBody)
     {

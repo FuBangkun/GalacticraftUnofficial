@@ -36,7 +36,7 @@ public class BiomeProviderVenus extends BiomeProvider {
 	private final CelestialNode body;
 
 	protected BiomeProviderVenus() {
-		body = VenusModule.planetVenus;
+		body = VenusModule.nodeVenus;
 		biomeCache = new BiomeCache(this);
 		biomesToSpawnIn = new ArrayList<>();
 //        biomesToSpawnIn.add()

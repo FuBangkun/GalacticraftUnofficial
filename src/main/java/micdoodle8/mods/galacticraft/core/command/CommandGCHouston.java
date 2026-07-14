@@ -146,7 +146,7 @@ public class CommandGCHouston extends CommandBase
 
                 if (playerBase != null)
                 {
-                    int dimID = ConfigManagerCore.dimensions.idDimensionOverworld;
+                    int dimID = ConfigManagerCore.dimensions.idDimensionEarth;
                     WorldServer worldserver = server.getWorld(dimID);
                     if (worldserver == null)
                     {

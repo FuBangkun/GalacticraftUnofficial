@@ -7,10 +7,12 @@
 
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.celestial.ITrait;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 
+@Getter
 public class GatewayTrait implements ITrait {
 	private ResourceLocation targetNode;
 	private int tierRequired;
@@ -25,14 +27,6 @@ public class GatewayTrait implements ITrait {
 	public GatewayTrait(ResourceLocation targetNode, int tierRequired) {
 		this.targetNode = targetNode;
 		this.tierRequired = tierRequired;
-	}
-
-	public ResourceLocation getTargetNode() {
-		return targetNode;
-	}
-
-	public int getTierRequired() {
-		return tierRequired;
 	}
 
 	public GatewayTrait setTierRequired(int tierRequired) {

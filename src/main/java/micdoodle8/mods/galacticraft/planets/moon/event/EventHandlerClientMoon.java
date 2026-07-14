@@ -1,6 +1,5 @@
 package micdoodle8.mods.galacticraft.planets.moon.event;
 
-import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.client.CloudRenderer;
 import micdoodle8.mods.galacticraft.planets.moon.client.SkyProviderMoon;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;

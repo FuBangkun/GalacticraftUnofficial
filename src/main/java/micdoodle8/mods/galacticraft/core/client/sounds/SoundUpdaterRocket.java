@@ -83,9 +83,9 @@ public class SoundUpdaterRocket extends MovingSound
                     {
                         this.donePlaying = true;
                     }
-                } else if (this.theRocket.posY > Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT)
+                } else if (this.theRocket.posY > Constants.EARTH_SKYPROVIDER_STARTHEIGHT)
                 {
-                    this.volume = 1.0F - (float) ((this.theRocket.posY - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / (1000.0 - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT));
+                    this.volume = 1.0F - (float) ((this.theRocket.posY - Constants.EARTH_SKYPROVIDER_STARTHEIGHT) / (1000.0 - Constants.EARTH_SKYPROVIDER_STARTHEIGHT));
                 } else
                 {
                     this.volume = 1.0F;

@@ -28,7 +28,7 @@ import org.lwjgl.opengl.GL11;
 import java.util.Random;
 
 public class SkyProviderMoon extends IRenderHandler {
-	private static final ResourceLocation overworldTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png");
+	private static final ResourceLocation earthTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png");
 	private static final ResourceLocation sunTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/planets/orbitalsun.png");
 
 	public int starGLCallList = GLAllocation.generateDisplayLists(3);
@@ -81,9 +81,9 @@ public class SkyProviderMoon extends IRenderHandler {
 
 	@Override
 	public void render(float partialTicks, WorldClient world, Minecraft mc) {
-		if (!ClientProxyCore.overworldTextureRequestSent) {
+		if (!ClientProxyCore.earthTextureRequestSent) {
 			GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(mc.world), new Object[]{}));
-			ClientProxyCore.overworldTextureRequestSent = true;
+			ClientProxyCore.earthTextureRequestSent = true;
 		}
 
 		WorldProviderMoon gcProvider = null;
@@ -173,11 +173,11 @@ public class SkyProviderMoon extends IRenderHandler {
 		GL11.glRotatef(200F, 1.0F, 0.0F, 0.0F);
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1F);
 
-		if (ClientProxyCore.overworldTexturesValid) {
-			GL11.glBindTexture(GL11.GL_TEXTURE_2D, ClientProxyCore.overworldTextureClient.getGlTextureId());
+		if (ClientProxyCore.earthTexturesValid) {
+			GL11.glBindTexture(GL11.GL_TEXTURE_2D, ClientProxyCore.earthTextureClient.getGlTextureId());
 		} else {
 			// Overworld texture is 48x48 in a 64x64 .png file
-			FMLClientHandler.instance().getClient().renderEngine.bindTexture(SkyProviderMoon.overworldTexture);
+			FMLClientHandler.instance().getClient().renderEngine.bindTexture(SkyProviderMoon.earthTexture);
 		}
 
 		world.getMoonPhase();

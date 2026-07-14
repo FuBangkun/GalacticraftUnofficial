@@ -161,7 +161,7 @@ public class SpaceStationWorldData extends WorldSavedData
         } else
         {
             GalacticraftCore.logger.info("Static dimension ID not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
-            this.dimensionIdStatic = ConfigManagerCore.dimensions.idDimensionOverworldOrbitStatic;
+            this.dimensionIdStatic = ConfigManagerCore.dimensions.idDimensionEarthOrbitStatic;
         }
 
         if (nbttagcompound.hasKey("dimensionIdDynamic"))
@@ -170,7 +170,7 @@ public class SpaceStationWorldData extends WorldSavedData
         } else
         {
             GalacticraftCore.logger.info("Dynamic dimension ID not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
-            this.dimensionIdDynamic = ConfigManagerCore.dimensions.idDimensionOverworldOrbit;
+            this.dimensionIdDynamic = ConfigManagerCore.dimensions.idDimensionEarthOrbit;
         }
 
         this.allowAllPlayers = nbttagcompound.getBoolean("allowedAll");

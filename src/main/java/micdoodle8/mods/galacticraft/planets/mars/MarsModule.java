@@ -42,7 +42,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldProvider;
 import net.minecraft.world.DimensionType;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.MinecraftForge;
@@ -52,12 +51,11 @@ import net.minecraftforge.fml.relauncher.Side;
 import java.util.List;
 
 public class MarsModule implements IPlanetsModule {
-	public static CelestialNode planetMars;
+	public static CelestialNode nodeMars;
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
-		CelestialNode nodeMars = new CelestialNode(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "mars"))
-				.setUnlocalizedName("planet.mars")
+		nodeMars = new CelestialNode(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "mars"))
 				.addTrait(new OrbitableTrait()
 						.setRingColorRGB(0.67F, 0.1F, 0.1F)
 						.setPhaseShift(0.1667F)
@@ -65,9 +63,8 @@ public class MarsModule implements IPlanetsModule {
 						.setRelativeDistance(1.25F, 1.25F)
 						.setRelativeOrbitTime(1.8811610076670317634173055859803F))
 				.addTrait(new BiomeSpawnTrait().setBiomeInfo(BiomeMars.marsFlat));
-		UniversalRegistry.register(GalacticraftCore.solarSystemSol, nodeMars);
-		planetMars = nodeMars;
-		GalaxyRegistry.register(planetMars);
+		UniversalRegistry.register(GalacticraftCore.nodeSun, nodeMars);
+		GalaxyRegistry.register(nodeMars);
 
 		MinecraftForge.EVENT_BUS.register(new EventHandlerMars());
 	}
@@ -84,7 +81,7 @@ public class MarsModule implements IPlanetsModule {
 		registerCreatures();
 		registerOtherEntities();
 
-		CelestialNode nodeMars = planetMars;
+		CelestialNode nodeMars = MarsModule.nodeMars;
 		nodeMars
 				.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/mars.png"))
 				.addTrait(new LandableTrait(ConfigManagerMars.dimensions.dimensionIDMars, WorldProviderMars.class, 2)
@@ -110,14 +107,14 @@ public class MarsModule implements IPlanetsModule {
 	public void postInit(FMLPostInitializationEvent event) {
 		RecipeManagerMars.loadCompatibilityRecipes();
 
-		LandableTrait land = planetMars.getTrait(LandableTrait.class);
+		LandableTrait land = nodeMars.getTrait(LandableTrait.class);
 		if (land != null) {
 			String suffix = land.getDimensionSuffix();
 			if (suffix == null || suffix.isEmpty()) {
 				suffix = "_mars";
 			}
 			DimensionType type = GalacticraftRegistry.registerDimension(
-					planetMars.getTranslationKey(),
+					nodeMars.getTranslationKey(),
 					suffix,
 					land.getDimensionId(),
 					land.getProviderClass(),

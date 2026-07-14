@@ -33,7 +33,7 @@ import java.util.Random;
 @SideOnly(Side.CLIENT)
 public class SkyProviderMars extends IRenderHandler {
 
-	private static final ResourceLocation overworldTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png");
+	private static final ResourceLocation earthTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png");
 	private static final ResourceLocation sunTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/planets/atmosphericsun.png");
 
 	public int starList;
@@ -255,7 +255,7 @@ public class SkyProviderMars extends IRenderHandler {
 		GL11.glRotatef(40.0F, 0.0F, 0.0F, 1.0F);
 		GL11.glRotatef(200F, 1.0F, 0.0F, 0.0F);
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1F);
-		FMLClientHandler.instance().getClient().renderEngine.bindTexture(SkyProviderMars.overworldTexture);
+		FMLClientHandler.instance().getClient().renderEngine.bindTexture(SkyProviderMars.earthTexture);
 		worldRenderer1.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
 		worldRenderer1.pos(-f10, -100.0D, f10).tex(0, 1.0).endVertex();
 		worldRenderer1.pos(f10, -100.0D, f10).tex(1.0, 1.0).endVertex();

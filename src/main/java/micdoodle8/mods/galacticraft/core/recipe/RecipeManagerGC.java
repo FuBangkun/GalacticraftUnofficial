@@ -292,7 +292,7 @@ public class RecipeManagerGC
         spaceStationRequirements.put(aluminumIngots, 16);
         spaceStationRequirements.put(new ItemStack(GCItems.basicItem, 1, ItemBasic.WAFER_ADVANCED), 1);
         spaceStationRequirements.put(Items.IRON_INGOT, 24);
-        GalacticraftRegistry.registerSpaceStation(new SpaceStationType(ConfigManagerCore.dimensions.idDimensionOverworldOrbit, ConfigManagerCore.dimensions.idDimensionOverworld, new SpaceStationRecipe(spaceStationRequirements)));
+        GalacticraftRegistry.registerSpaceStation(new SpaceStationType(ConfigManagerCore.dimensions.idDimensionEarthOrbit, ConfigManagerCore.dimensions.idDimensionEarth, new SpaceStationRecipe(spaceStationRequirements)));
 
         // EmergencyKit
         RecipeUtil.addCustomRecipe(new ShapedRecipeNBT(new ItemStack(GCItems.emergencyKit), ItemEmergencyKit.getRecipe()));

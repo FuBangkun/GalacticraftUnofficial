@@ -46,7 +46,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldProvider;
 import net.minecraft.world.DimensionType;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fluids.Fluid;
@@ -58,7 +57,7 @@ import net.minecraftforge.oredict.RecipeSorter;
 import java.util.List;
 
 public class AsteroidsModule implements IPlanetsModule {
-	public static CelestialNode planetAsteroids;
+	public static CelestialNode nodeAsteroids;
 	public static AsteroidsPlayerHandler playerHandler;
 	public static Fluid fluidMethaneGas;
 	public static Fluid fluidOxygenGas;
@@ -81,12 +80,10 @@ public class AsteroidsModule implements IPlanetsModule {
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
-		CelestialNode nodeAsteroids = new CelestialNode(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "asteroids"))
-				.setUnlocalizedName("planet.asteroids")
+		nodeAsteroids = new CelestialNode(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "asteroids"))
 				.addTrait(new BiomeSpawnTrait().setBiomeInfo(BiomeAsteroids.asteroid));
-		UniversalRegistry.register(GalacticraftCore.solarSystemSol, nodeAsteroids);
-		planetAsteroids = nodeAsteroids;
-		GalaxyRegistry.register(planetAsteroids);
+		UniversalRegistry.register(GalacticraftCore.nodeSun, nodeAsteroids);
+		GalaxyRegistry.register(nodeAsteroids);
 
 		playerHandler = new AsteroidsPlayerHandler();
 		MinecraftForge.EVENT_BUS.register(playerHandler);
@@ -133,7 +130,7 @@ public class AsteroidsModule implements IPlanetsModule {
 
 		RecipeManagerAsteroids.loadCompatibilityRecipes();
 
-		CelestialNode nodeAsteroids = planetAsteroids;
+		CelestialNode nodeAsteroids = AsteroidsModule.nodeAsteroids;
 		nodeAsteroids
 				.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/asteroid.png"))
 				.addTrait(new OrbitableTrait()
@@ -156,14 +153,14 @@ public class AsteroidsModule implements IPlanetsModule {
 
 	@Override
 	public void postInit(FMLPostInitializationEvent event) {
-		LandableTrait land = planetAsteroids.getTrait(LandableTrait.class);
+		LandableTrait land = nodeAsteroids.getTrait(LandableTrait.class);
 		if (land != null) {
 			String suffix = land.getDimensionSuffix();
 			if (suffix == null || suffix.isEmpty()) {
 				suffix = "_asteroids";
 			}
 			DimensionType type = GalacticraftRegistry.registerDimension(
-					planetAsteroids.getTranslationKey(),
+					nodeAsteroids.getTranslationKey(),
 					suffix,
 					land.getDimensionId(),
 					land.getProviderClass(),

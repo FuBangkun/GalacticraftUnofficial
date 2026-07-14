@@ -21,7 +21,7 @@ import net.minecraftforge.fml.common.IWorldGenerator;
 
 import java.util.Random;
 
-public class OverworldGenerator implements IWorldGenerator {
+public class EarthGenerator implements IWorldGenerator {
 	private final int amountPerChunk;
 	private final int maxGenerateLevel;
 	private final int minGenerateLevel;
@@ -29,7 +29,7 @@ public class OverworldGenerator implements IWorldGenerator {
 	private final Block oreBlock;
 	private final int metadata;
 
-	public OverworldGenerator(Block oreBlock, int metadata, int amountPerChunk, int minGenLevel, int maxGenLevel, int amountPerVein) {
+	public EarthGenerator(Block oreBlock, int metadata, int amountPerChunk, int minGenLevel, int maxGenLevel, int amountPerVein) {
 		this.oreBlock = oreBlock;
 		this.metadata = metadata;
 		this.amountPerChunk = amountPerChunk;

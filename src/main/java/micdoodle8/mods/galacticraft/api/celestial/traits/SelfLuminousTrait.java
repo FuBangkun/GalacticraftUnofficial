@@ -1,8 +1,10 @@
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.celestial.ITrait;
 import net.minecraft.nbt.NBTTagCompound;
 
+@Getter
 public class SelfLuminousTrait implements ITrait {
     private float luminosity = 1.0F;
     private float coronaSize = 1.5F;
@@ -17,17 +19,13 @@ public class SelfLuminousTrait implements ITrait {
         this.colorHex = colorHex;
     }
 
-    public float getLuminosity() { return luminosity; }
-    public SelfLuminousTrait setLuminosity(float luminosity) { this.luminosity = luminosity; return this; }
+	public SelfLuminousTrait setLuminosity(float luminosity) { this.luminosity = luminosity; return this; }
 
-    public float getCoronaSize() { return coronaSize; }
-    public SelfLuminousTrait setCoronaSize(float coronaSize) { this.coronaSize = coronaSize; return this; }
+	public SelfLuminousTrait setCoronaSize(float coronaSize) { this.coronaSize = coronaSize; return this; }
 
-    public int getColorHex() { return colorHex; }
-    public SelfLuminousTrait setColorHex(int colorHex) { this.colorHex = colorHex; return this; }
+	public SelfLuminousTrait setColorHex(int colorHex) { this.colorHex = colorHex; return this; }
 
-    public boolean isCoronaEnabled() { return coronaEnabled; }
-    public SelfLuminousTrait setCoronaEnabled(boolean coronaEnabled) { this.coronaEnabled = coronaEnabled; return this; }
+	public SelfLuminousTrait setCoronaEnabled(boolean coronaEnabled) { this.coronaEnabled = coronaEnabled; return this; }
 
     @Override
     public NBTTagCompound serializeNBT() {

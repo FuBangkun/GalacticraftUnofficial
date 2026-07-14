@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.celestial.ITrait;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
@@ -16,43 +18,20 @@ import net.minecraft.nbt.NBTTagString;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biome.SpawnListEntry;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
+@Getter
 public class BiomeSpawnTrait implements ITrait {
 	private LinkedList<Biome> biomesToGenerate = new LinkedList<>();
 	private BiomeGenBaseGC[] biomesToAdapt;
 	private LinkedList<SpawnListEntry> mobInfo = new LinkedList<>();
+	@Setter
 	private boolean singleBiome;
 	private Biome singleBiomeInfo;
 
 	public BiomeSpawnTrait() {
-	}
-
-	public LinkedList<Biome> getBiomesToGenerate() {
-		return biomesToGenerate;
-	}
-
-	public BiomeGenBaseGC[] getBiomesToAdapt() {
-		return biomesToAdapt;
-	}
-
-	public LinkedList<SpawnListEntry> getMobInfo() {
-		return mobInfo;
-	}
-
-	public boolean isSingleBiome() {
-		return singleBiome;
-	}
-
-	public void setSingleBiome(boolean singleBiome) {
-		this.singleBiome = singleBiome;
-	}
-
-	public Biome getSingleBiomeInfo() {
-		return singleBiomeInfo;
 	}
 
 	public BiomeSpawnTrait setBiomeInfo(Biome... biomes) {

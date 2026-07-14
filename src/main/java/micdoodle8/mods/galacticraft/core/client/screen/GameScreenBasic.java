@@ -89,23 +89,23 @@ public class GameScreenBasic implements IGameScreen
                 {
                     GlStateManager.bindTexture(DrawGameScreen.reusableMap.getGlTextureId());
                     draw2DTexture();
-                } else if (ClientProxyCore.overworldTexturesValid)
+                } else if (ClientProxyCore.earthTexturesValid)
                 {
                     GlStateManager.pushMatrix();
                     float centreX = scaleX / 2;
                     float centreY = scaleY / 2;
                     GlStateManager.translate(centreX, centreY, 0F);
-                    RenderPlanet.renderPlanet(ClientProxyCore.overworldTextureWide.getGlTextureId(), Math.min(scaleX, scaleY) - 0.2F, ticks, 45F);
+                    RenderPlanet.renderPlanet(ClientProxyCore.earthTextureWide.getGlTextureId(), Math.min(scaleX, scaleY) - 0.2F, ticks, 45F);
                     GlStateManager.popMatrix();
                 } else
                 {
                     this.renderEngine.bindTexture(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png"));
-                    if (!ClientProxyCore.overworldTextureRequestSent)
+                    if (!ClientProxyCore.earthTextureRequestSent)
                     {
                         GalacticraftCore.packetPipeline.sendToServer(
                             new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
                             {}));
-                        ClientProxyCore.overworldTextureRequestSent = true;
+                        ClientProxyCore.earthTextureRequestSent = true;
                     }
 //                  Overworld texture is 48x48 in a 64x64 .png file
                     draw2DTexture();

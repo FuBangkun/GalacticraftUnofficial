@@ -13,7 +13,7 @@ public interface IArmorGravity
 {
 
     /**
-     * Effective on worlds where the Galacticraft gravity is less than Overworld
+     * Effective on worlds where the Galacticraft gravity is less than Earth
      * normal.
      * 
      * @return value between 0 and 100 (other values have undefined results) 0 =

@@ -155,8 +155,8 @@ public class WorldUtil {
 	}
 
 	public static void initialiseDimensionNames() {
-		WorldProvider provider = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.dimensions.idDimensionOverworld);
-		WorldUtil.dimNames.put(ConfigManagerCore.dimensions.idDimensionOverworld, provider.getDimensionType().getName());
+		WorldProvider provider = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.dimensions.idDimensionEarth);
+		WorldUtil.dimNames.put(ConfigManagerCore.dimensions.idDimensionEarth, provider.getDimensionType().getName());
 	}
 
 	/**
@@ -174,12 +174,12 @@ public class WorldUtil {
 	public static List<Integer> getPossibleDimensionsForSpaceshipTier(int tier, EntityPlayerMP playerBase) {
 		List<Integer> temp = new ArrayList<>();
 
-		if (!ConfigManagerCore.dimensions.disableRocketsToOverworld) {
-			temp.add(ConfigManagerCore.dimensions.idDimensionOverworld);
+		if (!ConfigManagerCore.dimensions.disableRocketsToEarth) {
+			temp.add(ConfigManagerCore.dimensions.idDimensionEarth);
 		}
 
 		for (Integer element : WorldUtil.registeredPlanets) {
-			if (element == ConfigManagerCore.dimensions.idDimensionOverworld) {
+			if (element == ConfigManagerCore.dimensions.idDimensionEarth) {
 				continue;
 			}
 			WorldProvider provider = WorldUtil.getProviderForDimensionServer(element);
@@ -234,7 +234,7 @@ public class WorldUtil {
 			}
 		}
 
-		final int overworldID = ConfigManagerCore.dimensions.idDimensionOverworld;
+		final int overworldID = ConfigManagerCore.dimensions.idDimensionEarth;
 		Collections.sort(temp, new Comparator<Integer>() {
 			@Override
 			public int compare(Integer a, Integer b) {
@@ -344,7 +344,7 @@ public class WorldUtil {
 
 			// It's a space station
 			if (id > 0 && celestialBody == null) {
-				celestialBody = GalacticraftCore.spaceStationOverworld;
+				celestialBody = GalacticraftCore.nodeSpaceStationOverworld;
 				// This no longer checks whether a WorldProvider can be created,
 				// for performance reasons (that causes the dimension to load
 				// unnecessarily at map building stage)
@@ -352,7 +352,7 @@ public class WorldUtil {
 					final SpaceStationWorldData data = SpaceStationWorldData.getStationData(playerBase.world, id, null);
 					map.put(celestialBody.getName() + "$" + data.getOwner() + "$" + data.getSpaceStationName() + "$" + id + "$" + data.getHomePlanet(), id);
 				}
-			} else if (celestialBody == GalacticraftCore.planetOverworld) {
+			} else if (celestialBody == GalacticraftCore.nodeEarth) {
 				map.put(celestialBody.getName(), id);
 			} else {
 				WorldProvider provider = WorldUtil.getProviderForDimensionServer(id);
@@ -1307,7 +1307,7 @@ public class WorldUtil {
 			}
 		}
 
-		if (GCCoreUtil.getDimensionID(wp) == ConfigManagerCore.dimensions.idDimensionOverworld) {
+		if (GCCoreUtil.getDimensionID(wp) == ConfigManagerCore.dimensions.idDimensionEarth) {
 			return "overworld";
 		}
 

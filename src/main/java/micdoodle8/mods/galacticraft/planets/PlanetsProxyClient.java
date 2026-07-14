@@ -13,6 +13,7 @@ import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModuleClient;
 import micdoodle8.mods.galacticraft.planets.mars.MarsModuleClient;
 import micdoodle8.mods.galacticraft.planets.moon.MoonModuleClient;
+import micdoodle8.mods.galacticraft.planets.sol.SolModuleClient;
 import micdoodle8.mods.galacticraft.planets.venus.VenusModuleClient;
 import net.minecraft.item.Item;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -32,6 +33,7 @@ public class PlanetsProxyClient extends PlanetsProxy {
 		GalacticraftPlanets.clientModules.add(new MarsModuleClient());
 		GalacticraftPlanets.clientModules.add(new AsteroidsModuleClient());
 		GalacticraftPlanets.clientModules.add(new VenusModuleClient());
+		GalacticraftPlanets.clientModules.add(new SolModuleClient());
 
 		super.preInit(event);
 

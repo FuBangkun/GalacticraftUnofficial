@@ -63,7 +63,7 @@ public class WorldProviderMars extends WorldProviderSpace implements IGalacticra
 
 	@Override
 	protected void init() {
-		BiomeAdaptive.setBody(MarsModule.planetMars);
+		BiomeAdaptive.setBody(MarsModule.nodeMars);
 		super.init();
 	}
 
@@ -131,12 +131,12 @@ public class WorldProviderMars extends WorldProviderSpace implements IGalacticra
 
 	@Override
 	public CelestialNode getCelestialBody() {
-		return MarsModule.planetMars;
+		return MarsModule.nodeMars;
 	}
 
 	@Override
 	public CelestialNode getCelestialNode() {
-		return MarsModule.planetMars;
+		return MarsModule.nodeMars;
 	}
 
 	@Override

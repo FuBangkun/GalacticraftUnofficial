@@ -5,7 +5,7 @@ import micdoodle8.mods.galacticraft.api.prefab.entity.EntitySpaceshipBase;
 import micdoodle8.mods.galacticraft.api.world.IWeatherProvider;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.client.SkyProviderOverworld;
+import micdoodle8.mods.galacticraft.core.client.SkyProviderEarth;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
 import micdoodle8.mods.galacticraft.core.entities.player.EnumGravity;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
@@ -74,7 +74,7 @@ public abstract class EntityRendererMixin {
 	@Redirect(method = "updateFogColor(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getSkyColor(Lnet/minecraft/entity/Entity;F)Lnet/minecraft/util/math/Vec3d;"))
 	private Vec3d redirectSkyColor(World world, Entity renderViewEntity, float partialTicks) {
 		EntityPlayerSP player = this.mc.player;
-		if (world.provider.getSkyRenderer() instanceof SkyProviderOverworld || (player != null && player.posY > Constants.OVERWORLD_CLOUD_HEIGHT && player.getRidingEntity() instanceof EntitySpaceshipBase)) {
+		if (world.provider.getSkyRenderer() instanceof SkyProviderEarth || (player != null && player.posY > Constants.EARTH_CLOUD_HEIGHT && player.getRidingEntity() instanceof EntitySpaceshipBase)) {
 			float f1 = world.getCelestialAngle(1.0F);
 			float f2 = MathHelper.cos(f1 * Constants.twoPI) * 2.0F + 0.5F;
 			f2 = MathHelper.clamp(f2, 0.0F, 1.0F);
@@ -89,13 +89,13 @@ public abstract class EntityRendererMixin {
 			float f5 = (l >> 8 & 255) / 255.0F * f2;
 			float f6 = (l & 255) / 255.0F * f2;
 
-			if (player.posY <= Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) {
+			if (player.posY <= Constants.EARTH_SKYPROVIDER_STARTHEIGHT) {
 				Vec3d vec = world.getSkyColor(renderViewEntity, 1.0F);
-				double blend = (player.posY - Constants.OVERWORLD_CLOUD_HEIGHT) / (Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT - Constants.OVERWORLD_CLOUD_HEIGHT);
+				double blend = (player.posY - Constants.EARTH_CLOUD_HEIGHT) / (Constants.EARTH_SKYPROVIDER_STARTHEIGHT - Constants.EARTH_CLOUD_HEIGHT);
 				double ablend = 1.0D - blend;
 				return new Vec3d(f4 * blend + vec.x * ablend, f5 * blend + vec.y * ablend, f6 * blend + vec.z * ablend);
 			} else {
-				double blend = Math.min(1.0D, (player.posY - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / 300.0D);
+				double blend = Math.min(1.0D, (player.posY - Constants.EARTH_SKYPROVIDER_STARTHEIGHT) / 300.0D);
 				double ablend = 1.0D - blend;
 				blend /= 255.0D;
 				return new Vec3d(f4 * ablend + blend * 31.0D, f5 * ablend + blend * 8.0D, f6 * ablend + blend * 99.0D);

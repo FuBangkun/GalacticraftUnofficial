@@ -14,8 +14,8 @@ public class Constants
     public static final String MOD_ID_PLANETS                        = "galacticraftplanets";
     public static final String MOD_NAME_SIMPLE                       = "Galacticraft";
 
-    public static final int    OVERWORLD_SKYPROVIDER_STARTHEIGHT     = 200;
-    public static final int    OVERWORLD_CLOUD_HEIGHT                = 130;
+    public static final int    EARTH_SKYPROVIDER_STARTHEIGHT = 200;
+    public static final int    EARTH_CLOUD_HEIGHT = 130;
 
     public static final float  LOX_GAS_RATIO                         = 5F / 54;
 

@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.celestial.ITrait;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -14,17 +15,25 @@ import net.minecraft.nbt.NBTTagString;
 import net.minecraft.world.WorldProvider;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class LandableTrait implements ITrait {
+	@Getter
 	private int dimensionId;
+	@Getter
 	private int dimensionIdStatic;
+	@Getter
 	private Class<? extends WorldProvider> providerClass;
+	@Getter
 	private int tierRequired;
+	@Getter
 	private List<String> checklistKeys = new ArrayList<>();
 	private boolean autoRegisterDimension = true;
 	private boolean forceStaticLoad = true;
+	@Getter
 	private String dimensionSuffix;
+	@Getter
 	private boolean reachable;
 
 	public LandableTrait() {
@@ -37,35 +46,13 @@ public class LandableTrait implements ITrait {
 		this.reachable = providerClass != null;
 	}
 
-	public int getDimensionId() {
-		return dimensionId;
-	}
-
-	public int getDimensionIdStatic() {
-		return dimensionIdStatic;
-	}
-
 	public LandableTrait setDimensionIdStatic(int dimensionIdStatic) {
 		this.dimensionIdStatic = dimensionIdStatic;
 		return this;
 	}
 
-	public Class<? extends WorldProvider> getProviderClass() {
-		return providerClass;
-	}
-
-	public int getTierRequired() {
-		return tierRequired;
-	}
-
-	public List<String> getChecklistKeys() {
-		return checklistKeys;
-	}
-
 	public LandableTrait addChecklistKeys(String... keys) {
-		for (String key : keys) {
-			this.checklistKeys.add(key);
-		}
+		this.checklistKeys.addAll(Arrays.asList(keys));
 		return this;
 	}
 
@@ -90,17 +77,9 @@ public class LandableTrait implements ITrait {
 		return this;
 	}
 
-	public String getDimensionSuffix() {
-		return dimensionSuffix;
-	}
-
 	public LandableTrait setDimensionSuffix(String dimensionSuffix) {
 		this.dimensionSuffix = dimensionSuffix;
 		return this;
-	}
-
-	public boolean isReachable() {
-		return this.reachable;
 	}
 
 	public LandableTrait setReachable(boolean reachable) {

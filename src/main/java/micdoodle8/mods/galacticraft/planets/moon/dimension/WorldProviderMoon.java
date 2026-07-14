@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.planets.moon.dimension;
 
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeProviderDefault;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
@@ -23,7 +22,6 @@ import micdoodle8.mods.galacticraft.planets.moon.MoonModule;
 import net.minecraft.block.Block;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.DimensionType;
-import net.minecraft.world.biome.BiomeProvider;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -64,7 +62,7 @@ public class WorldProviderMoon extends WorldProviderSpace implements IGalacticra
 
 	@Override
 	protected void init() {
-		BiomeAdaptive.setBody(MoonModule.planetMoon);
+		BiomeAdaptive.setBody(MoonModule.nodeMoon);
 		super.init();
 	}
 
@@ -142,12 +140,12 @@ public class WorldProviderMoon extends WorldProviderSpace implements IGalacticra
 
 	@Override
 	public CelestialNode getCelestialBody() {
-		return MoonModule.planetMoon;
+		return MoonModule.nodeMoon;
 	}
 
 	@Override
 	public CelestialNode getCelestialNode() {
-		return MoonModule.planetMoon;
+		return MoonModule.nodeMoon;
 	}
 
 	@Override

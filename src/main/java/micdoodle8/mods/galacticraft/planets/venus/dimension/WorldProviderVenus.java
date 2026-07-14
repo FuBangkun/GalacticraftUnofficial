@@ -93,7 +93,7 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
 
 	@Override
 	public Class<? extends BiomeProvider> getBiomeProviderClass() {
-		BiomeAdaptive.setBodyMultiBiome(VenusModule.planetVenus);
+		BiomeAdaptive.setBodyMultiBiome(VenusModule.nodeVenus);
 		return BiomeProviderVenus.class;
 	}
 
@@ -161,12 +161,12 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
 
 	@Override
 	public CelestialNode getCelestialBody() {
-		return VenusModule.planetVenus;
+		return VenusModule.nodeVenus;
 	}
 
 	@Override
 	public CelestialNode getCelestialNode() {
-		return VenusModule.planetVenus;
+		return VenusModule.nodeVenus;
 	}
 
 	@Override

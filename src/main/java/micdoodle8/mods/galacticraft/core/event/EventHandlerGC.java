@@ -102,7 +102,7 @@ import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.client.SkyProviderOverworld;
+import micdoodle8.mods.galacticraft.core.client.SkyProviderEarth;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiPositionedContainer;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedZombie;
@@ -896,7 +896,7 @@ public class EventHandlerGC
                 return;
             }
 
-            if (worldclient.provider.getSkyRenderer() instanceof SkyProviderOverworld && event.getEntity().posY > Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT)
+            if (worldclient.provider.getSkyRenderer() instanceof SkyProviderEarth && event.getEntity().posY > Constants.EARTH_SKYPROVIDER_STARTHEIGHT)
             {
                 Vec3d vec = GCMixinBridge.getFogColorHook(event.getEntity().world);
                 event.setRed((float) vec.x);

@@ -401,7 +401,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
      */
     public boolean shouldForceRespawn()
     {
-        return !ConfigManagerCore.general.forceOverworldRespawn;
+        return !ConfigManagerCore.general.forceEarthRespawn;
     }
 
     /**

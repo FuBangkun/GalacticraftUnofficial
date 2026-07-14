@@ -61,7 +61,7 @@ public class OxygenHooks
     /**
      * Test whether a bounding box (normally a block but it could be an entity)
      * is inside an oxygen bubble or oxygen sealed space, on an otherwise
-     * oxygen-free world. (Do not use this on the Overworld or other oxygen-rich
+     * oxygen-free world. (Do not use this on the Earth or other oxygen-rich
      * world,, it will return false negatives!!)
      * 
      * NOTE: In a complex build where this block is surrounded by air-permeable

@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.celestial.ITrait;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import net.minecraft.nbt.NBTTagCompound;
@@ -14,15 +15,21 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class AtmosphereTrait implements ITrait {
 	private Boolean breathable;
 	private boolean hasPrecipitation;
+	@Getter
 	private boolean corrosive;
+	@Getter
 	private float thermalLevel;
+	@Getter
 	private float windLevel;
+	@Getter
 	private float density;
+	@Getter
 	private List<EnumAtmosphericGas> composition = new ArrayList<>();
 
 	public AtmosphereTrait() {
@@ -48,35 +55,13 @@ public class AtmosphereTrait implements ITrait {
 		return hasPrecipitation;
 	}
 
-	public boolean isCorrosive() {
-		return corrosive;
-	}
-
-	public float getThermalLevel() {
-		return thermalLevel;
-	}
-
-	public float getWindLevel() {
-		return windLevel;
-	}
-
-	public float getDensity() {
-		return density;
-	}
-
-	public List<EnumAtmosphericGas> getComposition() {
-		return composition;
-	}
-
 	public AtmosphereTrait addGas(EnumAtmosphericGas gas) {
 		this.composition.add(gas);
 		return this;
 	}
 
 	public AtmosphereTrait addGases(EnumAtmosphericGas... gases) {
-		for (EnumAtmosphericGas gas : gases) {
-			this.composition.add(gas);
-		}
+		this.composition.addAll(Arrays.asList(gases));
 		return this;
 	}
 

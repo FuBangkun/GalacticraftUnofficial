@@ -49,7 +49,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldProvider;
 import net.minecraft.world.biome.Biome.SpawnListEntry;
 import net.minecraft.world.DimensionType;
 import net.minecraftforge.common.MinecraftForge;
@@ -61,24 +60,22 @@ import net.minecraftforge.fml.relauncher.Side;
 import java.util.List;
 
 public class VenusModule implements IPlanetsModule {
-	public static CelestialNode planetVenus;
+	public static CelestialNode nodeVenus;
 	public static Fluid sulphuricAcid;
 	public static Fluid sulphuricAcidGC;
 	public static Material acidMaterial = new MaterialLiquid(MapColor.EMERALD);
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
-		CelestialNode nodeVenus = new CelestialNode(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "venus"))
-				.setUnlocalizedName("planet.venus")
+		nodeVenus = new CelestialNode(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "venus"))
 				.addTrait(new OrbitableTrait()
 						.setRingColorRGB(0.1F, 0.9F, 0.6F)
 						.setPhaseShift(2.0F)
 						.setRelativeDistance(0.75F, 0.75F)
 						.setRelativeOrbitTime(0.61527929901423877327491785323111F))
 				.addTrait(new BiomeSpawnTrait().setBiomeInfo(BiomeVenus.venusFlat, BiomeVenus.venusMountain, BiomeVenus.venusValley));
-		UniversalRegistry.register(GalacticraftCore.solarSystemSol, nodeVenus);
-		planetVenus = nodeVenus;
-		GalaxyRegistry.register(planetVenus);
+		UniversalRegistry.register(GalacticraftCore.nodeSun, nodeVenus);
+		GalaxyRegistry.register(nodeVenus);
 
 		MinecraftForge.EVENT_BUS.register(new EventHandlerVenus());
 
@@ -120,7 +117,7 @@ public class VenusModule implements IPlanetsModule {
 		this.registerCreatures();
 		this.registerOtherEntities();
 
-		CelestialNode nodeVenus = planetVenus;
+		CelestialNode nodeVenus = VenusModule.nodeVenus;
 		nodeVenus
 				.setBodyIcon(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/venus.png"))
 				.addTrait(new LandableTrait(ConfigManagerVenus.dimensions.dimensionIDVenus, WorldProviderVenus.class, 3)
@@ -157,14 +154,14 @@ public class VenusModule implements IPlanetsModule {
 	public void postInit(FMLPostInitializationEvent event) {
 		RecipeManagerVenus.loadCompatibilityRecipes();
 
-		LandableTrait land = planetVenus.getTrait(LandableTrait.class);
+		LandableTrait land = nodeVenus.getTrait(LandableTrait.class);
 		if (land != null) {
 			String suffix = land.getDimensionSuffix();
 			if (suffix == null || suffix.isEmpty()) {
 				suffix = "_venus";
 			}
 			DimensionType type = GalacticraftRegistry.registerDimension(
-					planetVenus.getTranslationKey(),
+					nodeVenus.getTranslationKey(),
 					suffix,
 					land.getDimensionId(),
 					land.getProviderClass(),

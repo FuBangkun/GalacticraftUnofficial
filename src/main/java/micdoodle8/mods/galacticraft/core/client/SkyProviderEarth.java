@@ -37,7 +37,7 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.Project;
 
-public class SkyProviderOverworld extends IRenderHandler
+public class SkyProviderEarth extends IRenderHandler
 {
 
     private static final ResourceLocation moonTexture = new ResourceLocation("textures/environment/moon_phases.png");
@@ -60,7 +60,7 @@ public class SkyProviderOverworld extends IRenderHandler
     private int glSkyList2;
     private final ResourceLocation planetToRender = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png");
 
-    public SkyProviderOverworld()
+    public SkyProviderEarth()
     {
         GL11.glPushMatrix();
         Tessellator tessellator = Tessellator.getInstance();
@@ -133,11 +133,11 @@ public class SkyProviderOverworld extends IRenderHandler
     @Override
     public void render(float partialTicks, WorldClient world, Minecraft mc)
     {
-        if (!ClientProxyCore.overworldTextureRequestSent)
+        if (!ClientProxyCore.earthTextureRequestSent)
         {
             GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(mc.world), new Object[]
             {}));
-            ClientProxyCore.overworldTextureRequestSent = true;
+            ClientProxyCore.earthTextureRequestSent = true;
         }
 
         double zoom = 0.0;
@@ -174,7 +174,7 @@ public class SkyProviderOverworld extends IRenderHandler
             }
         }
 
-        float theta = MathHelper.sqrt(((float) (mc.player.posY) - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / 1000.0F);
+        float theta = MathHelper.sqrt(((float) (mc.player.posY) - Constants.EARTH_SKYPROVIDER_STARTHEIGHT) / 1000.0F);
         final float var21 = Math.max(1.0F - theta * 4.0F, 0.0F);
 
         GL11.glDisable(GL11.GL_TEXTURE_2D);
@@ -280,7 +280,7 @@ public class SkyProviderOverworld extends IRenderHandler
         float threshold;
         Vec3d vec = GCMixinBridge.getFogColorHook(this.minecraft.world);
         threshold = Math.max(0.1F, (float) vec.length() - 0.1F);
-        float var20 = ((float) playerHeight - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / 1000.0F;
+        float var20 = ((float) playerHeight - Constants.EARTH_SKYPROVIDER_STARTHEIGHT) / 1000.0F;
         var20 = MathHelper.sqrt(var20);
         float bright1 = Math.min(0.9F, var20 * 3);
 
@@ -301,7 +301,7 @@ public class SkyProviderOverworld extends IRenderHandler
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         r = 30.0F;
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.renderEngine.bindTexture(SkyProviderOverworld.sunTexture);
+        this.minecraft.renderEngine.bindTexture(SkyProviderEarth.sunTexture);
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
         worldRenderer.pos(-r, 100.0D, -r).tex(0.0D, 0.0D).endVertex();
         worldRenderer.pos(r, 100.0D, -r).tex(1.0D, 0.0D).endVertex();
@@ -311,7 +311,7 @@ public class SkyProviderOverworld extends IRenderHandler
 
         // Draw moon
         r = 40.0F;
-        this.minecraft.renderEngine.bindTexture(SkyProviderOverworld.moonTexture);
+        this.minecraft.renderEngine.bindTexture(SkyProviderEarth.moonTexture);
         float sinphi = this.minecraft.world.getMoonPhase();
         final int cosphi = (int) (sinphi % 4);
         final int var29 = (int) (sinphi / 4 % 2);

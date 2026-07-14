@@ -27,7 +27,7 @@ import java.util.Random;
 
 @SideOnly(Side.CLIENT)
 public class SkyProviderAsteroids extends IRenderHandler {
-	private static final ResourceLocation overworldTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png");
+	private static final ResourceLocation earthTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png");
 	private static final ResourceLocation sunTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/planets/orbitalsun.png");
 
 	public int starGLCallList = GLAllocation.generateDisplayLists(3);
@@ -145,7 +145,7 @@ public class SkyProviderAsteroids extends IRenderHandler {
 		GL11.glRotatef(40.0F, 0.0F, 0.0F, 1.0F);
 		GL11.glRotatef(200F, 1.0F, 0.0F, 0.0F);
 		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1F);
-		FMLClientHandler.instance().getClient().renderEngine.bindTexture(SkyProviderAsteroids.overworldTexture);
+		FMLClientHandler.instance().getClient().renderEngine.bindTexture(SkyProviderAsteroids.earthTexture);
 		worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
 		worldRenderer.pos(-var12, -100.0D, var12).tex(0, 1.0).endVertex();
 		worldRenderer.pos(var12, -100.0D, var12).tex(1.0, 1.0).endVertex();

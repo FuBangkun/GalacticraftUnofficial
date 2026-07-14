@@ -72,9 +72,9 @@ public class ConfigManagerCore {
 		@Config.LangKey("gc.configgui.enable_debug")
 		public boolean enableDebug = false;
 
-		@Config.Comment("By default, you will respawn on Galacticraft dimensions if you die. If you are dying over and over on a planet, set this to true, and you will respawn back on the Overworld.")
-		@Config.LangKey("gc.configgui.force_overworld_respawn")
-		public boolean forceOverworldRespawn = false;
+		@Config.Comment("By default, you will respawn on Galacticraft dimensions if you die. If you are dying over and over on a planet, set this to true, and you will respawn back on the Earth.")
+		@Config.LangKey("gc.configgui.force_earth_respawn")
+		public boolean forceEarthRespawn = false;
 
 		@Config.Comment("If this is true, the player will parachute onto the Moon instead - use only in debug situations.")
 		@Config.LangKey("gc.configgui.disable_lander")
@@ -91,20 +91,20 @@ public class ConfigManagerCore {
 	}
 
 	public static class Dimensions {
-		@Config.Comment("Dimension ID for the Overworld (as seen in the Celestial Map)")
-		@Config.LangKey("gc.configgui.id_dimension_overworld")
+		@Config.Comment("Dimension ID for the Earth (as seen in the Celestial Map)")
+		@Config.LangKey("gc.configgui.id_dimension_earth")
 		@Config.RequiresMcRestart
-		public int idDimensionOverworld = 0;
+		public int idDimensionEarth = 0;
 
-		@Config.Comment("WorldProvider ID for Overworld Space Stations (advanced: do not change unless you have conflicts)")
-		@Config.LangKey("gc.configgui.id_dimension_overworld_orbit")
+		@Config.Comment("WorldProvider ID for Earth Space Stations (advanced: do not change unless you have conflicts)")
+		@Config.LangKey("gc.configgui.id_dimension_earh_orbit")
 		@Config.RequiresMcRestart
-		public int idDimensionOverworldOrbit = -27;
+		public int idDimensionEarthOrbit = -27;
 
 		@Config.Comment("WorldProvider ID for Static Space Stations (advanced: do not change unless you have conflicts)")
-		@Config.LangKey("gc.configgui.id_dimension_overworld_orbit_static")
+		@Config.LangKey("gc.configgui.id_dimension_earth_orbit_static")
 		@Config.RequiresMcRestart
-		public int idDimensionOverworldOrbitStatic = -26;
+		public int idDimensionEarthOrbitStatic = -26;
 
 		@Config.Comment("Biome ID base. GC will use biome IDs from this to this + 3, or more with addons. Allowed 40-250. Default 102.")
 		@Config.LangKey("gc.configgui.biome_id_base")
@@ -124,9 +124,9 @@ public class ConfigManagerCore {
 		@Config.LangKey("gc.configgui.rocket_disabled_dimensions")
 		public String[] rocketDisabledDimensions = new String[]{"1", "-1"};
 
-		@Config.Comment("If true, rockets will be unable to reach the Overworld (only use this in special modpacks!)")
-		@Config.LangKey("gc.configgui.rocket_disable_overworld_return")
-		public boolean disableRocketsToOverworld = false;
+		@Config.Comment("If true, rockets will be unable to reach the Earth (only use this in special modpacks!)")
+		@Config.LangKey("gc.configgui.rocket_disable_earth_return")
+		public boolean disableRocketsToEarth = false;
 	}
 
 	public static class Server {
@@ -188,26 +188,26 @@ public class ConfigManagerCore {
 		@Config.LangKey("gc.configgui.external_oil_gen")
 		public int[] externalOilGen = new int[]{0};
 
-		@Config.Comment("If this is enabled, GC oil will be added to existing Overworld maps where possible.")
+		@Config.Comment("If this is enabled, GC oil will be added to existing Earth maps where possible.")
 		@Config.LangKey("gc.configgui.enable_retrogen_oil")
 		public boolean retrogenOil = false;
 
-		@Config.Comment("If this is enabled, copper ore will generate on the overworld.")
+		@Config.Comment("If this is enabled, copper ore will generate on the earth.")
 		@Config.LangKey("gc.configgui.enable_copper_ore_gen")
 		@Config.RequiresMcRestart
 		public boolean enableCopperOreGen = true;
 
-		@Config.Comment("If this is enabled, tin ore will generate on the overworld.")
+		@Config.Comment("If this is enabled, tin ore will generate on the earth.")
 		@Config.LangKey("gc.configgui.enable_tin_ore_gen")
 		@Config.RequiresMcRestart
 		public boolean enableTinOreGen = true;
 
-		@Config.Comment("If this is enabled, aluminum ore will generate on the overworld.")
+		@Config.Comment("If this is enabled, aluminum ore will generate on the earth.")
 		@Config.LangKey("gc.configgui.enable_aluminum_ore_gen")
 		@Config.RequiresMcRestart
 		public boolean enableAluminumOreGen = true;
 
-		@Config.Comment("If this is enabled, silicon ore will generate on the overworld.")
+		@Config.Comment("If this is enabled, silicon ore will generate on the earth.")
 		@Config.LangKey("gc.configgui.enable_silicon_ore_gen")
 		@Config.RequiresMcRestart
 		public boolean enableSiliconOreGen = true;

@@ -106,12 +106,12 @@ public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation imple
 
 	@Override
 	public CelestialNode getCelestialBody() {
-		return GalacticraftCore.spaceStationOverworld;
+		return GalacticraftCore.nodeSpaceStationOverworld;
 	}
 
 	@Override
 	public CelestialNode getCelestialNode() {
-		return GalacticraftCore.spaceStationOverworld;
+		return GalacticraftCore.nodeSpaceStationOverworld;
 	}
 
 	@Override

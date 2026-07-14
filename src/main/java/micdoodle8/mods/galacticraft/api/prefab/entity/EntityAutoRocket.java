@@ -949,7 +949,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     @Override
     public void onLaunch()
     {
-        if (((this.world.provider.getDimension() != GalacticraftCore.planetOverworld.getDimensionID()) && !(this.world.provider instanceof IGalacticraftWorldProvider)))
+        if (((this.world.provider.getDimension() != GalacticraftCore.nodeEarth.getDimensionID()) && !(this.world.provider instanceof IGalacticraftWorldProvider)))
         {
             if (ConfigManagerCore.disableRocketLaunchAllNonGC)
             {

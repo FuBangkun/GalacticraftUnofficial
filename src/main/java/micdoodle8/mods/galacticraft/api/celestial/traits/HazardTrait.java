@@ -7,14 +7,17 @@
 
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.celestial.ITrait;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
+@Getter
 public class HazardTrait implements ITrait {
 	public enum HazardType {
 		EXTREME_HEAT,
@@ -31,13 +34,7 @@ public class HazardTrait implements ITrait {
 	}
 
 	public HazardTrait(HazardType... hazards) {
-		for (HazardType type : hazards) {
-			this.hazards.add(type);
-		}
-	}
-
-	public List<HazardType> getHazards() {
-		return hazards;
+		this.hazards.addAll(Arrays.asList(hazards));
 	}
 
 	public HazardTrait addHazard(HazardType type) {

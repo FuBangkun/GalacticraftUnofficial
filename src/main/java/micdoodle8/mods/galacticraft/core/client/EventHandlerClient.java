@@ -100,19 +100,19 @@ public class EventHandlerClient
     @SubscribeEvent
     public void onRenderPlanetPre(CelestialBodyRenderEvent.Pre event)
     {
-        if (event.celestialBody == GalacticraftCore.planetOverworld)
+        if (event.celestialBody == GalacticraftCore.nodeEarth)
         {
-            if (!ClientProxyCore.overworldTextureRequestSent)
+            if (!ClientProxyCore.earthTextureRequestSent)
             {
                 GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(mc.world), new Object[]
                 {}));
-                ClientProxyCore.overworldTextureRequestSent = true;
+                ClientProxyCore.earthTextureRequestSent = true;
             }
 
-            if (ClientProxyCore.overworldTexturesValid)
+            if (ClientProxyCore.earthTexturesValid)
             {
                 event.celestialBodyTexture = null;
-                GlStateManager.bindTexture(ClientProxyCore.overworldTextureClient.getGlTextureId());
+                GlStateManager.bindTexture(ClientProxyCore.earthTextureClient.getGlTextureId());
             }
         }
     }
@@ -122,12 +122,12 @@ public class EventHandlerClient
     {
         if (mc.currentScreen instanceof GuiCelestialSelection)
         {
-            if (event.celestialBody == GalacticraftCore.planetSaturn)
+            if (event.celestialBody == GalacticraftCore.nodeSaturn)
             {
                 mc.renderEngine.bindTexture(ClientProxyCore.saturnRingTexture);
                 float size = ((GuiCelestialSelection) mc.currentScreen).getWidthForCelestialNode(event.celestialBody) / 6.0F;
                 ((GuiCelestialSelection) mc.currentScreen).drawTexturedModalRect(-7.5F * size, -1.75F * size, 15.0F * size, 3.5F * size, 0, 0, 30, 7, false, false, 32, 32);
-            } else if (event.celestialBody == GalacticraftCore.planetUranus)
+            } else if (event.celestialBody == GalacticraftCore.nodeUranus)
             {
                 mc.renderEngine.bindTexture(ClientProxyCore.uranusRingTexture);
                 float size = ((GuiCelestialSelection) mc.currentScreen).getWidthForCelestialNode(event.celestialBody) / 6.0F;

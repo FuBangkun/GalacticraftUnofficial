@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.celestial.ITrait;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import net.minecraft.nbt.NBTTagCompound;
@@ -18,14 +19,23 @@ public class OrbitableTrait implements ITrait {
 		DYNAMIC_DRIFT
 	}
 
+	@Getter
 	private OrbitType orbitType;
+	@Getter
 	private float relativeSize;
+	@Getter
 	private float relativeDistanceUnscaled;
+	@Getter
 	private float relativeDistanceScaled;
+	@Getter
 	private float relativeOrbitTime;
+	@Getter
 	private float phaseShift;
+	@Getter
 	private float ringColorR;
+	@Getter
 	private float ringColorG;
+	@Getter
 	private float ringColorB;
 	private double mapPositionX;
 	private double mapPositionY;
@@ -42,30 +52,14 @@ public class OrbitableTrait implements ITrait {
 		this.ringColorB = 1.0F;
 	}
 
-	public OrbitType getOrbitType() {
-		return orbitType;
-	}
-
 	public OrbitableTrait setOrbitType(OrbitType orbitType) {
 		this.orbitType = orbitType;
 		return this;
 	}
 
-	public float getRelativeSize() {
-		return relativeSize;
-	}
-
 	public OrbitableTrait setRelativeSize(float relativeSize) {
 		this.relativeSize = relativeSize;
 		return this;
-	}
-
-	public float getRelativeDistanceUnscaled() {
-		return relativeDistanceUnscaled;
-	}
-
-	public float getRelativeDistanceScaled() {
-		return relativeDistanceScaled;
 	}
 
 	public OrbitableTrait setRelativeDistance(float unscaled, float scaled) {
@@ -74,34 +68,14 @@ public class OrbitableTrait implements ITrait {
 		return this;
 	}
 
-	public float getRelativeOrbitTime() {
-		return relativeOrbitTime;
-	}
-
 	public OrbitableTrait setRelativeOrbitTime(float relativeOrbitTime) {
 		this.relativeOrbitTime = relativeOrbitTime;
 		return this;
 	}
 
-	public float getPhaseShift() {
-		return phaseShift;
-	}
-
 	public OrbitableTrait setPhaseShift(float phaseShift) {
 		this.phaseShift = phaseShift;
 		return this;
-	}
-
-	public float getRingColorR() {
-		return ringColorR;
-	}
-
-	public float getRingColorG() {
-		return ringColorG;
-	}
-
-	public float getRingColorB() {
-		return ringColorB;
 	}
 
 	public OrbitableTrait setRingColorRGB(float r, float g, float b) {

@@ -136,10 +136,10 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 	public static IPlayerClient playerClientHandler = new PlayerClient();
 	public static Minecraft mc = FMLClientHandler.instance().getClient();
 	public static List<UUID> gearDataRequests = Lists.newArrayList();
-	public static DynamicTextureProper overworldTextureClient;
-	public static DynamicTextureProper overworldTextureWide;
-	public static boolean overworldTextureRequestSent;
-	public static boolean overworldTexturesValid;
+	public static DynamicTextureProper earthTextureClient;
+	public static DynamicTextureProper earthTextureWide;
+	public static boolean earthTextureRequestSent;
+	public static boolean earthTexturesValid;
 	public static float PLAYER_Y_OFFSET = 1.6200000047683716F;
 	public static ResourceLocation playerHead = null;
 	@Deprecated

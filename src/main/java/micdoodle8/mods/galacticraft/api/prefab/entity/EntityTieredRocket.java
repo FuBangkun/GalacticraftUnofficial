@@ -256,7 +256,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 				if (this.targetDimension != this.world.provider.getDimension()) {
 					WorldProvider targetDim = WorldUtil.getProviderForDimensionServer(this.targetDimension);
 					if (targetDim != null && targetDim.world instanceof WorldServer) {
-						boolean dimensionAllowed = this.targetDimension == ConfigManagerCore.dimensions.idDimensionOverworld;
+						boolean dimensionAllowed = this.targetDimension == ConfigManagerCore.dimensions.idDimensionEarth;
 
 						if (targetDim instanceof IGalacticraftWorldProvider) {
 							dimensionAllowed = ((IGalacticraftWorldProvider) targetDim).canSpaceshipTierPass(this.getRocketTier());

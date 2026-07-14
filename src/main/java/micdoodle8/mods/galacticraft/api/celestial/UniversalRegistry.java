@@ -23,11 +23,10 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class UniversalRegistry {
-	private static final CelestialNode UNIVERSE_ROOT = new CelestialNode(new ResourceLocation(Constants.MOD_ID_CORE, "root"));
+	private static final CelestialNode UNIVERSE_ROOT = new CelestialNode(new ResourceLocation(Constants.MOD_ID_CORE, "universe"));
 	private static final Map<ResourceLocation, CelestialNode> NODE_LOOKUP = new HashMap<>();
 
 	static {
-		UNIVERSE_ROOT.setUnlocalizedName("universe");
 		NODE_LOOKUP.put(UNIVERSE_ROOT.getRegistryName(), UNIVERSE_ROOT);
 	}
 

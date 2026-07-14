@@ -1,6 +1,6 @@
 package micdoodle8.mods.galacticraft.mixin.early;
 
-import micdoodle8.mods.galacticraft.core.client.SkyProviderOverworld;
+import micdoodle8.mods.galacticraft.core.client.SkyProviderEarth;
 import net.minecraft.world.World;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +15,7 @@ public abstract class WorldMixin {
 		World world = (World) (Object) this;
 
 		if (world.isRemote) {
-			if (world.provider.getSkyRenderer() instanceof SkyProviderOverworld) {
+			if (world.provider.getSkyRenderer() instanceof SkyProviderEarth) {
 				cir.setReturnValue(0.0F);
 				return;
 			}

@@ -7,9 +7,11 @@
 
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.celestial.ITrait;
 import net.minecraft.nbt.NBTTagCompound;
 
+@Getter
 public class EnergyEmitterTrait implements ITrait {
 	private float energyLevel;
 
@@ -18,10 +20,6 @@ public class EnergyEmitterTrait implements ITrait {
 
 	public EnergyEmitterTrait(float energyLevel) {
 		this.energyLevel = energyLevel;
-	}
-
-	public float getEnergyLevel() {
-		return energyLevel;
 	}
 
 	public EnergyEmitterTrait setEnergyLevel(float energyLevel) {

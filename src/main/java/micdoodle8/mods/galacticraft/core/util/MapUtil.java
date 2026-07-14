@@ -81,8 +81,8 @@ public class MapUtil
 
     public static ArrayList<BlockVec3> biomeColours              = new ArrayList<BlockVec3>(40);
     private static Random              rand                      = new Random();
-    private static byte[]              overworldImageBytesPart;                                 // Used client side only
-    private static byte[]              overworldImageCompressed  = null;
+    private static byte[]              earthImageBytesPart;                                 // Used client side only
+    private static byte[]              earthImageCompressed = null;
 
     // Map size definitions
     private static final int           SIZE_STD                  = 176;
@@ -116,7 +116,7 @@ public class MapUtil
         queuedMaps.clear();
         calculatingMap.set(false);
         doneOverworldTexture = false;
-        overworldImageCompressed = null;
+	    earthImageCompressed = null;
     }
 
     @SideOnly(Side.CLIENT)
@@ -129,9 +129,9 @@ public class MapUtil
     @SideOnly(Side.CLIENT)
     public static void resetClientBody()
     {
-        ClientProxyCore.overworldTexturesValid = false;
+        ClientProxyCore.earthTexturesValid = false;
         clientRequests.clear();
-        overworldImageBytesPart = null;
+	    earthImageBytesPart = null;
         File baseFolder = new File(FMLClientHandler.instance().getClient().gameDir, "assets/galacticraftMaps");
         if (baseFolder.exists() && baseFolder.isDirectory())
         {
@@ -144,7 +144,7 @@ public class MapUtil
             }
         }
         GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[] {}));
-        ClientProxyCore.overworldTextureRequestSent = true;
+        ClientProxyCore.earthTextureRequestSent = true;
         DrawGameScreen.reusableMap = new DynamicTexture(MapUtil.SIZE_STD2, MapUtil.SIZE_STD2);
         MapUtil.biomeColours.clear();
         setupColours();
@@ -196,7 +196,7 @@ public class MapUtil
         {
             return;
         }
-        World overworld = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.dimensions.idDimensionOverworld).world;
+        World overworld = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.dimensions.idDimensionEarth).world;
         if (overworld == null)
         {
             return;
@@ -300,11 +300,11 @@ public class MapUtil
         byte[] compressed;
         if (cx == LARGEMAP_MARKER)
         {
-            if (overworldImageCompressed == null)
+            if (earthImageCompressed == null)
             {
-                overworldImageCompressed = zipCompress(largeMap);
+	            earthImageCompressed = zipCompress(largeMap);
             }
-            compressed = overworldImageCompressed;
+            compressed = earthImageCompressed;
         }
         else
         {
@@ -318,11 +318,11 @@ public class MapUtil
         byte[] compressed;
         if (cx == LARGEMAP_MARKER)
         {
-            if (overworldImageCompressed == null)
+            if (earthImageCompressed == null)
             {
-                overworldImageCompressed = zipCompress(largeMap);
+	            earthImageCompressed = zipCompress(largeMap);
             }
-            compressed = overworldImageCompressed;
+            compressed = earthImageCompressed;
         }
         else
         {
@@ -784,9 +784,9 @@ public class MapUtil
         if (cx == LARGEMAP_MARKER)
         {
             // Received large map part A
-            if (overworldImageBytesPart == null)
+            if (earthImageBytesPart == null)
             {
-                overworldImageBytesPart = raw;
+	            earthImageBytesPart = raw;
                 return;
             }
             else
@@ -794,26 +794,26 @@ public class MapUtil
                 byte[] overWorldImageComplete = Arrays.copyOf(raw, cz);
                 int offsetPartB = cz / 2;
                 for (int i = offsetPartB; i < cz; i++)
-                    overWorldImageComplete[i] = overworldImageBytesPart[i - offsetPartB];
-                overworldImageBytesPart = null;
+                    overWorldImageComplete[i] = earthImageBytesPart[i - offsetPartB];
+	            earthImageBytesPart = null;
                 raw = overWorldImageComplete;
             }
         }
         else if (cx == LARGEMAP_MARKER + 1)
         {
             // Received large map part B
-            if (overworldImageBytesPart == null)
+            if (earthImageBytesPart == null)
             {
-                overworldImageBytesPart = raw;
+	            earthImageBytesPart = raw;
                 return;
             }
             else
             {
-                byte[] overWorldImageComplete = Arrays.copyOf(overworldImageBytesPart, cz);
+                byte[] overWorldImageComplete = Arrays.copyOf(earthImageBytesPart, cz);
                 int offsetPartB = cz / 2;
                 for (int i = offsetPartB; i < cz; i++)
                     overWorldImageComplete[i] = raw[i - offsetPartB];
-                overworldImageBytesPart = null;
+	            earthImageBytesPart = null;
                 raw = overWorldImageComplete;
             }
         }
@@ -943,17 +943,17 @@ public class MapUtil
 
             if (result != null)
             {
-                if (ClientProxyCore.overworldTextureWide == null)
+                if (ClientProxyCore.earthTextureWide == null)
                 {
-                    ClientProxyCore.overworldTextureWide = new DynamicTextureProper(OVERWORLD_TEXTURE_WIDTH, OVERWORLD_TEXTURE_HEIGHT);
+                    ClientProxyCore.earthTextureWide = new DynamicTextureProper(OVERWORLD_TEXTURE_WIDTH, OVERWORLD_TEXTURE_HEIGHT);
                 }
-                if (ClientProxyCore.overworldTextureClient == null)
+                if (ClientProxyCore.earthTextureClient == null)
                 {
-                    ClientProxyCore.overworldTextureClient = new DynamicTextureProper(OVERWORLD_TEXTURE_HEIGHT, OVERWORLD_TEXTURE_HEIGHT);
+                    ClientProxyCore.earthTextureClient = new DynamicTextureProper(OVERWORLD_TEXTURE_HEIGHT, OVERWORLD_TEXTURE_HEIGHT);
                 }
-                ClientProxyCore.overworldTextureWide.update(result);
-                ClientProxyCore.overworldTextureClient.update(result);
-                ClientProxyCore.overworldTexturesValid = true;
+                ClientProxyCore.earthTextureWide.update(result);
+                ClientProxyCore.earthTextureClient.update(result);
+                ClientProxyCore.earthTexturesValid = true;
             }
         }
         else if (folder != null)

@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.api.celestial;
 
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.celestial.traits.AtmosphereTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.BiomeSpawnTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
@@ -29,13 +31,20 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public final class CelestialNode implements Comparable<CelestialNode> {
+	@Getter
 	private final ResourceLocation registryName;
+	@Getter
 	private String unlocalizedName;
 	private ResourceLocation bodyIcon;
+	@Setter
+	@Getter
 	private String ownerId;
+	@Getter
 	private String unlocalizedGalaxyName;
 
+	@Getter
 	private CelestialNode parent;
+	@Getter
 	private final List<CelestialNode> children = new ArrayList<>();
 
 	private final TraitMap traits = new TraitMap();
@@ -45,20 +54,7 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 
 	public CelestialNode(ResourceLocation registryName) {
 		this.registryName = registryName;
-		this.unlocalizedName = registryName.getPath();
-	}
-
-	public ResourceLocation getRegistryName() {
-		return registryName;
-	}
-
-	public String getUnlocalizedName() {
-		return unlocalizedName;
-	}
-
-	public CelestialNode setUnlocalizedName(String unlocalizedName) {
-		this.unlocalizedName = unlocalizedName;
-		return this;
+		this.unlocalizedName = "node." + registryName.getPath();
 	}
 
 	public ResourceLocation getBodyIcon() {
@@ -75,34 +71,14 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 		return this;
 	}
 
-	public String getOwnerId() {
-		return ownerId;
-	}
-
-	public void setOwnerId(String ownerId) {
-		this.ownerId = ownerId;
-	}
-
 	public CelestialNode setOwnerIdChain(String ownerId) {
 		this.ownerId = ownerId;
 		return this;
 	}
 
-	public String getUnlocalizedGalaxyName() {
-		return unlocalizedGalaxyName;
-	}
-
 	public CelestialNode setUnlocalizedGalaxyName(String unlocalizedGalaxyName) {
 		this.unlocalizedGalaxyName = unlocalizedGalaxyName;
 		return this;
-	}
-
-	public CelestialNode getParent() {
-		return parent;
-	}
-
-	public List<CelestialNode> getChildren() {
-		return children;
 	}
 
 	public CelestialNode addChild(CelestialNode child) {
@@ -145,7 +121,9 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 
 	public CelestialNode getRoot() {
 		CelestialNode cur = this;
-		while (cur.parent != null) cur = cur.parent;
+		while (cur.parent != null) {
+			cur = cur.parent;
+		}
 		return cur;
 	}
 
@@ -170,10 +148,14 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 	}
 
 	public boolean hasAncestor(CelestialNode ancestor) {
-		if (ancestor == null) return false;
+		if (ancestor == null) {
+			return false;
+		}
 		CelestialNode cur = this.parent;
 		while (cur != null) {
-			if (cur.equals(ancestor)) return true;
+			if (cur.equals(ancestor)) {
+				return true;
+			}
 			cur = cur.parent;
 		}
 		return false;
@@ -182,7 +164,9 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 	public boolean hasAncestorWithTrait(Class<? extends ITrait> traitType) {
 		CelestialNode cur = this.parent;
 		while (cur != null) {
-			if (cur.hasTrait(traitType)) return true;
+			if (cur.hasTrait(traitType)) {
+				return true;
+			}
 			cur = cur.parent;
 		}
 		return false;
@@ -192,7 +176,9 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 		CelestialNode cur = this.parent;
 		while (cur != null) {
 			T t = cur.getTrait(traitType);
-			if (t != null) return t;
+			if (t != null) {
+				return t;
+			}
 			cur = cur.parent;
 		}
 		return null;
@@ -201,7 +187,9 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 	public <T extends ITrait> CelestialNode findFirstAncestorWithTrait(Class<T> traitType) {
 		CelestialNode cur = this.parent;
 		while (cur != null) {
-			if (cur.hasTrait(traitType)) return cur;
+			if (cur.hasTrait(traitType)) {
+				return cur;
+			}
 			cur = cur.parent;
 		}
 		return null;
@@ -474,7 +462,9 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 	}
 
 	public boolean equals(Object obj) {
-		if (this == obj) return true;
+		if (this == obj) {
+			return true;
+		}
 		if (obj instanceof CelestialNode) {
 			return this.registryName.equals(((CelestialNode) obj).registryName);
 		}

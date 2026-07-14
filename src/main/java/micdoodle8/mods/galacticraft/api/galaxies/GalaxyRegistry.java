@@ -57,7 +57,9 @@ public class GalaxyRegistry {
 				.filter(n -> n.hasTrait(LandableTrait.class)
 						&& !n.hasTrait(SelfLuminousTrait.class)
 						&& n.getParent() != null
-						&& n.getParent().hasTrait(LandableTrait.class)
+						&& n.getParent().isReachable()
+						&& !n.getParent().hasTrait(SelfLuminousTrait.class)
+						&& !n.getParent().hasTrait(EnergyEmitterTrait.class)
 						&& !isSpaceStation(n))
 				.sorted(Comparator.comparingDouble(GalaxyRegistry::distanceUnscaled))
 				.collect(Collectors.toList());
@@ -86,7 +88,7 @@ public class GalaxyRegistry {
 		}
 		if (n.hasTrait(LandableTrait.class)
 				&& n.getParent() != null
-				&& n.getParent().hasTrait(LandableTrait.class)
+				&& n.getParent().isReachable()
 				&& n.getParent().getParent() != null
 				&& n.getParent().getParent().getUnlocalizedGalaxyName() != null) {
 			return false;
@@ -110,6 +112,9 @@ public class GalaxyRegistry {
 	public static CelestialNode getMainStar(CelestialNode solarSystem) {
 		if (solarSystem == null) {
 			return null;
+		}
+		if (solarSystem.hasTrait(SelfLuminousTrait.class) || solarSystem.hasTrait(EnergyEmitterTrait.class)) {
+			return solarSystem;
 		}
 		for (CelestialNode child : solarSystem.getChildren()) {
 			if (child.hasTrait(SelfLuminousTrait.class)) {
@@ -179,6 +184,9 @@ public class GalaxyRegistry {
 		if (body == null) {
 			return null;
 		}
+		if (body.getUnlocalizedGalaxyName() != null) {
+			return body;
+		}
 		CelestialNode cur = body.getParent();
 		while (cur != null) {
 			if (cur.getUnlocalizedGalaxyName() != null) {
@@ -194,7 +202,7 @@ public class GalaxyRegistry {
 			return null;
 		}
 		CelestialNode p = child.getParent();
-		if (p != null && p.hasTrait(LandableTrait.class) && p.getParent() != null && p.getParent().getUnlocalizedGalaxyName() != null) {
+		if (p != null && p.isReachable() && p.getParent() != null && p.getParent().getUnlocalizedGalaxyName() != null) {
 			return p;
 		}
 		return null;

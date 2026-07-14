@@ -51,12 +51,12 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
 
 	@Override
 	public CelestialNode getCelestialBody() {
-		return AsteroidsModule.planetAsteroids;
+		return AsteroidsModule.nodeAsteroids;
 	}
 
 	@Override
 	public CelestialNode getCelestialNode() {
-		return AsteroidsModule.planetAsteroids;
+		return AsteroidsModule.nodeAsteroids;
 	}
 
 	@Override
@@ -353,7 +353,7 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
 
 	@Override
 	protected void init() {
-		BiomeAdaptive.setBody(AsteroidsModule.planetAsteroids);
+		BiomeAdaptive.setBody(AsteroidsModule.nodeAsteroids);
 		super.init();
 		this.nether = true;
 	}

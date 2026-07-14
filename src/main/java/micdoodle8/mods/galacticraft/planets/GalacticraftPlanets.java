@@ -15,6 +15,7 @@ import micdoodle8.mods.galacticraft.core.util.GalacticLog;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
 import micdoodle8.mods.galacticraft.planets.mars.MarsModule;
 import micdoodle8.mods.galacticraft.planets.moon.MoonModule;
+import micdoodle8.mods.galacticraft.planets.sol.SolModule;
 import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Config;
@@ -72,6 +73,7 @@ public class GalacticraftPlanets {
 		GalacticraftPlanets.commonModules.add(new MarsModule());
 		GalacticraftPlanets.commonModules.add(new AsteroidsModule());
 		GalacticraftPlanets.commonModules.add(new VenusModule());
+		GalacticraftPlanets.commonModules.add(new SolModule());
 		GalacticraftPlanets.proxy.preInit(event);
 	}
 

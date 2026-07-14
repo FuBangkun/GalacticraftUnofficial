@@ -52,7 +52,7 @@ public class EventHandlerClientAsteroids {
 	@SideOnly(Side.CLIENT)
 	@SubscribeEvent
 	public void onRingRender(CelestialBodyRenderEvent.CelestialRingRenderEvent.Pre renderEvent) {
-		if (renderEvent.celestialBody.equals(AsteroidsModule.planetAsteroids)) {
+		if (renderEvent.celestialBody.equals(AsteroidsModule.nodeAsteroids)) {
 			float alpha = 1.0F;
 			GuiScreen screen = FMLClientHandler.instance().getClient().currentScreen;
 			if (screen instanceof GuiCelestialSelection) {
@@ -128,7 +128,7 @@ public class EventHandlerClientAsteroids {
 	@SideOnly(Side.CLIENT)
 	@SubscribeEvent
 	public void onBodyRender(CelestialBodyRenderEvent.Pre renderEvent) {
-		if (renderEvent.celestialBody.equals(AsteroidsModule.planetAsteroids)) {
+		if (renderEvent.celestialBody.equals(AsteroidsModule.nodeAsteroids)) {
 			GL11.glRotatef(ClientUtil.getClientTimeTotal() / 10.0F % 360, 0, 0, 1);
 		}
 	}

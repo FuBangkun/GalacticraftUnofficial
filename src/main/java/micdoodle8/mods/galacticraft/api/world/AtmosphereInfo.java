@@ -26,11 +26,11 @@ public class AtmosphereInfo
      *        false to override
      * @param precipitation - true for rain etc, false for none
      * @param corrosive - true for atmosphere which can corrode armor
-     * @param relativeTemperature - the thermal level relative to Overworld:
+     * @param relativeTemperature - the thermal level relative to Earth:
      *        0.0F is default
      * @param windLevel - the wind level
      * @param density - the atmospheric density (affects sounds and meteor
-     *        frequency): 1.0F is like Overworld
+     *        frequency): 1.0F is like Earth
      */
     public AtmosphereInfo(Boolean breathable, boolean precipitation, boolean corrosive, float relativeTemperature, float windLevel, float density)
     {

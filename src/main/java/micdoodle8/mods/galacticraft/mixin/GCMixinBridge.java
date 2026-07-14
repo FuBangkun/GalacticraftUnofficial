@@ -5,7 +5,7 @@ import micdoodle8.mods.galacticraft.api.entity.IAntiGrav;
 import micdoodle8.mods.galacticraft.api.item.IArmorGravity;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.client.SkyProviderOverworld;
+import micdoodle8.mods.galacticraft.core.client.SkyProviderEarth;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.MapUtil;
 import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
@@ -88,8 +88,8 @@ public class GCMixinBridge {
 	@SideOnly(Side.CLIENT)
 	public static Vec3d getFogColorHook(World world) {
 		EntityPlayerSP player = FMLClientHandler.instance().getClient().player;
-		if (world.provider.getSkyRenderer() instanceof SkyProviderOverworld) {
-			float var20 = ((float) (player.posY) - Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT) / 1000.0F;
+		if (world.provider.getSkyRenderer() instanceof SkyProviderEarth) {
+			float var20 = ((float) (player.posY) - Constants.EARTH_SKYPROVIDER_STARTHEIGHT) / 1000.0F;
 			var20 = MathHelper.sqrt(var20);
 
 			Vec3d vec = world.getFogColor(1.0F);

@@ -63,7 +63,7 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.client.BubbleRenderer;
 import micdoodle8.mods.galacticraft.core.client.FootprintRenderer;
-import micdoodle8.mods.galacticraft.core.client.SkyProviderOverworld;
+import micdoodle8.mods.galacticraft.core.client.SkyProviderEarth;
 import micdoodle8.mods.galacticraft.core.client.gui.GuiIdsCore;
 import micdoodle8.mods.galacticraft.core.client.gui.overlay.OverlayDockingRocket;
 import micdoodle8.mods.galacticraft.core.client.gui.overlay.OverlayLander;
@@ -122,7 +122,7 @@ public class TickHandlerClient
     public static void resetClient()
     {
         ClientProxyCore.playerItemData.clear();
-        ClientProxyCore.overworldTextureRequestSent = false;
+        ClientProxyCore.earthTextureRequestSent = false;
         ClientProxyCore.flagRequestsSent.clear();
         TickHandlerClient.clearLiquidNetworks();
         ClientProxyCore.clientSpaceStationID.clear();
@@ -528,10 +528,10 @@ public class TickHandlerClient
             {
                 if (world.provider instanceof WorldProviderSurface)
                 {
-                    if (world.provider.getSkyRenderer() == null && inSpaceShip && player.getRidingEntity().posY > Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT)
+                    if (world.provider.getSkyRenderer() == null && inSpaceShip && player.getRidingEntity().posY > Constants.EARTH_SKYPROVIDER_STARTHEIGHT)
                     {
-                        world.provider.setSkyRenderer(new SkyProviderOverworld());
-                    } else if (world.provider.getSkyRenderer() instanceof SkyProviderOverworld && player.posY <= Constants.OVERWORLD_SKYPROVIDER_STARTHEIGHT)
+                        world.provider.setSkyRenderer(new SkyProviderEarth());
+                    } else if (world.provider.getSkyRenderer() instanceof SkyProviderEarth && player.posY <= Constants.EARTH_SKYPROVIDER_STARTHEIGHT)
                     {
                         world.provider.setSkyRenderer(null);
                     }
