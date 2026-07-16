@@ -46,7 +46,6 @@ public class AsteroidsItems implements IPlanetsItems {
 	public static Item titaniumSpade;
 	public static Item titaniumHoe;
 	public static Item titaniumSword;
-	public static Item strangeSeed;
 
 	public static Item.ToolMaterial TOOL_TITANIUM = EnumHelper.addToolMaterial("titanium", 4, 760, 14.0F, 4.0F, 16);
 	public static ItemArmor.ArmorMaterial ARMOR_TITANIUM = EnumHelper.addArmorMaterial("titanium", "", 26, new int[]
@@ -76,7 +75,6 @@ public class AsteroidsItems implements IPlanetsItems {
 		titaniumSpade = new ItemSpadeAsteroids("titanium_shovel");
 		titaniumHoe = new ItemHoeAsteroids("titanium_hoe");
 		titaniumSword = new ItemSwordAsteroids("titanium_sword");
-		strangeSeed = new ItemStrangeSeed("strange_seed");
 
 		GalacticraftCore.proxy.registerCanister(new PartialCanister(methaneCanister, Constants.MOD_ID_PLANETS, "methane_canister_partial", 7));
 		GalacticraftCore.proxy.registerCanister(new PartialCanister(canisterLOX, Constants.MOD_ID_PLANETS, "canister_partial_lox", 7));
@@ -122,7 +120,6 @@ public class AsteroidsItems implements IPlanetsItems {
 		registerItem(titaniumSpade);
 		registerItem(titaniumHoe);
 		registerItem(titaniumSword);
-		registerItem(strangeSeed);
 
 		ARMOR_TITANIUM.setRepairItem(new ItemStack(basicItem, 1, 0));
 

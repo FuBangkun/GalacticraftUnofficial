@@ -19,7 +19,6 @@ import net.minecraft.block.material.EnumPushReaction;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
@@ -49,18 +48,13 @@ public class BlockIceAsteroids extends BlockBreakable implements ISortableBlock 
 		this.setHardness(0.5F);
 		this.setTranslationKey(assetName);
 		this.setSoundType(SoundType.GLASS);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
 	@SideOnly(Side.CLIENT)
 	public BlockRenderLayer getRenderLayer() {
 		return BlockRenderLayer.TRANSLUCENT;
-	}
-
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
 	}
 
 	@Override

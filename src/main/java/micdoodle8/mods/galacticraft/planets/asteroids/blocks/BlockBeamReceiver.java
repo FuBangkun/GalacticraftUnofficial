@@ -58,6 +58,7 @@ public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription,
 		super(Material.IRON);
 		this.setTranslationKey(assetName);
 		this.setSoundType(SoundType.METAL);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
@@ -77,12 +78,6 @@ public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription,
 			default:
 				return NORTH_AABB;
 		}
-	}
-
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
 	}
 
 	@Override

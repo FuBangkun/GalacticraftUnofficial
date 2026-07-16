@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.planets.moon.world.gen;
 
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.MapGenBaseMeta;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
+import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
@@ -130,7 +130,7 @@ public class MapGenCavesMoon extends MapGenBaseMeta {
 						}
 					}
 
-					Block testBlock = GCBlocks.blockMoon;
+					Block testBlock = MoonBlocks.blockMoon;
 					for (int localY = j2; localY < k2; localY++) {
 						final double yfactor = (localY + 0.5D - par8) / d7;
 						final double yfactorSq = yfactor * yfactor;
@@ -148,7 +148,7 @@ public class MapGenCavesMoon extends MapGenBaseMeta {
 										IBlockState state = primer.getBlockState(localX, localY, localZ);
 										if (state.getBlock() == testBlock) {
 											int meta = state.getBlock().getMetaFromState(state);
-											if (meta == 3 || meta == 4 || meta == 5) {
+											if (meta == 2 || meta == 3 || meta == 4) {
 												primer.setBlockState(localX, localY, localZ, Blocks.AIR.getDefaultState());
 											}
 										}

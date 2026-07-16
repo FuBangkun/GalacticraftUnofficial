@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import micdoodle8.mods.galacticraft.core.tile.*;
 import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
@@ -16,125 +17,106 @@ import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 
-import micdoodle8.mods.galacticraft.core.tile.IMachineSides;
-import micdoodle8.mods.galacticraft.core.tile.IMachineSidesProperties;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityCircuitFabricator;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityDeconstructor;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityElectricIngotCompressor;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenStorageModule;
+import javax.annotation.Nonnull;
 
-public class BlockMachine2 extends BlockMachineBase
-{
+public class BlockMachine2 extends BlockMachineBase {
+	public static final PropertyEnum<EnumMachineExtendedType> TYPE = PropertyEnum.create("type", EnumMachineExtendedType.class);
+	public static IMachineSidesProperties MACHINESIDES_RENDERTYPE = IMachineSidesProperties.TWOFACES_HORIZ;
+	public static final PropertyEnum SIDES = MACHINESIDES_RENDERTYPE.asProperty;
 
-    public static final PropertyEnum<EnumMachineExtendedType> TYPE = PropertyEnum.create("type", EnumMachineExtendedType.class);
-    public static IMachineSidesProperties MACHINESIDES_RENDERTYPE = IMachineSidesProperties.TWOFACES_HORIZ;
-    public static final PropertyEnum SIDES = MACHINESIDES_RENDERTYPE.asProperty;
+	public BlockMachine2(String assetName) {
+		super(assetName);
+	}
 
-    public enum EnumMachineExtendedType implements EnumMachineBase, IStringSerializable
-    {
+	@Override
+	protected void initialiseTypes() {
+		this.types = EnumMachineExtendedType.values;
+		this.typeBase = EnumMachineExtendedType.values[0];
+	}
 
-        ELECTRIC_COMPRESSOR(0, "electric_compressor", TileEntityElectricIngotCompressor::new, "tile.compressor_electric.description", "tile.machine2.4"),
-        CIRCUIT_FABRICATOR(4, "circuit_fabricator", TileEntityCircuitFabricator::new, "tile.circuit_fabricator.description", "tile.machine2.5"),
-        OXYGEN_STORAGE(8, "oxygen_storage", TileEntityOxygenStorageModule::new, "tile.oxygen_storage_module.description", "tile.machine2.6"),
-        DECONSTRUCTOR(12, "deconstructor", TileEntityDeconstructor::new, "tile.deconstructor.description", "tile.machine2.10");
+	@Override
+	@Nonnull
+	public IBlockState getStateFromMeta(int meta) {
+		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
+		EnumMachineExtendedType type = (EnumMachineExtendedType) typeBase.fromMetadata(meta);
+		return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
+	}
 
-        private final int meta;
-        private final String name;
-        private final TileConstructor tile;
-        private final String shiftDescriptionKey;
-        private final String blockName;
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return (state.getValue(FACING)).getHorizontalIndex() + state.getValue(TYPE).getMetadata();
+	}
 
-        EnumMachineExtendedType(int meta, String name, TileConstructor tile, String key, String blockName)
-        {
-            this.meta = meta;
-            this.name = name;
-            this.tile = tile;
-            this.shiftDescriptionKey = key;
-            this.blockName = blockName;
-        }
+	@Override
+	@Nonnull
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, FACING, TYPE, SIDES);
+	}
 
-        @Override
-        public int getMetadata()
-        {
-            return this.meta;
-        }
+	@Override
+	@Nonnull
+	public IBlockState getActualState(@Nonnull IBlockState state, IBlockAccess worldIn, @Nonnull BlockPos pos) {
+		TileEntity tile = worldIn.getTileEntity(pos);
+		return IMachineSides.addPropertyForTile(state, tile, MACHINESIDES_RENDERTYPE, SIDES);
+	}
 
-        private final static EnumMachineExtendedType[] values = values();
+	public enum EnumMachineExtendedType implements EnumMachineBase, IStringSerializable {
 
-        @Override
-        public EnumMachineExtendedType fromMetadata(int meta)
-        {
-            return values[(meta / 4) % values.length];
-        }
+		ELECTRIC_COMPRESSOR(0, "electric_compressor", TileEntityElectricIngotCompressor::new, "tile.compressor_electric.description", "tile.machine2.4"),
+		CIRCUIT_FABRICATOR(4, "circuit_fabricator", TileEntityCircuitFabricator::new, "tile.circuit_fabricator.description", "tile.machine2.5"),
+		OXYGEN_STORAGE(8, "oxygen_storage", TileEntityOxygenStorageModule::new, "tile.oxygen_storage_module.description", "tile.machine2.6"),
+		DECONSTRUCTOR(12, "deconstructor", TileEntityDeconstructor::new, "tile.deconstructor.description", "tile.machine2.10");
 
-        @Override
-        public String getName()
-        {
-            return this.name;
-        }
+		private final static EnumMachineExtendedType[] values = values();
+		private final int meta;
+		private final String name;
+		private final TileConstructor tile;
+		private final String shiftDescriptionKey;
+		private final String blockName;
 
-        @Override
-        public TileEntity tileConstructor()
-        {
-            return this.tile.create();
-        }
+		EnumMachineExtendedType(int meta, String name, TileConstructor tile, String key, String blockName) {
+			this.meta = meta;
+			this.name = name;
+			this.tile = tile;
+			this.shiftDescriptionKey = key;
+			this.blockName = blockName;
+		}
 
-        @FunctionalInterface
-        private static interface TileConstructor
-        {
+		@Override
+		public int getMetadata() {
+			return this.meta;
+		}
 
-            TileEntity create();
-        }
+		@Override
+		public EnumMachineExtendedType fromMetadata(int meta) {
+			return values[(meta / 4) % values.length];
+		}
 
-        @Override
-        public String getShiftDescriptionKey()
-        {
-            return this.shiftDescriptionKey;
-        }
+		@Override
+		@Nonnull
+		public String getName() {
+			return this.name;
+		}
 
-        @Override
-        public String getTranslationKey()
-        {
-            return this.blockName;
-        }
-    }
+		@Override
+		public TileEntity tileConstructor() {
+			return this.tile.create();
+		}
 
-    public BlockMachine2(String assetName)
-    {
-        super(assetName);
-    }
+		@Override
+		public String getShiftDescriptionKey() {
+			return this.shiftDescriptionKey;
+		}
 
-    @Override
-    protected void initialiseTypes()
-    {
-        this.types = EnumMachineExtendedType.values;
-        this.typeBase = EnumMachineExtendedType.values[0];
-    }
+		@Override
+		public String getTranslationKey() {
+			return this.blockName;
+		}
 
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumMachineExtendedType type = (EnumMachineExtendedType) typeBase.fromMetadata(meta);
-        return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
-    }
+		@FunctionalInterface
+		private interface TileConstructor {
 
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return (state.getValue(FACING)).getHorizontalIndex() + ((EnumMachineExtendedType) state.getValue(TYPE)).getMetadata();
-    }
-
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, FACING, TYPE, SIDES);
-    }
-
-    @Override
-    public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos)
-    {
-        TileEntity tile = worldIn.getTileEntity(pos);
-        return IMachineSides.addPropertyForTile(state, tile, MACHINESIDES_RENDERTYPE, SIDES);
-    }
+			TileEntity create();
+		}
+	}
 }

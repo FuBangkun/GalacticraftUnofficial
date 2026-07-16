@@ -56,6 +56,7 @@ public class BlockMachineMarsT2 extends BlockMachineBase {
 	}
 
 	@Override
+	@Nonnull
 	public ItemStack getPickBlock(@Nonnull IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
 		int metadata = this.getMetaFromState(state) & BlockMachineBase.METADATA_MASK;
 		return new ItemStack(this, 1, metadata);
@@ -97,6 +98,7 @@ public class BlockMachineMarsT2 extends BlockMachineBase {
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getStateFromMeta(int meta) {
 		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
 		EnumMachineType type = (EnumMachineType) typeBase.fromMetadata(meta);
@@ -109,6 +111,7 @@ public class BlockMachineMarsT2 extends BlockMachineBase {
 	}
 
 	@Override
+	@Nonnull
 	protected BlockStateContainer createBlockState() {
 		return new BlockStateContainer(this, FACING, TYPE);
 	}
@@ -144,6 +147,7 @@ public class BlockMachineMarsT2 extends BlockMachineBase {
 		}
 
 		@Override
+		@Nonnull
 		public String getName() {
 			return this.name;
 		}

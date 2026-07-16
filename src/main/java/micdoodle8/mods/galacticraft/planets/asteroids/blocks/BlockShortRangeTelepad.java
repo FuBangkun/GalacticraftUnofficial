@@ -25,7 +25,6 @@ import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -53,12 +52,7 @@ public class BlockShortRangeTelepad extends BlockTileGC implements IShiftDescrip
 		this.blockHardness = 3.0F;
 		this.setTranslationKey(assetName);
 		this.setSoundType(SoundType.METAL);
-	}
-
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override

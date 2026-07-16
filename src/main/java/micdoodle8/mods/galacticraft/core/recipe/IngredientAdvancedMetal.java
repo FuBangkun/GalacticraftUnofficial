@@ -45,7 +45,7 @@ public class IngredientAdvancedMetal implements IIngredientFactory
         }
         if (metal.equals("desh_plate"))
         {
-            return Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 5));
+            return Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 4));
         }
         if (metal.equals("titanium_ingot"))
         {

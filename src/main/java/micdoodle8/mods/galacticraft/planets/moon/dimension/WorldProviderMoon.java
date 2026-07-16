@@ -14,9 +14,9 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.dimension.GCDimensions;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
+import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import micdoodle8.mods.galacticraft.planets.moon.world.gen.ChunkProviderMoon;
 import micdoodle8.mods.galacticraft.planets.moon.MoonModule;
 import net.minecraft.block.Block;
@@ -26,11 +26,13 @@ import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
+import javax.annotation.Nonnull;
 import java.util.LinkedList;
 import java.util.List;
 
 public class WorldProviderMoon extends WorldProviderSpace implements IGalacticraftWorldProvider, ISolarLevel {
 	@Override
+	@Nonnull
 	public DimensionType getDimensionType() {
 		return GCDimensions.MOON;
 	}
@@ -151,7 +153,7 @@ public class WorldProviderMoon extends WorldProviderSpace implements IGalacticra
 	@Override
 	public List<Block> getSurfaceBlocks() {
 		List<Block> list = new LinkedList<>();
-		list.add(GCBlocks.blockMoon);
+		list.add(MoonBlocks.blockMoon);
 		return list;
 	}
 }

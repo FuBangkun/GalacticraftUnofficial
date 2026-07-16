@@ -24,7 +24,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -46,14 +45,11 @@ public class BlockLaserTurret extends BlockTileGC implements ITileEntityProvider
 		this.setHardness(2.5F);
 		this.setSoundType(SoundType.METAL);
 		this.setTranslationKey(assetName);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
-	}
-
-	@Override
+	@Nonnull
 	public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
 		return EnumBlockRenderType.MODEL;
 	}
@@ -126,6 +122,7 @@ public class BlockLaserTurret extends BlockTileGC implements ITileEntityProvider
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getStateFromMeta(int meta) {
 		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
 		return this.getDefaultState().withProperty(FACING, enumfacing);
@@ -137,6 +134,7 @@ public class BlockLaserTurret extends BlockTileGC implements ITileEntityProvider
 	}
 
 	@Override
+	@Nonnull
 	protected BlockStateContainer createBlockState() {
 		return new BlockStateContainer(this, FACING);
 	}

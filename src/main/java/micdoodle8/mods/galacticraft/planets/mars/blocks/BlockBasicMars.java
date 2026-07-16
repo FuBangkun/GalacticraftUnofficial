@@ -48,6 +48,7 @@ public class BlockBasicMars extends Block implements IDetectableResource, ITerra
 	public BlockBasicMars(String assetName) {
 		super(Material.ROCK);
 		this.setTranslationKey(assetName);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
@@ -69,13 +70,6 @@ public class BlockBasicMars extends Block implements IDetectableResource, ITerra
 		}
 
 		return super.getExplosionResistance(world, pos, exploder, explosion);
-	}
-
-	@SideOnly(Side.CLIENT)
-	@Override
-	@Nonnull
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
 	}
 
 	@Override

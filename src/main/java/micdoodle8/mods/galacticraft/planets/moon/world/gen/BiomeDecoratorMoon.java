@@ -8,13 +8,9 @@
 package micdoodle8.mods.galacticraft.planets.moon.world.gen;
 
 import micdoodle8.mods.galacticraft.api.event.wgen.GCCoreEventPopulate;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.core.world.gen.WorldGenMinableMeta;
 import micdoodle8.mods.galacticraft.planets.moon.ConfigManagerMoon;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.block.state.pattern.BlockMatcher;
-import net.minecraft.init.Blocks;
+import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -27,17 +23,15 @@ import java.util.Random;
 
 public class BiomeDecoratorMoon extends BiomeDecorator {
 	private final WorldGenerator dirtGen;
-	private final WorldGenerator cheeseGen;
 	private final WorldGenerator copperGen;
 	private final WorldGenerator tinGen;
 	private World world;
 	private Random randomGenerator;
 
 	public BiomeDecoratorMoon() {
-		this.copperGen = new WorldGenMinableMeta(GCBlocks.blockMoon, 4, 0, true, GCBlocks.blockMoon, 4);
-		this.tinGen = new WorldGenMinableMeta(GCBlocks.blockMoon, 4, 1, true, GCBlocks.blockMoon, 4);
-		this.cheeseGen = new WorldGenMinableMeta(GCBlocks.blockMoon, 3, 2, true, GCBlocks.blockMoon, 4);
-		this.dirtGen = new WorldGenMinableMeta(GCBlocks.blockMoon, 32, 3, true, GCBlocks.blockMoon, 4);
+		this.copperGen = new WorldGenMinableMeta(MoonBlocks.blockMoon, 4, 0, true, MoonBlocks.blockMoon, 3);
+		this.tinGen = new WorldGenMinableMeta(MoonBlocks.blockMoon, 4, 1, true, MoonBlocks.blockMoon, 3);
+		this.dirtGen = new WorldGenMinableMeta(MoonBlocks.blockMoon, 32, 2, true, MoonBlocks.blockMoon, 3);
 	}
 
 	@Override
@@ -69,22 +63,6 @@ public class BiomeDecoratorMoon extends BiomeDecorator {
 		}
 		if (!ConfigManagerMoon.worldgen.disableTinMoon) {
 			this.genStandardOre(23, this.tinGen, 0, 60);
-		}
-		if (!ConfigManagerMoon.worldgen.disableCheeseMoon) {
-			this.genStandardOre(14, this.cheeseGen, 0, 85);
-		}
-		if (!ConfigManagerMoon.worldgen.disableSapphireMoon) {
-			int count = 3 + this.randomGenerator.nextInt(6);
-			IBlockState sapphire = GCBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.ORE_SAPPHIRE);
-			for (int i = 0; i < count; i++) {
-				BlockPos blockpos = this.chunkPos.add(this.randomGenerator.nextInt(16) + 8, this.randomGenerator.nextInt(28) + 4, this.randomGenerator.nextInt(16) + 8);
-
-				IBlockState toReplace = this.world.getBlockState(blockpos);
-
-				if (toReplace.getBlock() == GCBlocks.blockMoon && toReplace.getBlock().isReplaceableOreGen(toReplace, this.world, blockpos, BlockMatcher.forBlock(Blocks.STONE))) {
-					this.world.setBlockState(blockpos, sapphire, 2);
-				}
-			}
 		}
 		MinecraftForge.EVENT_BUS.post(new GCCoreEventPopulate.Post(this.world, this.randomGenerator, chunkPos));
 	}

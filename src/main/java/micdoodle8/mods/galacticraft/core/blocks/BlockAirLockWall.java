@@ -7,8 +7,9 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import java.util.Random;
-
+import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
+import micdoodle8.mods.galacticraft.core.GCBlocks;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockBreakable;
 import net.minecraft.block.SoundType;
@@ -23,101 +24,76 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
+import javax.annotation.Nonnull;
+import java.util.Random;
 
-public class BlockAirLockWall extends BlockBreakable implements IPartialSealableBlock, ISortableBlock
-{
+public class BlockAirLockWall extends BlockBreakable implements IPartialSealableBlock, ISortableBlock {
+	public static final PropertyEnum<EnumAirLockSealConnection> CONNECTION_TYPE = PropertyEnum.create("connection", EnumAirLockSealConnection.class);
+	protected static final AxisAlignedBB AABB_X = new AxisAlignedBB(0.25, 0.0, 0.0, 0.75, 1.0, 1.0);
+	protected static final AxisAlignedBB AABB_Z = new AxisAlignedBB(0.0, 0.0, 0.25, 1.0, 1.0, 0.75);
+	protected static final AxisAlignedBB AABB_FLAT = new AxisAlignedBB(0.0, 0.25, 0.0, 1.0, 0.75, 1.0);
 
-    public static final PropertyEnum<EnumAirLockSealConnection> CONNECTION_TYPE = PropertyEnum.create("connection", EnumAirLockSealConnection.class);
-    protected static final AxisAlignedBB AABB_X = new AxisAlignedBB(0.25, 0.0, 0.0, 0.75, 1.0, 1.0);
-    protected static final AxisAlignedBB AABB_Z = new AxisAlignedBB(0.0, 0.0, 0.25, 1.0, 1.0, 0.75);
-    protected static final AxisAlignedBB AABB_FLAT = new AxisAlignedBB(0.0, 0.25, 0.0, 1.0, 0.75, 1.0);
+	public BlockAirLockWall(String assetName) {
+		super(Material.IRON, false);
+		this.setTickRandomly(true);
+		this.setHardness(1000.0F);
+		this.setSoundType(SoundType.METAL);
+		this.setTranslationKey(assetName);
+	}
 
-    public enum EnumAirLockSealConnection implements IStringSerializable
-    {
+	@Override
+	@Nonnull
+	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
+		switch (getConnection(source, pos)) {
+			case X:
+				return AABB_X;
+			case Z:
+				return AABB_Z;
+			case FLAT:
+			default:
+				return AABB_FLAT;
+		}
+	}
 
-        X("x"), Z("z"), FLAT("flat");
+	@Override
+	public boolean isOpaqueCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-        private final String name;
+	@Override
+	public boolean isFullCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-        EnumAirLockSealConnection(String name)
-        {
-            this.name = name;
-        }
+	@Override
+	@Nonnull
+	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		return BlockFaceShape.UNDEFINED;
+	}
 
-        @Override
-        public String getName()
-        {
-            return this.name;
-        }
-    }
+	@Override
+	@SideOnly(Side.CLIENT)
+	public boolean shouldSideBeRendered(@Nonnull IBlockState blockState, @Nonnull IBlockAccess blockAccess, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+		return true;
+	}
 
-    public BlockAirLockWall(String assetName)
-    {
-        super(Material.IRON, false);
-        this.setTickRandomly(true);
-        this.setHardness(1000.0F);
-        this.setSoundType(SoundType.METAL);
-        this.setTranslationKey(assetName);
-    }
+	@Override
+	public int quantityDropped(@Nonnull Random par1Random) {
+		return 0;
+	}
 
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
-    {
-        switch (getConnection(source, pos))
-        {
-            case X:
-                return AABB_X;
-            case Z:
-                return AABB_Z;
-            default:
-            case FLAT:
-                return AABB_FLAT;
-        }
-    }
+	@Override
+	public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction) {
+		return true;
+	}
 
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
-    }
-
-    @Override
-    public boolean isFullCube(IBlockState state)
-    {
-        return false;
-    }
-
-    @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        return BlockFaceShape.UNDEFINED;
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
-    {
-        return true;
-    }
-
-    @Override
-    public int quantityDropped(Random par1Random)
-    {
-        return 0;
-    }
-
-    @Override
-    public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction)
-    {
-        return true;
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.MACHINE;
+	}
 
 //    @Override
 //    public Item getItem(World world, BlockPos pos)
@@ -125,72 +101,74 @@ public class BlockAirLockWall extends BlockBreakable implements IPartialSealable
 //        return null;
 //    }
 
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.MACHINE;
-    }
+	@Override
+	@Nonnull
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, CONNECTION_TYPE);
+	}
 
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, CONNECTION_TYPE);
-    }
+	@Override
+	@Nonnull
+	public IBlockState getActualState(IBlockState state, @Nonnull IBlockAccess worldIn, @Nonnull BlockPos pos) {
+		return state.withProperty(CONNECTION_TYPE, getConnection(worldIn, pos));
+	}
 
-    @Override
-    public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos)
-    {
-        return state.withProperty(CONNECTION_TYPE, getConnection(worldIn, pos));
-    }
+	private EnumAirLockSealConnection getConnection(IBlockAccess worldIn, BlockPos pos) {
+		EnumAirLockSealConnection connection;
 
-    private EnumAirLockSealConnection getConnection(IBlockAccess worldIn, BlockPos pos)
-    {
-        EnumAirLockSealConnection connection;
+		Block frameID = GCBlocks.airLockFrame;
+		Block sealID = GCBlocks.airLockSeal;
 
-        Block frameID = GCBlocks.airLockFrame;
-        Block sealID = GCBlocks.airLockSeal;
+		Block idXMin = worldIn.getBlockState(pos.offset(EnumFacing.WEST)).getBlock();
+		Block idXMax = worldIn.getBlockState(pos.offset(EnumFacing.WEST)).getBlock();
 
-        Block idXMin = worldIn.getBlockState(pos.offset(EnumFacing.WEST)).getBlock();
-        Block idXMax = worldIn.getBlockState(pos.offset(EnumFacing.WEST)).getBlock();
+		if (idXMin != frameID && idXMax != frameID && idXMin != sealID && idXMax != sealID) {
+			connection = EnumAirLockSealConnection.X;
+		} else {
+			int adjacentCount = 0;
 
-        if (idXMin != frameID && idXMax != frameID && idXMin != sealID && idXMax != sealID)
-        {
-            connection = EnumAirLockSealConnection.X;
-        } else
-        {
-            int adjacentCount = 0;
+			for (EnumFacing dir : EnumFacing.HORIZONTALS) {
+				Block blockID = worldIn.getBlockState(pos.offset(dir)).getBlock();
 
-            for (EnumFacing dir : EnumFacing.HORIZONTALS)
-            {
-                Block blockID = worldIn.getBlockState(pos.offset(dir)).getBlock();
+				if (blockID == GCBlocks.airLockFrame || blockID == GCBlocks.airLockSeal) {
+					adjacentCount++;
+				}
+			}
 
-                if (blockID == GCBlocks.airLockFrame || blockID == GCBlocks.airLockSeal)
-                {
-                    adjacentCount++;
-                }
-            }
+			if (adjacentCount == 4) {
+				connection = EnumAirLockSealConnection.FLAT;
+			} else {
+				connection = EnumAirLockSealConnection.Z;
+			}
+		}
 
-            if (adjacentCount == 4)
-            {
-                connection = EnumAirLockSealConnection.FLAT;
-            } else
-            {
-                connection = EnumAirLockSealConnection.Z;
-            }
-        }
+		return connection;
+	}
 
-        return connection;
-    }
+	@Override
+	public int getMetaFromState(@Nonnull IBlockState state) {
+		return 0;
+	}
 
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return 0;
-    }
+	@Override
+	@Nonnull
+	public IBlockState getStateFromMeta(int meta) {
+		return this.getDefaultState();
+	}
 
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState();
-    }
+	public enum EnumAirLockSealConnection implements IStringSerializable {
+		X("x"), Z("z"), FLAT("flat");
+
+		private final String name;
+
+		EnumAirLockSealConnection(String name) {
+			this.name = name;
+		}
+
+		@Override
+		@Nonnull
+		public String getName() {
+			return this.name;
+		}
+	}
 }

@@ -10,8 +10,8 @@ package micdoodle8.mods.galacticraft.planets.moon.world.gen;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.MapGenBaseMeta;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.blocks.BlockBasicMoon;
+import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
+import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.core.perlin.generator.GradientNoise;
 import micdoodle8.mods.galacticraft.core.world.gen.EnumCraterSize;
 import net.minecraft.block.BlockFalling;
@@ -31,9 +31,9 @@ import java.util.List;
 import java.util.Random;
 
 public class ChunkProviderMoon extends ChunkProviderBase {
-	public static final IBlockState BLOCK_TOP = GCBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_TURF);
-	public static final IBlockState BLOCK_FILL = GCBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_DIRT);
-	public static final IBlockState BLOCK_LOWER = GCBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_STONE);
+	public static final IBlockState BLOCK_TOP = MoonBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_TURF);
+	public static final IBlockState BLOCK_FILL = MoonBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_DIRT);
+	public static final IBlockState BLOCK_LOWER = MoonBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_STONE);
 	private static final int CRATER_PROB = 300;
 	// DO NOT CHANGE
 	private static final int MID_HEIGHT = 63;
@@ -131,6 +131,7 @@ public class ChunkProviderMoon extends ChunkProviderBase {
 	}
 
 	@Override
+	@Nonnull
 	public Chunk generateChunk(int x, int z) {
 		this.rand.setSeed(x * 341873128712L + z * 132897987541L);
 		ChunkPrimer chunkprimer = new ChunkPrimer();
@@ -220,6 +221,7 @@ public class ChunkProviderMoon extends ChunkProviderBase {
 	}
 
 	@Override
+	@Nonnull
 	public List<Biome.SpawnListEntry> getPossibleCreatures(@Nonnull EnumCreatureType creatureType, @Nonnull BlockPos pos) {
 		Biome biomegenbase = this.world.getBiome(pos);
 		return biomegenbase.getSpawnableList(creatureType);

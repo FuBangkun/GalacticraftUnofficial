@@ -24,7 +24,6 @@ import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -48,14 +47,11 @@ public class BlockGeothermalGenerator extends BlockTileGC implements ITileEntity
 		this.setHardness(2.5F);
 		this.setSoundType(SoundType.METAL);
 		this.setTranslationKey(assetName);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
-	}
-
-	@Override
+	@Nonnull
 	public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
 		return EnumBlockRenderType.MODEL;
 	}
@@ -111,6 +107,7 @@ public class BlockGeothermalGenerator extends BlockTileGC implements ITileEntity
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getStateFromMeta(int meta) {
 		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
 		return this.getDefaultState().withProperty(FACING, enumfacing);
@@ -122,11 +119,13 @@ public class BlockGeothermalGenerator extends BlockTileGC implements ITileEntity
 	}
 
 	@Override
+	@Nonnull
 	protected BlockStateContainer createBlockState() {
 		return new BlockStateContainer(this, FACING, ACTIVE);
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getActualState(@Nonnull IBlockState state, IBlockAccess worldIn, @Nonnull BlockPos pos) {
 		TileEntity tile = worldIn.getTileEntity(pos);
 		if (!(tile instanceof TileEntityGeothermalGenerator)) {

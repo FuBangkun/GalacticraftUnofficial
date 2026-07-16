@@ -17,7 +17,6 @@ import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -25,8 +24,6 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -38,12 +35,7 @@ public class BlockSpout extends Block implements ISortableBlock, ITileEntityProv
 		this.blockHardness = 4.5F;
 		this.blockResistance = 2.5F;
 		this.setTranslationKey(assetName);
-	}
-
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
@@ -57,6 +49,7 @@ public class BlockSpout extends Block implements ISortableBlock, ITileEntityProv
 	}
 
 	@Override
+	@Nonnull
 	public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune) {
 		return Item.getItemFromBlock(VenusBlocks.venusBlock);
 	}
@@ -67,11 +60,13 @@ public class BlockSpout extends Block implements ISortableBlock, ITileEntityProv
 	}
 
 	@Override
+	@Nonnull
 	public List<ItemStack> getDrops(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull IBlockState state, int fortune) {
 		return super.getDrops(world, pos, state, fortune);
 	}
 
 	@Override
+	@Nonnull
 	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
 		return (face == EnumFacing.UP) ? BlockFaceShape.BOWL : BlockFaceShape.SOLID;
 	}

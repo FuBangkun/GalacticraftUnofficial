@@ -75,7 +75,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 		addSalvage(new ItemStack(AsteroidsItems.basicItem, 1, 6)); // Compressed titanium
 		addSalvage(new ItemStack(AsteroidsItems.basicItem, 1, 0)); // Titanium ingot
 		addSalvage(new ItemStack(MarsItems.marsItemBasic, 1, 3)); // T2 plate
-		addSalvage(new ItemStack(MarsItems.marsItemBasic, 1, 5)); // Compressed desh
+		addSalvage(new ItemStack(MarsItems.marsItemBasic, 1, 4)); // Compressed desh
 		addSalvage(new ItemStack(MarsItems.marsItemBasic, 1, 2)); // Desh ingot
 		addSalvage(new ItemStack(GCItems.flagPole));
 		addSalvage(new ItemStack(GCItems.heavyPlatingTier1));

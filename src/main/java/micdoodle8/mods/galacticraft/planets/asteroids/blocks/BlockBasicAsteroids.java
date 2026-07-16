@@ -47,15 +47,11 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
 		super(Material.ROCK);
 		this.blockHardness = 3.0F;
 		this.setTranslationKey(assetName);
-	}
-
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
+	@Nonnull
 	public List<ItemStack> getDrops(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, IBlockState state, int fortune) {
 		if (state.getValue(BASIC_TYPE) == EnumBlockBasic.ORE_ILMENITE && world instanceof World) {
 			ArrayList<ItemStack> ret = new ArrayList<>();
@@ -125,6 +121,7 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
 	}
 
 	@Override
+	@Nonnull
 	public ItemStack getPickBlock(IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
 		if (state.getValue(BASIC_TYPE) == EnumBlockBasic.ORE_ILMENITE) {
 			return new ItemStack(Item.getItemFromBlock(this), 1, getMetaFromState(state));
@@ -134,6 +131,7 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getStateFromMeta(int meta) {
 		return this.getDefaultState().withProperty(BASIC_TYPE, EnumBlockBasic.byMetadata(meta));
 	}
@@ -144,6 +142,7 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
 	}
 
 	@Override
+	@Nonnull
 	protected BlockStateContainer createBlockState() {
 		return new BlockStateContainer(this, BASIC_TYPE);
 	}
@@ -200,6 +199,7 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
 		}
 
 		@Override
+		@Nonnull
 		public String getName() {
 			return this.name;
 		}

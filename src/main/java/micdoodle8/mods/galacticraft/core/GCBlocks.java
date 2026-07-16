@@ -14,7 +14,6 @@ import com.google.common.collect.Ordering;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.core.blocks.*;
-import micdoodle8.mods.galacticraft.core.blocks.BlockBasicMoon.EnumBlockBasicMoon;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSpaceGlass.GlassFrame;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSpaceGlass.GlassType;
 import micdoodle8.mods.galacticraft.core.items.*;
@@ -84,8 +83,6 @@ public class GCBlocks {
 	public static Block aluminumWire;
 	public static Block panelLighting;
 	public static Block glowstoneTorch;
-	public static Block blockMoon;
-	public static Block cheeseBlock;
 	public static Block spinThruster;
 	public static Block screen;
 	public static Block telemetry;
@@ -94,7 +91,6 @@ public class GCBlocks {
 	public static Block slabGCDouble;
 	public static Block tinStairs1;
 	public static Block tinStairs2;
-	public static Block moonStoneStairs;
 	public static Block wallGC;
 	public static Block concealedRedstone;
 	public static Block concealedRepeater_Powered;
@@ -110,7 +106,6 @@ public class GCBlocks {
 	public static ArrayList<Block> otherModTorchesUnlit = new ArrayList<>();
 
 	public static Map<EnumSortCategoryBlock, List<StackSorted>> sortMapBlocks = Maps.newHashMap();
-	public static HashMap<Block, Block> itemChanges = new HashMap<>(4, 1.0F);
 	public static boolean registeringSorted = false;
 
 	public static void initBlocks() {
@@ -144,7 +139,7 @@ public class GCBlocks {
 		GCBlocks.spaceGlassTinStrong = (BlockSpaceGlass) new BlockSpaceGlass("space_glass_strong_tin", GlassType.STRONG, GlassFrame.TIN_DECO, GCBlocks.spaceGlassStrong).setHardness(4F).setResistance(35F);
 		GCBlocks.crafting = new BlockCrafting("magnetic_table");
 		GCBlocks.refinery = new BlockRefinery("refinery");
-		GCBlocks.oxygenCompressor = new BlockOxygenCompressor(false, "oxygen_compressor");
+		GCBlocks.oxygenCompressor = new BlockOxygenCompressor("oxygen_compressor");
 		GCBlocks.fuelLoader = new BlockFuelLoader("fuel_loader");
 		GCBlocks.spaceStationBase = new BlockSpaceStationBase("space_station_base");
 		GCBlocks.fakeBlock = new BlockMulti("block_multi");
@@ -163,8 +158,6 @@ public class GCBlocks {
 		GCBlocks.aluminumWire = new BlockAluminumWire("aluminum_wire");
 		GCBlocks.panelLighting = new BlockPanelLighting("panel_lighting");
 		GCBlocks.glowstoneTorch = new BlockGlowstoneTorch("glowstone_torch");
-		GCBlocks.blockMoon = new BlockBasicMoon("basic_block_moon");
-		GCBlocks.cheeseBlock = new BlockCheese("cheese");
 		GCBlocks.spinThruster = new BlockSpinThruster("spin_thruster");
 		GCBlocks.screen = new BlockScreen("view_screen");
 		GCBlocks.telemetry = new BlockTelemetry("telemetry");
@@ -173,7 +166,6 @@ public class GCBlocks {
 		GCBlocks.slabGCDouble = new BlockDoubleSlabGC("slab_gc_double", Material.ROCK);
 		GCBlocks.tinStairs1 = new BlockStairsGC("tin_stairs_1", basicBlock.getDefaultState().withProperty(BlockBasic.BASIC_TYPE, BlockBasic.EnumBlockBasic.ALUMINUM_DECORATION_BLOCK_0)).setHardness(2.0F);
 		GCBlocks.tinStairs2 = new BlockStairsGC("tin_stairs_2", basicBlock.getDefaultState().withProperty(BlockBasic.BASIC_TYPE, BlockBasic.EnumBlockBasic.ALUMINUM_DECORATION_BLOCK_1)).setHardness(2.0F);
-		GCBlocks.moonStoneStairs = new BlockStairsGC("moon_stairs_stone", blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_STONE)).setHardness(1.5F);
 		GCBlocks.wallGC = new BlockWallGC("wall_gc");
 		GCBlocks.concealedRedstone = new BlockConcealedRedstone("concealed_redstone");
 		GCBlocks.concealedRepeater_Powered = new BlockConcealedRepeater("concealed_repeater_pow", true);
@@ -203,14 +195,11 @@ public class GCBlocks {
 
 	public static void oreDictRegistrations() {
 		OreDictionary.registerOre("oreCopper", new ItemStack(GCBlocks.basicBlock, 1, 5));
-		OreDictionary.registerOre("oreCopper", new ItemStack(GCBlocks.blockMoon, 1, 0));
 		OreDictionary.registerOre("oreTin", new ItemStack(GCBlocks.basicBlock, 1, 6));
-		OreDictionary.registerOre("oreTin", new ItemStack(GCBlocks.blockMoon, 1, 1));
 		OreDictionary.registerOre("oreAluminum", new ItemStack(GCBlocks.basicBlock, 1, 7));
 		OreDictionary.registerOre("oreAluminium", new ItemStack(GCBlocks.basicBlock, 1, 7));
 		OreDictionary.registerOre("oreNaturalAluminum", new ItemStack(GCBlocks.basicBlock, 1, 7));
 		OreDictionary.registerOre("oreSilicon", new ItemStack(GCBlocks.basicBlock, 1, 8));
-		OreDictionary.registerOre("oreCheese", new ItemStack(GCBlocks.blockMoon, 1, 2));
 
 		OreDictionary.registerOre("blockCopper", new ItemStack(GCBlocks.basicBlock, 1, 9));
 		OreDictionary.registerOre("blockTin", new ItemStack(GCBlocks.basicBlock, 1, 10));
@@ -218,7 +207,6 @@ public class GCBlocks {
 		OreDictionary.registerOre("blockAluminium", new ItemStack(GCBlocks.basicBlock, 1, 11));
 		OreDictionary.registerOre("blockSilicon", new ItemStack(GCBlocks.basicBlock, 1, 13));
 
-		OreDictionary.registerOre("turfMoon", new ItemStack(GCBlocks.blockMoon, 1, EnumBlockBasicMoon.MOON_TURF.getMeta()));
 		OreDictionary.registerOre("itemCharcoal", new ItemStack(Items.COAL, 1, 1));
 		OreDictionary.registerOre("itemCoal", new ItemStack(Items.COAL, 1));
 	}
@@ -295,11 +283,6 @@ public class GCBlocks {
 		setHarvestLevel(GCBlocks.basicBlock, "pickaxe", 1, 7); // Aluminium ore
 		setHarvestLevel(GCBlocks.basicBlock, "pickaxe", 2, 8); // Silicon ore
 		setHarvestLevel(GCBlocks.fallenMeteor, "pickaxe", 3, 0);
-		setHarvestLevel(GCBlocks.blockMoon, "pickaxe", 1, 0); // Copper ore
-		setHarvestLevel(GCBlocks.blockMoon, "pickaxe", 1, 1); // Tin ore
-		setHarvestLevel(GCBlocks.blockMoon, "pickaxe", 1, 2); // Cheese ore
-		setHarvestLevel(GCBlocks.blockMoon, "shovel", 0, 3); // Moon dirt
-		setHarvestLevel(GCBlocks.blockMoon, "pickaxe", 0, 4); // Moon rock
 
 		setHarvestLevel(GCBlocks.slabGCHalf, "pickaxe", 1, 0);
 		setHarvestLevel(GCBlocks.slabGCHalf, "pickaxe", 1, 1);
@@ -316,8 +299,6 @@ public class GCBlocks {
 
 		setHarvestLevel(GCBlocks.tinStairs1, "pickaxe", 1, 0);
 		setHarvestLevel(GCBlocks.tinStairs1, "pickaxe", 1, 0);
-
-		setHarvestLevel(GCBlocks.moonStoneStairs, "pickaxe", 1, 0);
 
 		setHarvestLevel(GCBlocks.wallGC, "pickaxe", 1, 0);
 		setHarvestLevel(GCBlocks.wallGC, "pickaxe", 1, 1);
@@ -478,8 +459,6 @@ public class GCBlocks {
 		registerBlock(GCBlocks.panelLighting, ItemBlockPanel.class);
 		registerBlock(GCBlocks.glowstoneTorch, ItemBlockDesc.class);
 		registerBlock(GCBlocks.fallenMeteor, ItemBlockDesc.class);
-		registerBlock(GCBlocks.blockMoon, ItemBlockMoon.class);
-		registerBlock(GCBlocks.cheeseBlock, ItemBlockCheese.class);
 		registerBlock(GCBlocks.spinThruster, ItemBlockThruster.class);
 		registerBlock(GCBlocks.screen, ItemBlockDesc.class);
 		registerBlock(GCBlocks.telemetry, ItemBlockDesc.class);
@@ -487,7 +466,6 @@ public class GCBlocks {
 		registerBlock(GCBlocks.fluidTank, ItemBlockDesc.class);
 		registerBlock(GCBlocks.tinStairs1, ItemBlockGC.class);
 		registerBlock(GCBlocks.tinStairs2, ItemBlockGC.class);
-		registerBlock(GCBlocks.moonStoneStairs, ItemBlockGC.class);
 		registerBlock(GCBlocks.wallGC, ItemBlockWallGC.class);
 		registerBlock(GCBlocks.slabGCHalf, ItemBlockSlabGC.class, GCBlocks.slabGCHalf, GCBlocks.slabGCDouble);
 		registerBlock(GCBlocks.slabGCDouble, ItemBlockSlabGC.class, GCBlocks.slabGCHalf, GCBlocks.slabGCDouble);

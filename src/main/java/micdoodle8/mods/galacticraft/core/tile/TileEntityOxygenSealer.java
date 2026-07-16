@@ -137,7 +137,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
     public boolean thermalControlEnabled()
     {
         ItemStack oxygenItemStack = this.getStackInSlot(2);
-        return oxygenItemStack != null && oxygenItemStack.getItem() == GCItems.basicItem && oxygenItemStack.getItemDamage() == 20 && this.hasEnoughEnergyToRun && !this.disabled;
+        return oxygenItemStack.getItem() == GCItems.basicItem && oxygenItemStack.getItemDamage() == 16 && this.hasEnoughEnergyToRun && !this.disabled;
     }
 
     @Override
@@ -146,7 +146,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
         if (!this.world.isRemote)
         {
             ItemStack oxygenItemStack = this.getStackInSlot(1);
-            if (oxygenItemStack != null && oxygenItemStack.getItem() instanceof IItemOxygenSupply)
+            if (oxygenItemStack.getItem() instanceof IItemOxygenSupply)
             {
                 IItemOxygenSupply oxygenItem = (IItemOxygenSupply) oxygenItemStack.getItem();
                 int oxygenDraw = (int) Math.floor(Math.min(UNSEALED_OXYGENPERTICK * 2.5F, this.getMaxOxygenStored() - this.getOxygenStored()));
@@ -254,7 +254,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
                 case 1:
                     return itemstack.getItemDamage() < itemstack.getItem().getMaxDamage();
                 case 2:
-                    return itemstack.getItem() == GCItems.basicItem && itemstack.getItemDamage() == 20;
+                    return itemstack.getItem() == GCItems.basicItem && itemstack.getItemDamage() == 16;
                 default:
                     return false;
             }
@@ -299,7 +299,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
         }
         if (slotID == 2)
         {
-            return itemstack.getItem() == GCItems.basicItem && itemstack.getItemDamage() == 20;
+            return itemstack.getItem() == GCItems.basicItem && itemstack.getItemDamage() == 16;
         }
         return false;
     }

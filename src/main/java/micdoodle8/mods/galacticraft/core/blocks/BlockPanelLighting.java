@@ -7,9 +7,13 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import java.util.ArrayList;
-import java.util.List;
-
+import lombok.Getter;
+import micdoodle8.mods.galacticraft.api.item.IPaintable;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
+import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
+import micdoodle8.mods.galacticraft.core.tile.TileEntityPanelLight;
+import micdoodle8.mods.galacticraft.core.util.*;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -23,318 +27,261 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.BlockRenderLayer;
-import net.minecraft.util.EnumBlockRenderType;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.IStringSerializable;
-import net.minecraft.util.NonNullList;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-
 import net.minecraftforge.common.property.ExtendedBlockState;
 import net.minecraftforge.common.property.IExtendedBlockState;
 import net.minecraftforge.common.property.IUnlistedProperty;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.item.IPaintable;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityPanelLight;
-import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.util.PropertyObject;
-import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
+import javax.annotation.Nonnull;
+import java.util.ArrayList;
+import java.util.List;
 
-public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBlock, IShiftDescription, IPaintable
-{
+public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBlock, IShiftDescription, IPaintable {
+	public static final PropertyEnum<PanelType> TYPE = PropertyEnum.create("type", PanelType.class);
+	public static final PropertyObject<IBlockState> BASE_STATE = new PropertyObject<>("held_state", IBlockState.class);
+	public static final int PANELTYPES_LENGTH = PanelType.values().length;
+	public static int color = 0xf0f0e0;
+	private static final IBlockState[] superState = new IBlockState[PANELTYPES_LENGTH]; // -
+	public BlockPanelLighting(String assetName) {
+		super(Material.IRON);
+		this.setHardness(1.0F);
+		this.setSoundType(SoundType.METAL);
+		this.setTranslationKey(assetName);
+		this.setDefaultState(this.blockState.getBaseState());
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+	}
+	// only
+	// used
+	// clientSide
 
-    public static final PropertyEnum<PanelType> TYPE = PropertyEnum.create("type", PanelType.class);
-    public static final PropertyObject<IBlockState> BASE_STATE = new PropertyObject<>("held_state", IBlockState.class);
+	@SideOnly(value = Side.CLIENT)
+	public static void updateClient(int type, IBlockState state) {
+		if (type >= PANELTYPES_LENGTH) {
+			type = 0;
+		}
+		superState[type] = state;
+	}
 
-    public static int color = 0xf0f0e0;
+	@SideOnly(value = Side.CLIENT)
+	public static void updateClient(List<Object> data) {
+		IBlockState state;
+		for (int i = 0; i < PANELTYPES_LENGTH; i++) {
+			state = TileEntityPanelLight.readBlockState((String) data.get(i + i + 1), (Integer) data.get(i + i + 2));
+			if (state.getBlock() == Blocks.AIR) {
+				state = null;
+			}
+			superState[i] = state;
+		}
+		color = (Integer) data.get(2 * PANELTYPES_LENGTH + 1);
+	}
 
-    public enum PanelType implements IStringSerializable
-    {
+	public static void getNetworkedData(Object[] result, IBlockState[] panel_lighting) {
+		// IF CHANGING THIS, MAKE SURE TO CHANGE DEFINITION OF
+		// PacketSimple.C_UPDATE_STATS
+		Block block;
+		IBlockState bs;
+		for (int i = 0; i < PANELTYPES_LENGTH; i++) {
+			bs = panel_lighting[i];
+			if (bs == null) {
+				bs = Blocks.AIR.getDefaultState();
+			}
+			block = bs.getBlock();
+			result[i + i + 1] = Block.REGISTRY.getNameForObject(block).toString();
+			result[i + i + 2] = block.getMetaFromState(bs);
+		}
+	}
 
-        SQUARE("square", 11), SPOTS("spots", 7), LINEAR("linear", 9), SF("sf", 2), SFDIAG("sfdiag", 2);
-        // IF ADDING TO THIS ENUM, MAKE SURE TO CHANGE DEFINITION OF
-        // PacketSimple.C_UPDATE_STATS!!!!!!
+	@Override
+	@Nonnull
+	protected BlockStateContainer createBlockState() {
+		return new ExtendedBlockState(this, new IProperty[]
+				{TYPE}, new IUnlistedProperty[]
+				{BASE_STATE});
+	}
 
-        private final String name;
-        private final int light;
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void getSubBlocks(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
+		for (int i = 0; i < PANELTYPES_LENGTH; i++) {
+			list.add(new ItemStack(this, 1, i));
+		}
+	}
 
-        private PanelType(String name, int lightValue)
-        {
-            this.name = name;
-            this.light = lightValue;
-        }
+	@Override
+	public int damageDropped(@Nonnull IBlockState state) {
+		return this.getMetaFromState(state);
+	}
 
-        @Override
-        public String getName()
-        {
-            return this.name;
-        }
+	@Override
+	@Nonnull
+	public List<ItemStack> getDrops(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull IBlockState state, int fortune) {
+		ArrayList<ItemStack> result = new ArrayList<>();
+		result.add(new ItemStack(this.getItemDropped(state, null, fortune), 1, this.getMetaFromState(state)));
+		return result;
+	}
 
-        public int getLight()
-        {
-            return this.light;
-        }
-    }
+	@Override
+	@Nonnull
+	public IBlockState getStateForPlacement(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int damage, @Nonnull EntityLivingBase placer) {
+		return this.getStateFromMeta(damage);
+	}
 
-    public static final int PANELTYPES_LENGTH = PanelType.values().length;
-    private static IBlockState[] superState = new IBlockState[PANELTYPES_LENGTH]; // -
-                                                                                  // only
-                                                                                  // used
-                                                                                  // clientSide
+	@Override
+	public void onBlockPlacedBy(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityLivingBase placer, ItemStack stack) {
+		int damage = stack.getItemDamage();
+		if (damage >= PANELTYPES_LENGTH) {
+			damage = 0;
+		}
+		TileEntity tile = worldIn.getTileEntity(pos);
+		if (tile instanceof TileEntityPanelLight && placer instanceof EntityPlayer) {
+			state.getBlock();
+			((TileEntityPanelLight) tile).initialise(damage, EnumFacing.getDirectionFromEntityLiving(pos, placer), (EntityPlayer) placer, worldIn.isRemote,
+					superState[damage]);
+		}
+	}
 
-    public BlockPanelLighting(String assetName)
-    {
-        super(Material.IRON);
-        this.setHardness(1.0F);
-        this.setSoundType(SoundType.METAL);
-        this.setTranslationKey(assetName);
-        this.setDefaultState(this.blockState.getBaseState());
-    }
+	@Override
+	public boolean onUseWrench(World world, BlockPos pos, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+		TileEntity tile = world.getTileEntity(pos);
+		if (!(tile instanceof TileEntityPanelLight)) {
+			return false;
+		}
+		IBlockState bs = world.getBlockState(pos);
+		if (!(bs.getBlock() instanceof BlockPanelLighting)) {
+			return false;
+		}
+		PanelType type = bs.getValue(BlockPanelLighting.TYPE);
+		TileEntityPanelLight tilegood = (TileEntityPanelLight) tile;
+		int metadata = tilegood.meta;
+		if (metadata < 8 && (type == PanelType.LINEAR || type == PanelType.SF) || metadata < 24 && type == PanelType.SFDIAG) {
+			tilegood.meta += 8;
+			return true;
+		}
 
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new ExtendedBlockState(this, new IProperty[]
-        {TYPE}, new IUnlistedProperty[]
-        {BASE_STATE});
-    }
+		int metaDir = ((metadata & 7) + 1) % 6;
+		// DOWN->UP->NORTH->*EAST*->*SOUTH*->WEST
+		// 0->1 1->2 2->5 3->4 4->0 5->3
+		if (metaDir == 3) // after north
+		{
+			metaDir = 5;
+		} else if (metaDir == 0) {
+			metaDir = 3;
+		} else if (metaDir == 5) {
+			metaDir = 0;
+		}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        for (int i = 0; i < PANELTYPES_LENGTH; i++)
-        {
-            list.add(new ItemStack(this, 1, i));
-        }
-    }
+		tilegood.meta = metaDir;
+		return true;
+	}
 
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        return this.getMetaFromState(state);
-    }
+	@Override
+	public TileEntity createNewTileEntity(World world, int meta) {
+		return new TileEntityPanelLight();
+	}
 
-    @Override
-    public List<ItemStack> getDrops(IBlockAccess world, BlockPos pos, IBlockState state, int fortune)
-    {
-        ArrayList<ItemStack> result = new ArrayList<ItemStack>();
-        result.add(new ItemStack(this.getItemDropped(state, null, fortune), 1, this.getMetaFromState(state)));
-        return result;
-    }
+	@Override
+	public String getShiftDescription(int meta) {
+		return GCCoreUtil.translate("tile.panel_lighting.description");
+	}
 
-    @Override
-    public IBlockState getStateForPlacement(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int damage, EntityLivingBase placer)
-    {
-        return this.getStateFromMeta(damage);
-    }
+	@Override
+	public boolean showDescription(int meta) {
+		return true;
+	}
 
-    @Override
-    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack)
-    {
-        int damage = stack.getItemDamage();
-        if (damage >= PANELTYPES_LENGTH)
-            damage = 0;
-        TileEntity tile = worldIn.getTileEntity(pos);
-        if (tile instanceof TileEntityPanelLight && placer instanceof EntityPlayer)
-        {
-            ((TileEntityPanelLight) tile).initialise(damage, EnumFacing.getDirectionFromEntityLiving(pos, placer), (EntityPlayer) placer, worldIn.isRemote,
-                ((BlockPanelLighting) state.getBlock()).superState[damage]);
-        }
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.DECORATION;
+	}
 
-    @Override
-    public boolean onUseWrench(World world, BlockPos pos, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ)
-    {
-        TileEntity tile = world.getTileEntity(pos);
-        if (!(tile instanceof TileEntityPanelLight))
-        {
-            return false;
-        }
-        IBlockState bs = world.getBlockState(pos);
-        if (!(bs.getBlock() instanceof BlockPanelLighting))
-        {
-            return false;
-        }
-        PanelType type = (PanelType) bs.getValue(BlockPanelLighting.TYPE);
-        TileEntityPanelLight tilegood = (TileEntityPanelLight) tile;
-        int metadata = tilegood.meta;
-        if (metadata < 8 && (type == PanelType.LINEAR || type == PanelType.SF) || metadata < 24 && type == PanelType.SFDIAG)
-        {
-            tilegood.meta += 8;
-            return true;
-        }
+	@Override
+	public boolean canRenderInLayer(@Nonnull IBlockState state, @Nonnull BlockRenderLayer layer) {
+		return true;
+	}
 
-        int metaDir = ((metadata & 7) + 1) % 6;
-        // DOWN->UP->NORTH->*EAST*->*SOUTH*->WEST
-        // 0->1 1->2 2->5 3->4 4->0 5->3
-        if (metaDir == 3) // after north
-        {
-            metaDir = 5;
-        } else if (metaDir == 0)
-        {
-            metaDir = 3;
-        } else if (metaDir == 5)
-        {
-            metaDir = 0;
-        }
+	@Override
+	@Nonnull
+	public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
+		return EnumBlockRenderType.MODEL;
+	}
 
-        tilegood.meta = metaDir;
-        return true;
-    }
+	@Override
+	@Nonnull
+	public IBlockState getStateFromMeta(int meta) {
+		if (meta >= PANELTYPES_LENGTH) {
+			meta = 0;
+		}
+		return this.getDefaultState().withProperty(TYPE, PanelType.values()[meta]);
+	}
 
-    @Override
-    public TileEntity createNewTileEntity(World world, int meta)
-    {
-        return new TileEntityPanelLight();
-    }
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return state.getValue(BlockPanelLighting.TYPE).ordinal();
+	}
 
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+	@Override
+	@Nonnull
+	public IBlockState getExtendedState(@Nonnull IBlockState state, IBlockAccess world, @Nonnull BlockPos pos) {
+		TileEntity tile = world.getTileEntity(pos);
+		if (tile instanceof TileEntityPanelLight) {
+			state = ((IExtendedBlockState) state).withProperty(BASE_STATE, ((TileEntityPanelLight) tile).getBaseBlock());
+		}
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        return GCCoreUtil.translate("tile.panel_lighting.description");
-    }
+		return state;
+	}
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return true;
-    }
+	@Override
+	public int getLightValue(IBlockState bs, @Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
+		if (!(bs.getBlock() instanceof BlockPanelLighting)) {
+			return 0;
+		}
+		if (world instanceof World && RedstoneUtil.isBlockReceivingRedstone((World) world, pos)) {
+			return 0;
+		}
+		return bs.getValue(BlockPanelLighting.TYPE).getLight();
+	}
 
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.DECORATION;
-    }
+	@Override
+	public void neighborChanged(@Nonnull IBlockState state, World worldIn, @Nonnull BlockPos pos, @Nonnull Block blockIn, @Nonnull BlockPos fromPos) {
+		worldIn.checkLightFor(EnumSkyBlock.BLOCK, pos);
+	}
 
-    @Override
-    public boolean canRenderInLayer(IBlockState state, BlockRenderLayer layer)
-    {
-        return true;
-    }
+	@Override
+	public int setColor(int color, EntityPlayer p, Side side) {
+		if (side == Side.CLIENT) {
+			BlockPanelLighting.color = ColorUtil.lighten(ColorUtil.lightenFully(color, 255), 0.1F);
+		} else {
+			GCPlayerStats stats = GCPlayerStats.get(p);
+			stats.setPanelLightingColor(color);
+		}
+		return 1;
+	}
 
-    @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
-    {
-        return EnumBlockRenderType.MODEL;
-    }
+	public enum PanelType implements IStringSerializable {
 
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        if (meta >= PANELTYPES_LENGTH)
-            meta = 0;
-        return this.getDefaultState().withProperty(TYPE, PanelType.values()[meta]);
-    }
+		SQUARE("square", 11), SPOTS("spots", 7), LINEAR("linear", 9), SF("sf", 2), SFDIAG("sfdiag", 2);
+		// IF ADDING TO THIS ENUM, MAKE SURE TO CHANGE DEFINITION OF
+		// PacketSimple.C_UPDATE_STATS!!!!!!
 
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return ((PanelType) state.getValue(BlockPanelLighting.TYPE)).ordinal();
-    }
+		private final String name;
+		@Getter
+		private final int light;
 
-    @Override
-    public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos)
-    {
-        TileEntity tile = world.getTileEntity(pos);
-        if (tile instanceof TileEntityPanelLight)
-        {
-            state = ((IExtendedBlockState) state).withProperty(BASE_STATE, ((TileEntityPanelLight) tile).getBaseBlock());
-        }
+		PanelType(String name, int lightValue) {
+			this.name = name;
+			this.light = lightValue;
+		}
 
-        return state;
-    }
-
-    @Override
-    public int getLightValue(IBlockState bs, IBlockAccess world, BlockPos pos)
-    {
-        if (!(bs.getBlock() instanceof BlockPanelLighting))
-        {
-            return 0;
-        }
-        if (world instanceof World && RedstoneUtil.isBlockReceivingRedstone((World) world, pos))
-        {
-            return 0;
-        }
-        return ((PanelType) bs.getValue(BlockPanelLighting.TYPE)).getLight();
-    }
-
-    @Override
-    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
-    {
-        worldIn.checkLightFor(EnumSkyBlock.BLOCK, pos);
-    }
-
-    @SideOnly(value = Side.CLIENT)
-    public static void updateClient(int type, IBlockState state)
-    {
-        if (type >= PANELTYPES_LENGTH)
-            type = 0;
-        superState[type] = state;
-    }
-
-    @SideOnly(value = Side.CLIENT)
-    public static void updateClient(List<Object> data)
-    {
-        IBlockState state;
-        for (int i = 0; i < PANELTYPES_LENGTH; i++)
-        {
-            state = TileEntityPanelLight.readBlockState((String) data.get(i + i + 1), (Integer) data.get(i + i + 2));
-            if (state.getBlock() == Blocks.AIR)
-            {
-                state = null;
-            }
-            superState[i] = state;
-        }
-        color = (Integer) data.get(2 * PANELTYPES_LENGTH + 1);
-    }
-
-    public static void getNetworkedData(Object[] result, IBlockState[] panel_lighting)
-    {
-        // IF CHANGING THIS, MAKE SURE TO CHANGE DEFINITION OF
-        // PacketSimple.C_UPDATE_STATS
-        Block block;
-        IBlockState bs;
-        for (int i = 0; i < PANELTYPES_LENGTH; i++)
-        {
-            bs = panel_lighting[i];
-            if (bs == null)
-                bs = Blocks.AIR.getDefaultState();
-            block = bs.getBlock();
-            result[i + i + 1] = ((ResourceLocation) Block.REGISTRY.getNameForObject(block)).toString();
-            result[i + i + 2] = block.getMetaFromState(bs);
-        }
-    }
-
-    @Override
-    public int setColor(int color, EntityPlayer p, Side side)
-    {
-        if (side == Side.CLIENT)
-        {
-            BlockPanelLighting.color = ColorUtil.lighten(ColorUtil.lightenFully(color, 255), 0.1F);
-        } else
-        {
-            GCPlayerStats stats = GCPlayerStats.get(p);
-            stats.setPanelLightingColor(color);
-        }
-        return 1;
-    }
+		@Override
+		@Nonnull
+		public String getName() {
+			return this.name;
+		}
+	}
 }

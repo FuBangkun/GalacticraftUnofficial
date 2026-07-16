@@ -12,6 +12,7 @@ import java.lang.reflect.Method;
 
 import javax.annotation.Nullable;
 
+import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 //import cpw.mods.fml.common.Loader;
@@ -427,9 +428,9 @@ public class CompatibilityManager
                 registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 10), "tile.gcBlockCore.tinBlock");
                 registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 11), "tile.gcBlockCore.aluminumBlock");
                 registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.basicBlock, 12), "tile.gcBlockCore.meteorironBlock");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 3), "tile.moonBlock.moondirt");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 4), "tile.moonBlock.moonstone");
-                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(GCBlocks.blockMoon, 5), "tile.moonBlock.moongrass");
+                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MoonBlocks.blockMoon, 2), "tile.moonBlock.moondirt");
+                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MoonBlocks.blockMoon, 3), "tile.moonBlock.moonstone");
+                registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MoonBlocks.blockMoon, 4), "tile.moonBlock.moongrass");
                 GalacticraftCore.logger.info("Activating CodeChicken Microblocks compatibility.");
             }
         } catch (Exception e)

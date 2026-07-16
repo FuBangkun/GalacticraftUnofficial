@@ -30,7 +30,7 @@ public class ContainerOxygenSealer extends Container
         this.tileEntity = sealer;
         this.addSlotToContainer(new SlotSpecific(sealer, 0, 33, 27, IItemElectric.class));
         this.addSlotToContainer(new SlotSpecific(sealer, 1, 10, 27, IItemOxygenSupply.class));
-        this.addSlotToContainer(new SlotSpecific(sealer, 2, 56, 27, new ItemStack(GCItems.basicItem, 1, 20)));
+        this.addSlotToContainer(new SlotSpecific(sealer, 2, 56, 27, new ItemStack(GCItems.basicItem, 1, 16)));
 
         int var6;
         int var7;
@@ -89,7 +89,7 @@ public class ContainerOxygenSealer extends Container
                     {
                         return ItemStack.EMPTY;
                     }
-                } else if (stack.getItem() == GCItems.basicItem && stack.getItemDamage() == 20)
+                } else if (stack.getItem() == GCItems.basicItem && stack.getItemDamage() == 16)
                 {
                     if (!this.mergeItemStack(stack, 2, 3, false))
                     {

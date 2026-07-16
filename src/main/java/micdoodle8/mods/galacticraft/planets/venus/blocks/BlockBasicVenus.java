@@ -59,12 +59,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
 		this.blockResistance = 2.5F;
 		this.setDefaultState(this.blockState.getBaseState().withProperty(BASIC_TYPE_VENUS, EnumBlockBasicVenus.ROCK_SOFT));
 		this.setTranslationKey(assetName);
-	}
-
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
@@ -127,6 +122,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
 	}
 
 	@Override
+	@Nonnull
 	public Item getItemDropped(IBlockState state, @Nonnull Random rand, int fortune) {
 		EnumBlockBasicVenus type = state.getValue(BASIC_TYPE_VENUS);
 		switch (type) {
@@ -196,6 +192,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
 	}
 
 	@Override
+	@Nonnull
 	public ItemStack getPickBlock(@Nonnull IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
 		return new ItemStack(Item.getItemFromBlock(this), 1, this.getMetaFromState(state));
 	}
@@ -250,6 +247,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getStateFromMeta(int meta) {
 		return this.getDefaultState().withProperty(BASIC_TYPE_VENUS, EnumBlockBasicVenus.byMetadata(meta));
 	}
@@ -260,6 +258,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
 	}
 
 	@Override
+	@Nonnull
 	protected BlockStateContainer createBlockState() {
 		return new BlockStateContainer(this, BASIC_TYPE_VENUS);
 	}
@@ -313,6 +312,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
 		}
 
 		@Override
+		@Nonnull
 		public String getName() {
 			return this.name;
 		}

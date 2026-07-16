@@ -7,6 +7,13 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import lombok.Getter;
+import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
+import micdoodle8.mods.galacticraft.core.tile.TileEntitySolar;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -26,246 +33,196 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
-import micdoodle8.mods.galacticraft.core.tile.TileEntitySolar;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import javax.annotation.Nonnull;
 
-public class BlockSolar extends BlockTileGC implements IShiftDescription, IPartialSealableBlock, ISortableBlock
-{
+public class BlockSolar extends BlockTileGC implements IShiftDescription, IPartialSealableBlock, ISortableBlock {
 
-    public static final int BASIC_METADATA = 0;
-    public static final int ADVANCED_METADATA = 4;
+	public static final int BASIC_METADATA = 0;
+	public static final int ADVANCED_METADATA = 4;
 
-    public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
-    public static final PropertyEnum<EnumSolarType> TYPE = PropertyEnum.create("type", EnumSolarType.class);
+	public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+	public static final PropertyEnum<EnumSolarType> TYPE = PropertyEnum.create("type", EnumSolarType.class);
 
-    public enum EnumSolarType implements IStringSerializable
-    {
+	public BlockSolar(String assetName) {
+		super(Material.IRON);
+		this.setHardness(1.0F);
+		this.setSoundType(SoundType.METAL);
+		this.setTranslationKey(assetName);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+	}
 
-        BASIC_SOLAR(0, "basic_solar"), ADVANCED_SOLAR(1, "advanced_solar"); // 3
-                                                                            // for
-                                                                            // backwards
-                                                                            // compatibility
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
+		list.add(new ItemStack(this, 1, BlockSolar.BASIC_METADATA));
+		list.add(new ItemStack(this, 1, BlockSolar.ADVANCED_METADATA));
+	}
 
-        private final int meta;
-        private final String name;
+	@Override
+	public boolean canPlaceBlockOnSide(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+		for (int y = 1; y <= 2; y++) {
+			for (int x = -1; x <= 1; x++) {
+				for (int z = -1; z <= 1; z++) {
+					BlockPos posAt = pos.add(y == 2 ? x : 0, y, y == 2 ? z : 0);
+					IBlockState bs = worldIn.getBlockState(posAt);
 
-        EnumSolarType(int meta, String name)
-        {
-            this.meta = meta;
-            this.name = name;
-        }
+					if (bs.getMaterial() != Material.AIR && !bs.getBlock().isReplaceable(worldIn, posAt)) {
+						return false;
+					}
+				}
+			}
+		}
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
+		for (int x = -2; x <= 2; x++) {
+			for (int z = -2; z <= 2; z++) {
+				BlockPos posAt = pos.add(x, 0, z);
+				Block block = worldIn.getBlockState(posAt).getBlock();
 
-        private final static EnumSolarType[] values = values();
+				if (block == this) {
+					return false;
+				}
+			}
+		}
 
-        public static EnumSolarType byMetadata(int meta)
-        {
-            return values[meta % values.length];
-        }
+		return true;
+		// return new BlockVec3(x1, y1, z1).newVecSide(side ^ 1).getBlock(world)
+		// != GCBlocks.fakeBlock; TODO
+	}
 
-        @Override
-        public String getName()
-        {
-            return this.name;
-        }
-    }
+	@Override
+	public void onBlockPlacedBy(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, EntityLivingBase placer, ItemStack stack) {
+		final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
+		int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
 
-    public BlockSolar(String assetName)
-    {
-        super(Material.IRON);
-        this.setHardness(1.0F);
-        this.setSoundType(SoundType.METAL);
-        this.setTranslationKey(assetName);
-    }
+		if (stack.getItemDamage() >= ADVANCED_METADATA) {
+			change += ADVANCED_METADATA;
+		} else if (stack.getItemDamage() >= BASIC_METADATA) {
+			change += BASIC_METADATA;
+		}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        list.add(new ItemStack(this, 1, BlockSolar.BASIC_METADATA));
-        list.add(new ItemStack(this, 1, BlockSolar.ADVANCED_METADATA));
-    }
+		worldIn.setBlockState(pos, getStateFromMeta(change), 3);
 
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+		BlockMulti.onPlacement(worldIn, pos, placer, this);
+	}
 
-    @Override
-    public boolean canPlaceBlockOnSide(World worldIn, BlockPos pos, EnumFacing side)
-    {
-        for (int y = 1; y <= 2; y++)
-        {
-            for (int x = -1; x <= 1; x++)
-            {
-                for (int z = -1; z <= 1; z++)
-                {
-                    BlockPos posAt = pos.add(y == 2 ? x : 0, y, y == 2 ? z : 0);
-                    IBlockState bs = worldIn.getBlockState(posAt);
+	@Override
+	public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+		final TileEntity var9 = worldIn.getTileEntity(pos);
 
-                    if (bs.getMaterial() != Material.AIR && !bs.getBlock().isReplaceable(worldIn, posAt))
-                    {
-                        return false;
-                    }
-                }
-            }
-        }
+		if (var9 instanceof TileEntitySolar) {
+			((TileEntitySolar) var9).onDestroy(var9);
+		}
 
-        for (int x = -2; x <= 2; x++)
-        {
-            for (int z = -2; z <= 2; z++)
-            {
-                BlockPos posAt = pos.add(x, 0, z);
-                Block block = worldIn.getBlockState(posAt).getBlock();
+		super.breakBlock(worldIn, pos, state);
+	}
 
-                if (block == this)
-                {
-                    return false;
-                }
-            }
-        }
+	@Override
+	public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+		entityPlayer.openGui(GalacticraftCore.instance, -1, world, pos.getX(), pos.getY(), pos.getZ());
+		return true;
+	}
 
-        return true;
-        // return new BlockVec3(x1, y1, z1).newVecSide(side ^ 1).getBlock(world)
-        // != GCBlocks.fakeBlock; TODO
-    }
+	@Override
+	public int damageDropped(@Nonnull IBlockState state) {
+		if (getMetaFromState(state) >= BlockSolar.ADVANCED_METADATA) {
+			return BlockSolar.ADVANCED_METADATA;
+		} else {
+			return BlockSolar.BASIC_METADATA;
+		}
+	}
 
-    @Override
-    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack)
-    {
-        final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
-        int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
+	@Override
+	public TileEntity createTileEntity(@Nonnull World world, @Nonnull IBlockState state) {
+		if (getMetaFromState(state) >= BlockSolar.ADVANCED_METADATA) {
+			return new TileEntitySolar(2);
+		} else {
+			return new TileEntitySolar(1);
+		}
+	}
 
-        if (stack.getItemDamage() >= ADVANCED_METADATA)
-        {
-            change += ADVANCED_METADATA;
-        } else if (stack.getItemDamage() >= BASIC_METADATA)
-        {
-            change += BASIC_METADATA;
-        }
+	@Override
+	public boolean isFullCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-        worldIn.setBlockState(pos, getStateFromMeta(change), 3);
+	@Override
+	public String getShiftDescription(int meta) {
+		switch (meta) {
+			case BASIC_METADATA:
+				return GCCoreUtil.translate("tile.solar_basic.description");
+			case ADVANCED_METADATA:
+				return GCCoreUtil.translate("tile.solar_adv.description");
+		}
+		return "";
+	}
 
-        BlockMulti.onPlacement(worldIn, pos, placer, this);
-    }
+	@Override
+	public boolean showDescription(int meta) {
+		return true;
+	}
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        final TileEntity var9 = worldIn.getTileEntity(pos);
+	@Override
+	public boolean isOpaqueCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-        if (var9 instanceof TileEntitySolar)
-        {
-            ((TileEntitySolar) var9).onDestroy(var9);
-        }
+	@Override
+	public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction) {
+		return true;
+	}
 
-        super.breakBlock(worldIn, pos, state);
-    }
+	@Override
+	@Nonnull
+	public IBlockState getStateFromMeta(int meta) {
+		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
+		EnumSolarType type = EnumSolarType.byMetadata((int) Math.floor(meta / 4.0));
+		return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
+	}
 
-    @Override
-    public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ)
-    {
-        entityPlayer.openGui(GalacticraftCore.instance, -1, world, pos.getX(), pos.getY(), pos.getZ());
-        return true;
-    }
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMeta() * 4;
+	}
 
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        if (getMetaFromState(state) >= BlockSolar.ADVANCED_METADATA)
-        {
-            return BlockSolar.ADVANCED_METADATA;
-        } else
-        {
-            return BlockSolar.BASIC_METADATA;
-        }
-    }
+	@Override
+	@Nonnull
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, FACING, TYPE);
+	}
 
-    @Override
-    public TileEntity createTileEntity(World world, IBlockState state)
-    {
-        if (getMetaFromState(state) >= BlockSolar.ADVANCED_METADATA)
-        {
-            return new TileEntitySolar(2);
-        } else
-        {
-            return new TileEntitySolar(1);
-        }
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.MACHINE;
+	}
 
-    @Override
-    public boolean isFullCube(IBlockState state)
-    {
-        return false;
-    }
+	public enum EnumSolarType implements IStringSerializable {
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        switch (meta)
-        {
-            case BASIC_METADATA:
-                return GCCoreUtil.translate("tile.solar_basic.description");
-            case ADVANCED_METADATA:
-                return GCCoreUtil.translate("tile.solar_adv.description");
-        }
-        return "";
-    }
+		BASIC_SOLAR(0, "basic_solar"), ADVANCED_SOLAR(1, "advanced_solar"); // 3
+		// for
+		// backwards
+		// compatibility
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return true;
-    }
+		private final static EnumSolarType[] values = values();
+		@Getter
+		private final int meta;
+		private final String name;
 
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
-    }
+		EnumSolarType(int meta, String name) {
+			this.meta = meta;
+			this.name = name;
+		}
 
-    @Override
-    public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction)
-    {
-        return true;
-    }
+		public static EnumSolarType byMetadata(int meta) {
+			return values[meta % values.length];
+		}
 
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumSolarType type = EnumSolarType.byMetadata((int) Math.floor(meta / 4.0));
-        return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
-    }
-
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMeta() * 4;
-    }
-
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, FACING, TYPE);
-    }
-
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.MACHINE;
-    }
+		@Override
+		@Nonnull
+		public String getName() {
+			return this.name;
+		}
+	}
 }

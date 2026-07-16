@@ -40,6 +40,7 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
 		super(material);
 		this.setTranslationKey(name);
 		this.useNeighborBrightness = true;
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	public BlockSlabGC(Material material) {
@@ -60,6 +61,7 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
 	}
 
 	@Override
+	@Nonnull
 	public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune) {
 		return Item.getItemFromBlock(GCBlocks.slabGCHalf);
 	}
@@ -67,11 +69,6 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
 	@Override
 	public int quantityDropped(@Nonnull Random rand) {
 		return this.isDouble() ? 2 : 1;
-	}
-
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return this.isDouble() ? null : GalacticraftCore.galacticraftBlocksTab;
 	}
 
 	@Override
@@ -91,11 +88,13 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
 	}
 
 	@Override
+	@Nonnull
 	public ItemStack getPickBlock(@Nonnull IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
 		return new ItemStack(this, 1, this.getMetaFromState(state) & 7);
 	}
 
 	@Override
+	@Nonnull
 	public String getTranslationKey(int meta) {
 		BlockType type = (this.getStateFromMeta(meta).getValue(VARIANT));
 		return type.getLangName();
@@ -107,16 +106,19 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
 	}
 
 	@Override
+	@Nonnull
 	public IProperty<?> getVariantProperty() {
 		return VARIANT;
 	}
 
 	@Override
+	@Nonnull
 	public Comparable<?> getTypeForItem(ItemStack stack) {
 		return BlockType.byMetadata(stack.getMetadata() & 7);
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getStateFromMeta(int meta) {
 		IBlockState state = this.getDefaultState().withProperty(VARIANT, BlockType.byMetadata(meta & 7));
 
@@ -138,6 +140,7 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
 	}
 
 	@Override
+	@Nonnull
 	protected BlockStateContainer createBlockState() {
 		return this.isDouble() ? new BlockStateContainer(this, VARIANT) : new BlockStateContainer(this, HALF, VARIANT);
 	}
@@ -183,6 +186,7 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
 		}
 
 		@Override
+		@Nonnull
 		public String getName() {
 			return this.langName;
 		}

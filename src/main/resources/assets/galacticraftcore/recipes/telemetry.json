@@ -11,7 +11,7 @@
   "key": {
     "F": {
       "item": "galacticraftcore:basic_item",
-      "data": 19
+      "data": 15
     },
     "W": {
       "type": "forge:ore_dict",

@@ -1,0 +1,18 @@
+{
+  "result": {
+    "item": "galacticraftplanets:moon_stairs_stone",
+    "count": 4
+  },
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraftplanets:basic_block_moon",
+      "data": 3
+    }
+  }
+}

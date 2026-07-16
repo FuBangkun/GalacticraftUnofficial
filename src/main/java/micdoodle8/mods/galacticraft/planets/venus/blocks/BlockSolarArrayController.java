@@ -23,7 +23,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -47,16 +46,13 @@ public class BlockSolarArrayController extends BlockTileGC implements IShiftDesc
 		this.setHardness(1.0F);
 		this.setSoundType(SoundType.METAL);
 		this.setTranslationKey(assetName);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
+	@Nonnull
 	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
 		return AABB;
-	}
-
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
 	}
 
 	@Override
@@ -103,6 +99,7 @@ public class BlockSolarArrayController extends BlockTileGC implements IShiftDesc
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getStateFromMeta(int meta) {
 		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
 		return this.getDefaultState().withProperty(FACING, enumfacing);
@@ -114,6 +111,7 @@ public class BlockSolarArrayController extends BlockTileGC implements IShiftDesc
 	}
 
 	@Override
+	@Nonnull
 	protected BlockStateContainer createBlockState() {
 		return new BlockStateContainer(this, FACING);
 	}

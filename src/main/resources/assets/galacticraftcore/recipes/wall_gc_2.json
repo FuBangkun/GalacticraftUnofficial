@@ -11,8 +11,8 @@
   "type": "minecraft:crafting_shaped",
   "key": {
     "X": {
-      "item": "galacticraftcore:basic_block_moon",
-      "data": 4
+      "item": "galacticraftplanets:basic_block_moon",
+      "data": 3
     }
   }
 }

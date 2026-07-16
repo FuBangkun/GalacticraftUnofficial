@@ -70,7 +70,6 @@ public class GCItems {
 	public static Item infiniteBattery;
 	public static Item meteorChunk;
 	public static Item wrench;
-	public static Item cheeseCurd;
 	public static Item meteoricIronRaw;
 	public static Item itemBasicMoon;
 	public static Item bucketOil;
@@ -86,7 +85,6 @@ public class GCItems {
 	public static ArrayList<Item> hiddenItems = new ArrayList<>();
 	public static LinkedList<ItemCanisterGeneric> canisterTypes = new LinkedList<>();
 	public static Map<EnumSortCategoryItem, List<StackSorted>> sortMapItems = Maps.newHashMap();
-	public static HashMap<ItemStack, ItemStack> itemChanges = new HashMap<>(4, 1.0F);
 
 	public static void initItems() {
 		GCItems.oxTankLight = new ItemOxygenTank(1, "oxygen_tank_light_full");
@@ -130,7 +128,6 @@ public class GCItems {
 		GCItems.infiniteBattery = new ItemBatteryInfinite("infinite_battery");
 		GCItems.meteorChunk = new ItemMeteorChunk("meteor_chunk");
 		GCItems.wrench = new ItemUniversalWrench("standard_wrench");
-		GCItems.cheeseCurd = new ItemCheese(1, 0.1F, false);
 		GCItems.meteoricIronRaw = new ItemMeteoricIron("meteoric_iron_raw");
 		GCItems.itemBasicMoon = new ItemMoon("item_basic_moon");
 		GCItems.prelaunchChecklist = new ItemPreLaunchChecklist("prelaunch_checklist");
@@ -140,10 +137,6 @@ public class GCItems {
 		GCItems.registerHarvestLevels();
 
 		GCItems.registerItems();
-		GCItems.itemChanges.put(new ItemStack(GCItems.basicItem, 1, 15), new ItemStack(GCItems.foodItem, 1, 0));
-		GCItems.itemChanges.put(new ItemStack(GCItems.basicItem, 1, 16), new ItemStack(GCItems.foodItem, 1, 1));
-		GCItems.itemChanges.put(new ItemStack(GCItems.basicItem, 1, 17), new ItemStack(GCItems.foodItem, 1, 2));
-		GCItems.itemChanges.put(new ItemStack(GCItems.basicItem, 1, 18), new ItemStack(GCItems.foodItem, 1, 3));
 
 		GalacticraftCore.proxy.registerCanister(new PartialCanister(GCItems.oilCanister, Constants.MOD_ID_CORE, "oil_canister_partial", 7));
 		GalacticraftCore.proxy.registerCanister(new PartialCanister(GCItems.fuelCanister, Constants.MOD_ID_CORE, "fuel_canister_partial", 7));
@@ -161,7 +154,6 @@ public class GCItems {
 			}
 		}
 
-		OreDictionary.registerOre("foodCheese", new ItemStack(GCItems.cheeseCurd, 1, 0));
 		OreDictionary.registerOre("compressedMeteoricIron", new ItemStack(GCItems.itemBasicMoon, 1, 1));
 		OreDictionary.registerOre("ingotMeteoricIron", new ItemStack(GCItems.itemBasicMoon, 1, 0));
 		if (CompatibilityManager.useAluDust()) {
@@ -186,10 +178,6 @@ public class GCItems {
 	 */
 	public static void hideItemsJEI(IIngredientBlacklist jeiHidden) {
 		if (jeiHidden != null) {
-			for (ItemStack item : GCItems.itemChanges.keySet()) {
-				jeiHidden.addIngredientToBlacklist(item.copy());
-			}
-
 			for (Item item : GCItems.hiddenItems) {
 				jeiHidden.addIngredientToBlacklist(new ItemStack(item, 1, 0));
 			}
@@ -284,10 +272,8 @@ public class GCItems {
 		GCItems.registerItem(GCItems.battery);
 		GCItems.registerItem(GCItems.infiniteBattery);
 		GCItems.registerItem(GCItems.meteorChunk);
-		GCItems.registerItem(GCItems.cheeseCurd);
 		GCItems.registerItem(GCItems.meteoricIronRaw);
 		GCItems.registerItem(GCItems.itemBasicMoon);
-		//		GCItems.registerItem(GCItems.cheeseBlock);
 		GCItems.registerItem(GCItems.flag);
 		GCItems.registerItem(GCItems.parachute);
 		GCItems.registerItem(GCItems.prelaunchChecklist);

@@ -32,14 +32,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 
 public class BlockWallGC extends Block implements ISortableBlock {
-	//@format
 	public final static PropertyBool UP = PropertyBool.create("up");
 	public final static PropertyBool NORTH = PropertyBool.create("north");
 	public final static PropertyBool EAST = PropertyBool.create("east");
 	public final static PropertyBool SOUTH = PropertyBool.create("south");
 	public final static PropertyBool WEST = PropertyBool.create("west");
 	public final static PropertyEnum<BlockType> VARIANT = PropertyEnum.create("variant", BlockType.class);
-	//@noformat
 	protected static final AxisAlignedBB[] AABB_BY_INDEX = new AxisAlignedBB[]
 			{
 					new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 1.0D, 0.75D), new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 1.0D, 1.0D),
@@ -67,6 +65,7 @@ public class BlockWallGC extends Block implements ISortableBlock {
 		this.setResistance(2.5F);
 		this.setDefaultState(this.getDefaultState().withProperty(UP, Boolean.FALSE).withProperty(NORTH, Boolean.FALSE).withProperty(EAST, Boolean.FALSE).withProperty(SOUTH, Boolean.FALSE).withProperty(WEST, Boolean.FALSE).withProperty(VARIANT, BlockType.TIN_1_WALL));
 		this.setTranslationKey(name);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	private static int getAABBIndex(IBlockState state) {
@@ -107,6 +106,7 @@ public class BlockWallGC extends Block implements ISortableBlock {
 	}
 
 	@Override
+	@Nonnull
 	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
 		return face != EnumFacing.UP && face != EnumFacing.DOWN ? BlockFaceShape.MIDDLE_POLE_THICK : BlockFaceShape.CENTER_BIG;
 	}
@@ -117,6 +117,7 @@ public class BlockWallGC extends Block implements ISortableBlock {
 	}
 
 	@Override
+	@Nonnull
 	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
 		state = this.getActualState(state, source, pos);
 		return AABB_BY_INDEX[getAABBIndex(state)];
@@ -143,11 +144,6 @@ public class BlockWallGC extends Block implements ISortableBlock {
 	}
 
 	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
-	}
-
-	@Override
 	public int damageDropped(@Nonnull IBlockState state) {
 		return this.getMetaFromState(state);
 	}
@@ -158,6 +154,7 @@ public class BlockWallGC extends Block implements ISortableBlock {
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getStateFromMeta(int meta) {
 		return this.getDefaultState().withProperty(VARIANT, BlockType.values()[meta % 4]);
 	}
@@ -168,6 +165,7 @@ public class BlockWallGC extends Block implements ISortableBlock {
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getActualState(IBlockState state, @Nonnull IBlockAccess world, BlockPos pos) {
 		boolean flag = this.canConnectTo(world, pos.north());
 		boolean flag1 = this.canConnectTo(world, pos.east());
@@ -178,6 +176,7 @@ public class BlockWallGC extends Block implements ISortableBlock {
 	}
 
 	@Override
+	@Nonnull
 	protected BlockStateContainer createBlockState() {
 		return new BlockStateContainer(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
 	}
@@ -188,7 +187,6 @@ public class BlockWallGC extends Block implements ISortableBlock {
 	}
 
 	public enum BlockType implements IStringSerializable {
-
 		TIN_1_WALL("tin_1_wall"), TIN_2_WALL("tin_2_wall"), MOON_STONE_WALL("moon_stone_wall"), MARS_COBBLESTONE_WALL("mars_cobblestone_wall");
 
 		private final String name;
@@ -203,6 +201,7 @@ public class BlockWallGC extends Block implements ISortableBlock {
 		}
 
 		@Override
+		@Nonnull
 		public String getName() {
 			return this.name;
 		}

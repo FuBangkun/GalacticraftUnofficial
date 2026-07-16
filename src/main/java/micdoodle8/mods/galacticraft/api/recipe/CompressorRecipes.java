@@ -211,9 +211,6 @@ public class CompressorRecipes {
 			List<IRecipe> resultSteelless = new ArrayList<>(result.size());
 			for (IRecipe recipe : result) {
 				ItemStack output = recipe.getRecipeOutput();
-				if (output == null) {
-					continue; // Intentional ItemStack null check
-				}
 				if (output.getItemDamage() == 9 && output.getItem() == GCItems.basicItem && recipe instanceof ShapelessOreRecipeGC) {
 					if (((ShapelessOreRecipeGC) recipe).matches(steelRecipeGC)) {
 						continue;
@@ -236,9 +233,6 @@ public class CompressorRecipes {
 			List<IRecipe> resultSteelless = new ArrayList<>(CompressorRecipes.recipes.size());
 			for (IRecipe recipe : CompressorRecipes.recipes) {
 				ItemStack output = recipe.getRecipeOutput();
-				if (output == null) {
-					continue; // Intentional ItemStack null check
-				}
 				if (output.getItemDamage() == 9 && output.getItem() == GCItems.basicItem && recipe instanceof ShapelessOreRecipeGC) {
 					if (((ShapelessOreRecipeGC) recipe).matches(steelRecipeGC)) {
 						continue;

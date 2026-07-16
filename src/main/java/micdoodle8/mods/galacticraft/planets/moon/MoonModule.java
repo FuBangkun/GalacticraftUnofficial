@@ -11,6 +11,8 @@ import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
+import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.TeleportTypeMoon;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
 import micdoodle8.mods.galacticraft.core.entities.*;
@@ -33,7 +35,7 @@ public class MoonModule implements IPlanetsModule {
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {
-		nodeMoon = new CelestialNode(new ResourceLocation(Constants.MOD_ID_CORE, "moon"))
+		nodeMoon = new CelestialNode(new ResourceLocation(Constants.MOD_ID_PLANETS, "moon"))
 				.addTrait(new OrbitableTrait()
 						.setRelativeSize(0.2667F)
 						.setRelativeDistance(13F, 13F)
@@ -64,7 +66,7 @@ public class MoonModule implements IPlanetsModule {
 		nodeMoon.biomesToGenerate = new java.util.LinkedList<>(java.util.Collections.singletonList(BiomeMoon.moonFlat));
 
 		GalacticraftRegistry.registerTeleportType(WorldProviderMoon.class, new TeleportTypeMoon());
-		GalacticraftRegistry.registerRocketGui(WorldProviderMoon.class, new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/moon_rocket_gui.png"));
+		GalacticraftRegistry.registerRocketGui(WorldProviderMoon.class, new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/moon_rocket_gui.png"));
 	}
 
 	@Override
@@ -109,5 +111,10 @@ public class MoonModule implements IPlanetsModule {
 	@Override
 	public Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z) {
 		return null;
+	}
+
+	@Override
+	public IPlanetsBlocks getPlanetsBlocks() {
+		return MoonBlocks.INSTANCE;
 	}
 }

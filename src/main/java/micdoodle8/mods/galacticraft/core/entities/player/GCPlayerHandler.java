@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.UUID;
 
+import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -64,10 +65,9 @@ import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.ITeleportType;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.blocks.BlockBasicMoon;
+import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.core.blocks.BlockUnlitTorch;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRace;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
@@ -1065,20 +1065,6 @@ public class GCPlayerHandler
         }
     }
 
-    public void registerItemChanges()
-    {
-        for (Entry<Block, Block> type : GCBlocks.itemChanges.entrySet())
-        {
-            itemChangesPre.add(new ItemStack(type.getKey()));
-            itemChangesPost.add(new ItemStack(type.getValue()));
-        }
-        for (Entry<ItemStack, ItemStack> type : GCItems.itemChanges.entrySet())
-        {
-            itemChangesPre.add(type.getKey());
-            itemChangesPost.add(type.getValue());
-        }
-    }
-
     public static void setUsingParachute(EntityPlayerMP player, GCPlayerStats playerStats, boolean tf)
     {
         playerStats.setUsingParachute(tf);
@@ -1111,7 +1097,7 @@ public class GCPlayerHandler
 
             // If the block below is the moon block
             IBlockState state = player.world.getBlockState(new BlockPos(iPosX, iPosY, iPosZ));
-            if (state.getBlock() == GCBlocks.blockMoon)
+            if (state.getBlock() == MoonBlocks.blockMoon)
             {
                 // And is the correct metadata (moon turf)
                 if (state.getValue(BlockBasicMoon.BASIC_TYPE_MOON) == BlockBasicMoon.EnumBlockBasicMoon.MOON_TURF)
@@ -1524,7 +1510,7 @@ public class GCPlayerHandler
             {
                 sb.append(" ").append(EnumColor.YELLOW).append(aString2);
             }
-            player.sendMessage(new TextComponentString(EnumColor.YELLOW + GCCoreUtil.translate("gui.frequencymodule.warning0") + " " + EnumColor.AQUA + GCItems.basicItem.getItemStackDisplayName(new ItemStack(GCItems.basicItem, 1, 19)) + sb));
+            player.sendMessage(new TextComponentString(EnumColor.YELLOW + GCCoreUtil.translate("gui.frequencymodule.warning0") + " " + EnumColor.AQUA + GCItems.basicItem.getItemStackDisplayName(new ItemStack(GCItems.basicItem, 1, 15)) + sb));
             stats.setReceivedSoundWarning(true);
         }
 

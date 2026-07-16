@@ -32,10 +32,6 @@ public class ConfigManagerMoon {
 	}
 
 	public static class Worldgen {
-		@Config.Comment("Disable Cheese Ore Gen on Moon.")
-		@Config.LangKey("gc.configgui.disable_cheese_moon")
-		public boolean disableCheeseMoon = false;
-
 		@Config.Comment("Disable Tin Ore Gen on Moon.")
 		@Config.LangKey("gc.configgui.disable_tin_moon")
 		public boolean disableTinMoon = false;
@@ -43,9 +39,5 @@ public class ConfigManagerMoon {
 		@Config.Comment("Disable Copper Ore Gen on Moon.")
 		@Config.LangKey("gc.configgui.disable_copper_moon")
 		public boolean disableCopperMoon = false;
-
-		@Config.Comment("Disable Sapphire Ore Gen on Moon.")
-		@Config.LangKey("gc.configgui.disable_sapphire_moon")
-		public boolean disableSapphireMoon = false;
 	}
 }

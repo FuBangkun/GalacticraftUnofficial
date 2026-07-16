@@ -28,7 +28,6 @@ import javax.annotation.Nullable;
 import java.util.Random;
 
 public class BlockSulphuricAcid extends BlockFluidClassic {
-
 	public BlockSulphuricAcid(String assetName) {
 		super(VenusModule.sulphuricAcid, VenusModule.acidMaterial);
 		this.setQuantaPerBlock(9);

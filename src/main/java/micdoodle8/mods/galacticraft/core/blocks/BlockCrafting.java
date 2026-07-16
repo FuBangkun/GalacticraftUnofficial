@@ -7,12 +7,16 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
+import micdoodle8.mods.galacticraft.core.tile.TileEntityCrafting;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -23,78 +27,71 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityCrafting;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import javax.annotation.Nonnull;
 
-public class BlockCrafting extends BlockAdvancedTile implements ITileEntityProvider, ISortableBlock, IShiftDescription
-{
+public class BlockCrafting extends BlockAdvancedTile implements ITileEntityProvider, ISortableBlock, IShiftDescription {
+	public static final PropertyDirection FACING = PropertyDirection.create("facing");
 
-    public static final PropertyDirection FACING = PropertyDirection.create("facing");
+	public BlockCrafting(String assetName) {
+		super(Material.IRON);
+		this.setTranslationKey(assetName);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+	}
 
-    public BlockCrafting(String assetName)
-    {
-        super(Material.IRON);
-        this.setTranslationKey(assetName);
-    }
+	public static EnumFacing getFacingFromEntity(BlockPos clickedBlock, EntityLivingBase entityIn) {
+		if (MathHelper.abs((float) entityIn.posX - (float) clickedBlock.getX()) < 3.0F && MathHelper.abs((float) entityIn.posZ - (float) clickedBlock.getZ()) < 3.0F) {
+			double d0 = entityIn.posY + (double) entityIn.getEyeHeight();
 
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+			if (d0 - (double) clickedBlock.getY() > 2.0D) {
+				return EnumFacing.UP;
+			}
 
-    @Override
-    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
-    {
-        ItemStack heldItem = playerIn.getHeldItem(hand);
+			if ((double) clickedBlock.getY() - d0 > 1.0D) {
+				return EnumFacing.DOWN;
+			}
+		}
 
-        if (this.useWrench(worldIn, pos, playerIn, hand, heldItem, side, hitX, hitY, hitZ))
-        {
-            return true;
-        }
+		return entityIn.getHorizontalFacing().getOpposite();
+	}
 
-        if (playerIn.isSneaking())
-        {
-            if (this.onSneakMachineActivated(worldIn, pos, playerIn, hand, heldItem, side, hitX, hitY, hitZ))
-            {
-                return true;
-            }
-        }
+	@Override
+	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+		ItemStack heldItem = playerIn.getHeldItem(hand);
 
-        if (!worldIn.isRemote)
-        {
-            playerIn.openGui(GalacticraftCore.instance, -1, worldIn, pos.getX(), pos.getY(), pos.getZ());
-        }
-        return true;
-    }
+		if (this.useWrench(worldIn, pos, playerIn, hand, heldItem, side, hitX, hitY, hitZ)) {
+			return true;
+		}
 
-    @Override
-    public boolean onUseWrench(World world, BlockPos pos, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ)
-    {
-        this.rotate6Ways(world, pos);
-        return true;
-    }
+		if (playerIn.isSneaking()) {
+			if (this.onSneakMachineActivated(worldIn, pos, playerIn, hand, heldItem, side, hitX, hitY, hitZ)) {
+				return true;
+			}
+		}
 
-    private void rotate6Ways(World world, BlockPos pos)
-    {
-        IBlockState state = world.getBlockState(pos);
-        EnumFacing facing = state.getValue(FACING);
-        if (facing == EnumFacing.DOWN)
-        {
-            facing = EnumFacing.UP;
-        } else if (facing == EnumFacing.UP)
-        {
-            facing = EnumFacing.NORTH;
-        } else if (facing == EnumFacing.WEST)
-        {
-            facing = EnumFacing.DOWN;
-        } else
-        {
-            facing = facing.rotateY();
-        }
+		if (!worldIn.isRemote) {
+			playerIn.openGui(GalacticraftCore.instance, -1, worldIn, pos.getX(), pos.getY(), pos.getZ());
+		}
+		return true;
+	}
+
+	@Override
+	public boolean onUseWrench(World world, BlockPos pos, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+		this.rotate6Ways(world, pos);
+		return true;
+	}
+
+	private void rotate6Ways(World world, BlockPos pos) {
+		IBlockState state = world.getBlockState(pos);
+		EnumFacing facing = state.getValue(FACING);
+		if (facing == EnumFacing.DOWN) {
+			facing = EnumFacing.UP;
+		} else if (facing == EnumFacing.UP) {
+			facing = EnumFacing.NORTH;
+		} else if (facing == EnumFacing.WEST) {
+			facing = EnumFacing.DOWN;
+		} else {
+			facing = facing.rotateY();
+		}
 //        int metadata = this.getMetaFromState(world.getBlockState(pos));
 //        int metaDir = ((metadata & 7) + 1) % 6;
 //        //DOWN->UP->NORTH->*EAST*->*SOUTH*->WEST
@@ -112,86 +109,57 @@ public class BlockCrafting extends BlockAdvancedTile implements ITileEntityProvi
 //            metaDir = 0;
 //        }
 
-        world.setBlockState(pos, state.withProperty(FACING, facing), 3);
-    }
+		world.setBlockState(pos, state.withProperty(FACING, facing), 3);
+	}
 
-    @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta)
-    {
-        return new TileEntityCrafting();
-    }
+	@Override
+	public TileEntity createNewTileEntity(@Nonnull World worldIn, int meta) {
+		return new TileEntityCrafting();
+	}
 
-    @Override
-    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack)
-    {
-        worldIn.setBlockState(pos, state.withProperty(FACING, getFacingFromEntity(worldIn, pos, placer)), 2);
-    }
+	@Override
+	public void onBlockPlacedBy(World worldIn, @Nonnull BlockPos pos, IBlockState state, @Nonnull EntityLivingBase placer, @Nonnull ItemStack stack) {
+		worldIn.setBlockState(pos, state.withProperty(FACING, getFacingFromEntity(pos, placer)), 2);
+	}
 
-    public static EnumFacing getFacingFromEntity(World worldIn, BlockPos clickedBlock, EntityLivingBase entityIn)
-    {
-        if (MathHelper.abs((float) entityIn.posX - (float) clickedBlock.getX()) < 3.0F && MathHelper.abs((float) entityIn.posZ - (float) clickedBlock.getZ()) < 3.0F)
-        {
-            double d0 = entityIn.posY + (double) entityIn.getEyeHeight();
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.GENERAL;
+	}
 
-            if (d0 - (double) clickedBlock.getY() > 2.0D)
-            {
-                return EnumFacing.UP;
-            }
+	@Override
+	public String getShiftDescription(int meta) {
+		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+	}
 
-            if ((double) clickedBlock.getY() - d0 > 1.0D)
-            {
-                return EnumFacing.DOWN;
-            }
-        }
+	@Override
+	public boolean showDescription(int meta) {
+		return true;
+	}
 
-        return entityIn.getHorizontalFacing().getOpposite();
-    }
+	@Override
+	@Nonnull
+	public IBlockState getStateFromMeta(int meta) {
+		return this.getDefaultState().withProperty(FACING, EnumFacing.byIndex(meta));
+	}
 
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.GENERAL;
-    }
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return (state.getValue(FACING)).getIndex();
+	}
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-    }
+	@Override
+	@Nonnull
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, FACING);
+	}
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return true;
-    }
-
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState().withProperty(FACING, EnumFacing.byIndex(meta));
-    }
-
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return (state.getValue(FACING)).getIndex();
-    }
-
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, FACING);
-    }
-
-    @Override
-    public void dropEntireInventory(World worldIn, BlockPos pos, IBlockState state)
-    {
-        super.dropEntireInventory(worldIn, pos, state);
-        TileEntity tileEntity = worldIn.getTileEntity(pos);
-        if (tileEntity instanceof TileEntityCrafting)
-        {
-            ((TileEntityCrafting) tileEntity).dropHiddenOutputBuffer(worldIn, pos);
-        }
-    }
-
+	@Override
+	public void dropEntireInventory(World worldIn, BlockPos pos, IBlockState state) {
+		super.dropEntireInventory(worldIn, pos, state);
+		TileEntity tileEntity = worldIn.getTileEntity(pos);
+		if (tileEntity instanceof TileEntityCrafting) {
+			((TileEntityCrafting) tileEntity).dropHiddenOutputBuffer(worldIn, pos);
+		}
+	}
 }

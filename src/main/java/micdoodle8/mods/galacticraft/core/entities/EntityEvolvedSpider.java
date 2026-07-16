@@ -147,27 +147,22 @@ public class EntityEvolvedSpider extends EntitySpider implements IEntityBreathab
 
     protected void addRandomDrop()
     {
-        switch (this.rand.nextInt(14))
+        switch (this.rand.nextInt(11))
         {
             case 0:
             case 1:
             case 2:
-                this.dropItem(GCItems.cheeseCurd, 1);
+                this.dropItem(Items.FERMENTED_SPIDER_EYE, 1);
                 break;
             case 3:
             case 4:
-            case 5:
-                this.dropItem(Items.FERMENTED_SPIDER_EYE, 1);
-                break;
-            case 6:
-            case 7:
                 // Oxygen tank half empty or less
                 this.entityDropItem(new ItemStack(GCItems.oxTankMedium, 1, 901 + this.rand.nextInt(900)), 0.0F);
                 break;
-            case 8:
+            case 5:
                 this.dropItem(GCItems.oxygenGear, 1);
                 break;
-            case 9:
+            case 6:
                 this.dropItem(GCItems.oxygenConcentrator, 1);
                 break;
             default:

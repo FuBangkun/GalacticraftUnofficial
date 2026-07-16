@@ -7,6 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
+import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidTank;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
+import micdoodle8.mods.galacticraft.core.util.FluidUtil;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
@@ -15,7 +21,6 @@ import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
@@ -26,187 +31,155 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-
 import net.minecraftforge.fluids.FluidActionResult;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidTank;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.FluidUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import javax.annotation.Nonnull;
 
-public class BlockFluidTank extends Block implements IShiftDescription, ISortableBlock, ITileEntityProvider
-{
+public class BlockFluidTank extends Block implements IShiftDescription, ISortableBlock, ITileEntityProvider {
+	public static final PropertyBool UP = PropertyBool.create("up");
+	public static final PropertyBool DOWN = PropertyBool.create("down");
+	private static final AxisAlignedBB BOUNDS = new AxisAlignedBB(0.05F, 0.0F, 0.05F, 0.95F, 1.0F, 0.95F);
 
-    public static final PropertyBool UP = PropertyBool.create("up");
-    public static final PropertyBool DOWN = PropertyBool.create("down");
-    private static final AxisAlignedBB BOUNDS = new AxisAlignedBB(0.05F, 0.0F, 0.05F, 0.95F, 1.0F, 0.95F);
+	public BlockFluidTank(String assetName) {
+		super(Material.GLASS);
+		this.setHardness(3.0F);
+		this.setResistance(8.0F);
+		this.setSoundType(SoundType.GLASS);
+		this.setTranslationKey(assetName);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+	}
 
-    public BlockFluidTank(String assetName)
-    {
-        super(Material.GLASS);
-        this.setHardness(3.0F);
-        this.setResistance(8.0F);
-        this.setSoundType(SoundType.GLASS);
-        this.setTranslationKey(assetName);
-    }
+	@Override
+	@Nonnull
+	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
+		return BOUNDS;
+	}
 
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos)
-    {
-        return BOUNDS;
-    }
+	@Override
+	public void breakBlock(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
+		TileEntity tile = worldIn.getTileEntity(pos);
+		if (tile instanceof TileEntityFluidTank) {
+			TileEntityFluidTank tank = (TileEntityFluidTank) tile;
+			tank.onBreak();
+		}
+		super.breakBlock(worldIn, pos, state);
+	}
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        TileEntity tile = worldIn.getTileEntity(pos);
-        if (tile instanceof TileEntityFluidTank)
-        {
-            TileEntityFluidTank tank = (TileEntityFluidTank) tile;
-            tank.onBreak();
-        }
-        super.breakBlock(worldIn, pos, state);
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	@Nonnull
+	public BlockRenderLayer getRenderLayer() {
+		return BlockRenderLayer.CUTOUT;
+	}
 
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+	@Override
+	public boolean isFullCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public BlockRenderLayer getRenderLayer()
-    {
-        return BlockRenderLayer.CUTOUT;
-    }
+	@Override
+	public boolean isOpaqueCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @Override
-    public boolean isFullCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	@Nonnull
+	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		return BlockFaceShape.UNDEFINED;
+	}
 
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.GENERAL;
+	}
 
-    @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        return BlockFaceShape.UNDEFINED;
-    }
+	@Override
+	public String getShiftDescription(int meta) {
+		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+	}
 
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.GENERAL;
-    }
+	@Override
+	public boolean showDescription(int meta) {
+		return true;
+	}
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-    }
+	@Override
+	@Nonnull
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, UP, DOWN);
+	}
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return true;
-    }
+	@Override
+	@Nonnull
+	public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos) {
+		IBlockState stateAbove = worldIn.getBlockState(pos.up());
+		IBlockState stateBelow = worldIn.getBlockState(pos.down());
+		return state.withProperty(UP, stateAbove.getBlock() == this).withProperty(DOWN, stateBelow.getBlock() == this);
+	}
 
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, UP, DOWN);
-    }
+	@Override
+	@Nonnull
+	public IBlockState getStateFromMeta(int meta) {
+		return this.getDefaultState();
+	}
 
-    @Override
-    public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos)
-    {
-        IBlockState stateAbove = worldIn.getBlockState(pos.up());
-        IBlockState stateBelow = worldIn.getBlockState(pos.down());
-        return state.withProperty(UP, stateAbove.getBlock() == this).withProperty(DOWN, stateBelow.getBlock() == this);
-    }
+	@Override
+	public int getMetaFromState(@Nonnull IBlockState state) {
+		return 0;
+	}
 
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState();
-    }
+	@Override
+	public TileEntity createNewTileEntity(@Nonnull World worldIn, int meta) {
+		return new TileEntityFluidTank();
+	}
 
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return 0;
-    }
+	@Override
+	public boolean onBlockActivated(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityPlayer playerIn, @Nonnull EnumHand hand, @Nonnull EnumFacing side, float hitX, float hitY, float hitZ) {
+		if (super.onBlockActivated(worldIn, pos, state, playerIn, hand, side, hitX, hitY, hitZ)) {
+			return true;
+		}
 
-    @Override
-    public TileEntity createNewTileEntity(World worldIn, int meta)
-    {
-        return new TileEntityFluidTank();
-    }
+		if (hand == EnumHand.OFF_HAND) {
+			return false;
+		}
 
-    @Override
-    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ)
-    {
-        if (super.onBlockActivated(worldIn, pos, state, playerIn, hand, side, hitX, hitY, hitZ))
-        {
-            return true;
-        }
+		ItemStack current = playerIn.inventory.getCurrentItem();
+		int slot = playerIn.inventory.currentItem;
 
-        if (hand == EnumHand.OFF_HAND)
-        {
-            return false;
-        }
+		if (!current.isEmpty()) {
+			TileEntity tile = worldIn.getTileEntity(pos);
 
-        ItemStack current = playerIn.inventory.getCurrentItem();
-        int slot = playerIn.inventory.currentItem;
+			if (tile instanceof TileEntityFluidTank) {
+				TileEntityFluidTank tank = (TileEntityFluidTank) tile;
 
-        if (!current.isEmpty())
-        {
-            TileEntity tile = worldIn.getTileEntity(pos);
+				FluidActionResult forgeResult = FluidUtil.interactWithFluidHandler(current, tank.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, null), playerIn);
+				if (forgeResult.isSuccess()) {
+					playerIn.inventory.setInventorySlotContents(slot, forgeResult.result);
+					if (playerIn.inventoryContainer != null) {
+						playerIn.inventoryContainer.detectAndSendChanges();
+					}
+					return true;
+				}
 
-            if (tile instanceof TileEntityFluidTank)
-            {
-                TileEntityFluidTank tank = (TileEntityFluidTank) tile;
+				return false;
+			}
+		}
 
-                FluidActionResult forgeResult = FluidUtil.interactWithFluidHandler(current, tank.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, null), playerIn);
-                if (forgeResult.isSuccess())
-                {
-                    playerIn.inventory.setInventorySlotContents(slot, forgeResult.result);
-                    if (playerIn.inventoryContainer != null)
-                    {
-                        playerIn.inventoryContainer.detectAndSendChanges();
-                    }
-                    return true;
-                }
+		return false;
+	}
 
-                return false;
-            }
-        }
+	@Override
+	public int getLightValue(@Nonnull IBlockState state, IBlockAccess world, @Nonnull BlockPos pos) {
+		TileEntity tile = world.getTileEntity(pos);
 
-        return false;
-    }
+		if (tile instanceof TileEntityFluidTank) {
+			TileEntityFluidTank tank = (TileEntityFluidTank) tile;
+			return tank.fluidTank.getFluid() == null || tank.fluidTank.getFluid().amount == 0 ? 0 : tank.fluidTank.getFluid().getFluid().getLuminosity(tank.fluidTank.getFluid());
+		}
 
-    @Override
-    public int getLightValue(IBlockState state, IBlockAccess world, BlockPos pos)
-    {
-        TileEntity tile = world.getTileEntity(pos);
-
-        if (tile instanceof TileEntityFluidTank)
-        {
-            TileEntityFluidTank tank = (TileEntityFluidTank) tile;
-            return tank.fluidTank.getFluid() == null || tank.fluidTank.getFluid().amount == 0 ? 0 : tank.fluidTank.getFluid().getFluid().getLuminosity(tank.fluidTank.getFluid());
-        }
-
-        return 0;
-    }
+		return 0;
+	}
 }

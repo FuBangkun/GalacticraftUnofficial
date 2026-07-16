@@ -25,9 +25,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 public class ItemBasicMars extends Item implements ISortableItem, GCRarity {
-
-	public static String[] names =
-			{"raw_desh", "desh_stick", "ingot_desh", "reinforced_plate_t2", "slimeling_cargo", "compressed_desh", "fluid_manip"};
+	public static String[] names = {"raw_desh", "desh_stick", "ingot_desh", "reinforced_plate_t2", "compressed_desh", "fluid_manip"};
 
 	public ItemBasicMars(String name) {
 		super();
@@ -79,7 +77,7 @@ public class ItemBasicMars extends Item implements ISortableItem, GCRarity {
 			case 2:
 				return EnumSortCategoryItem.INGOT;
 			case 3:
-			case 5:
+			case 4:
 				return EnumSortCategoryItem.PLATE;
 		}
 		return EnumSortCategoryItem.GENERAL;
@@ -90,7 +88,7 @@ public class ItemBasicMars extends Item implements ISortableItem, GCRarity {
 		switch (item.getItemDamage()) {
 			case 3:
 				return 1.5F;
-			case 5:
+			case 4:
 				return 1F;
 		}
 		return -1F;

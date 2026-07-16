@@ -21,7 +21,6 @@ public class MarsItems implements IPlanetsItems {
 
 	public static Item marsItemBasic;
 	public static Item deshPickaxe;
-	public static Item deshPickSlime;
 	public static Item deshAxe;
 	public static Item deshHoe;
 	public static Item deshSpade;
@@ -42,7 +41,6 @@ public class MarsItems implements IPlanetsItems {
 	public void initItems() {
 		marsItemBasic = new ItemBasicMars("item_basic_mars");
 		deshPickaxe = new ItemPickaxeMars(TOOLDESH).setTranslationKey("desh_pick");
-		deshPickSlime = new ItemPickaxeStickyMars(TOOLDESH).setTranslationKey("desh_pick_slime");
 		deshAxe = new ItemAxeMars(TOOLDESH).setTranslationKey("desh_axe");
 		deshHoe = new ItemHoeMars(TOOLDESH).setTranslationKey("desh_hoe");
 		deshSpade = new ItemSpadeMars(TOOLDESH).setTranslationKey("desh_spade");
@@ -59,7 +57,6 @@ public class MarsItems implements IPlanetsItems {
 	@Override
 	public void registerHarvestLevels() {
 		deshPickaxe.setHarvestLevel("pickaxe", 4);
-		deshPickSlime.setHarvestLevel("pickaxe", 4);
 		deshAxe.setHarvestLevel("axe", 4);
 		deshSpade.setHarvestLevel("shovel", 4);
 	}
@@ -74,7 +71,6 @@ public class MarsItems implements IPlanetsItems {
 		registerItem(carbonFragments);
 		registerItem(marsItemBasic);
 		registerItem(deshPickaxe);
-		registerItem(deshPickSlime);
 		registerItem(deshAxe);
 		registerItem(deshHoe);
 		registerItem(deshSpade);

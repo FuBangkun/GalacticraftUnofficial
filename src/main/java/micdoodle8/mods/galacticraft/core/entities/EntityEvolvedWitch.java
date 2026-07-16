@@ -32,11 +32,11 @@ public class EntityEvolvedWitch extends EntityWitch implements IEntityBreathable
 
     protected void addRandomDrop()
     {
-        switch (this.rand.nextInt(10))
+        switch (this.rand.nextInt(8))
         {
             case 0:
             case 1:
-            case 9:
+            case 7:
                 // Dehydrated carrot
                 this.entityDropItem(new ItemStack(GCItems.foodItem, 1, 1), 0.0F);
                 break;
@@ -45,17 +45,13 @@ public class EntityEvolvedWitch extends EntityWitch implements IEntityBreathable
                 this.entityDropItem(new ItemStack(Blocks.GLOWSTONE, 1), 0.0F);
                 break;
             case 4:
-            case 5:
-                this.entityDropItem(new ItemStack(GCItems.basicItem, 1, 20), 0.0F);
-                break;
-            case 6:
                 // Oxygen tank half empty or less
                 this.entityDropItem(new ItemStack(GCItems.oxTankHeavy, 1, 901 + this.rand.nextInt(900)), 0.0F);
                 break;
-            case 7:
+            case 5:
                 this.dropItem(GCItems.oxMask, 1);
                 break;
-            case 8:
+            case 6:
                 this.dropItem(GCItems.oxygenVent, 1);
                 break;
         }

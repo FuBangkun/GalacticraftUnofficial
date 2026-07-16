@@ -42,17 +42,12 @@ public class BlockBeamReflector extends BlockTileGC implements IShiftDescription
 		super(Material.IRON);
 		this.setTranslationKey(assetName);
 		this.setSoundType(SoundType.METAL);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
 	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
 		return AABB;
-	}
-
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
 	}
 
 	@Override

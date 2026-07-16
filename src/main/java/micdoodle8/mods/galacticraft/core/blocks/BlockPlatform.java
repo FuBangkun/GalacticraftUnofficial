@@ -7,10 +7,15 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import java.util.List;
-
-import javax.annotation.Nullable;
-
+import lombok.Getter;
+import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
+import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
+import micdoodle8.mods.galacticraft.core.GCBlocks;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
+import micdoodle8.mods.galacticraft.core.tile.TileEntityPlatform;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -18,7 +23,6 @@ import net.minecraft.block.properties.PropertyEnum;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
@@ -29,268 +33,225 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
-import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityPlatform;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.List;
 
-public class BlockPlatform extends BlockAdvancedTile implements IPartialSealableBlock, IShiftDescription, ISortableBlock
-{
+public class BlockPlatform extends BlockAdvancedTile implements IPartialSealableBlock, IShiftDescription, ISortableBlock {
+	public static final PropertyEnum<EnumCorner> CORNER = PropertyEnum.create("type", EnumCorner.class);
+	public static final float HEIGHT = 0.875F;
+	protected static final AxisAlignedBB BOUNDING_BOX = new AxisAlignedBB(0.0D, 6 / 16.0D, 0.0D, 1.0D, HEIGHT, 1.0D);
+	protected static final AxisAlignedBB BOUNDING_BOX_ZEROG = new AxisAlignedBB(0.0D, 6 / 16.0D, 0.0D, 1.0D, 1.0D, 1.0D);
+	public static boolean ignoreCollisionTests;
 
-    public static final PropertyEnum<EnumCorner> CORNER = PropertyEnum.create("type", EnumCorner.class);
-    public static final float HEIGHT = 0.875F;
-    protected static final AxisAlignedBB BOUNDING_BOX = new AxisAlignedBB(0.0D, 6 / 16.0D, 0.0D, 1.0D, HEIGHT, 1.0D);
-    protected static final AxisAlignedBB BOUNDING_BOX_ZEROG = new AxisAlignedBB(0.0D, 6 / 16.0D, 0.0D, 1.0D, 1.0D, 1.0D);;
-    public static boolean ignoreCollisionTests;
+	public BlockPlatform(String assetName) {
+		super(Material.IRON);
+		this.setHardness(1.0F);
+		this.setResistance(10.0F);
+		this.setSoundType(SoundType.METAL);
+		this.setTranslationKey(assetName);
+		this.setDefaultState(this.blockState.getBaseState().withProperty(CORNER, EnumCorner.NONE));
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+	}
 
-    public enum EnumCorner implements IStringSerializable
-    {
+	private boolean checkAxis(World worldIn, BlockPos pos, Block block, EnumFacing facing) {
+		int sameCount = 0;
+		for (int i = 1; i <= 2; i++) {
+			IBlockState bs = worldIn.getBlockState(pos.offset(facing, i));
+			if (bs.getBlock() == block && bs.getValue(BlockPlatform.CORNER) == BlockPlatform.EnumCorner.NONE) {
+				sameCount++;
+			}
+		}
 
-        NONE(0, "none"), NW(1, "sw"), SW(2, "nw"), NE(3, "se"), SE(4, "ne");
-        // Yes these labels are the wrong way round, n should be s! But the
-        // BlockState model is hard-coded to work with this as it is.
+		return sameCount > 1;
+	}
 
-        private final int meta;
-        private final String name;
+	@Override
+	public boolean canPlaceBlockOnSide(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+		final Block id = GCBlocks.platform;
 
-        EnumCorner(int meta, String name)
-        {
-            this.meta = meta;
-            this.name = name;
-        }
+		if (checkAxis(worldIn, pos, id, EnumFacing.EAST) || checkAxis(worldIn, pos, id, EnumFacing.WEST) || checkAxis(worldIn, pos, id, EnumFacing.NORTH)
+				|| checkAxis(worldIn, pos, id, EnumFacing.SOUTH)) {
+			return false;
+		}
 
-        public int getMeta()
-        {
-            return this.meta;
-        }
+		if (worldIn.getBlockState(pos.offset(EnumFacing.DOWN)).getBlock() == GCBlocks.platform && side == EnumFacing.UP) {
+			return false;
+		} else {
+			return this.canPlaceBlockAt(worldIn, pos);
+		}
+	}
 
-        private final static EnumCorner[] values = values();
+	@Override
+	public boolean isOpaqueCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-        public static EnumCorner byMetadata(int meta)
-        {
-            return values[meta % values.length];
-        }
+	@Override
+	@Nonnull
+	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		return BlockFaceShape.UNDEFINED;
+	}
 
-        @Override
-        public String getName()
-        {
-            return this.name;
-        }
-    }
+	@Override
+	@SideOnly(Side.CLIENT)
+	public boolean shouldSideBeRendered(@Nonnull IBlockState blockState, @Nonnull IBlockAccess blockAccess, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+		return true;
+	}
 
-    public BlockPlatform(String assetName)
-    {
-        super(Material.IRON);
-        this.setHardness(1.0F);
-        this.setResistance(10.0F);
-        this.setSoundType(SoundType.METAL);
-        this.setTranslationKey(assetName);
-        this.setDefaultState(this.blockState.getBaseState().withProperty(CORNER, EnumCorner.NONE));
-    }
+	@Override
+	public boolean doesSideBlockRendering(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		return false;
+	}
 
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+	@Override
+	@SideOnly(Side.CLIENT)
+	@Nonnull
+	public BlockRenderLayer getRenderLayer() {
+		return BlockRenderLayer.CUTOUT;
+	}
 
-    private boolean checkAxis(World worldIn, BlockPos pos, Block block, EnumFacing facing)
-    {
-        int sameCount = 0;
-        for (int i = 1; i <= 2; i++)
-        {
-            IBlockState bs = worldIn.getBlockState(pos.offset(facing, i));
-            if (bs.getBlock() == block && bs.getValue(BlockPlatform.CORNER) == BlockPlatform.EnumCorner.NONE)
-            {
-                sameCount++;
-            }
-        }
+	@Override
+	@Nonnull
+	public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
+		return EnumBlockRenderType.MODEL;
+	}
 
-        return sameCount > 1;
-    }
+	@Override
+	public boolean isFullCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @Override
-    public boolean canPlaceBlockOnSide(World worldIn, BlockPos pos, EnumFacing side)
-    {
-        final Block id = GCBlocks.platform;
+	@Override
+	public TileEntity createNewTileEntity(World world, int meta) {
+		return new TileEntityPlatform(meta);
+	}
 
-        if (checkAxis(worldIn, pos, id, EnumFacing.EAST) || checkAxis(worldIn, pos, id, EnumFacing.WEST) || checkAxis(worldIn, pos, id, EnumFacing.NORTH)
-            || checkAxis(worldIn, pos, id, EnumFacing.SOUTH))
-        {
-            return false;
-        }
+	@Override
+	public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+		final TileEntity var9 = worldIn.getTileEntity(pos);
 
-        if (worldIn.getBlockState(pos.offset(EnumFacing.DOWN)).getBlock() == GCBlocks.platform && side == EnumFacing.UP)
-        {
-            return false;
-        } else
-        {
-            return this.canPlaceBlockAt(worldIn, pos);
-        }
-    }
+		if (var9 instanceof TileEntityPlatform) {
+			((TileEntityPlatform) var9).onDestroy(var9);
+		}
 
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
-    }
+		super.breakBlock(worldIn, pos, state);
+	}
 
-    @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        return BlockFaceShape.UNDEFINED;
-    }
+	@Override
+	public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction) {
+		return direction == EnumFacing.UP;
+	}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
-    {
-        return true;
-    }
+	@Override
+	public int damageDropped(@Nonnull IBlockState state) {
+		return 0;
+	}
 
-    @Override
-    public boolean doesSideBlockRendering(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing face)
-    {
-        return false;
-    }
+	@Override
+	public String getShiftDescription(int meta) {
+		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+	}
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public BlockRenderLayer getRenderLayer()
-    {
-        return BlockRenderLayer.CUTOUT;
-    }
+	@Override
+	public boolean showDescription(int meta) {
+		return true;
+	}
 
-    @Override
-    public EnumBlockRenderType getRenderType(IBlockState state)
-    {
-        return EnumBlockRenderType.MODEL;
-    }
+	@Override
+	@Nonnull
+	public IBlockState getStateFromMeta(int meta) {
+		return this.getDefaultState().withProperty(CORNER, EnumCorner.byMetadata(meta));
+	}
 
-    @Override
-    public boolean isFullCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return state.getValue(CORNER).getMeta();
+	}
 
-    @Override
-    public TileEntity createNewTileEntity(World world, int meta)
-    {
-        return new TileEntityPlatform(meta);
-    }
+	@Override
+	@Nonnull
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, CORNER);
+	}
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        final TileEntity var9 = worldIn.getTileEntity(pos);
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.DECORATION;
+	}
 
-        if (var9 instanceof TileEntityPlatform)
-        {
-            ((TileEntityPlatform) var9).onDestroy(var9);
-        }
+	@Override
+	public void addCollisionBoxToList(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull AxisAlignedBB mask, @Nonnull List<AxisAlignedBB> list, @Nullable Entity entityIn, boolean p_185477_7_) {
+		if (ignoreCollisionTests) {
+			return;
+		}
+		TileEntity te = worldIn.getTileEntity(pos);
+		if (te instanceof TileEntityPlatform) {
+			if (((TileEntityPlatform) te).noCollide()) {
+				return;
+			}
+		}
+		AxisAlignedBB axisalignedbb = this.getCollisionBoundingBox(state, worldIn, pos).offset(pos);
 
-        super.breakBlock(worldIn, pos, state);
-    }
+		if (mask.intersects(axisalignedbb)) {
+			list.add(axisalignedbb);
+		}
+	}
 
-    @Override
-    public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction)
-    {
-        return direction == EnumFacing.UP;
-    }
+	@Override
+	@Nonnull
+	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
+		if (world instanceof World && ((World) world).provider instanceof IZeroGDimension) {
+			return BOUNDING_BOX_ZEROG;
+		}
+		return BOUNDING_BOX;
+	}
 
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        return 0;
-    }
+	@Override
+	@Nonnull
+	@SideOnly(Side.CLIENT)
+	public AxisAlignedBB getSelectedBoundingBox(@Nonnull IBlockState bs, World worldIn, @Nonnull BlockPos pos) {
+		TileEntity te = worldIn.getTileEntity(pos);
+		if (te instanceof TileEntityPlatform) {
+			if (((TileEntityPlatform) te).noCollide()) {
+				if (bs.getBlock() == this && bs.getValue(BlockPlatform.CORNER) == BlockPlatform.EnumCorner.SE) {
+					return new AxisAlignedBB((double) pos.getX() + 9 / 16D, pos.getY(), (double) pos.getZ() + 9 / 16D, (double) pos.getX() + 1.0D, (double) pos.getY() + HEIGHT,
+							(double) pos.getZ() + 1.0D);
+				} else {
+					return new AxisAlignedBB(pos.getX(), pos.getY(), pos.getZ(), (double) pos.getX() + 7 / 16D, (double) pos.getY() + HEIGHT, (double) pos.getZ() + 7 / 16D);
+				}
+			}
+		}
+		return super.getSelectedBoundingBox(bs, worldIn, pos);
+	}
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-    }
+	public enum EnumCorner implements IStringSerializable {
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return true;
-    }
+		NONE(0, "none"), NW(1, "sw"), SW(2, "nw"), NE(3, "se"), SE(4, "ne");
+		// Yes these labels are the wrong way round, n should be s! But the
+		// BlockState model is hard-coded to work with this as it is.
 
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState().withProperty(CORNER, EnumCorner.byMetadata(meta));
-    }
+		private final static EnumCorner[] values = values();
+		@Getter
+		private final int meta;
+		private final String name;
 
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return ((EnumCorner) state.getValue(CORNER)).getMeta();
-    }
+		EnumCorner(int meta, String name) {
+			this.meta = meta;
+			this.name = name;
+		}
 
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, CORNER);
-    }
+		public static EnumCorner byMetadata(int meta) {
+			return values[meta % values.length];
+		}
 
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.DECORATION;
-    }
-
-    @Override
-    public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB mask, List<AxisAlignedBB> list, @Nullable Entity entityIn, boolean p_185477_7_)
-    {
-        if (ignoreCollisionTests)
-            return;
-        TileEntity te = worldIn.getTileEntity(pos);
-        if (te instanceof TileEntityPlatform)
-        {
-            if (((TileEntityPlatform) te).noCollide())
-                return;
-        }
-        AxisAlignedBB axisalignedbb = this.getCollisionBoundingBox(state, worldIn, pos).offset(pos);
-
-        if (axisalignedbb != null && mask.intersects(axisalignedbb))
-        {
-            list.add(axisalignedbb);
-        }
-    }
-
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos)
-    {
-        if (world instanceof World && ((World) world).provider instanceof IZeroGDimension)
-            return BOUNDING_BOX_ZEROG;
-        return BOUNDING_BOX;
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public AxisAlignedBB getSelectedBoundingBox(IBlockState bs, World worldIn, BlockPos pos)
-    {
-        TileEntity te = worldIn.getTileEntity(pos);
-        if (te instanceof TileEntityPlatform)
-        {
-            if (((TileEntityPlatform) te).noCollide())
-            {
-                if (bs.getBlock() == this && bs.getValue(BlockPlatform.CORNER) == BlockPlatform.EnumCorner.SE)
-                    return new AxisAlignedBB((double) pos.getX() + 9 / 16D, (double) pos.getY(), (double) pos.getZ() + 9 / 16D, (double) pos.getX() + 1.0D, (double) pos.getY() + HEIGHT,
-                        (double) pos.getZ() + 1.0D);
-                else
-                    return new AxisAlignedBB((double) pos.getX(), (double) pos.getY(), (double) pos.getZ(), (double) pos.getX() + 7 / 16D, (double) pos.getY() + HEIGHT, (double) pos.getZ() + 7 / 16D);
-            }
-        }
-        return super.getSelectedBoundingBox(bs, worldIn, pos);
-    }
+		@Override
+		@Nonnull
+		public String getName() {
+			return this.name;
+		}
+	}
 }

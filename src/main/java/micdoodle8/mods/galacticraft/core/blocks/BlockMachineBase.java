@@ -7,6 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import micdoodle8.mods.galacticraft.core.GCBlocks;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
+import micdoodle8.mods.galacticraft.core.tile.IMachineSides;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.IBlockState;
@@ -23,146 +29,115 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import javax.annotation.Nonnull;
 
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
-import micdoodle8.mods.galacticraft.core.tile.IMachineSides;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+public abstract class BlockMachineBase extends BlockTileGC implements IShiftDescription, ISortableBlock {
+	public static final int METADATA_MASK = 0x0c; // Used to select the machine
+	// type from metadata
+	public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+	protected EnumMachineBase[] types;
+	protected EnumMachineBase typeBase;
 
-public abstract class BlockMachineBase extends BlockTileGC implements IShiftDescription, ISortableBlock
-{
+	public BlockMachineBase(String assetName) {
+		super(GCBlocks.machine);
+		this.setHardness(1.0F);
+		this.setSoundType(SoundType.METAL);
+		this.setTranslationKey(assetName);
+		this.initialiseTypes();
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+	}
 
-    public static final int METADATA_MASK = 0x0c; // Used to select the machine
-                                                  // type from metadata
-    public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
-    protected EnumMachineBase[] types;
-    protected EnumMachineBase typeBase;
+	public static EnumFacing byIndex(IBlockState state) {
+		if (state.getBlock() instanceof BlockMachineBase) {
+			return (state.getValue(BlockMachineBase.FACING));
+		}
+		return EnumFacing.NORTH;
+	}
 
-    public BlockMachineBase(String assetName)
-    {
-        super(GCBlocks.machine);
-        this.setHardness(1.0F);
-        this.setSoundType(SoundType.METAL);
-        this.setTranslationKey(assetName);
-        this.initialiseTypes();
-    }
+	protected abstract void initialiseTypes();
 
-    protected abstract void initialiseTypes();
+	@Override
+	public void onBlockPlacedBy(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, EntityLivingBase placer, @Nonnull ItemStack stack) {
+		int metadata = getMetaFromState(state);
 
-    @Override
-    @SideOnly(Side.CLIENT)
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftBlocksTab;
-    }
+		final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
+		int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
 
-    @Override
-    public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack)
-    {
-        int metadata = getMetaFromState(state);
+		worldIn.setBlockState(pos, this.getStateFromMeta((metadata & BlockMachineBase.METADATA_MASK) + change), 3);
+	}
 
-        final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
-        int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
+	/**
+	 * Called when the block is right clicked by the player
+	 */
+	@Override
+	public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+		if (!world.isRemote) {
+			entityPlayer.openGui(GalacticraftCore.instance, -1, world, pos.getX(), pos.getY(), pos.getZ());
+		}
 
-        worldIn.setBlockState(pos, this.getStateFromMeta((metadata & BlockMachineBase.METADATA_MASK) + change), 3);
-    }
+		return true;
+	}
 
-    /**
-     * Called when the block is right clicked by the player
-     */
-    @Override
-    public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ)
-    {
-        if (!world.isRemote)
-        {
-            entityPlayer.openGui(GalacticraftCore.instance, -1, world, pos.getX(), pos.getY(), pos.getZ());
-        }
+	@Override
+	public boolean onSneakUseWrench(World world, BlockPos pos, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+		TileEntity tile = world.getTileEntity(pos);
+		if (tile instanceof IMachineSides) {
+			((IMachineSides) tile).nextSideConfiguration(tile);
+			return true;
+		}
+		return false;
+	}
 
-        return true;
-    }
+	@Override
+	public TileEntity createTileEntity(World world, IBlockState state) {
+		int meta = getMetaFromState(state);
+		EnumMachineBase type = typeBase.fromMetadata(meta);
+		return type.tileConstructor();
+	}
 
-    @Override
-    public boolean onSneakUseWrench(World world, BlockPos pos, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ)
-    {
-        TileEntity tile = world.getTileEntity(pos);
-        if (tile instanceof IMachineSides)
-        {
-            ((IMachineSides) tile).nextSideConfiguration(tile);
-            return true;
-        }
-        return false;
-    }
+	@Override
+	public int damageDropped(@Nonnull IBlockState state) {
+		return getMetaFromState(state) & BlockMachineBase.METADATA_MASK;
+	}
 
-    @Override
-    public TileEntity createTileEntity(World world, IBlockState state)
-    {
-        int meta = getMetaFromState(state);
-        EnumMachineBase type = typeBase.fromMetadata(meta);
-        return type.tileConstructor();
-    }
+	public String getTranslationKey(int meta) {
+		EnumMachineBase type = typeBase.fromMetadata(meta);
+		return type.getTranslationKey();
+	}
 
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        return getMetaFromState(state) & BlockMachineBase.METADATA_MASK;
-    }
+	@Override
+	public String getShiftDescription(int meta) {
+		EnumMachineBase type = typeBase.fromMetadata(meta);
+		return GCCoreUtil.translate(type.getShiftDescriptionKey());
+	}
 
-    public String getTranslationKey(int meta)
-    {
-        EnumMachineBase type = typeBase.fromMetadata(meta);
-        return type.getTranslationKey();
-    }
+	@Override
+	public boolean showDescription(int meta) {
+		return true;
+	}
 
-    @Override
-    public String getShiftDescription(int meta)
-    {
-        EnumMachineBase type = typeBase.fromMetadata(meta);
-        return GCCoreUtil.translate(type.getShiftDescriptionKey());
-    }
+	@Override
+	public EnumSortCategoryBlock getCategory(int meta) {
+		return EnumSortCategoryBlock.MACHINE;
+	}
 
-    @Override
-    public boolean showDescription(int meta)
-    {
-        return true;
-    }
+	@Override
+	public void getSubBlocks(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
+		for (EnumMachineBase type : types) {
+			list.add(new ItemStack(this, 1, type.getMetadata()));
+		}
+	}
 
-    public static EnumFacing byIndex(IBlockState state)
-    {
-        if (state.getBlock() instanceof BlockMachineBase)
-        {
-            return (state.getValue(BlockMachineBase.FACING));
-        }
-        return EnumFacing.NORTH;
-    }
+	public interface EnumMachineBase<T extends Enum<T> & IStringSerializable> {
 
-    @Override
-    public EnumSortCategoryBlock getCategory(int meta)
-    {
-        return EnumSortCategoryBlock.MACHINE;
-    }
+		int getMetadata();
 
-    @Override
-    public void getSubBlocks(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        for (EnumMachineBase type : types)
-            list.add(new ItemStack(this, 1, type.getMetadata()));
-    }
+		EnumMachineBase fromMetadata(int meta);
 
-    public interface EnumMachineBase<T extends Enum<T> & IStringSerializable>
-    {
+		String getShiftDescriptionKey();
 
-        int getMetadata();
+		String getTranslationKey();
 
-        EnumMachineBase fromMetadata(int meta);
-
-        String getShiftDescriptionKey();
-
-        String getTranslationKey();
-
-        TileEntity tileConstructor();
-    }
+		TileEntity tileConstructor();
+	}
 }

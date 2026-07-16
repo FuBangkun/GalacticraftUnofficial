@@ -7,10 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
-import java.util.List;
-
-import javax.annotation.Nullable;
-
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
+import micdoodle8.mods.galacticraft.core.GCItems;
+import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.util.EnumColor;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
@@ -20,157 +22,174 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
-
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
-import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.List;
 
-public class ItemFood extends net.minecraft.item.ItemFood implements ISortableItem, GCRarity
-{
+public class ItemFood extends net.minecraft.item.ItemFood implements ISortableItem, GCRarity {
+	public static final String[] names = {
+			"apple",             // 0
+			"carrot",            // 1
+			"melon",             // 2
+			"potato",            // 3
+			"mushroom_stew",     // 4
+			"bread",             // 5
+			"porkchop",          // 6
+			"cooked_porkchop",   // 7
+			"fish",              // 8
+			"salmon",            // 9
+			"cooked_fish",       // 10
+			"cooked_salmon",     // 11
+			"cookie",            // 12
+			"beef",              // 13
+			"cooked_beef",       // 14
+			"chicken",           // 15
+			"cooked_chicken",    // 16
+			"baked_potato",      // 17
+			"pumpkin_pie",       // 18
+			"rabbit",            // 19
+			"cooked_rabbit",     // 20
+			"rabbit_stew",       // 21
+			"mutton",            // 22
+			"cooked_mutton",     // 23
+			"beetroot",          // 24
+			"beetroot_soup"      // 25
+	};
 
-    public static final String[] names =
-    {"dehydrated_apple", "dehydrated_carrot", "dehydrated_melon", "dehydrated_potato", "cheese_slice", "burger_bun", "beef_patty_raw", "beef_patty_cooked", "cheeseburger", "canned_beef"};
-
-    public ItemFood(String assetName)
-    {
-        super(2, 0.3F, false);
-        this.setMaxDamage(0);
-        this.setHasSubtypes(true);
-        this.setTranslationKey(assetName);
-    }
-
-    @Override
-    public CreativeTabs getCreativeTab()
-    {
-        return GalacticraftCore.galacticraftItemsTab;
-    }
-
-    @Override
-    public String getTranslationKey(ItemStack itemStack)
-    {
-        if (itemStack.getItemDamage() < 4)
-        {
-            return "item.basic_item.canned_food";
-        } else
-        {
-            return "item.food." + ItemFood.names[itemStack.getItemDamage()];
-        }
-    }
-
-    @Override
-    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                list.add(new ItemStack(this, 1, i));
-            }
-            list.add(new ItemStack(this, 1, 9));
-            for (int i = 4; i < 9; i++)
-            {
-                list.add(new ItemStack(this, 1, i));
-            }
-        }
-    }
-
-    @Override
-    public int getMetadata(int par1)
-    {
-        return par1;
-    }
-
-    @Override
-    @SideOnly(Side.CLIENT)
-    public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn)
-    {
-        if (par1ItemStack.getItemDamage() < 4)
-        {
-            tooltip.add(EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("item.basic_item." + ItemFood.names[par1ItemStack.getItemDamage()] + ".name"));
-        } else if (par1ItemStack.getItemDamage() == 8)
-        {
-            tooltip.add(EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("item.food.cheeseburger.desc"));
-        }
-    }
-
-    @Override
-    public int getHealAmount(ItemStack par1ItemStack)
-    {
-        switch (par1ItemStack.getItemDamage())
-        {
-            case 0:
-                return 8;
-            case 1:
-                return 8;
-            case 2:
-                return 4;
-            case 3:
-                return 2;
-            case 4:
-                return 2;
-            case 5:
-                return 4;
-            case 6:
-                return 2;
-            case 7:
-                return 4;
-            case 8:
-                return 14;
-            case 9:
-                return 8;
-            default:
-                return 0;
-        }
-    }
-
-    @Override
-    public float getSaturationModifier(ItemStack par1ItemStack)
-    {
-        switch (par1ItemStack.getItemDamage())
-        {
-            case 0:
-                return 0.3F;
-            case 1:
-                return 0.6F;
-            case 2:
-                return 0.3F;
-            case 3:
-                return 0.3F;
-            case 4:
-                return 0.1F;
-            case 5:
-                return 0.8F;
-            case 6:
-                return 0.3F;
-            case 7:
-                return 0.6F;
-            case 8:
-                return 1.0F;
-            case 9:
-                return 0.6F;
-            default:
-                return 0.0F;
-        }
-    }
+	public ItemFood(String assetName) {
+		super(2, 0.3F, false);
+		this.setMaxDamage(0);
+		this.setHasSubtypes(true);
+		this.setTranslationKey(assetName);
+	}
 
 	@Override
-	public ItemStack onItemUseFinish(ItemStack stack, World worldIn, EntityLivingBase entityLiving)
-	{
-		if (entityLiving instanceof EntityPlayer)
-		{
+	public CreativeTabs getCreativeTab() {
+		return GalacticraftCore.galacticraftItemsTab;
+	}
+
+	@Override
+	@Nonnull
+	public String getTranslationKey(@Nonnull ItemStack itemStack) {
+		return "item.canned_food";
+	}
+
+	@Override
+	public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
+		if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+			for (int i = 0; i < names.length; i++) {
+				list.add(new ItemStack(this, 1, i));
+			}
+		}
+	}
+
+	@Override
+	public int getMetadata(int par1) {
+		return par1;
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, @Nonnull List<String> tooltip, @Nonnull ITooltipFlag flagIn) {
+		int meta = par1ItemStack.getItemDamage();
+		if (meta >= 0 && meta < names.length) {
+			tooltip.add(EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("item.canned_food." + names[meta] + ".name"));
+		}
+	}
+
+	@Override
+	public int getHealAmount(ItemStack par1ItemStack) {
+		switch (par1ItemStack.getItemDamage()) {
+			case 0:  // apple
+			case 1:  // carrot
+				return 8;
+			case 2:  // melon
+				return 4;
+			case 3:  // potato
+				return 2;
+			case 4:  // mushroom_stew
+			case 6:  // porkchop
+			case 13: // beef
+			case 19: // rabbit
+			case 25: // beetroot_soup
+				return 6;
+			case 5:  // bread
+			case 10: // cooked_fish
+			case 17: // baked_potato
+			case 20: // cooked_rabbit
+			case 21: // rabbit_stew
+				return 10;
+			case 7:  // cooked_porkchop
+			case 14: // cooked_beef
+			case 18: // pumpkin_pie
+				return 16;
+			case 8:  // fish
+			case 9:  // salmon
+			case 12: // cookie
+			case 15: // chicken
+				return 4;
+			case 11: // cooked_salmon
+			case 16: // cooked_chicken
+			case 23: // cooked_mutton
+				return 12;
+			case 22: // mutton
+				return 8;
+			case 24: // beetroot
+				return 2;
+			default:
+				return 0;
+		}
+	}
+
+	@Override
+	public float getSaturationModifier(ItemStack par1ItemStack) {
+		switch (par1ItemStack.getItemDamage()) {
+			case 0:  // apple
+			case 2:  // melon
+			case 3:  // potato
+			case 8:  // fish
+			case 9:  // salmon
+			case 12: // cookie
+			case 24: // beetroot
+				return 0.3F;
+			case 1:  // carrot
+			case 4:  // mushroom_stew
+			case 5:  // bread
+			case 10: // cooked_fish
+			case 15: // chicken
+			case 17: // baked_potato
+			case 18: // pumpkin_pie
+			case 19: // rabbit
+			case 20: // cooked_rabbit
+			case 21: // rabbit_stew
+			case 25: // beetroot_soup
+				return 0.6F;
+			case 6:  // porkchop
+			case 13: // beef
+			case 22: // mutton
+				return 0.3F;
+			case 7:  // cooked_porkchop
+			case 11: // cooked_salmon
+			case 14: // cooked_beef
+			case 16: // cooked_chicken
+			case 23: // cooked_mutton
+				return 0.8F;
+			default:
+				return 0.0F;
+		}
+	}
+
+	@Override
+	@Nonnull
+	public ItemStack onItemUseFinish(@Nonnull ItemStack stack, @Nonnull World worldIn, @Nonnull EntityLivingBase entityLiving) {
+		if (entityLiving instanceof EntityPlayer) {
 			EntityPlayer player = (EntityPlayer) entityLiving;
 			player.getFoodStats().addStats(this, stack);
 
-			if (!worldIn.isRemote && (stack.getItemDamage() < 4 || stack.getItemDamage() == 9))
-			{
-				net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(GCItems.canister, 1, 0));
-			}
+			net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(GCItems.canister, 1, 0));
 		}
 
 		worldIn.playSound(null, entityLiving.posX, entityLiving.posY, entityLiving.posZ, SoundEvents.ENTITY_PLAYER_BURP, SoundCategory.PLAYERS, 0.5F, worldIn.rand.nextFloat() * 0.1F + 0.9F);
@@ -179,9 +198,8 @@ public class ItemFood extends net.minecraft.item.ItemFood implements ISortableIt
 		return stack;
 	}
 
-    @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
-        return EnumSortCategoryItem.GENERAL;
-    }
+	@Override
+	public EnumSortCategoryItem getCategory(int meta) {
+		return EnumSortCategoryItem.GENERAL;
+	}
 }

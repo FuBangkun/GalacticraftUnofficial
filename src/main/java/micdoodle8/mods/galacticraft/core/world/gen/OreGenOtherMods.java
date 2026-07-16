@@ -10,8 +10,8 @@ package micdoodle8.mods.galacticraft.core.world.gen;
 import micdoodle8.mods.galacticraft.api.event.wgen.GCCoreEventPopulate;
 import micdoodle8.mods.galacticraft.api.vector.BlockTuple;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.util.BlockUtil;
@@ -175,8 +175,8 @@ public class OreGenOtherMods {
 		Block stoneBlock = null;
 		int stoneMeta = 0;
 		if (prov instanceof WorldProviderMoon) {
-			stoneBlock = GCBlocks.blockMoon;
-			stoneMeta = 4;
+			stoneBlock = MoonBlocks.blockMoon;
+			stoneMeta = 3;
 			dimDetected = 1;
 		} else if (prov instanceof WorldProviderMars) {
 			stoneBlock = MarsBlocks.marsBlock;

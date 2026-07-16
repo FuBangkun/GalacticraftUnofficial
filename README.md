@@ -3,8 +3,8 @@
 </p>
 
 <p style="text-align: center;">
-  <a href="https://github.com/FuBangkun/GalacticraftUnofficial/graphs/contributors/"><img src="https://img.shields.io/github/contributors/FuBangkun/Galacticraft-Unofficial.svg" alt="GitHub contributors"/></a>
-  <a href="https://github.com/FuBangkun/GalacticraftUnofficial/commit/"><img src="https://img.shields.io/github/commits-since/FuBangkun/Galacticraft-Unofficial/first-commit" alt="GitHub commits"/></a>
+  <a href="https://github.com/FuBangkun/GalacticraftUnofficial/graphs/contributors/"><img src="https://img.shields.io/github/contributors/FuBangkun/GalacticraftUnofficial.svg" alt="GitHub contributors"/></a>
+  <a href="https://github.com/FuBangkun/GalacticraftUnofficial/commit/"><img src="https://img.shields.io/github/commits-since/FuBangkun/GalacticraftUnofficial/first-commit" alt="GitHub commits"/></a>
   <img src="https://img.shields.io/github/languages/code-size/FuBangkun/GalacticraftUnofficial.svg" alt="Code size"/>
   <img src="https://img.shields.io/github/repo-size/FuBangkun/GalacticraftUnofficial.svg" alt="GitHub repo size"/>
 </p>

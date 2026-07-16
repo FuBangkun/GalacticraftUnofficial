@@ -67,6 +67,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 		super(GCBlocks.machine);
 		this.setSoundType(SoundType.METAL);
 		this.setTranslationKey(assetName);
+		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
 	}
 
 	@Override
@@ -78,12 +79,6 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 		}
 
 		super.breakBlock(worldIn, pos, state);
-	}
-
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftBlocksTab;
 	}
 
 	@Override
@@ -140,6 +135,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 	}
 
 	@Override
+	@Nonnull
 	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
 		EnumMachineType type = state.getValue(TYPE);
 		return type == EnumMachineType.CRYOGENIC_CHAMBER ? BlockFaceShape.UNDEFINED : BlockFaceShape.SOLID;
@@ -218,6 +214,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 	}
 
 	@Override
+	@Nonnull
 	public EnumFacing getBedDirection(IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
 		return state.getValue(FACING);
 	}
@@ -247,6 +244,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 	}
 
 	@Override
+	@Nonnull
 	public IBlockState getStateFromMeta(int meta) {
 		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
 		EnumMachineType type = EnumMachineType.byMetadata((int) Math.floor(meta / 4.0));
@@ -259,6 +257,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 	}
 
 	@Override
+	@Nonnull
 	protected BlockStateContainer createBlockState() {
 		return new BlockStateContainer(this, FACING, TYPE);
 	}
@@ -311,6 +310,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 		}
 
 		@Override
+		@Nonnull
 		public String getName() {
 			return this.name;
 		}

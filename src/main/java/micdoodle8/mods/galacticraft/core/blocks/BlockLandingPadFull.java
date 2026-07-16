@@ -7,8 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import java.util.Random;
-
+import lombok.Getter;
+import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
+import micdoodle8.mods.galacticraft.core.GCBlocks;
+import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
+import micdoodle8.mods.galacticraft.core.tile.TileEntityBuggyFueler;
+import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -27,99 +31,55 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityBuggyFueler;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
+import javax.annotation.Nonnull;
+import java.util.Random;
 
-public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSealableBlock
-{
+public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSealableBlock {
+	public static final PropertyEnum<EnumLandingPadFullType> PAD_TYPE = PropertyEnum.create("type", EnumLandingPadFullType.class);
+	private final AxisAlignedBB AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.1875D, 1.0D);
 
-    public static final PropertyEnum<EnumLandingPadFullType> PAD_TYPE = PropertyEnum.create("type", EnumLandingPadFullType.class);
-    private final AxisAlignedBB AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.1875D, 1.0D);
-
-    public enum EnumLandingPadFullType implements IStringSerializable
-    {
-
-        ROCKET_PAD(0, "rocket"), BUGGY_PAD(1, "buggy");
-
-        private final int meta;
-        private final String name;
-
-        EnumLandingPadFullType(int meta, String name)
-        {
-            this.meta = meta;
-            this.name = name;
-        }
-
-        public int getMeta()
-        {
-            return this.meta;
-        }
-
-        private final static EnumLandingPadFullType[] values = values();
-
-        public static EnumLandingPadFullType byMetadata(int meta)
-        {
-            return values[meta % values.length];
-        }
-
-        @Override
-        public String getName()
-        {
-            return this.name;
-        }
-    }
-
-    public BlockLandingPadFull(String assetName)
-    {
-        super(Material.ROCK);
-        this.setHardness(1.0F);
-        this.setResistance(10.0F);
-        this.setSoundType(SoundType.METAL);
-        this.setTranslationKey(assetName);
+	public BlockLandingPadFull(String assetName) {
+		super(Material.ROCK);
+		this.setHardness(1.0F);
+		this.setResistance(10.0F);
+		this.setSoundType(SoundType.METAL);
+		this.setTranslationKey(assetName);
 //        this.maxY = 0.25F;
-    }
+	}
 
-    @Override
-    public int damageDropped(IBlockState state)
-    {
-        return getMetaFromState(state);
-    }
+	@Override
+	public int damageDropped(@Nonnull IBlockState state) {
+		return getMetaFromState(state);
+	}
 
-    @Override
-    public int quantityDropped(Random par1Random)
-    {
-        return 9;
-    }
+	@Override
+	public int quantityDropped(@Nonnull Random par1Random) {
+		return 9;
+	}
 
-    @Override
-    public void breakBlock(World worldIn, BlockPos pos, IBlockState state)
-    {
-        final TileEntity var9 = worldIn.getTileEntity(pos);
+	@Override
+	public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+		final TileEntity var9 = worldIn.getTileEntity(pos);
 
-        if (var9 instanceof IMultiBlock)
-        {
-            ((IMultiBlock) var9).onDestroy(var9);
-        }
+		if (var9 instanceof IMultiBlock) {
+			((IMultiBlock) var9).onDestroy(var9);
+		}
 
-        super.breakBlock(worldIn, pos, state);
-    }
+		super.breakBlock(worldIn, pos, state);
+	}
 
-    @Override
-    public Item getItemDropped(IBlockState state, Random rand, int fortune)
-    {
-        return Item.getItemFromBlock(GCBlocks.landingPad);
-    }
+	@Override
+	@Nonnull
+	public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune) {
+		return Item.getItemFromBlock(GCBlocks.landingPad);
+	}
 
-    @Override
-    public AxisAlignedBB getBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos)
-    {
+	@Override
+	@Nonnull
+	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState blockState, @Nonnull IBlockAccess worldIn, @Nonnull BlockPos pos) {
 //        switch (getMetaFromState(blockState))
 //        {
 //        case 0:
@@ -130,108 +90,119 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
 //                    pos.getX() + this.maxX, pos.getY() + this.maxY, pos.getZ() + this.maxZ);
 //        default:
 //        }
-        return this.AABB;
-    }
+		return this.AABB;
+	}
 
-    @Override
-    public boolean canPlaceBlockAt(World worldIn, BlockPos pos)
-    {
-        for (int x2 = -1; x2 < 2; ++x2)
-        {
-            for (int z2 = -1; z2 < 2; ++z2)
-            {
-                if (!super.canPlaceBlockAt(worldIn, new BlockPos(pos.getX() + x2, pos.getY(), pos.getZ() + z2)))
-                {
-                    return false;
-                }
-            }
+	@Override
+	public boolean canPlaceBlockAt(@Nonnull World worldIn, @Nonnull BlockPos pos) {
+		for (int x2 = -1; x2 < 2; ++x2) {
+			for (int z2 = -1; z2 < 2; ++z2) {
+				if (!super.canPlaceBlockAt(worldIn, new BlockPos(pos.getX() + x2, pos.getY(), pos.getZ() + z2))) {
+					return false;
+				}
+			}
+		}
 
-        }
+		return true;
+	}
 
-        return true;
-    }
+	@Override
+	public boolean hasTileEntity(@Nonnull IBlockState state) {
+		return true;
+	}
 
-    @Override
-    public boolean hasTileEntity(IBlockState state)
-    {
-        return true;
-    }
+	@Override
+	public TileEntity createTileEntity(@Nonnull World world, @Nonnull IBlockState state) {
+		switch (getMetaFromState(state)) {
+			case 0:
+				return new TileEntityLandingPad();
+			case 1:
+				return new TileEntityBuggyFueler();
+			// case 2:
+			// return new GCCoreTileEntityCargoPad();
+			default:
+				return null;
+		}
+	}
 
-    @Override
-    public TileEntity createTileEntity(World world, IBlockState state)
-    {
-        switch (getMetaFromState(state))
-        {
-            case 0:
-                return new TileEntityLandingPad();
-            case 1:
-                return new TileEntityBuggyFueler();
-            // case 2:
-            // return new GCCoreTileEntityCargoPad();
-            default:
-                return null;
-        }
-    }
+	@Override
+	public void neighborChanged(@Nonnull IBlockState state, World worldIn, @Nonnull BlockPos pos, @Nonnull Block blockIn, @Nonnull BlockPos fromPos) {
+		worldIn.notifyBlockUpdate(pos, state, state, 3);
+	}
 
-    @Override
-    public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos)
-    {
-        worldIn.notifyBlockUpdate(pos, state, state, 3);
-    }
+	@Override
+	public boolean isOpaqueCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @Override
-    public boolean isOpaqueCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	public boolean isFullCube(@Nonnull IBlockState state) {
+		return false;
+	}
 
-    @Override
-    public boolean isFullCube(IBlockState state)
-    {
-        return false;
-    }
+	@Override
+	@Nonnull
+	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+		return BlockFaceShape.UNDEFINED;
+	}
 
-    @Override
-    public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face)
-    {
-        return BlockFaceShape.UNDEFINED;
-    }
+	@SideOnly(Side.CLIENT)
+	@Override
+	public boolean shouldSideBeRendered(@Nonnull IBlockState blockState, @Nonnull IBlockAccess blockAccess, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+		return true;
+	}
 
-    @SideOnly(Side.CLIENT)
-    @Override
-    public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos, EnumFacing side)
-    {
-        return true;
-    }
+	@Override
+	public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction) {
+		return direction == EnumFacing.UP;
+	}
 
-    @Override
-    public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction)
-    {
-        return direction == EnumFacing.UP;
-    }
+	@Override
+	@Nonnull
+	public ItemStack getPickBlock(@Nonnull IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
+		int metadata = getMetaFromState(state);
+		return new ItemStack(Item.getItemFromBlock(GCBlocks.landingPad), 1, metadata);
+	}
 
-    @Override
-    public ItemStack getPickBlock(IBlockState state, RayTraceResult target, World world, BlockPos pos, EntityPlayer player)
-    {
-        int metadata = getMetaFromState(state);
-        return new ItemStack(Item.getItemFromBlock(GCBlocks.landingPad), 1, metadata);
-    }
+	@Override
+	@Nonnull
+	public IBlockState getStateFromMeta(int meta) {
+		return this.getDefaultState().withProperty(PAD_TYPE, EnumLandingPadFullType.byMetadata(meta));
+	}
 
-    @Override
-    public IBlockState getStateFromMeta(int meta)
-    {
-        return this.getDefaultState().withProperty(PAD_TYPE, EnumLandingPadFullType.byMetadata(meta));
-    }
+	@Override
+	public int getMetaFromState(IBlockState state) {
+		return state.getValue(PAD_TYPE).getMeta();
+	}
 
-    @Override
-    public int getMetaFromState(IBlockState state)
-    {
-        return ((EnumLandingPadFullType) state.getValue(PAD_TYPE)).getMeta();
-    }
+	@Override
+	@Nonnull
+	protected BlockStateContainer createBlockState() {
+		return new BlockStateContainer(this, PAD_TYPE);
+	}
 
-    @Override
-    protected BlockStateContainer createBlockState()
-    {
-        return new BlockStateContainer(this, PAD_TYPE);
-    }
+	public enum EnumLandingPadFullType implements IStringSerializable {
+
+		ROCKET_PAD(0, "rocket"), BUGGY_PAD(1, "buggy");
+
+		private final static EnumLandingPadFullType[] values = values();
+		@Getter
+		private final int meta;
+		private final String name;
+
+		EnumLandingPadFullType(int meta, String name) {
+			this.meta = meta;
+			this.name = name;
+		}
+
+		public static EnumLandingPadFullType byMetadata(int meta) {
+			return values[meta % values.length];
+		}
+
+		@Override
+		@Nonnull
+		public String getName() {
+			return this.name;
+		}
+	}
 }
