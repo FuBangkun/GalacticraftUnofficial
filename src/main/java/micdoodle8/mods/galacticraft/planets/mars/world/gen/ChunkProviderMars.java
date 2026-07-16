@@ -8,11 +8,11 @@
 package micdoodle8.mods.galacticraft.planets.mars.world.gen;
 
 import com.google.common.collect.Lists;
-import micdoodle8.mods.galacticraft.api.prefab.core.BlockMetaPair;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeDecoratorSpace;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.ChunkProviderSpace;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.MapGenBaseMeta;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
@@ -26,7 +26,7 @@ public class ChunkProviderMars extends ChunkProviderSpace {
 	private final MapGenCaveMars cavernGenerator = new MapGenCaveMars();
 
 	public ChunkProviderMars(World par1World, long seed, boolean mapFeaturesEnabled) {
-		super(par1World, seed, mapFeaturesEnabled);
+		super(par1World, seed);
 	}
 
 	@Override
@@ -52,17 +52,17 @@ public class ChunkProviderMars extends ChunkProviderSpace {
 	}
 
 	@Override
-	protected BlockMetaPair getGrassBlock() {
+	protected IBlockState getGrassBlock() {
 		return BiomeMars.BLOCK_TOP;
 	}
 
 	@Override
-	protected BlockMetaPair getDirtBlock() {
+	protected IBlockState getDirtBlock() {
 		return BiomeMars.BLOCK_FILL;
 	}
 
 	@Override
-	protected BlockMetaPair getStoneBlock() {
+	protected IBlockState getStoneBlock() {
 		return BiomeMars.BLOCK_LOWER;
 	}
 

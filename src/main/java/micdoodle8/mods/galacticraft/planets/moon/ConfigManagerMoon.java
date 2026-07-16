@@ -47,9 +47,5 @@ public class ConfigManagerMoon {
 		@Config.Comment("Disable Sapphire Ore Gen on Moon.")
 		@Config.LangKey("gc.configgui.disable_sapphire_moon")
 		public boolean disableSapphireMoon = false;
-
-		@Config.Comment("If true, moon villages will not generate.")
-		@Config.LangKey("gc.configgui.disable_moon_village_gen")
-		public boolean disableMoonVillageGen = false;
 	}
 }

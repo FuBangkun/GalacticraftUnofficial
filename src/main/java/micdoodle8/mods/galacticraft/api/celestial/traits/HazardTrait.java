@@ -1,10 +1,3 @@
-/*
- * Copyright (c) 2023 Team Galacticraft
- *
- * Licensed under the MIT license.
- * See LICENSE file in the project root for details.
- */
-
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
 import lombok.Getter;
@@ -19,16 +12,7 @@ import java.util.List;
 
 @Getter
 public class HazardTrait implements ITrait {
-	public enum HazardType {
-		EXTREME_HEAT,
-		EXTREME_COLD,
-		HIGH_RADIATION,
-		CORROSIVE,
-		TOXIC,
-		VACUUM
-	}
-
-	private List<HazardType> hazards = new ArrayList<>();
+	private final List<HazardType> hazards = new ArrayList<>();
 
 	public HazardTrait() {
 	}
@@ -69,5 +53,14 @@ public class HazardTrait implements ITrait {
 			} catch (IllegalArgumentException ignored) {
 			}
 		}
+	}
+
+	public enum HazardType {
+		EXTREME_HEAT,
+		EXTREME_COLD,
+		HIGH_RADIATION,
+		CORROSIVE,
+		TOXIC,
+		VACUUM
 	}
 }

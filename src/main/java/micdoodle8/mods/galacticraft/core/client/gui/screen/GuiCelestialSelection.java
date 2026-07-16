@@ -21,7 +21,7 @@ import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.SelfLuminousTrait;
 import micdoodle8.mods.galacticraft.api.event.client.CelestialBodyRenderEvent;
-import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SpaceStationRecipe;
 import micdoodle8.mods.galacticraft.api.world.SpaceStationType;
 import micdoodle8.mods.galacticraft.core.Constants;

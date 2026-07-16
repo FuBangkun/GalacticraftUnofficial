@@ -7,44 +7,43 @@
 
 package micdoodle8.mods.galacticraft.api.tile;
 
-import java.util.HashSet;
 import micdoodle8.mods.galacticraft.api.entity.IDockable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 
+import java.util.HashSet;
+
 /**
  * The Interface IFuelDock.
  */
-public interface IFuelDock
-{
+public interface IFuelDock {
+	/**
+	 * Gets the connected tiles.
+	 *
+	 * @return the connected tiles
+	 */
+	HashSet<ILandingPadAttachable> getConnectedTiles();
 
-    /**
-     * Gets the connected tiles.
-     *
-     * @return the connected tiles
-     */
-    HashSet<ILandingPadAttachable> getConnectedTiles();
+	/**
+	 * Checks if is block attachable.
+	 *
+	 * @param world the world
+	 * @param pos   the pos
+	 * @return true, if is block attachable
+	 */
+	boolean isBlockAttachable(IBlockAccess world, BlockPos pos);
 
-    /**
-     * Checks if is block attachable.
-     *
-     * @param world the world
-     * @param pos the pos
-     * @return true, if is block attachable
-     */
-    boolean isBlockAttachable(IBlockAccess world, BlockPos pos);
+	/**
+	 * Gets the docked entity.
+	 *
+	 * @return the docked entity
+	 */
+	IDockable getDockedEntity();
 
-    /**
-     * Gets the docked entity.
-     *
-     * @return the docked entity
-     */
-    IDockable getDockedEntity();
-
-    /**
-     * Dock entity.
-     *
-     * @param entity the entity
-     */
-    void dockEntity(IDockable entity);
+	/**
+	 * Dock entity.
+	 *
+	 * @param entity the entity
+	 */
+	void dockEntity(IDockable entity);
 }

@@ -11,19 +11,18 @@ import net.minecraft.client.renderer.ItemMeshDefinition;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.ItemStack;
 
-public interface IItemMeshDefinitionCustom extends ItemMeshDefinition
-{
+import javax.annotation.Nonnull;
 
-    static ItemMeshDefinition create(IItemMeshDefinitionCustom lambda)
-    {
-        return lambda;
-    }
+public interface IItemMeshDefinitionCustom extends ItemMeshDefinition {
+	static ItemMeshDefinition create(IItemMeshDefinitionCustom lambda) {
+		return lambda;
+	}
 
-    ModelResourceLocation getLocation(ItemStack stack);
+	ModelResourceLocation getLocation(ItemStack stack);
 
-    @Override
-    default ModelResourceLocation getModelLocation(ItemStack stack)
-    {
-        return getLocation(stack);
-    }
+	@Override
+	@Nonnull
+	default ModelResourceLocation getModelLocation(@Nonnull ItemStack stack) {
+		return getLocation(stack);
+	}
 }

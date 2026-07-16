@@ -1,10 +1,3 @@
-/*
- * Copyright (c) 2023 Team Galacticraft
- *
- * Licensed under the MIT license.
- * See LICENSE file in the project root for details.
- */
-
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
 import lombok.Getter;
@@ -13,12 +6,6 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import net.minecraft.nbt.NBTTagCompound;
 
 public class OrbitableTrait implements ITrait {
-	public enum OrbitType {
-		STATIC,
-		CIRCULAR,
-		DYNAMIC_DRIFT
-	}
-
 	@Getter
 	private OrbitType orbitType;
 	@Getter
@@ -132,5 +119,11 @@ public class OrbitableTrait implements ITrait {
 		this.mapPositionX = nbt.getDouble("mapPositionX");
 		this.mapPositionY = nbt.getDouble("mapPositionY");
 		this.mapPositionZ = nbt.getDouble("mapPositionZ");
+	}
+
+	public enum OrbitType {
+		STATIC,
+		CIRCULAR,
+		DYNAMIC_DRIFT
 	}
 }

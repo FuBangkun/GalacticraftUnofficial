@@ -7,10 +7,8 @@
 
 package micdoodle8.mods.galacticraft.api.transmission.tile;
 
-public interface IBufferTransmitter<N> extends ITransmitter
-{
+public interface IBufferTransmitter<N> extends ITransmitter {
+	N getBuffer();
 
-    N getBuffer();
-
-    int getCapacity();
+	int getCapacity();
 }

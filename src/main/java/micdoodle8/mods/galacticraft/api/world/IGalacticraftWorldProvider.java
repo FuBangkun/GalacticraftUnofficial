@@ -132,8 +132,6 @@ public interface IGalacticraftWorldProvider {
 	 * The celestial body object for this dimension
 	 *
 	 * @return The Moon or Planet object for this dimension
-	 * @see micdoodle8.mods.galacticraft.api.galaxies.Planet
-	 * @see micdoodle8.mods.galacticraft.api.galaxies.Moon
 	 */
 	CelestialNode getCelestialBody();
 

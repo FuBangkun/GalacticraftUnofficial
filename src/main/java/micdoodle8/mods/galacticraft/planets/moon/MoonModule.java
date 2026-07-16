@@ -7,7 +7,7 @@ import micdoodle8.mods.galacticraft.api.celestial.traits.AtmosphereTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.BiomeSpawnTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
-import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;

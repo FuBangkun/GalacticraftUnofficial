@@ -14,13 +14,11 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.core.perlin.generator.GradientNoise;
 import micdoodle8.mods.galacticraft.core.world.gen.EnumCraterSize;
-import micdoodle8.mods.galacticraft.planets.moon.ConfigManagerMoon;
 import net.minecraft.block.BlockFalling;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
@@ -48,7 +46,6 @@ public class ChunkProviderMoon extends ChunkProviderBase {
 	private final GradientNoise noiseGen3;
 	private final GradientNoise noiseGen4;
 	private final World world;
-	private final MapGenVillageMoon villageGenerator = new MapGenVillageMoon();
 	private final MapGenBaseMeta caveGenerator = new MapGenCavesMoon();
 
 	public ChunkProviderMoon(World worldIn, long seed) {
@@ -143,8 +140,6 @@ public class ChunkProviderMoon extends ChunkProviderBase {
 
 		this.caveGenerator.generate(this.world, x, z, chunkprimer);
 
-		this.villageGenerator.generate(this.world, x, z, chunkprimer);
-
 		Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
 		byte[] abyte = chunk.getBiomeArray();
 		final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
@@ -218,9 +213,6 @@ public class ChunkProviderMoon extends ChunkProviderBase {
 		this.rand.setSeed(x * k + z * l ^ this.world.getSeed());
 		boolean flag = false;
 		ForgeEventFactory.onChunkPopulate(true, this, this.world, this.rand, x, z, flag);
-		if (!ConfigManagerMoon.worldgen.disableMoonVillageGen) {
-			flag = this.villageGenerator.generateStructure(this.world, this.rand, new ChunkPos(x, z));
-		}
 
 		biomegenbase.decorate(this.world, this.rand, new BlockPos(i, 0, j));
 		ForgeEventFactory.onChunkPopulate(false, this, this.world, this.rand, x, z, flag);
@@ -235,8 +227,5 @@ public class ChunkProviderMoon extends ChunkProviderBase {
 
 	@Override
 	public void recreateStructures(@Nonnull Chunk chunk, int x, int z) {
-		if (!ConfigManagerMoon.worldgen.disableMoonVillageGen) {
-			this.villageGenerator.generate(this.world, x, z, null);
-		}
 	}
 }

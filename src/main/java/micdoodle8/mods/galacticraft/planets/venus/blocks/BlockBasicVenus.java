@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.planets.venus.blocks;
 import com.google.common.base.Predicate;
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
-import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
@@ -51,7 +50,7 @@ import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Random;
 
-public class BlockBasicVenus extends Block implements IDetectableResource, IPlantableBlock, ITerraformableBlock, ISortableBlock {
+public class BlockBasicVenus extends Block implements IDetectableResource, ITerraformableBlock, ISortableBlock {
 	public static final PropertyEnum<EnumBlockBasicVenus> BASIC_TYPE_VENUS = PropertyEnum.create("basictypevenus", EnumBlockBasicVenus.class);
 
 	public BlockBasicVenus(String assetName) {
@@ -228,16 +227,6 @@ public class BlockBasicVenus extends Block implements IDetectableResource, IPlan
 
 	@Override
 	public boolean canSustainPlant(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EnumFacing direction, @Nonnull IPlantable plantable) {
-		return false;
-	}
-
-	@Override
-	public int requiredLiquidBlocksNearby() {
-		return 4;
-	}
-
-	@Override
-	public boolean isPlantable(IBlockState state) {
 		return false;
 	}
 

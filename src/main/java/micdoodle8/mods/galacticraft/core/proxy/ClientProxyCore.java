@@ -154,7 +154,6 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 		RenderingRegistry.registerEntityRenderingHandler(EntityMeteor.class, RenderMeteor::new);
 		RenderingRegistry.registerEntityRenderingHandler(EntityFlag.class, RenderFlag::new);
 		RenderingRegistry.registerEntityRenderingHandler(EntityParachest.class, RenderParaChest::new);
-		RenderingRegistry.registerEntityRenderingHandler(EntityAlienVillager.class, RenderAlienVillager::new);
 		RenderingRegistry.registerEntityRenderingHandler(EntityLander.class, RenderLander::new);
 		RenderingRegistry.registerEntityRenderingHandler(EntityCelestialFake.class, RenderEntityFake::new);
 		RenderingRegistry.registerEntityRenderingHandler(EntityBuggy.class, RenderBuggy::new);

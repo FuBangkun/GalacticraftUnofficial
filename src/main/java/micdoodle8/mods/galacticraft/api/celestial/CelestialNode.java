@@ -1,10 +1,3 @@
-/*
- * Copyright (c) 2023 Team Galacticraft
- *
- * Licensed under the MIT license.
- * See LICENSE file in the project root for details.
- */
-
 package micdoodle8.mods.galacticraft.api.celestial;
 
 import lombok.Getter;
@@ -34,6 +27,10 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 	@Getter
 	private final ResourceLocation registryName;
 	@Getter
+	private final List<CelestialNode> children = new ArrayList<>();
+	private final TraitMap traits = new TraitMap();
+	public LinkedList<Biome> biomesToGenerate;
+	@Getter
 	private String unlocalizedName;
 	private ResourceLocation bodyIcon;
 	@Setter
@@ -41,15 +38,8 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 	private String ownerId;
 	@Getter
 	private String unlocalizedGalaxyName;
-
 	@Getter
 	private CelestialNode parent;
-	@Getter
-	private final List<CelestialNode> children = new ArrayList<>();
-
-	private final TraitMap traits = new TraitMap();
-
-	public LinkedList<Biome> biomesToGenerate;
 	private BiomeGenBaseGC[] biomesToAdapt;
 
 	public CelestialNode(ResourceLocation registryName) {
@@ -57,10 +47,27 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 		this.unlocalizedName = "node." + registryName.getPath();
 	}
 
+	public static CelestialNode deserializeNBT(NBTTagCompound nbt) {
+		ResourceLocation registryName = new ResourceLocation(nbt.getString("registryDomain"), nbt.getString("registryPath"));
+		CelestialNode node = new CelestialNode(registryName);
+		node.unlocalizedName = nbt.getString("unlocalizedName");
+		if (nbt.hasKey("bodyIconDomain")) {
+			node.bodyIcon = new ResourceLocation(nbt.getString("bodyIconDomain"), nbt.getString("bodyIconPath"));
+		}
+		node.ownerId = nbt.hasKey("ownerId") ? nbt.getString("ownerId") : null;
+		node.unlocalizedGalaxyName = nbt.hasKey("unlocalizedGalaxyName") ? nbt.getString("unlocalizedGalaxyName") : null;
+		node.traits.deserializeNBT(nbt.getCompoundTag("traits"));
+		NBTTagList childrenList = nbt.getTagList("children", 10);
+		for (int i = 0; i < childrenList.tagCount(); i++) {
+			CelestialNode child = deserializeNBT(childrenList.getCompoundTagAt(i));
+			node.addChild(child);
+		}
+		return node;
+	}
+
 	public ResourceLocation getBodyIcon() {
 		ResourceLocation fromTrait = null;
-		OrbitableTrait orbit = this.getTrait(OrbitableTrait.class);
-		if (fromTrait == null && this.bodyIcon != null) {
+		if (this.bodyIcon != null) {
 			fromTrait = this.bodyIcon;
 		}
 		return fromTrait;
@@ -247,8 +254,8 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 	public ScalableDistance getRelativeDistanceFromCenter() {
 		OrbitableTrait o = this.getTrait(OrbitableTrait.class);
 		return o != null
-			? new ScalableDistance(o.getRelativeDistanceUnscaled(), o.getRelativeDistanceScaled())
-			: new ScalableDistance(1.0F);
+				? new ScalableDistance(o.getRelativeDistanceUnscaled(), o.getRelativeDistanceScaled())
+				: new ScalableDistance(1.0F);
 	}
 
 	public float getRelativeOrbitTime() {
@@ -292,12 +299,12 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 		} catch (Exception ignore) {
 		}
 		AtmosphereInfo info = new AtmosphereInfo(
-			overrideBreathable != null ? overrideBreathable : false,
-			at.hasPrecipitation(),
-			at.isCorrosive(),
-			at.getThermalLevel(),
-			at.getWindLevel(),
-			at.getDensity()
+				overrideBreathable != null ? overrideBreathable : false,
+				at.hasPrecipitation(),
+				at.isCorrosive(),
+				at.getThermalLevel(),
+				at.getWindLevel(),
+				at.getDensity()
 		);
 		List<EnumAtmosphericGas> comp = at.getComposition();
 		if (comp != null) {
@@ -391,12 +398,12 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 
 	public boolean shouldAutoRegister() {
 		LandableTrait l = this.getTrait(LandableTrait.class);
-		return l != null ? l.shouldAutoRegisterDimension() : false;
+		return l != null && l.shouldAutoRegisterDimension();
 	}
 
 	public boolean getForceStaticLoad() {
 		LandableTrait l = this.getTrait(LandableTrait.class);
-		return l != null ? l.shouldForceStaticLoad() : true;
+		return l == null || l.shouldForceStaticLoad();
 	}
 
 	public List<Biome> getBiomes() {
@@ -443,24 +450,7 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 		return nbt;
 	}
 
-	public static CelestialNode deserializeNBT(NBTTagCompound nbt) {
-		ResourceLocation registryName = new ResourceLocation(nbt.getString("registryDomain"), nbt.getString("registryPath"));
-		CelestialNode node = new CelestialNode(registryName);
-		node.unlocalizedName = nbt.getString("unlocalizedName");
-		if (nbt.hasKey("bodyIconDomain")) {
-			node.bodyIcon = new ResourceLocation(nbt.getString("bodyIconDomain"), nbt.getString("bodyIconPath"));
-		}
-		node.ownerId = nbt.hasKey("ownerId") ? nbt.getString("ownerId") : null;
-		node.unlocalizedGalaxyName = nbt.hasKey("unlocalizedGalaxyName") ? nbt.getString("unlocalizedGalaxyName") : null;
-		node.traits.deserializeNBT(nbt.getCompoundTag("traits"));
-		NBTTagList childrenList = nbt.getTagList("children", 10);
-		for (int i = 0; i < childrenList.tagCount(); i++) {
-			CelestialNode child = deserializeNBT(childrenList.getCompoundTagAt(i));
-			node.addChild(child);
-		}
-		return node;
-	}
-
+	@Override
 	public boolean equals(Object obj) {
 		if (this == obj) {
 			return true;
@@ -471,6 +461,7 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 		return false;
 	}
 
+	@Override
 	public int hashCode() {
 		return this.registryName.hashCode();
 	}
@@ -482,6 +473,7 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 		return Float.compare(thisDistance.unScaledDistance, otherDistance.unScaledDistance);
 	}
 
+	@Override
 	public String toString() {
 		return "CelestialNode{" + this.registryName + "}";
 	}

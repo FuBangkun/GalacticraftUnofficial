@@ -1,17 +1,10 @@
-/*
- * Copyright (c) 2023 Team Galacticraft
- *
- * Licensed under the MIT license.
- * See LICENSE file in the project root for details.
- */
-
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
 import lombok.Getter;
 import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.celestial.ITrait;
-import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
+import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
@@ -56,15 +49,6 @@ public class BiomeSpawnTrait implements ITrait {
 		return this;
 	}
 
-	public void setBiomes(Biome[] biomes) {
-		if (biomes == null || biomes.length == 0) {
-			this.biomesToGenerate = new LinkedList<>();
-			this.biomesToAdapt = new BiomeGenBaseGC[0];
-			return;
-		}
-		setBiomeInfo(biomes);
-	}
-
 	public List<Biome> getBiomes() {
 		List<Biome> result = new ArrayList<>();
 		for (Biome b : this.biomesToGenerate) {
@@ -74,6 +58,15 @@ public class BiomeSpawnTrait implements ITrait {
 			result.add(b);
 		}
 		return result;
+	}
+
+	public void setBiomes(Biome[] biomes) {
+		if (biomes == null || biomes.length == 0) {
+			this.biomesToGenerate = new LinkedList<>();
+			this.biomesToAdapt = new BiomeGenBaseGC[0];
+			return;
+		}
+		setBiomeInfo(biomes);
 	}
 
 	public BiomeSpawnTrait addMobInfo(SpawnListEntry entry) {

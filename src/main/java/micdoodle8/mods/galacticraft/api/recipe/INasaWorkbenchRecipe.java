@@ -7,20 +7,19 @@
 
 package micdoodle8.mods.galacticraft.api.recipe;
 
-import java.util.HashMap;
-import javax.annotation.Nonnull;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 
-public interface INasaWorkbenchRecipe
-{
+import javax.annotation.Nonnull;
+import java.util.HashMap;
 
-    boolean matches(IInventory inventory);
+public interface INasaWorkbenchRecipe {
+	boolean matches(IInventory inventory);
 
-    int getRecipeSize();
+	int getRecipeSize();
 
-    @Nonnull
-    ItemStack getRecipeOutput();
+	@Nonnull
+	ItemStack getRecipeOutput();
 
-    HashMap<Integer, ItemStack> getRecipeInput();
+	HashMap<Integer, ItemStack> getRecipeInput();
 }

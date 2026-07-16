@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.planets.mars.blocks;
 import com.google.common.base.Predicate;
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
-import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
@@ -43,7 +42,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 import java.util.Random;
 
-public class BlockBasicMars extends Block implements IDetectableResource, IPlantableBlock, ITerraformableBlock, ISortableBlock {
+public class BlockBasicMars extends Block implements IDetectableResource, ITerraformableBlock, ISortableBlock {
 	public static final PropertyEnum<EnumBlockBasic> BASIC_TYPE = PropertyEnum.create("basictypemars", EnumBlockBasic.class);
 
 	public BlockBasicMars(String assetName) {
@@ -138,16 +137,6 @@ public class BlockBasicMars extends Block implements IDetectableResource, IPlant
 
 	@Override
 	public boolean canSustainPlant(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EnumFacing direction, @Nonnull IPlantable plantable) {
-		return false;
-	}
-
-	@Override
-	public int requiredLiquidBlocksNearby() {
-		return 4;
-	}
-
-	@Override
-	public boolean isPlantable(IBlockState state) {
 		return false;
 	}
 

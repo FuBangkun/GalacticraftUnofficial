@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.core.blocks;
 import com.google.common.base.Predicate;
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
-import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
 import micdoodle8.mods.galacticraft.core.GCItems;
@@ -50,7 +49,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-public class BlockBasicMoon extends Block implements IDetectableResource, IPlantableBlock, ITerraformableBlock, ISortableBlock {
+public class BlockBasicMoon extends Block implements IDetectableResource, ITerraformableBlock, ISortableBlock {
 	public static final PropertyEnum<EnumBlockBasicMoon> BASIC_TYPE_MOON = PropertyEnum.create("basictypemoon", EnumBlockBasicMoon.class);
 
 	public BlockBasicMoon(String assetName) {
@@ -189,16 +188,6 @@ public class BlockBasicMoon extends Block implements IDetectableResource, IPlant
 		plantable.getPlant(world, pos.offset(EnumFacing.UP));
 
 		return plantable instanceof BlockFlower;
-	}
-
-	@Override
-	public int requiredLiquidBlocksNearby() {
-		return 4;
-	}
-
-	@Override
-	public boolean isPlantable(IBlockState state) {
-		return state.getValue(BASIC_TYPE_MOON) == EnumBlockBasicMoon.MOON_TURF;
 	}
 
 	@Override

@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
-import micdoodle8.mods.galacticraft.api.block.IPlantableBlock;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
 import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
@@ -41,7 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class BlockBasicAsteroids extends Block implements IDetectableResource, IPlantableBlock, ITerraformableBlock, ISortableBlock {
+public class BlockBasicAsteroids extends Block implements IDetectableResource, ITerraformableBlock, ISortableBlock {
 	public static final PropertyEnum<EnumBlockBasic> BASIC_TYPE = PropertyEnum.create("basictypeasteroids", EnumBlockBasic.class);
 
 	public BlockBasicAsteroids(String assetName) {
@@ -117,16 +116,6 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
 
 	@Override
 	public boolean canSustainPlant(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EnumFacing direction, @Nonnull IPlantable plantable) {
-		return false;
-	}
-
-	@Override
-	public int requiredLiquidBlocksNearby() {
-		return 4;
-	}
-
-	@Override
-	public boolean isPlantable(IBlockState state) {
 		return false;
 	}
 

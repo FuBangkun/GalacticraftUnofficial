@@ -5,15 +5,9 @@
  * See LICENSE file in the project root for details.
  */
 
-package micdoodle8.mods.galacticraft.api.galaxies;
+package micdoodle8.mods.galacticraft.api.celestial;
 
-import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
-import micdoodle8.mods.galacticraft.api.celestial.UniversalRegistry;
-import micdoodle8.mods.galacticraft.api.celestial.traits.EnergyEmitterTrait;
-import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
-import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
-import micdoodle8.mods.galacticraft.api.celestial.traits.SelfLuminousTrait;
-import micdoodle8.mods.galacticraft.api.celestial.traits.SpaceStationTrait;
+import micdoodle8.mods.galacticraft.api.celestial.traits.*;
 import micdoodle8.mods.galacticraft.api.event.celestial.RegisterEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.Loader;
@@ -24,7 +18,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class GalaxyRegistry {
-
 	public static void refreshGalaxies() {
 	}
 
@@ -172,7 +165,10 @@ public class GalaxyRegistry {
 			if (parent == null) {
 				continue;
 			}
-			if (planet.equals(parent)) { result.add(sat); continue; }
+			if (planet.equals(parent)) {
+				result.add(sat);
+				continue;
+			}
 			if (getDimensionId(parent) == homeDim) {
 				result.add(sat);
 			}

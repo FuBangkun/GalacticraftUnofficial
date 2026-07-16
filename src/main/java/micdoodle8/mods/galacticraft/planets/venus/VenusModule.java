@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.api.celestial.traits.BiomeSpawnTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.HazardTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
-import micdoodle8.mods.galacticraft.api.galaxies.GalaxyRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.item.EnumExtendedInventorySlot;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.core.Constants;
