@@ -138,8 +138,8 @@ public class GCItems {
 
 		GCItems.registerItems();
 
-		GalacticraftCore.proxy.registerCanister(new PartialCanister(GCItems.oilCanister, Constants.MOD_ID_CORE, "oil_canister_partial", 7));
-		GalacticraftCore.proxy.registerCanister(new PartialCanister(GCItems.fuelCanister, Constants.MOD_ID_CORE, "fuel_canister_partial", 7));
+		Galacticraft.proxy.registerCanister(new PartialCanister(GCItems.oilCanister, Constants.MOD_ID_CORE, "oil_canister_partial", 7));
+		Galacticraft.proxy.registerCanister(new PartialCanister(GCItems.fuelCanister, Constants.MOD_ID_CORE, "fuel_canister_partial", 7));
 	}
 
 	public static void oreDictRegistrations() {
@@ -166,8 +166,8 @@ public class GCItems {
 			OreDictionary.registerOre("dustTinyTitanium", new ItemStack(GCItems.ic2compat, 1, 7));
 		}
 
-		GalacticraftCore.proxy.registerCanister(new PartialCanister(GCItems.oilCanister, Constants.MOD_ID_CORE, "oil_canister_partial", 7));
-		GalacticraftCore.proxy.registerCanister(new PartialCanister(GCItems.fuelCanister, Constants.MOD_ID_CORE, "fuel_canister_partial", 7));
+		Galacticraft.proxy.registerCanister(new PartialCanister(GCItems.oilCanister, Constants.MOD_ID_CORE, "oil_canister_partial", 7));
+		Galacticraft.proxy.registerCanister(new PartialCanister(GCItems.fuelCanister, Constants.MOD_ID_CORE, "fuel_canister_partial", 7));
 		OreDictionary.registerOre(ConfigManagerCore.compatibility.otherModsSilicon, new ItemStack(GCItems.basicItem, 1, 2));
 	}
 
@@ -206,7 +206,7 @@ public class GCItems {
 
 		Comparator<ItemStack> tabSorterItems = Ordering.explicit(itemOrderListItems).onResultOf(input -> new StackSorted(input.getItem(), input.getItemDamage()));
 
-		GalacticraftCore.galacticraftItemsTab.setTabSorter(tabSorterItems);
+		Galacticraft.galacticraftItemsTab.setTabSorter(tabSorterItems);
 	}
 
 	public static void registerHarvestLevels() {
@@ -219,7 +219,7 @@ public class GCItems {
 		if (item instanceof ISortableItem) {
 			ISortableItem sortableItem = (ISortableItem) item;
 			NonNullList<ItemStack> items = NonNullList.create();
-			item.getSubItems(GalacticraftCore.galacticraftItemsTab, items);
+			item.getSubItems(Galacticraft.galacticraftItemsTab, items);
 			for (ItemStack stack : items) {
 				EnumSortCategoryItem categoryItem = sortableItem.getCategory(stack.getItemDamage());
 				if (!sortMapItems.containsKey(categoryItem)) {
@@ -227,7 +227,7 @@ public class GCItems {
 				}
 				sortMapItems.get(categoryItem).add(new StackSorted(stack.getItem(), stack.getItemDamage()));
 			}
-		} else if (item.getCreativeTab() == GalacticraftCore.galacticraftItemsTab) {
+		} else if (item.getCreativeTab() == Galacticraft.galacticraftItemsTab) {
 			throw new RuntimeException(item.getClass() + " must inherit " + ISortableItem.class.getSimpleName() + "!");
 		}
 	}
@@ -293,12 +293,12 @@ public class GCItems {
 			item.setRegistryName(name);
 		}
 		GCCoreUtil.registerGalacticraftItem(name, item);
-		GalacticraftCore.itemListTrue.add(item);
-		GalacticraftCore.proxy.postRegisterItem(item);
+		Galacticraft.itemListTrue.add(item);
+		Galacticraft.proxy.postRegisterItem(item);
 	}
 
 	public static void registerItems(IForgeRegistry<Item> registry) {
-		for (ItemStack item : GalacticraftCore.itemList) {
+		for (ItemStack item : Galacticraft.itemList) {
 			registry.register(item.getItem());
 		}
 	}

@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.blocks;
 
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.JavaUtil;
 import micdoodle8.mods.galacticraft.core.util.PropertyObject;
@@ -108,7 +108,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
 		this.blockResistance = 15F;
 		this.setSoundType(SoundType.METAL);
 		this.setTranslationKey(assetName);
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	public BlockGrating(Block forge) {
@@ -154,7 +154,7 @@ public class BlockGrating extends Block implements ISortableBlock, IPartialSeala
 			@Override
 			@Nonnull
 			protected ModelResourceLocation getModelResourceLocation(@Nonnull IBlockState ignore) {
-				return new ModelResourceLocation("galacticraftcore:grating", "normal");
+				return new ModelResourceLocation("galacticraft:grating", "normal");
 			}
 		});
 	}

@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.blocks;
 
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntitySolar;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
@@ -51,7 +51,7 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
 		this.setHardness(1.0F);
 		this.setSoundType(SoundType.METAL);
 		this.setTranslationKey(assetName);
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	@Override
@@ -121,7 +121,7 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
 
 	@Override
 	public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
-		entityPlayer.openGui(GalacticraftCore.instance, -1, world, pos.getX(), pos.getY(), pos.getZ());
+		entityPlayer.openGui(Galacticraft.instance, -1, world, pos.getX(), pos.getY(), pos.getZ());
 		return true;
 	}
 

@@ -1,0 +1,34 @@
+{
+  "result": {
+    "item": "galacticraft:collector"
+  },
+  "pattern": [
+    "WWW",
+    "YXZ",
+    "UVU"
+  ],
+  "type": "forge:ore_shaped",
+  "key": {
+    "U": {
+      "type": "forge:ore_dict",
+      "ore": "compressedAluminum"
+    },
+    "V": {
+      "item": "galacticraft:oxygen_concentrator"
+    },
+    "W": {
+      "type": "forge:ore_dict",
+      "ore": "compressedSteel"
+    },
+    "X": {
+      "item": "galacticraft:canister",
+      "data": 0
+    },
+    "Y": {
+      "item": "galacticraft:air_fan"
+    },
+    "Z": {
+      "item": "galacticraft:air_vent"
+    }
+  }
+}

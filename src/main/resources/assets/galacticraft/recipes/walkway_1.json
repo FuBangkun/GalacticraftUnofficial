@@ -1,0 +1,23 @@
+{
+  "result": {
+    "item": "galacticraft:walkway",
+    "data": 1,
+    "count": 5
+  },
+  "pattern": [
+    "XXX",
+    "YXY",
+    "YYY"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "titanium_plate"
+    },
+    "Y": {
+      "item": "galacticraft:aluminum_wire",
+      "data": 1
+    }
+  }
+}

@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.items;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -68,7 +68,7 @@ public class ItemFood extends net.minecraft.item.ItemFood implements ISortableIt
 
 	@Override
 	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftItemsTab;
+		return Galacticraft.galacticraftItemsTab;
 	}
 
 	@Override
@@ -79,7 +79,7 @@ public class ItemFood extends net.minecraft.item.ItemFood implements ISortableIt
 
 	@Override
 	public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
-		if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
 			for (int i = 0; i < names.length; i++) {
 				list.add(new ItemStack(this, 1, i));
 			}

@@ -12,6 +12,7 @@ import java.util.HashMap;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Items;
@@ -32,7 +33,6 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 
@@ -86,7 +86,7 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
     @SideOnly(Side.CLIENT)
     public CreativeTabs getCreativeTab()
     {
-        return GalacticraftCore.galacticraftItemsTab;
+        return Galacticraft.galacticraftItemsTab;
     }
 
     @Override

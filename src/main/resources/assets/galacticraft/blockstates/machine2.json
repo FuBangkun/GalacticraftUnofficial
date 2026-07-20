@@ -1,0 +1,80 @@
+{
+    "forge_marker": 1,
+    "defaults": {
+                        "textures": {
+                        "particle": "galacticraft:blocks/machine",
+                        "front": "galacticraft:blocks/electric_compressor",
+                        "rear": "galacticraft:blocks/machine_side",
+                        "side": "galacticraft:blocks/machine_side",
+                        "el_in": "galacticraft:blocks/machine_input",
+                        "el_out": "galacticraft:blocks/machine_side",
+                        "top": "galacticraft:blocks/machine",
+                        "base": "galacticraft:blocks/machine"  }
+    },
+    "variants": {
+        "inventory": [{ "model": "galacticraft:electric_compressor_model" }],
+
+        "facing" : {
+           "north": { },
+           "east":  { "y": 90 },
+           "west":  { "y": 270 },
+           "south": { "y": 180 }
+        },
+        
+        "msm" : {
+            "lr": { "model": "galacticraft:machine_tiered_lr" },
+            "lb": { "model": "galacticraft:machine_tiered_lb" },
+            "rl": { "model": "galacticraft:machine_tiered_rl" },
+            "rb": { "model": "galacticraft:machine_tiered_rb" },
+            "bl": { "model": "galacticraft:machine_tiered_bl" },
+            "br": { "model": "galacticraft:machine_tiered_br" }
+        },
+
+        "type" : {
+           "electric_compressor": { 
+                    "textures": {
+                        "particle": "galacticraft:blocks/machine",
+                        "front": "galacticraft:blocks/electric_compressor",
+                        "rear": "galacticraft:blocks/machine_side",
+                        "side": "galacticraft:blocks/machine_side",
+                        "el_in": "galacticraft:blocks/machine_input",
+                        "el_out": "galacticraft:blocks/machine_side",
+                        "top": "galacticraft:blocks/machine",
+                        "base": "galacticraft:blocks/machine"  }
+            },
+            "circuit_fabricator": {
+                    "textures": {
+                        "particle": "galacticraft:blocks/machine",
+                        "front": "galacticraft:blocks/circuit_fabricator",
+                        "rear": "galacticraft:blocks/machine_side",
+                        "side": "galacticraft:blocks/machine_side",
+                        "el_in": "galacticraft:blocks/machine_input",
+                        "el_out": "galacticraft:blocks/machine_side",
+                        "top": "galacticraft:blocks/machine",
+                        "base": "galacticraft:blocks/machine"  }
+            },
+            "oxygen_storage": {
+                    "textures": {
+                        "particle": "galacticraft:blocks/machine",
+                        "front": "galacticraft:blocks/oxygen_storage_module_full",
+                        "rear": "galacticraft:blocks/oxygen_storage_module_full",
+                        "side": "galacticraft:blocks/machine_side",
+                        "el_in": "galacticraft:blocks/machine_oxygen_input",
+                        "el_out": "galacticraft:blocks/machine_oxygen_output",
+                        "top": "galacticraft:blocks/machine",
+                        "base": "galacticraft:blocks/machine"  }
+            },
+            "deconstructor": {
+                    "textures": {
+                        "particle": "galacticraft:blocks/machine",
+                        "front": "galacticraft:blocks/deconstructor",
+                        "rear": "galacticraft:blocks/machine_side",
+                        "side": "galacticraft:blocks/machine_side",
+                        "el_in": "galacticraft:blocks/machine_input",
+                        "el_out": "galacticraft:blocks/machine_side",
+                        "top": "galacticraft:blocks/machine",
+                        "base": "galacticraft:blocks/machine"  }
+            }
+        }
+    }
+}

@@ -12,6 +12,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -41,7 +42,6 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerBuggy;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerParaChest;
@@ -85,7 +85,7 @@ public class GCCoreUtil
         player.getNextWindowId();
         player.closeContainer();
         int id = player.currentWindowId;
-        GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_OPEN_PARACHEST_GUI, GCCoreUtil.getDimensionID(player.world), new Object[] {id, 0, 0}), player);
+        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_OPEN_PARACHEST_GUI, GCCoreUtil.getDimensionID(player.world), new Object[] {id, 0, 0}), player);
         player.openContainer = new ContainerBuggy(player.inventory, buggyInv, type, player);
         player.openContainer.windowId = id;
         player.openContainer.addListener(player);
@@ -96,7 +96,7 @@ public class GCCoreUtil
         player.getNextWindowId();
         player.closeContainer();
         int windowId = player.currentWindowId;
-        GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_OPEN_PARACHEST_GUI, GCCoreUtil.getDimensionID(player.world), new Object[] {windowId, 1, landerInv.getEntityId()}), player);
+        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_OPEN_PARACHEST_GUI, GCCoreUtil.getDimensionID(player.world), new Object[] {windowId, 1, landerInv.getEntityId()}), player);
         player.openContainer = new ContainerParaChest(player.inventory, landerInv, player);
         player.openContainer.windowId = windowId;
         player.openContainer.addListener(player);
@@ -138,7 +138,7 @@ public class GCCoreUtil
     public static void registerGalacticraftNonMobEntity(Class<? extends Entity> var0, String var1, int trackingDistance, int updateFreq, boolean sendVel)
     {
         ResourceLocation registryName = new ResourceLocation(Constants.MOD_ID_CORE, var1);
-        EntityRegistry.registerModEntity(registryName, var0, var1, nextInternalID(), GalacticraftCore.instance, trackingDistance, updateFreq, sendVel);
+        EntityRegistry.registerModEntity(registryName, var0, var1, nextInternalID(), Galacticraft.instance, trackingDistance, updateFreq, sendVel);
     }
 
     public static void registerGalacticraftItem(String key, Item item)
@@ -153,12 +153,12 @@ public class GCCoreUtil
 
     public static void registerGalacticraftItem(String key, ItemStack stack)
     {
-        GalacticraftCore.itemList.add(stack);
+        Galacticraft.itemList.add(stack);
     }
 
     public static void registerGalacticraftBlock(String key, Block block)
     {
-        GalacticraftCore.blocksList.add(block);
+        Galacticraft.blocksList.add(block);
     }
 
     public static String translate(String key)
@@ -260,7 +260,7 @@ public class GCCoreUtil
         for (WorldServer world : GCCoreUtil.getWorldServerList())
         {
             int id = getDimensionID(world);
-            GalacticraftCore.packetPipeline.sendToDimension(new PacketSimple(packetType, id, data), id);
+            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(packetType, id, data), id);
         }
     }
 
@@ -280,7 +280,7 @@ public class GCCoreUtil
 
                 if (dx * dx + dy * dy + dz * dz < r2)
                 {
-                    GalacticraftCore.packetPipeline.sendTo(packet, (EntityPlayerMP) playerMP);
+                    Galacticraft.packetPipeline.sendTo(packet, (EntityPlayerMP) playerMP);
                 }
             }
         }

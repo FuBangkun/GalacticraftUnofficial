@@ -1,0 +1,16 @@
+{
+  "result": {
+    "item": "galacticraft:walkway",
+    "data": 2
+  },
+  "ingredients": [
+    {
+      "item": "galacticraft:walkway",
+      "data": 0
+    },
+    {
+      "item": "galacticraft:fluid_pipe"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

@@ -1,0 +1,23 @@
+{
+  "result": {
+    "item": "galacticraft:arclamp"
+  },
+  "pattern": [
+    "XYX",
+    "YZY",
+    "XYX"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "desh_ingot"
+    },
+    "Y": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "Z": {
+      "item": "galacticraft:battery"
+    }
+  }
+}

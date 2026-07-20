@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFenceGate;
@@ -65,7 +65,7 @@ public class BlockWallGC extends Block implements ISortableBlock {
 		this.setResistance(2.5F);
 		this.setDefaultState(this.getDefaultState().withProperty(UP, Boolean.FALSE).withProperty(NORTH, Boolean.FALSE).withProperty(EAST, Boolean.FALSE).withProperty(SOUTH, Boolean.FALSE).withProperty(WEST, Boolean.FALSE).withProperty(VARIANT, BlockType.TIN_1_WALL));
 		this.setTranslationKey(name);
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	private static int getAABBIndex(IBlockState state) {

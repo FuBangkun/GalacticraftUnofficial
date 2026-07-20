@@ -11,7 +11,7 @@ import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMulti;
 import micdoodle8.mods.galacticraft.core.blocks.BlockTileGC;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
@@ -67,7 +67,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 		super(GCBlocks.machine);
 		this.setSoundType(SoundType.METAL);
 		this.setTranslationKey(assetName);
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	@Override
@@ -101,7 +101,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 				TileEntity var8 = worldIn.getTileEntity(pos);
 				if (var8 instanceof IChunkLoader && !worldIn.isRemote && ConfigManagerMars.general.launchControllerChunkLoad && placer instanceof EntityPlayer) {
 					((IChunkLoader) var8).setOwnerName(placer.getName());
-					((IChunkLoader) var8).onTicketLoaded(ForgeChunkManager.requestTicket(GalacticraftCore.instance, var8.getWorld(), Type.NORMAL), true);
+					((IChunkLoader) var8).onTicketLoaded(ForgeChunkManager.requestTicket(Galacticraft.instance, var8.getWorld(), Type.NORMAL), true);
 				} else if (var8 instanceof TileEntityLaunchController && placer instanceof EntityPlayer) {
 					((TileEntityLaunchController) var8).setOwnerName(placer.getName());
 				}
@@ -113,13 +113,13 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
 	public boolean onMachineActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
 		EnumMachineType type = state.getValue(TYPE);
 		if (type == EnumMachineType.LAUNCH_CONTROLLER) {
-			playerIn.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_MARS, worldIn, pos.getX(), pos.getY(), pos.getZ());
+			playerIn.openGui(Galacticraft.instance, GuiIdsPlanets.MACHINE_MARS, worldIn, pos.getX(), pos.getY(), pos.getZ());
 			return true;
 		} else if (type == EnumMachineType.CRYOGENIC_CHAMBER) {
 			((IMultiBlock) worldIn.getTileEntity(pos)).onActivated(playerIn);
 			return true;
 		} else {
-			playerIn.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_MARS, worldIn, pos.getX(), pos.getY(), pos.getZ());
+			playerIn.openGui(Galacticraft.instance, GuiIdsPlanets.MACHINE_MARS, worldIn, pos.getX(), pos.getY(), pos.getZ());
 			return true;
 		}
 	}

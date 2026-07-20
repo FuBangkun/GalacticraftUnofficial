@@ -25,7 +25,7 @@ import net.minecraft.world.World;
 
 import net.minecraftforge.fml.relauncher.Side;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.core.inventory.IInventorySettable;
 import micdoodle8.mods.galacticraft.core.inventory.PersistantInventoryCrafting;
@@ -61,7 +61,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         if (this.world.isRemote)
         {
             // Request size + contents information from server
-            GalacticraftCore.packetPipeline.sendToServer(new PacketDynamicInventory(this));
+            Galacticraft.packetPipeline.sendToServer(new PacketDynamicInventory(this));
         }
     }
 

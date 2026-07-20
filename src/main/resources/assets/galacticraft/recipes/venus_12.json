@@ -1,0 +1,18 @@
+{
+  "result": {
+    "item": "galacticraft:venus",
+    "data": 10
+  },
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:basic_item_venus",
+      "data": 1
+    }
+  }
+}

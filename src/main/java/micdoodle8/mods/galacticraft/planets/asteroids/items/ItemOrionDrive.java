@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.items;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.creativetab.CreativeTabs;
@@ -24,7 +24,7 @@ public class ItemOrionDrive extends Item implements ISortableItem, GCRarity {
 
 	@Override
 	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftItemsTab;
+		return Galacticraft.galacticraftItemsTab;
 	}
 
 	@Override

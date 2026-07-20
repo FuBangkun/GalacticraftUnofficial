@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube_all",
+    "textures": {
+        "down": "galacticraft:blocks/air_lock_frame",
+        "up": "galacticraft:blocks/air_lock_frame",
+        "north": "galacticraft:blocks/air_lock_controller",
+        "south": "galacticraft:blocks/air_lock_controller",
+        "west": "galacticraft:blocks/air_lock_controller",
+        "east": "galacticraft:blocks/air_lock_controller",
+        "particle": "galacticraft:blocks/air_lock_frame"
+    }
+}

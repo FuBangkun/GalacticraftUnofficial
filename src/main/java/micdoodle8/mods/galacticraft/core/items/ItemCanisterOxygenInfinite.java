@@ -25,7 +25,7 @@ import net.minecraft.world.World;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.api.item.IItemOxygenSupply;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
@@ -66,7 +66,7 @@ public class ItemCanisterOxygenInfinite extends Item implements IItemOxygenSuppl
     @Override
     public CreativeTabs getCreativeTab()
     {
-        return GalacticraftCore.galacticraftItemsTab;
+        return Galacticraft.galacticraftItemsTab;
     }
 
     @Override

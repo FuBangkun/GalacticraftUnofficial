@@ -12,7 +12,7 @@ import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
@@ -59,7 +59,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
 		this.blockResistance = 2.5F;
 		this.setDefaultState(this.blockState.getBaseState().withProperty(BASIC_TYPE_VENUS, EnumBlockBasicVenus.ROCK_SOFT));
 		this.setTranslationKey(assetName);
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	@Override

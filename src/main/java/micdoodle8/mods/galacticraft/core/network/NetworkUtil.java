@@ -34,7 +34,7 @@ import net.minecraftforge.fml.common.network.ByteBufUtils;
 
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.tile.EnergyStorage;
 import micdoodle8.mods.galacticraft.core.tile.FluidTankGC;
 import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
@@ -188,9 +188,9 @@ public class NetworkUtil
             {
                 if (dataValue == null)
                 {
-                    GalacticraftCore.logger.error("Cannot construct PacketSimple with null data, this is a bug.");
+                    Galacticraft.logger.error("Cannot construct PacketSimple with null data, this is a bug.");
                 }
-                GalacticraftCore.logger.info("Could not find data type to encode!: " + dataValue);
+                Galacticraft.logger.info("Could not find data type to encode!: " + dataValue);
             }
         }
     }

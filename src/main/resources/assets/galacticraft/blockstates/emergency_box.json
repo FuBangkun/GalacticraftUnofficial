@@ -1,0 +1,7 @@
+{
+    "variants": {
+        "normal": { "model": "galacticraft:emergency_box" },
+        "kit=true": { "model": "galacticraft:emergency_box" },
+        "kit=false": { "model": "galacticraft:emergency_box" }
+    }
+}

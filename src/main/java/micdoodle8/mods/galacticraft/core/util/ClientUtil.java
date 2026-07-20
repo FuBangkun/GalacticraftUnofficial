@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.core.util;
 import java.io.IOException;
 import java.util.List;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
@@ -37,7 +38,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.client.model.OBJLoaderGC;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRace;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
@@ -126,7 +126,7 @@ public class ClientUtil
         }
         if (!ClientProxyCore.flagRequestsSent.contains(playerName) && sendPacket)
         {
-            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
                 {playerName}));
             ClientProxyCore.flagRequestsSent.add(playerName);
         }
@@ -144,7 +144,7 @@ public class ClientUtil
         }
         if (!ClientProxyCore.flagRequestsSent.contains(playerName) && sendPacket)
         {
-            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
                 {playerName}));
             ClientProxyCore.flagRequestsSent.add(playerName);
         }
@@ -189,7 +189,7 @@ public class ClientUtil
                         newModel = clazz.getConstructor(IBakedModel.class).newInstance(newModel);
                     } catch (Exception e)
                     {
-                        GalacticraftCore.logger.error("ItemModel constructor problem for " + modelResourceLocation);
+                        Galacticraft.logger.error("ItemModel constructor problem for " + modelResourceLocation);
                         e.printStackTrace();
                     }
                 }

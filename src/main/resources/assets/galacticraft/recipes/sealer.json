@@ -1,0 +1,27 @@
+{
+  "result": {
+    "item": "galacticraft:sealer"
+  },
+  "pattern": [
+    "UZU",
+    "YXY",
+    "UZU"
+  ],
+  "type": "forge:ore_shaped",
+  "key": {
+    "U": {
+      "type": "forge:ore_dict",
+      "ore": "compressedAluminum"
+    },
+    "X": {
+      "item": "galacticraft:air_fan"
+    },
+    "Y": {
+      "item": "galacticraft:air_vent"
+    },
+    "Z": {
+      "type": "forge:ore_dict",
+      "ore": "compressedSteel"
+    }
+  }
+}

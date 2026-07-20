@@ -1,0 +1,36 @@
+{
+  "result": {
+    "item": "galacticraft:mars_machine_t2",
+    "data": 8
+  },
+  "pattern": [
+    "TVT",
+    "FWF",
+    "BXB"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "B": {
+      "item": "galacticraft:basic_item",
+      "data": 6
+    },
+    "T": {
+      "item": "galacticraft:oxygen_tank_heavy_full",
+      "data": 2700
+    },
+    "V": {
+      "item": "galacticraft:air_vent"
+    },
+    "F": {
+      "item": "galacticraft:fluid_pipe"
+    },
+    "W": {
+      "item": "galacticraft:item_basic_mars",
+      "data": 6
+    },
+    "X": {
+      "item": "galacticraft:basic_item",
+      "data": 10
+    }
+  }
+}

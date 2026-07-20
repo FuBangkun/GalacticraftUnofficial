@@ -1,0 +1,16 @@
+{
+  "result": {
+    "item": "galacticraft:desh_helmet"
+  },
+  "pattern": [
+    "XXX",
+    "X X"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "desh_ingot"
+    }
+  }
+}

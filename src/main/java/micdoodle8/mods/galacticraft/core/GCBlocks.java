@@ -225,7 +225,7 @@ public class GCBlocks {
 			}
 		}
 		Comparator<ItemStack> tabSorterBlocks = Ordering.explicit(itemOrderListBlocks).onResultOf(input -> new StackSorted(input.getItem(), input.getItemDamage()));
-		GalacticraftCore.galacticraftBlocksTab.setTabSorter(tabSorterBlocks);
+		Galacticraft.galacticraftBlocksTab.setTabSorter(tabSorterBlocks);
 	}
 
 	private static void setHarvestLevel(Block block, String toolClass, int level, int meta) {
@@ -258,7 +258,7 @@ public class GCBlocks {
 				registry.register(torch);
 				registry.register(torchLit);
 				BlockUnlitTorch.register(torch, torchLit, modTorch);
-				GalacticraftCore.logger.info("Galacticraft: activating Tinker's Construct compatibility.");
+				Galacticraft.logger.info("Galacticraft: activating Tinker's Construct compatibility.");
 			}
 		}
 	}
@@ -376,7 +376,7 @@ public class GCBlocks {
 	@ForRemoval(deadline = "4.1.0")
 	@ReplaceWith("Use Your Own Registry")
 	public static void registerBlocks(IForgeRegistry<Block> registry) {
-		for (Block block : GalacticraftCore.blocksList) {
+		for (Block block : Galacticraft.blocksList) {
 			registry.register(block);
 		}
 
@@ -405,7 +405,7 @@ public class GCBlocks {
 				}
 				sortMapBlocks.get(categoryBlock).add(new StackSorted(stack.getItem(), stack.getItemDamage()));
 			}
-		} else if (block.getCreativeTab() == GalacticraftCore.galacticraftBlocksTab) {
+		} else if (block.getCreativeTab() == Galacticraft.galacticraftBlocksTab) {
 			throw new RuntimeException(block.getClass() + " must inherit " + ISortableBlock.class.getSimpleName() + "!");
 		}
 	}

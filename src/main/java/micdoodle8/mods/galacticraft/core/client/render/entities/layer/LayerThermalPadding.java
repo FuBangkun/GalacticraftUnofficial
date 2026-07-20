@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.client.render.entities.layer;
 
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.model.ModelPlayerGC;
 import micdoodle8.mods.galacticraft.core.client.render.entities.RenderPlayerGC;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler;
@@ -75,7 +75,7 @@ public class LayerThermalPadding extends LayerArmorBase<ModelBiped>
 
     public ItemStack getItemStackFromSlot(EntityLivingBase living, EntityEquipmentSlot slotIn)
     {
-        PlayerGearData gearData = GalacticraftCore.proxy.getGearData((EntityPlayer) living);
+        PlayerGearData gearData = Galacticraft.proxy.getGearData((EntityPlayer) living);
 
         if (gearData != null)
         {

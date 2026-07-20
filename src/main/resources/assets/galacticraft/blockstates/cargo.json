@@ -1,0 +1,14 @@
+{
+    "forge_marker": 1,
+    "variants": {
+        "inventory": [{ "model": "galacticraft:cargo_loader_model" }],
+        "facing=north,type=cargo_loader": { "model": "galacticraft:cargo_loader_model" },
+        "facing=east,type=cargo_loader":  { "model": "galacticraft:cargo_loader_model", "y": 90 },
+        "facing=west,type=cargo_loader":  { "model": "galacticraft:cargo_loader_model", "y": 270 },
+        "facing=south,type=cargo_loader": { "model": "galacticraft:cargo_loader_model", "y": 180 },
+        "facing=north,type=cargo_unloader": { "model": "galacticraft:cargo_unloader_model" },
+        "facing=east,type=cargo_unloader":  { "model": "galacticraft:cargo_unloader_model", "y": 90 },
+        "facing=west,type=cargo_unloader":  { "model": "galacticraft:cargo_unloader_model", "y": 270 },
+        "facing=south,type=cargo_unloader": { "model": "galacticraft:cargo_unloader_model", "y": 180 }
+    }
+}

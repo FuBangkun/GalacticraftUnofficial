@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.planets.mars.items;
 
 import com.google.common.collect.Sets;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.block.Block;
@@ -38,7 +38,7 @@ public class ItemAxeMars extends ItemTool implements ISortableItem, GCRarity {
 	@SideOnly(Side.CLIENT)
 	@Override
 	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftItemsTab;
+		return Galacticraft.galacticraftItemsTab;
 	}
 
 	@Override

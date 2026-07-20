@@ -1,0 +1,19 @@
+{
+  "result": {
+        "item": "galacticraft:food",
+    "data": 24
+  },
+  "ingredients": [
+    {
+      "item": "galacticraft:canister",
+      "data": 0
+    },
+    {
+      "item": "minecraft:beetroot"
+    },
+    {
+      "item": "minecraft:beetroot"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

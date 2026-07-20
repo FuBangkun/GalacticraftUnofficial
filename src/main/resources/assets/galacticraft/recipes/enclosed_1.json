@@ -1,0 +1,19 @@
+{
+  "result": {
+    "item": "galacticraft:enclosed",
+    "data": 1
+  },
+  "pattern": [
+    "XYX"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:basic_block_core",
+      "data": 4
+    },
+    "Y": {
+      "item": "galacticraft:fluid_pipe"
+    }
+  }
+}

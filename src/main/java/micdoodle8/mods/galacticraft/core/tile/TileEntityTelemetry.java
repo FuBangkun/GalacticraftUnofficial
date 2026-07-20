@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -43,7 +44,6 @@ import micdoodle8.mods.galacticraft.api.entity.ITelemetry;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntitySpaceshipBase;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
@@ -128,7 +128,7 @@ public class TileEntityTelemetry extends TileEntity implements ITickable
 
                     if (name == null)
                     {
-                        GalacticraftCore.logger.info("Telemetry Unit: Error finding name for " + linkedEntity.getClass().getSimpleName());
+                        Galacticraft.logger.info("Telemetry Unit: Error finding name for " + linkedEntity.getClass().getSimpleName());
                         name = "";
                     }
 
@@ -216,7 +216,7 @@ public class TileEntityTelemetry extends TileEntity implements ITickable
             {
                 name = "";
             }
-            GalacticraftCore.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_UPDATE_TELEMETRY, this.world.provider.getDimension(), new Object[]
+            Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_UPDATE_TELEMETRY, this.world.provider.getDimension(), new Object[]
             {this.getPos(), name, data[0], data[1], data[2], data[3], data[4], strUUID}),
                 new TargetPoint(this.world.provider.getDimension(), this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), 320D));
         }
@@ -365,7 +365,7 @@ public class TileEntityTelemetry extends TileEntity implements ITickable
             // TODO
             if (wp == null || wp.world == null)
             {
-                GalacticraftCore.logger.debug("Frequency module worn: world provider is null.  This is a bug. " + dim);
+                Galacticraft.logger.debug("Frequency module worn: world provider is null.  This is a bug. " + dim);
             } else
             {
                 TileEntity te = wp.world.getTileEntity(new BlockPos(x, y, z));

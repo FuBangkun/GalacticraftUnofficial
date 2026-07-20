@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "particle": "galacticraft:blocks/advanced/machine",
+        "down": "galacticraft:blocks/advanced/machine",
+        "up": "galacticraft:blocks/advanced/machine",
+        "north": "galacticraft:blocks/advanced/electric_furnace",
+        "east": "galacticraft:blocks/advanced/machine_input",
+        "south": "galacticraft:blocks/advanced/machine_side",
+        "west": "galacticraft:blocks/advanced/machine_side"
+    }
+}

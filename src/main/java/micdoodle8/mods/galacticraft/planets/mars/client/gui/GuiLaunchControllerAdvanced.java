@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.mars.client.gui;
 
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket.EnumAutoLaunch;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox.ICheckBoxCallback;
@@ -140,7 +140,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
 		if (button.enabled) {
 			switch (button.id) {
 				case 4:
-					GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+					Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
 							{this.launchController.getPos(), 1}));
 					break;
 				default:
@@ -195,7 +195,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
 	public void onSelectionChanged(GuiElementDropdown dropdown, int selection) {
 		if (dropdown.equals(this.dropdownTest)) {
 			this.launchController.launchDropdownSelection = selection;
-			GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+			Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
 					{1, this.launchController.getPos(), this.launchController.launchDropdownSelection}));
 		}
 	}
@@ -213,11 +213,11 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
 	public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected) {
 		if (checkbox.equals(this.enablePadRemovalButton)) {
 			this.launchController.launchPadRemovalDisabled = !newSelected;
-			GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+			Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
 					{3, this.launchController.getPos(), this.launchController.launchPadRemovalDisabled ? 1 : 0}));
 		} else if (checkbox.equals(this.launchWhenCheckbox)) {
 			this.launchController.launchSchedulingEnabled = newSelected;
-			GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+			Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
 					{4, this.launchController.getPos(), this.launchController.launchSchedulingEnabled ? 1 : 0}));
 		}
 	}

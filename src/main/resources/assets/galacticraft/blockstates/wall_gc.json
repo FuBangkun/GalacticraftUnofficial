@@ -1,0 +1,95 @@
+{
+	"forge_marker": 1,
+	"defaults": {
+		"textures": {
+			"wall": "galacticraft:blocks/deco_block_side",
+			"wall_bot": "galacticraft:blocks/deco_block_up",
+			"wall_top": "galacticraft:blocks/deco_block"
+		},
+		"model": "galacticraft:wall_post",
+		"uvlock": true
+	},
+	"variants": {
+	    "inventory": [{ }],
+		"north": {
+			"true": {
+				"submodel": {
+					"north": { "model": "galacticraft:wall_side" }
+				}
+			},
+			"false": {
+			
+			}
+		},
+		"east": {
+			"true": {
+				"submodel": {
+					"east": { "model": "galacticraft:wall_side", "y": 90, "uvlock": true }
+				}
+			},
+			"false": {
+			
+			}
+		},
+		"south": {
+			"true": {
+				"submodel": {
+					"south": { "model": "galacticraft:wall_side", "y": 180, "uvlock": true }
+				}
+			},
+			"false": {
+			
+			}
+		},
+		"west": {
+			"true": {
+				"submodel": {
+					"west": { "model": "galacticraft:wall_side", "y": 270, "uvlock": true }
+				}
+			},
+			"false": {
+			
+			}
+		},
+		"up": {
+			"true": {
+				"submodel": {
+					"up": { "model": "galacticraft:wall_post" }
+				}
+			},
+			"false": {
+			
+			}
+		},
+		"variant": {
+			"tin_1_wall": {
+				"textures": {
+					"wall": "galacticraft:blocks/deco_block_side",
+					"wall_bot": "galacticraft:blocks/deco_block_up",
+					"wall_top": "galacticraft:blocks/deco_block"
+				}
+			},
+			"tin_2_wall": {
+				"textures": {
+					"wall": "galacticraft:blocks/deco_block",
+					"wall_bot": "galacticraft:blocks/deco_block",
+					"wall_top": "galacticraft:blocks/deco_block"
+				}
+			},
+			"moon_stone_wall": {
+				"textures": {
+					"wall": "galacticraft:blocks/moon_bottom",
+					"wall_bot": "galacticraft:blocks/moon_bottom",
+					"wall_top": "galacticraft:blocks/moon_bottom"
+				}
+			},
+			"mars_cobblestone_wall": {
+				"textures": {
+					"wall": "galacticraft:blocks/cobblestone",
+					"wall_bot": "galacticraft:blocks/cobblestone",
+					"wall_top": "galacticraft:blocks/cobblestone"
+				}
+			}
+		}
+	}
+}

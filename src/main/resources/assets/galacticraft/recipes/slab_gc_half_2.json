@@ -1,0 +1,17 @@
+{
+  "result": {
+    "item": "galacticraft:slab_gc_half",
+    "data": 2,
+    "count": 6
+  },
+  "pattern": [
+    "XXX"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:basic_block_moon",
+      "data": 3
+    }
+  }
+}

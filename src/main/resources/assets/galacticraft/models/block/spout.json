@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube_all",
+    "textures": {
+        "particle": "galacticraft:blocks/venus_rock_0",
+        "down": "galacticraft:blocks/venus_rock_0",
+        "up": "galacticraft:blocks/spout",
+        "north": "galacticraft:blocks/venus_rock_0",
+        "east": "galacticraft:blocks/venus_rock_0",
+        "south": "galacticraft:blocks/venus_rock_0",
+        "west": "galacticraft:blocks/venus_rock_0"
+    }
+}

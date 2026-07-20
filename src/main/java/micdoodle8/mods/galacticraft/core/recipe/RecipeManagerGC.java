@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -35,7 +36,6 @@ import micdoodle8.mods.galacticraft.api.recipe.SpaceStationRecipe;
 import micdoodle8.mods.galacticraft.api.world.SpaceStationType;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed;
 import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed.EnumEnclosedBlockType;
 import micdoodle8.mods.galacticraft.core.items.ItemBasic;
@@ -91,7 +91,7 @@ public class RecipeManagerGC
     public static void addUniversalRecipes()
     {
         // Look im just following orders here
-        //RecipeSorter.register("galacticraftcore:shapedore", OreRecipeUpdatable.class, Category.SHAPED, "after:minecraft:shaped before:minecraft:shapeless");
+        //RecipeSorter.register("galacticraft:shapedore", OreRecipeUpdatable.class, Category.SHAPED, "after:minecraft:shaped before:minecraft:shapeless");
 
 	    FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(GCBlocks.basicBlock, 1, 5), new ItemStack(GCItems.basicItem, 1, 3), 0.5F);
         FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(GCBlocks.basicBlock, 1, 6), new ItemStack(GCItems.basicItem, 1, 4), 0.5F);
@@ -496,7 +496,7 @@ public class RecipeManagerGC
 
         if (refineryDone)
         {
-            GalacticraftCore.logger.info("Successfully added GC oil to Buildcraft Refinery recipes.");
+            Galacticraft.logger.info("Successfully added GC oil to Buildcraft Refinery recipes.");
         }
 
         try
@@ -539,7 +539,7 @@ public class RecipeManagerGC
         }
         else
         {
-            GalacticraftCore.logger.debug("Failed to add Applied Energistics 2 Recipes");
+            Galacticraft.logger.debug("Failed to add Applied Energistics 2 Recipes");
         }
     }
 
@@ -554,7 +554,7 @@ public class RecipeManagerGC
             {
                 m.invoke(null, torch, 0.1F);
             }
-            GalacticraftCore.logger.info("Successfully added space torches as heat sources for Ex Nihilo crucibles etc");
+            Galacticraft.logger.info("Successfully added space torches as heat sources for Ex Nihilo crucibles etc");
         } catch (Throwable e)
         {}
     }

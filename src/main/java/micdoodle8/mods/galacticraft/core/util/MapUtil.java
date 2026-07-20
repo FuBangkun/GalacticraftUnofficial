@@ -32,6 +32,7 @@ import javax.imageio.stream.FileImageOutputStream;
 import javax.imageio.stream.ImageInputStream;
 import javax.imageio.stream.ImageOutputStream;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -56,7 +57,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.client.DynamicTextureProper;
 import micdoodle8.mods.galacticraft.core.client.screen.DrawGameScreen;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
@@ -143,7 +143,7 @@ public class MapUtil
                 }
             }
         }
-        GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[] {}));
+        Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[] {}));
         ClientProxyCore.earthTextureRequestSent = true;
         DrawGameScreen.reusableMap = new DynamicTexture(MapUtil.SIZE_STD2, MapUtil.SIZE_STD2);
         MapUtil.biomeColours.clear();
@@ -212,7 +212,7 @@ public class MapUtil
         ;
         if (!baseFolder.exists() && !baseFolder.mkdirs())
         {
-            GalacticraftCore.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
+            Galacticraft.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
             doneOverworldTexture = true;
             return;
         }
@@ -240,7 +240,7 @@ public class MapUtil
                 ;
 	            if (!baseFolder.exists() && !baseFolder.mkdirs())
 	            {
-		            GalacticraftCore.logger.error("Base folder could not be created: " + baseFolder.getAbsolutePath());
+		            Galacticraft.logger.error("Base folder could not be created: " + baseFolder.getAbsolutePath());
 		            return;
 	            }
                 File file = new File(baseFolder, "Overworld" + OVERWORLD_TEXTURE_WIDTH + ".bin");
@@ -277,7 +277,7 @@ public class MapUtil
             ;
 	        if (!baseFolder.exists() && !baseFolder.mkdirs())
 	        {
-		        GalacticraftCore.logger.error("Base folder could not be created: " + baseFolder.getAbsolutePath());
+		        Galacticraft.logger.error("Base folder could not be created: " + baseFolder.getAbsolutePath());
 		        return;
 	        }
             File file = makeFileName(baseFolder, cx, cz);
@@ -338,15 +338,15 @@ public class MapUtil
             int halfSize = map.length / 2;
             byte[] largeMapPartA = Arrays.copyOf(map, halfSize);
             byte[] largeMapPartB = Arrays.copyOfRange(map, halfSize, map.length);
-            GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(client.world), new Object[]
+            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(client.world), new Object[]
             {cx, map.length, largeMapPartA}), client);
-            GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(client.world), new Object[]
+            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(client.world), new Object[]
             {cx + 1, map.length, largeMapPartB}), client);
         }
         else if (map.length < 1040000) // That's about the limit on a Forge
                                        // packet length
         {
-            GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(client.world), new Object[]
+            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(client.world), new Object[]
             {cx, cz, map}), client);
         }
     }
@@ -388,7 +388,7 @@ public class MapUtil
         ;
         if (!baseFolder.exists() && !baseFolder.mkdirs())
         {
-            GalacticraftCore.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
+            Galacticraft.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
             return false;
         }
         int cx = convertMap(x);
@@ -732,15 +732,15 @@ public class MapUtil
     @SideOnly(Side.CLIENT)
     public static void writeImgToFile(BufferedImage img, String name)
     {
-        if (GalacticraftCore.enableJPEG)
+        if (Galacticraft.enableJPEG)
         {
             File folder = new File(FMLClientHandler.instance().getClient().gameDir, "assets/galacticraftMaps");
 
             try
             {
                 ImageOutputStream outputStreamA = new FileImageOutputStream(new File(folder, name));
-                GalacticraftCore.jpgWriter.setOutput(outputStreamA);
-                GalacticraftCore.jpgWriter.write(null, new IIOImage(img, null, null), GalacticraftCore.writeParam);
+                Galacticraft.jpgWriter.setOutput(outputStreamA);
+                Galacticraft.jpgWriter.write(null, new IIOImage(img, null, null), Galacticraft.writeParam);
                 outputStreamA.close();
             }
             catch (Exception e)
@@ -824,8 +824,8 @@ public class MapUtil
         }
         catch (DataFormatException e)
         {
-            GalacticraftCore.logger.debug(e.toString());
-            GalacticraftCore.logger.debug("Client received a corrupted map image data packet from server " + cx + "_" + cz);
+            Galacticraft.logger.debug(e.toString());
+            Galacticraft.logger.debug("Client received a corrupted map image data packet from server " + cx + "_" + cz);
         }
     }
 
@@ -887,11 +887,11 @@ public class MapUtil
             }
 
             // Write it to a .jpg file on client for beta preview
-            if (GalacticraftCore.enableJPEG && folder != null)
+            if (Galacticraft.enableJPEG && folder != null)
             {
                 ImageOutputStream outputStream = new FileImageOutputStream(new File(folder, "large.jpg"));
-                GalacticraftCore.jpgWriter.setOutput(outputStream);
-                GalacticraftCore.jpgWriter.write(null, new IIOImage(worldImageLarge, null, null), GalacticraftCore.writeParam);
+                Galacticraft.jpgWriter.setOutput(outputStream);
+                Galacticraft.jpgWriter.write(null, new IIOImage(worldImageLarge, null, null), Galacticraft.writeParam);
                 outputStream.close();
             }
         }
@@ -982,7 +982,7 @@ public class MapUtil
         File baseFolder = new File(FMLClientHandler.instance().getClient().gameDir, "assets/galacticraftMaps");
         if (!baseFolder.exists() && !baseFolder.mkdirs())
         {
-            GalacticraftCore.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
+            Galacticraft.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
             return false;
         }
 
@@ -1035,15 +1035,15 @@ public class MapUtil
         {
             if (clientRequests.contains(filename.getName()))
             {
-                // GalacticraftCore.logger.debug("Info: Server not yet ready to send map file " +
+                // Galacticraft.logger.debug("Info: Server not yet ready to send map file " +
                 // baseFolder.getName() + "/" + filename.getName());
             }
             else
             {
                 clientRequests.add(filename.getName());
-                // GalacticraftCore.logger.debug("Info: Client requested map file" +
+                // Galacticraft.logger.debug("Info: Client requested map file" +
                 // filename.getName());
-                GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_MAP_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_MAP_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
                 {dim, cx, cz}));
             }
             return true;
@@ -1064,12 +1064,12 @@ public class MapUtil
         }
         catch (IOException e)
         {
-            GalacticraftCore.logger.error("Problem reading map file: " + baseFolder.getAbsolutePath() + filename.getName());
+            Galacticraft.logger.error("Problem reading map file: " + baseFolder.getAbsolutePath() + filename.getName());
             return true;
         }
         if (raw == null || raw.length != SIZE_STD * SIZE_STD * 2)
         {
-            GalacticraftCore.logger.debug("Warning: unexpected map size is " + raw.length + " for file " + filename.toString());
+            Galacticraft.logger.debug("Warning: unexpected map size is " + raw.length + " for file " + filename.toString());
             return true;
         }
 
@@ -1106,7 +1106,7 @@ public class MapUtil
 
                 if (imagex < 0 || imageZ < 0)
                 {
-                    GalacticraftCore.logger.debug("Outside image " + imagex + "," + imageZ + " - " + "x=" + x + " z=" + z + " offsetX=" + offsetX + " offsetZ = " + offsetZ + " ox=" + ox + " oz=" + oz);
+                    Galacticraft.logger.debug("Outside image " + imagex + "," + imageZ + " - " + "x=" + x + " z=" + z + " offsetX=" + offsetX + " offsetZ = " + offsetZ + " ox=" + ox + " oz=" + oz);
                 }
                 else
                 {

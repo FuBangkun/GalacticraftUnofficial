@@ -1,0 +1,17 @@
+{
+  "result": {
+    "item": "galacticraft:parachute",
+    "data": 15
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:dye",
+      "data": 11
+    },
+    {
+      "item": "galacticraft:parachute",
+      "data": 0
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

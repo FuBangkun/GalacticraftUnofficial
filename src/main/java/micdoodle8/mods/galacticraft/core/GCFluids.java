@@ -17,7 +17,6 @@ import net.minecraft.dispenser.IBehaviorDispenseItem;
 import net.minecraft.dispenser.IBlockSource;
 import net.minecraft.dispenser.IPosition;
 import net.minecraft.entity.IProjectile;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -79,7 +78,7 @@ public class GCFluids
         }
         else
         {
-            GalacticraftCore.logger.info("Galacticraft oil is not default, issues may occur.");
+            Galacticraft.logger.info("Galacticraft oil is not default, issues may occur.");
         }
 
         fluidOil = FluidRegistry.getFluid(oilID);
@@ -114,7 +113,7 @@ public class GCFluids
         }
         else
         {
-            GalacticraftCore.logger.info("Galacticraft fuel is not default, issues may occur.");
+            Galacticraft.logger.info("Galacticraft fuel is not default, issues may occur.");
         }
 
         fluidFuel = FluidRegistry.getFluid(fuelID);

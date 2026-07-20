@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.FootprintRenderer;
 import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
@@ -103,15 +103,15 @@ public class PlayerClient implements IPlayerClient {
 
 //        if (player.boundingBox != null && stats.boundingBoxBefore == null)
 //        {
-//            GalacticraftCore.logger.debug("Changed player BB from " + player.boundingBox.minY);
+//            Galacticraft.logger.debug("Changed player BB from " + player.boundingBox.minY);
 //            stats.boundingBoxBefore = player.boundingBox;
 //            player.boundingBox.setBounds(stats.boundingBoxBefore.minX + 0.4, stats.boundingBoxBefore.minY + 0.9, stats.boundingBoxBefore.minZ + 0.4, stats.boundingBoxBefore.maxX - 0.4, stats.boundingBoxBefore.maxY - 0.9, stats.boundingBoxBefore.maxZ - 0.4);
-//            GalacticraftCore.logger.debug("Changed player BB to " + player.boundingBox.minY);
+//            Galacticraft.logger.debug("Changed player BB to " + player.boundingBox.minY);
 //        }
 //        else if (player.boundingBox != null && stats.boundingBoxBefore != null)
 //        {
 //            player.boundingBox.setBB(stats.boundingBoxBefore);
-//            GalacticraftCore.logger.debug("Changed player BB to " + player.boundingBox.minY);
+//            Galacticraft.logger.debug("Changed player BB to " + player.boundingBox.minY);
 //        }
 	}
 
@@ -191,13 +191,13 @@ public class PlayerClient implements IPlayerClient {
 			player.fallDistance = 0.0F;
 		}
 
-		PlayerGearData gearData = GalacticraftCore.proxy.getGearData(player);
+		PlayerGearData gearData = Galacticraft.proxy.getGearData(player);
 
 		stats.setUsingParachute(false);
 
 		if (gearData != null) {
 			stats.setUsingParachute(gearData.getParachute() != null);
-			if (!GalacticraftCore.isHeightConflictingModInstalled) {
+			if (!Galacticraft.isHeightConflictingModInstalled) {
 				if (gearData.getMask() != GCPlayerHandler.GEAR_NOT_PRESENT) {
 					player.height = 1.9375F;
 				} else {
@@ -332,7 +332,7 @@ public class PlayerClient implements IPlayerClient {
 		}
 		flag |= 1 << i;
 		stats.setBuildFlags((flag & 511) + (repeatCount << 9));
-		GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_BUILDFLAGS_UPDATE, GCCoreUtil.getDimensionID(player.world), new Object[]
+		Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_BUILDFLAGS_UPDATE, GCCoreUtil.getDimensionID(player.world), new Object[]
 				{stats.getBuildFlags()}));
 	}
 }

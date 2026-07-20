@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.client.gui;
 
 import com.google.common.collect.Maps;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementTextBox;
@@ -114,7 +114,7 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
 		if (par1GuiButton.enabled) {
 			switch (par1GuiButton.id) {
 				case 0:
-					GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
+					Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
 							{this.telepad.getPos(), 0}));
 					break;
 				default:
@@ -170,12 +170,12 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
 	public void onTextChanged(GuiElementTextBox textBox, String newText) {
 		if (textBox.equals(this.address)) {
 			this.telepad.address = textBox.getIntegerValue();
-			GalacticraftCore.packetPipeline
+			Galacticraft.packetPipeline
 					.sendToServer(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
 							{0, this.telepad.getPos(), this.telepad.address}));
 		} else if (textBox.equals(this.targetAddress)) {
 			this.telepad.targetAddress = textBox.getIntegerValue();
-			GalacticraftCore.packetPipeline
+			Galacticraft.packetPipeline
 					.sendToServer(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
 							{1, this.telepad.getPos(), this.telepad.targetAddress}));
 		}

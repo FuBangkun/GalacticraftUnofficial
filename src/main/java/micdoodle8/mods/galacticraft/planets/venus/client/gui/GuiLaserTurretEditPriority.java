@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.client.gui;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementSpinner;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -64,7 +64,7 @@ public class GuiLaserTurretEditPriority extends GuiScreen implements GuiElementS
 	@Override
 	protected void keyTyped(char keyChar, int keyID) throws IOException {
 		if (keyID == 1) {
-			GalacticraftCore.packetPipeline
+			Galacticraft.packetPipeline
 					.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_OPEN_LASER_TURRET_GUI, GCCoreUtil.getDimensionID(laserTurret.getWorld()), new Object[]
 							{laserTurret.getPos()}));
 		} else {
@@ -122,11 +122,11 @@ public class GuiLaserTurretEditPriority extends GuiScreen implements GuiElementS
 		this.laserTurret.priorityClosest = spinner == priorityClosest ? newVal : priorityClosest.value;
 		this.laserTurret.priorityLowestHealth = spinner == priorityLowestHealth ? newVal : priorityLowestHealth.value;
 		this.laserTurret.priorityHighestHealth = spinner == priorityHighestHealth ? newVal : priorityHighestHealth.value;
-		GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+		Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
 				{3, this.laserTurret.getPos(), this.laserTurret.priorityClosest}));
-		GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+		Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
 				{4, this.laserTurret.getPos(), this.laserTurret.priorityLowestHealth}));
-		GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+		Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
 				{5, this.laserTurret.getPos(), this.laserTurret.priorityHighestHealth}));
 	}
 

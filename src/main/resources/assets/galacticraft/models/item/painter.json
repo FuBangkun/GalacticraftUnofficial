@@ -1,0 +1,19 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "particle": "galacticraft:blocks/machine",
+        "down": "galacticraft:blocks/machine",
+        "up": "galacticraft:blocks/machine",
+        "north": "galacticraft:blocks/machine_painter",
+        "east": "galacticraft:blocks/machine",
+        "south": "galacticraft:blocks/machine",
+        "west": "galacticraft:blocks/machine"
+    },
+    "display": {
+        "thirdperson": {
+            "rotation": [ 10, -45, 170 ],
+            "translation": [ 0, 1.5, -2.75 ],
+            "scale": [ 0.375, 0.375, 0.375 ]
+        }
+    }
+}

@@ -1,0 +1,26 @@
+{
+  "result": {
+    "item": "galacticraft:air_lock_frame",
+    "data": 1
+  },
+  "pattern": [
+    "YYY",
+    "WZW",
+    "YYY"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "W": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "meteoric_iron_plate"
+    },
+    "Y": {
+      "type": "forge:ore_dict",
+      "ore": "compressedSteel"
+    },
+    "Z": {
+      "item": "galacticraft:basic_item",
+      "data": 13
+    }
+  }
+}

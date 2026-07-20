@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.blocks;
 
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.item.IPaintable;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityPanelLight;
@@ -54,7 +54,7 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
 		this.setSoundType(SoundType.METAL);
 		this.setTranslationKey(assetName);
 		this.setDefaultState(this.blockState.getBaseState());
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 	// only
 	// used

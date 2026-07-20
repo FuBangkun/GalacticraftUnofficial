@@ -17,10 +17,7 @@ import micdoodle8.mods.galacticraft.api.client.tabs.InventoryTabVanilla;
 import micdoodle8.mods.galacticraft.api.client.tabs.TabRegistry;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.*;
 import micdoodle8.mods.galacticraft.core.blocks.*;
 import micdoodle8.mods.galacticraft.core.client.DynamicTextureProper;
 import micdoodle8.mods.galacticraft.core.client.EventHandlerClient;
@@ -530,7 +527,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 		ClientProxyCore.addVariants();
 
 		Item fuel = Item.getItemFromBlock(GCBlocks.fuel);
-		ModelBakery.registerItemVariants(fuel, new ResourceLocation("galacticraftcore:fuel"));
+		ModelBakery.registerItemVariants(fuel, new ResourceLocation("galacticraft:fuel"));
 		ModelLoader.setCustomMeshDefinition(fuel, IItemMeshDefinitionCustom.create((ItemStack stack) -> fuelLocation));
 		ModelLoader.setCustomStateMapper(GCBlocks.fuel, new StateMapperBase() {
 
@@ -540,7 +537,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 			}
 		});
 		Item oil = Item.getItemFromBlock(GCBlocks.crudeOil);
-		ModelBakery.registerItemVariants(oil, new ResourceLocation("galacticraftcore:oil"));
+		ModelBakery.registerItemVariants(oil, new ResourceLocation("galacticraft:oil"));
 		ModelLoader.setCustomMeshDefinition(oil, IItemMeshDefinitionCustom.create((ItemStack stack) -> oilLocation));
 		ModelLoader.setCustomStateMapper(GCBlocks.crudeOil, new StateMapperBase() {
 
@@ -551,20 +548,20 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 		});
 
 		Item nasaWorkbench = Item.getItemFromBlock(GCBlocks.nasaWorkbench);
-		ModelResourceLocation modelResourceLocation = new ModelResourceLocation("galacticraftcore:rocket_workbench", "inventory");
+		ModelResourceLocation modelResourceLocation = new ModelResourceLocation("galacticraft:rocket_workbench", "inventory");
 		ModelLoader.setCustomModelResourceLocation(nasaWorkbench, 0, modelResourceLocation);
 
-		modelResourceLocation = new ModelResourceLocation("galacticraftcore:rocket_t1", "inventory");
+		modelResourceLocation = new ModelResourceLocation("galacticraft:rocket_t1", "inventory");
 		for (int i = 0; i < 5; ++i) {
 			ModelLoader.setCustomModelResourceLocation(GCItems.rocketTier1, i, modelResourceLocation);
 		}
 
 		for (int i = 0; i < 4; ++i) {
-			modelResourceLocation = new ModelResourceLocation("galacticraftcore:buggy" + (i > 0 ? "_" + i : ""), "inventory");
+			modelResourceLocation = new ModelResourceLocation("galacticraft:buggy" + (i > 0 ? "_" + i : ""), "inventory");
 			ModelLoader.setCustomModelResourceLocation(GCItems.buggy, i, modelResourceLocation);
 		}
 
-		modelResourceLocation = new ModelResourceLocation("galacticraftcore:flag", "inventory");
+		modelResourceLocation = new ModelResourceLocation("galacticraft:flag", "inventory");
 		ModelLoader.setCustomModelResourceLocation(GCItems.flag, 0, modelResourceLocation);
 		ModelLoader.setCustomStateMapper(GCBlocks.oxygenDetector, new StateMap.Builder().ignore(BlockOxygenDetector.ACTIVE).build());
 		ModelLoader.setCustomStateMapper(GCBlocks.panelLighting, new StateMap.Builder().ignore(BlockPanelLighting.TYPE).build());
@@ -644,16 +641,16 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 
 	@SubscribeEvent
 	public void onTextureStitchedPre(TextureStitchEvent.Pre event) {
-		event.getMap().registerSprite(new ResourceLocation("galacticraftcore:blocks/assembly"));
-		event.getMap().registerSprite(new ResourceLocation("galacticraftcore:model/rocket_t1"));
-		event.getMap().registerSprite(new ResourceLocation("galacticraftcore:model/buggy_main"));
-		event.getMap().registerSprite(new ResourceLocation("galacticraftcore:model/buggy_storage"));
-		event.getMap().registerSprite(new ResourceLocation("galacticraftcore:model/buggy_wheels"));
-		event.getMap().registerSprite(new ResourceLocation("galacticraftcore:model/flag0"));
-		event.getMap().registerSprite(new ResourceLocation("galacticraftcore:model/frequency_module"));
-		event.getMap().registerSprite(new ResourceLocation("galacticraftcore:blocks/fluids/oxygen_gas"));
-		event.getMap().registerSprite(new ResourceLocation("galacticraftcore:blocks/fluids/hydrogen_gas"));
-		event.getMap().registerSprite(new ResourceLocation("galacticraftcore:blocks/bubble"));
+		event.getMap().registerSprite(new ResourceLocation("galacticraft:blocks/assembly"));
+		event.getMap().registerSprite(new ResourceLocation("galacticraft:model/rocket_t1"));
+		event.getMap().registerSprite(new ResourceLocation("galacticraft:model/buggy_main"));
+		event.getMap().registerSprite(new ResourceLocation("galacticraft:model/buggy_storage"));
+		event.getMap().registerSprite(new ResourceLocation("galacticraft:model/buggy_wheels"));
+		event.getMap().registerSprite(new ResourceLocation("galacticraft:model/flag0"));
+		event.getMap().registerSprite(new ResourceLocation("galacticraft:model/frequency_module"));
+		event.getMap().registerSprite(new ResourceLocation("galacticraft:blocks/fluids/oxygen_gas"));
+		event.getMap().registerSprite(new ResourceLocation("galacticraft:blocks/fluids/hydrogen_gas"));
+		event.getMap().registerSprite(new ResourceLocation("galacticraft:blocks/bubble"));
 	}
 
 	@SubscribeEvent
@@ -724,7 +721,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 			UUID id = player.getUniqueID();
 
 			if (!ClientProxyCore.gearDataRequests.contains(id)) {
-				GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_GEAR_DATA2, GCCoreUtil.getDimensionID(player.world), new Object[]{id}));
+				Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_GEAR_DATA2, GCCoreUtil.getDimensionID(player.world), new Object[]{id}));
 				ClientProxyCore.gearDataRequests.add(id);
 			}
 		}

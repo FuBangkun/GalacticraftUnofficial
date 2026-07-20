@@ -1,0 +1,17 @@
+{
+  "result": {
+    "item": "galacticraft:basic_item",
+    "data": 5,
+    "count": 9
+  },
+  "pattern": [
+    "X"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:basic_block_core",
+      "data": 11
+    }
+  }
+}

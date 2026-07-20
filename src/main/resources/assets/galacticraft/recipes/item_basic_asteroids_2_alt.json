@@ -1,0 +1,22 @@
+{
+  "result": {
+    "item": "galacticraft:item_basic_asteroids",
+    "data": 2
+  },
+  "pattern": [
+    " Y ",
+    "XYX",
+    "X X"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "item": "galacticraft:item_basic_asteroids",
+      "data": 5
+    },
+    "Y": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "titanium_plate"
+    }
+  }
+}

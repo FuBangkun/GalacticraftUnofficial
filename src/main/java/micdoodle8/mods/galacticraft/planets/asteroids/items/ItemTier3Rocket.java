@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.api.item.IHoldableItem;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GCFluids;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
@@ -79,7 +79,7 @@ public class ItemTier3Rocket extends Item implements IHoldableItem, ISortableIte
 	@SideOnly(Side.CLIENT)
 	@Override
 	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftItemsTab;
+		return Galacticraft.galacticraftItemsTab;
 	}
 
 	@Override
@@ -136,7 +136,7 @@ public class ItemTier3Rocket extends Item implements IHoldableItem, ISortableIte
 
 	@Override
 	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
-		if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
 			for (int i = 0; i < EnumRocketType.values().length; i++) {
 				list.add(new ItemStack(this, 1, i));
 			}

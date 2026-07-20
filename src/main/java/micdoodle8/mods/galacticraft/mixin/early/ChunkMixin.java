@@ -1,7 +1,7 @@
 package micdoodle8.mods.galacticraft.mixin.early;
 
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -44,7 +44,7 @@ public abstract class ChunkMixin {
 			for (IWorldGenerator gen : registeredGenerators) {
 				if (target.isInstance(gen)) {
 					gc$otherModGeneratorsWhitelist.add(gen);
-					GalacticraftCore.logger.info("Whitelisting " + logString + " on planets.");
+					Galacticraft.logger.info("Whitelisting " + logString + " on planets.");
 					return;
 				}
 			}
@@ -62,8 +62,8 @@ public abstract class ChunkMixin {
 			try {
 				GameRegistry.generateWorld(chunkX, chunkZ, world, chunkGenerator, chunkProvider);
 			} catch (Exception e) {
-				GalacticraftCore.logger.error("Error in another mod's worldgen.  This is *NOT* a Galacticraft bug, report it to the other mod please.");
-				GalacticraftCore.logger.error("Details:- Dimension:" + GCCoreUtil.getDimensionID(world) + "  Chunk cx,cz:" + chunkX + "," + chunkZ + "  Seed:" + world.getSeed());
+				Galacticraft.logger.error("Error in another mod's worldgen.  This is *NOT* a Galacticraft bug, report it to the other mod please.");
+				Galacticraft.logger.error("Details:- Dimension:" + GCCoreUtil.getDimensionID(world) + "  Chunk cx,cz:" + chunkX + "," + chunkZ + "  Seed:" + world.getSeed());
 				e.printStackTrace();
 			}
 			return;
@@ -94,7 +94,7 @@ public abstract class ChunkMixin {
 					if (gc$generatorTCAuraNodes != null) {
 						gc$generateTCAuraNodes = genThaumCraft.getDeclaredMethod("generateWildNodes", World.class, Random.class, int.class, int.class, boolean.class, boolean.class);
 						gc$generateTCAuraNodes.setAccessible(true);
-						GalacticraftCore.logger.info("Whitelisting ThaumCraft aura node generation on planets.");
+						Galacticraft.logger.info("Whitelisting ThaumCraft aura node generation on planets.");
 					}
 				}
 			} catch (Exception ignored) {
@@ -117,7 +117,7 @@ public abstract class ChunkMixin {
 					gc$generateTCAuraNodes.invoke(gc$generatorTCAuraNodes, world, fmlRandom, chunkX, chunkZ, false, true);
 				}
 			} catch (Exception e) {
-				GalacticraftCore.logger.error("Error in another mod's worldgen.  This is *NOT* a Galacticraft bug, report it to the other mod please.");
+				Galacticraft.logger.error("Error in another mod's worldgen.  This is *NOT* a Galacticraft bug, report it to the other mod please.");
 				e.printStackTrace();
 			}
 		}

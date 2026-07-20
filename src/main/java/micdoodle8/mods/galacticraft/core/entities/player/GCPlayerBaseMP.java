@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.entities.player;
 
 import api.player.server.ServerPlayerAPI;
 import api.player.server.ServerPlayerBase;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.util.DamageSource;
@@ -24,7 +24,7 @@ public class GCPlayerBaseMP extends ServerPlayerBase
 
     private IPlayerServer getClientHandler()
     {
-        return GalacticraftCore.proxy.player;
+        return Galacticraft.proxy.player;
     }
 
 //    @Override

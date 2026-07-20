@@ -41,7 +41,7 @@ import micdoodle8.mods.galacticraft.api.tile.ITileClientUpdates;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -244,7 +244,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
             this.lightUpdateBlockList = lightUpdateBlockListClient;
             this.usingLightList = usingLightListClient;
             this.clientOnLoad();
-            GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
+            Galacticraft.packetPipeline.sendToServer(new PacketDynamic(this));
         } else
         {
             this.buckets = bucketsServer;
@@ -515,7 +515,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
 
 //        long time3 = System.nanoTime();
 //        float total = (time3 - time1) / 1000000.0F;
-//        GalacticraftCore.logger.info("   Total Time taken: " + String.format("%.2f", total) + "ms");
+//        Galacticraft.logger.info("   Total Time taken: " + String.format("%.2f", total) + "ms");
 
         this.usingBuckets.set(false);
         this.usingLightList.set(false);

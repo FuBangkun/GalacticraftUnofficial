@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import net.minecraft.block.BlockStairs;
 import net.minecraft.block.state.IBlockState;
@@ -24,7 +24,7 @@ public class BlockStairsGC extends BlockStairs implements ISortableBlock {
 		super(state);
 		this.setTranslationKey(name);
 		this.useNeighborBrightness = true;
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	// Correct bugged version in vanilla Minecraft

@@ -24,9 +24,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = "galacticraftplanets", value = Side.CLIENT)
+@Mod.EventBusSubscriber(modid = "galacticraft", value = Side.CLIENT)
 public class SolModuleClient implements IPlanetsModuleClient {
-	private static final ModelResourceLocation FLUID_MODEL = new ModelResourceLocation("galacticraftplanets:sol_plasma", "fluid");
+	private static final ModelResourceLocation FLUID_MODEL = new ModelResourceLocation("galacticraft:sol_plasma", "fluid");
 
 	@Override
 	public void preInit(FMLPreInitializationEvent event) {}

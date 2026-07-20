@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import net.minecraft.client.Minecraft;
@@ -109,7 +109,7 @@ public class GuiElementCheckboxPreLaunch extends GuiButton
     public int willFit(int max)
     {
         int size = Minecraft.getMinecraft().fontRenderer.listFormattedStringToWidth(this.displayString, 100).size() * Minecraft.getMinecraft().fontRenderer.FONT_HEIGHT;
-        GalacticraftCore.logger.debug(displayString + " " + size + " " + max);
+        Galacticraft.logger.debug(displayString + " " + size + " " + max);
         if (size > max)
         {
             return -1;

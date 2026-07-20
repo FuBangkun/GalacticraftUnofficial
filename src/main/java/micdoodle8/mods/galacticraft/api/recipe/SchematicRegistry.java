@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.api.recipe;
 
 import micdoodle8.mods.galacticraft.api.recipe.SchematicEvent.FlipPage;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicEvent.Unlock;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -145,7 +145,7 @@ public class SchematicRegistry {
 			return textures.get(index);
 		}
 
-		GalacticraftCore.logger.debug("couldn't find render texture for " + index);
+		Galacticraft.logger.debug("couldn't find render texture for " + index);
 		return textures.get(0);
 	}
 
@@ -160,7 +160,7 @@ public class SchematicRegistry {
 			return schematicItems.get(index).copy();
 		}
 
-		GalacticraftCore.logger.debug("couldn't find schematic item for " + index);
+		Galacticraft.logger.debug("couldn't find schematic item for " + index);
 		return schematicItems.get(0).copy();
 	}
 }

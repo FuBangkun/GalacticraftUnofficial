@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.core.network;
 
 import java.util.EnumMap;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.entity.player.EntityPlayerMP;
 
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -19,7 +20,6 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
@@ -42,7 +42,7 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
     public static GalacticraftChannelHandler init()
     {
         GalacticraftChannelHandler channelHandler = new GalacticraftChannelHandler();
-        channelHandler.channels = NetworkRegistry.INSTANCE.newChannel(Constants.MOD_ID_CORE, channelHandler, new GalacticraftPacketHandler());
+        channelHandler.channels = NetworkRegistry.INSTANCE.newChannel("galacticraft_channel", channelHandler, new GalacticraftPacketHandler());
         return channelHandler;
     }
 
@@ -60,7 +60,7 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
             msg.decodeInto(source);
         } catch (IndexOutOfBoundsException ex)
         {
-            GalacticraftCore.logger.error("Incomplete Galacticraft entity packet: dimension " + msg.getDimensionID());
+            Galacticraft.logger.error("Incomplete Galacticraft entity packet: dimension " + msg.getDimensionID());
         }
     }
 
@@ -109,7 +109,7 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
             this.channels.get(Side.SERVER).writeOutbound(message);
         } catch (Exception e)
         {
-            GalacticraftCore.logger.error("Forge error when sending network packet to nearby players - this is not a Galacticraft bug, does another mod make fake players?");
+            Galacticraft.logger.error("Forge error when sending network packet to nearby players - this is not a Galacticraft bug, does another mod make fake players?");
             e.printStackTrace();
         }
     }
@@ -131,7 +131,7 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
             this.channels.get(Side.SERVER).writeOutbound(message);
         } catch (Exception e)
         {
-            GalacticraftCore.logger.error("Forge error when sending network packet to all players in dimension - this is not a Galacticraft bug, does another mod make fake players?");
+            Galacticraft.logger.error("Forge error when sending network packet to all players in dimension - this is not a Galacticraft bug, does another mod make fake players?");
             e.printStackTrace();
         }
     }

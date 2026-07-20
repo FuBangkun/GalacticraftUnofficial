@@ -1,0 +1,15 @@
+{
+  "result": {
+    "item": "galacticraft:prelaunch_checklist"
+  },
+  "ingredients": [
+    {
+      "item": "minecraft:dye",
+      "data": 1
+    },
+    {
+      "item": "galacticraft:canvas"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

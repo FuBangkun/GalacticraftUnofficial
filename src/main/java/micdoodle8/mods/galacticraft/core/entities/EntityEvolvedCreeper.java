@@ -133,7 +133,7 @@ public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreath
     protected final void setCreeperScale(float scale)
     {
         super.setSize(this.sizeXBase * scale, this.sizeYBase * scale);
-        // GalacticraftCore.logger.info("" + this.sizeYBase + " " + scale);
+        // Galacticraft.logger.info("" + this.sizeYBase + " " + scale);
     }
 
     @Override

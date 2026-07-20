@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
@@ -47,7 +47,7 @@ public class BlockBasicAsteroids extends Block implements IDetectableResource, I
 		super(Material.ROCK);
 		this.blockHardness = 3.0F;
 		this.setTranslationKey(assetName);
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	@Override

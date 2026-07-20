@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.blocks;
 
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSlab;
@@ -40,7 +40,7 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
 		super(material);
 		this.setTranslationKey(name);
 		this.useNeighborBrightness = true;
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	public BlockSlabGC(Material material) {

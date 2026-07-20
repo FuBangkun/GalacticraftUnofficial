@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -60,7 +61,6 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.client.BubbleRenderer;
 import micdoodle8.mods.galacticraft.core.client.FootprintRenderer;
 import micdoodle8.mods.galacticraft.core.client.SkyProviderEarth;
@@ -386,7 +386,7 @@ public class TickHandlerClient
 
             TickHandlerClient.tickCount++;
 
-            if (!GalacticraftCore.proxy.isPaused())
+            if (!Galacticraft.proxy.isPaused())
             {
                 Iterator<FluidNetwork> it = TickHandlerClient.fluidNetworks.iterator();
                 while (it.hasNext())
@@ -509,7 +509,7 @@ public class TickHandlerClient
 
             if (world != null && TickHandlerClient.spaceRaceGuiScheduled && minecraft.currentScreen == null && ConfigManagerCore.general.enableSpaceRaceManagerPopup)
             {
-                player.openGui(GalacticraftCore.instance, GuiIdsCore.SPACE_RACE_START, player.world, (int) player.posX, (int) player.posY, (int) player.posZ);
+                player.openGui(Galacticraft.instance, GuiIdsCore.SPACE_RACE_START, player.world, (int) player.posX, (int) player.posY, (int) player.posZ);
                 TickHandlerClient.spaceRaceGuiScheduled = false;
             }
 
@@ -520,7 +520,7 @@ public class TickHandlerClient
                 EntitySpaceshipBase rocket = (EntitySpaceshipBase) player.getRidingEntity();
                 if (rocket.prevRotationPitch != rocket.rotationPitch || rocket.prevRotationYaw != rocket.rotationYaw)
                 {
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketRotateRocket(player.getRidingEntity()));
+                    Galacticraft.packetPipeline.sendToServer(new PacketRotateRocket(player.getRidingEntity()));
                 }
             }
 
@@ -581,7 +581,7 @@ public class TickHandlerClient
 
                 if (hasChanged)
                 {
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketRotateRocket(ship));
+                    Galacticraft.packetPipeline.sendToServer(new PacketRotateRocket(ship));
                 }
             }
 
@@ -625,7 +625,7 @@ public class TickHandlerClient
 
             if (player.getRidingEntity() != null && isPressed && !ClientProxyCore.lastSpacebarDown)
             {
-                GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_IGNITE_ROCKET, GCCoreUtil.getDimensionID(player.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_IGNITE_ROCKET, GCCoreUtil.getDimensionID(player.world), new Object[]
                 {}));
                 ClientProxyCore.lastSpacebarDown = true;
             }
@@ -678,7 +678,7 @@ public class TickHandlerClient
             }
             Vector3 mot = new Vector3(vec.subtract(curr));
             Vector3 rnd = new Vector3(rand.nextDouble() / 2 - 0.25, rand.nextDouble() / 2 - 0.25, rand.nextDouble() / 2 - 0.25);
-            GalacticraftCore.proxy.spawnParticle("oxygen", curr.midPoint().add(rnd), mot, new Object[]
+            Galacticraft.proxy.spawnParticle("oxygen", curr.midPoint().add(rnd), mot, new Object[]
             {new Vector3(0.7D, 0.7D, 1.0D)});
         }
     }

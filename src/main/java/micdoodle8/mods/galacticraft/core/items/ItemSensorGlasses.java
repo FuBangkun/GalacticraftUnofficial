@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -22,7 +23,6 @@ import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.api.item.ISensorGlassesArmor;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.client.gui.overlay.OverlaySensorGlasses;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 
@@ -44,7 +44,7 @@ public class ItemSensorGlasses extends ItemArmor implements ISortableItem, ISens
     @Override
     public CreativeTabs getCreativeTab()
     {
-        return GalacticraftCore.galacticraftItemsTab;
+        return Galacticraft.galacticraftItemsTab;
     }
 
     @Override

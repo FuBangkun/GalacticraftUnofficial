@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityParaChest;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
@@ -55,7 +55,7 @@ public class BlockParaChest extends BlockContainer implements ITileEntityProvide
 //        this.setBlockBounds(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
 		this.setTranslationKey(assetName);
 		this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	public static boolean isOcelotBlockingChest(World par0World, BlockPos pos) {
@@ -119,7 +119,7 @@ public class BlockParaChest extends BlockContainer implements ITileEntityProvide
 			IInventory iinventory = this.getInventory(worldIn, pos);
 
 			if (iinventory != null && playerIn instanceof EntityPlayerMP) {
-				playerIn.openGui(GalacticraftCore.instance, -1, worldIn, pos.getX(), pos.getY(), pos.getZ());
+				playerIn.openGui(Galacticraft.instance, -1, worldIn, pos.getX(), pos.getY(), pos.getZ());
 			}
 		}
 		return true;

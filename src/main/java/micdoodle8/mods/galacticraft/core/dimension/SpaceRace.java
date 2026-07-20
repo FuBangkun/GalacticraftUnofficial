@@ -22,7 +22,7 @@ import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
@@ -64,7 +64,7 @@ public class SpaceRace
         this.teamName = nbt.getString("TeamName");
         if (ConfigManagerCore.general.enableDebug)
         {
-            GalacticraftCore.logger.info("Loading spacerace data for team " + this.teamName);
+            Galacticraft.logger.info("Loading spacerace data for team " + this.teamName);
         }
         this.spaceRaceID = nbt.getInteger("SpaceRaceID");
         this.ticksSpent = (int) nbt.getLong("TicksSpent"); // Deal with legacy
@@ -109,7 +109,7 @@ public class SpaceRace
 
         if (ConfigManagerCore.general.enableDebug)
         {
-            GalacticraftCore.logger.info("Loaded spacerace team data OK.");
+            Galacticraft.logger.info("Loaded spacerace team data OK.");
         }
     }
 
@@ -117,7 +117,7 @@ public class SpaceRace
     {
         if (ConfigManagerCore.general.enableDebug)
         {
-            GalacticraftCore.logger.info("Saving spacerace data for team " + this.teamName);
+            Galacticraft.logger.info("Saving spacerace data for team " + this.teamName);
         }
         nbt.setString("TeamName", this.teamName);
         nbt.setInteger("SpaceRaceID", this.spaceRaceID);
@@ -169,7 +169,7 @@ public class SpaceRace
 
         if (ConfigManagerCore.general.enableDebug)
         {
-            GalacticraftCore.logger.info("Saved spacerace team data OK.");
+            Galacticraft.logger.info("Saved spacerace team data OK.");
         }
     }
 

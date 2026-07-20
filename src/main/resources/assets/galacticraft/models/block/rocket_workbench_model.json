@@ -1,0 +1,7 @@
+{
+    "parent": "block/cube_all",
+    "textures": {
+        "all": "galacticraft:blocks/rocket_workbench",
+		"particle": "galacticraft:blocks/rocket_workbench"
+    }
+}

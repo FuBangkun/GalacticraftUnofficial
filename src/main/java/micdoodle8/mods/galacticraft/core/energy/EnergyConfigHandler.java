@@ -12,7 +12,7 @@ import mekanism.api.gas.Gas;
 import mekanism.api.gas.GasRegistry;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCFluids;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import net.minecraftforge.common.config.Config;
 
@@ -23,8 +23,6 @@ public class EnergyConfigHandler {
 	@Config.Name("compatibility")
 	public static Compatibility compatibility = new Compatibility();
 
-	@Config.Name("display")
-	public static Display display = new Display();
 	@Config.Ignore
 	public static float BC3_RATIO = 16F;
 	@Config.Ignore
@@ -72,26 +70,6 @@ public class EnergyConfigHandler {
 
 	public static void init() {
 		updateRatios();
-
-		if (!isIndustrialCraft2Loaded()) {
-			display.displayEnergyUnitsIC2 = false;
-		}
-		if (!isMekanismLoaded()) {
-			display.displayEnergyUnitsMek = false;
-		}
-
-		if (display.displayEnergyUnitsIC2) {
-			display.displayEnergyUnitsBC = false;
-		}
-		if (display.displayEnergyUnitsMek) {
-			display.displayEnergyUnitsBC = false;
-			display.displayEnergyUnitsIC2 = false;
-		}
-		if (display.displayEnergyUnitsRF) {
-			display.displayEnergyUnitsBC = false;
-			display.displayEnergyUnitsIC2 = false;
-			display.displayEnergyUnitsMek = false;
-		}
 	}
 
 	private static void updateRatios() {
@@ -205,7 +183,7 @@ public class EnergyConfigHandler {
 			cachedRF1LoadedValue = (count == 3);
 			cachedRF2LoadedValue = (count2 == 2);
 		} else if (count > 0 || count2 > 0) {
-			GalacticraftCore.logger.error("Incomplete Redstone Flux API detected: Galacticraft will not support RF energy connections until this is fixed.");
+			Galacticraft.logger.error("Incomplete Redstone Flux API detected: Galacticraft will not support RF energy connections until this is fixed.");
 		}
 	}
 
@@ -257,19 +235,5 @@ public class EnergyConfigHandler {
 		public boolean disableIC2Output = false;
 		public boolean disableMekanismInput = false;
 		public boolean disableMekanismOutput = false;
-	}
-
-	public static class Display {
-		@Config.Comment("If BuildCraft is loaded, show Galacticraft machines energy as MJ instead of gJ?")
-		public boolean displayEnergyUnitsBC = false;
-
-		@Config.Comment("If IndustrialCraft2 is loaded, show Galacticraft machines energy as EU instead of gJ?")
-		public boolean displayEnergyUnitsIC2 = false;
-
-		@Config.Comment("If Mekanism is loaded, show Galacticraft machines energy as Joules (J) instead of gJ?")
-		public boolean displayEnergyUnitsMek = false;
-
-		@Config.Comment("Show Galacticraft machines energy in RF instead of gJ?")
-		public boolean displayEnergyUnitsRF = false;
 	}
 }

@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.api.world.IOrbitDimension;
 import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.CloudRenderer;
 import micdoodle8.mods.galacticraft.core.client.SkyProviderOrbit;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
@@ -106,12 +106,12 @@ public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation imple
 
 	@Override
 	public CelestialNode getCelestialBody() {
-		return GalacticraftCore.nodeSpaceStationOverworld;
+		return Galacticraft.nodeSpaceStationOverworld;
 	}
 
 	@Override
 	public CelestialNode getCelestialNode() {
-		return GalacticraftCore.nodeSpaceStationOverworld;
+		return Galacticraft.nodeSpaceStationOverworld;
 	}
 
 	@Override

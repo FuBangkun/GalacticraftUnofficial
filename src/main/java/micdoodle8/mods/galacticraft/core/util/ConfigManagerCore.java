@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.util;
 
 import com.google.common.primitives.Ints;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
 import micdoodle8.mods.galacticraft.core.recipe.RecipeManagerGC;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
@@ -544,7 +544,7 @@ public class ConfigManagerCore {
 			case "KEY_9": return Keyboard.KEY_9;
 			case "KEY_0": return Keyboard.KEY_0;
 		}
-		GalacticraftCore.logger.error("Failed to parse keyboard key: " + key + "... Use values A-Z or 0-9");
+		Galacticraft.logger.error("Failed to parse keyboard key: " + key + "... Use values A-Z or 0-9");
 		return 0;
 	}
 }

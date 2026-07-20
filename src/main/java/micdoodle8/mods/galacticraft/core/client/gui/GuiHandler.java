@@ -11,6 +11,7 @@ import micdoodle8.mods.galacticraft.api.prefab.entity.EntityTieredRocket;
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicResultPage;
 import micdoodle8.mods.galacticraft.core.GCItems;
+import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiAirLockController;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiCargoLoader;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiCargoUnloader;
@@ -206,7 +207,8 @@ public class GuiHandler implements IGuiHandler
             }
         }
 
-        return null;
+        // Delegate to the planets module for planets-specific GUIs
+        return GalacticraftPlanets.getProxy().getServerGuiElement(ID, player, world, x, y, z);
     }
 
     @Override
@@ -340,6 +342,7 @@ public class GuiHandler implements IGuiHandler
             }
         }
 
-        return null;
+        // Delegate to the planets module for planets-specific GUIs
+        return GalacticraftPlanets.getProxy().getClientGuiElement(ID, player, world, position.getX(), position.getY(), position.getZ());
     }
 }

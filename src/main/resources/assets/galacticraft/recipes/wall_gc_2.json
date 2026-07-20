@@ -1,0 +1,18 @@
+{
+  "result": {
+    "item": "galacticraft:wall_gc",
+    "data": 2,
+    "count": 6
+  },
+  "pattern": [
+    "XXX",
+    "XXX"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:basic_block_moon",
+      "data": 3
+    }
+  }
+}

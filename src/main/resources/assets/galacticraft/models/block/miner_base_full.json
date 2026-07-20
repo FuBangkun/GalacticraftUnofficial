@@ -1,0 +1,7 @@
+{
+    "parent": "block/cube_all",
+    "textures": {
+        "all": "galacticraft:blocks/machineframe",
+        "particle": "galacticraft:blocks/machineframe"
+    }
+}

@@ -23,7 +23,7 @@ import net.minecraftforge.items.ItemHandlerHelper;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -45,7 +45,7 @@ public class ItemEmergencyKit extends ItemDesc implements ISortableItem, GCRarit
     @Override
     public CreativeTabs getCreativeTab()
     {
-        return GalacticraftCore.galacticraftItemsTab;
+        return Galacticraft.galacticraftItemsTab;
     }
 
     @Override

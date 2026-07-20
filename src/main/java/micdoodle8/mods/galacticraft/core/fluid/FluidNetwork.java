@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -39,7 +40,6 @@ import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkConnection;
 import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkProvider;
 import micdoodle8.mods.galacticraft.api.transmission.tile.ITransmitter;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.network.IPacket;
 import micdoodle8.mods.galacticraft.core.network.PacketFluidNetworkUpdate;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -143,12 +143,12 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
 
     public void register()
     {
-        GalacticraftCore.proxy.registerNetwork(this);
+        Galacticraft.proxy.registerNetwork(this);
     }
 
     public void unregister()
     {
-        GalacticraftCore.proxy.unregisterNetwork(this);
+        Galacticraft.proxy.unregisterNetwork(this);
     }
 
     public void addTransmitter(IBufferTransmitter<FluidStack> transmitter)
@@ -337,7 +337,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
                     } else
                     {
                         this.pipesAdded.addAll(this.pipes);
-                        GalacticraftCore.packetPipeline.sendTo(this.getAddTransmitterUpdate(), queue.player);
+                        Galacticraft.packetPipeline.sendTo(this.getAddTransmitterUpdate(), queue.player);
                         this.pipesAdded.clear();
                         iterator.remove();
                     }
@@ -354,7 +354,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
                 if (this.updateDelay == 0)
                 {
                     BlockPos pos = ((TileEntity) this.pipes.iterator().next()).getPos();
-                    GalacticraftCore.packetPipeline.sendToAllAround(this.getAddTransmitterUpdate(),
+                    Galacticraft.packetPipeline.sendToAllAround(this.getAddTransmitterUpdate(),
                         new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(this.world), pos.getX(), pos.getY(), pos.getZ(), 30.0));
                     this.firstUpdate = false;
                     this.pipesAdded.clear();
@@ -384,7 +384,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
             if (this.didTransfer != this.prevTransfer || this.needsUpdate)
             {
                 BlockPos pos = ((TileEntity) this.pipes.iterator().next()).getPos();
-                GalacticraftCore.packetPipeline.sendToAllAround(PacketFluidNetworkUpdate.getFluidUpdate(GCCoreUtil.getDimensionID(this.world), pos, this.buffer, this.didTransfer),
+                Galacticraft.packetPipeline.sendToAllAround(PacketFluidNetworkUpdate.getFluidUpdate(GCCoreUtil.getDimensionID(this.world), pos, this.buffer, this.didTransfer),
                     new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(this.world), pos.getX(), pos.getY(), pos.getZ(), 20.0));
                 this.needsUpdate = false;
             }
@@ -530,7 +530,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
             clamp();
         } catch (Exception e)
         {
-            GalacticraftCore.logger.error("Failed to refresh liquid pipe network.");
+            Galacticraft.logger.error("Failed to refresh liquid pipe network.");
             e.printStackTrace();
         }
     }
@@ -592,7 +592,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
             }
         } catch (Exception e)
         {
-            GalacticraftCore.logger.fatal("Failed to refresh liquid acceptors");
+            Galacticraft.logger.fatal("Failed to refresh liquid acceptors");
             e.printStackTrace();
         }
     }

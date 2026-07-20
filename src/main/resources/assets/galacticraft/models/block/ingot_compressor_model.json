@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "particle": "galacticraft:blocks/machine",
+        "down": "galacticraft:blocks/machine",
+        "up": "galacticraft:blocks/machine",
+        "north": "galacticraft:blocks/compressor",
+        "east": "galacticraft:blocks/machine_side",
+        "south": "galacticraft:blocks/machine_side",
+        "west": "galacticraft:blocks/machine_side"
+    }
+}

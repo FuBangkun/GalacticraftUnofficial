@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.api.event.client.CelestialBodyRenderEvent;
 import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.render.RenderPlanet;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -98,12 +98,12 @@ public class GameScreenCelestial implements IGameScreen
                 }
                 if (body == null)
                 {
-                    body = GalacticraftCore.nodeEarth;
+                    body = Galacticraft.nodeEarth;
                 }
                 drawCelestialBodies(body, ticks);
                 break;
             case 3:
-                drawCelestialBodiesZ(GalacticraftCore.nodeEarth, ticks);
+                drawCelestialBodiesZ(Galacticraft.nodeEarth, ticks);
                 break;
             case 4:
                 drawPlanetsTest(ticks);
@@ -138,7 +138,7 @@ public class GameScreenCelestial implements IGameScreen
     private void drawCelestialBodies(CelestialNode body, float ticks)
     {
         CelestialNode bodyNode = body instanceof CelestialNode ? (CelestialNode) body : null;
-        CelestialNode defaultSystem = GalacticraftCore.nodeSun;
+        CelestialNode defaultSystem = Galacticraft.nodeSun;
         CelestialNode solarSystemNode = bodyNode != null ? GalaxyRegistry.getParentSolarSystem(bodyNode) : null;
         if (solarSystemNode == null) {
             solarSystemNode = defaultSystem;

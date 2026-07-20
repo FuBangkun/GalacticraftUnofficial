@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.venus.client.gui;
 
 import com.google.common.collect.Lists;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementGradientList;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementTextBox;
@@ -64,7 +64,7 @@ public class GuiLaserTurretEditList extends GuiScreen implements GuiElementTextB
 				if (selected != null) {
 					boolean isPlayer = selected.value.contains(GCCoreUtil.translate("gui.message.player.name") + ": ");
 					String toSend = isPlayer ? selected.value.substring(8) : selected.value;
-					GalacticraftCore.packetPipeline
+					Galacticraft.packetPipeline
 							.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_MODIFY_LASER_TARGET, GCCoreUtil.getDimensionID(laserTurret.getWorld()), new Object[]
 									{isPlayer ? 2 : 3, laserTurret.getPos(), toSend}));
 					if (isPlayer) {
@@ -79,14 +79,14 @@ public class GuiLaserTurretEditList extends GuiScreen implements GuiElementTextB
 				if (mode == EnumMode.ADD_ENTITY) {
 					EntityEntry entry = getEntityEntry();
 					if (entry != null) {
-						GalacticraftCore.packetPipeline
+						Galacticraft.packetPipeline
 								.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_MODIFY_LASER_TARGET, GCCoreUtil.getDimensionID(laserTurret.getWorld()), new Object[]
 										{1, laserTurret.getPos(), entry.getRegistryName().toString()}));
 						laserTurret.addEntity(entry.getRegistryName());
 					}
 				} else if (mode == EnumMode.ADD_PLAYER) {
 					if (name.text != null && !name.text.isEmpty()) {
-						GalacticraftCore.packetPipeline
+						Galacticraft.packetPipeline
 								.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_MODIFY_LASER_TARGET, GCCoreUtil.getDimensionID(laserTurret.getWorld()), new Object[]
 										{0, laserTurret.getPos(), name.text}));
 						laserTurret.addPlayer(name.text);
@@ -157,7 +157,7 @@ public class GuiLaserTurretEditList extends GuiScreen implements GuiElementTextB
 		if (keyID == 1) {
 			switch (mode) {
 				case MAIN:
-					GalacticraftCore.packetPipeline
+					Galacticraft.packetPipeline
 							.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_OPEN_LASER_TURRET_GUI, GCCoreUtil.getDimensionID(laserTurret.getWorld()), new Object[]
 									{laserTurret.getPos()}));
 					break;
@@ -277,7 +277,7 @@ public class GuiLaserTurretEditList extends GuiScreen implements GuiElementTextB
 	@Override
 	public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected) {
 		this.laserTurret.alwaysIgnoreSpaceRace = newSelected;
-		GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+		Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
 				{2, this.laserTurret.getPos(), this.laserTurret.alwaysIgnoreSpaceRace ? 1 : 0}));
 	}
 

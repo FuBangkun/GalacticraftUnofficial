@@ -1,0 +1,13 @@
+{
+    "forge_marker": 1,
+    "variants": {
+        "active=true,facing=north": { "model": "galacticraft:geothermal_model" },
+        "active=true,facing=east":  { "model": "galacticraft:geothermal_model", "y": 90 },
+        "active=true,facing=west":  { "model": "galacticraft:geothermal_model", "y": 270 },
+        "active=true,facing=south": { "model": "galacticraft:geothermal_model", "y": 180 },
+        "active=false,facing=north": { "model": "galacticraft:geothermal_inactive_model" },
+        "active=false,facing=east":  { "model": "galacticraft:geothermal_inactive_model", "y": 90 },
+        "active=false,facing=west":  { "model": "galacticraft:geothermal_inactive_model", "y": 270 },
+        "active=false,facing=south": { "model": "galacticraft:geothermal_inactive_model", "y": 180 }
+    }
+}

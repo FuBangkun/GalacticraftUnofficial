@@ -1,0 +1,18 @@
+{
+  "result": {
+    "item": "galacticraft:basic_block_core",
+    "data": 12
+  },
+  "pattern": [
+    "YYY",
+    "YYY",
+    "YYY"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "Y": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "meteoric_iron_ingot"
+    }
+  }
+}

@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import net.minecraft.block.BlockRedstoneRepeater;
 import net.minecraft.block.SoundType;
@@ -36,7 +36,7 @@ public class BlockConcealedRepeater extends BlockRedstoneRepeater implements ISo
 		this.setSoundType(SoundType.METAL);
 		this.blockResistance = 15F;
 		this.setTranslationKey(assetName);
-		this.setCreativeTab(powered ? null : GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(powered ? null : Galacticraft.galacticraftBlocksTab);
 	}
 
 	@Override

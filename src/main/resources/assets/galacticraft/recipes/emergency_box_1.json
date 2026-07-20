@@ -1,0 +1,16 @@
+{
+  "result": {
+    "item": "galacticraft:emergency_box",
+    "data": 1
+  },
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "galacticraft:emergency_box",
+      "data": 0
+    },
+    {
+      "item": "galacticraft:emergency_kit"
+    }
+  ]
+}

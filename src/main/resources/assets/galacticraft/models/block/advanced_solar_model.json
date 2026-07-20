@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "particle": "galacticraft:blocks/machine",
+        "down": "galacticraft:blocks/machine",
+        "up": "galacticraft:blocks/solar_advanced_0",
+        "north": "galacticraft:blocks/machine_output",
+        "east": "galacticraft:blocks/solar_advanced_1",
+        "south": "galacticraft:blocks/solar_advanced_1",
+        "west": "galacticraft:blocks/solar_advanced_1"
+    }
+}

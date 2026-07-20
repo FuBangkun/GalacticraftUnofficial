@@ -16,7 +16,7 @@ import micdoodle8.mods.galacticraft.api.transmission.grid.IElectricityNetwork;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IConductor;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IElectrical;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
 import micdoodle8.mods.galacticraft.core.energy.EnergyUtil;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
@@ -172,7 +172,7 @@ public class EnergyNetwork implements IElectricityNetwork {
 	}
 
 	/**
-	 * Called on server tick end, from the Galacticraft Core tick handler.
+	 * Called on server tick end, from the Galacticraft tick handler.
 	 */
 	public void tickEnd() {
 		this.doneScheduled = false;
@@ -405,7 +405,7 @@ public class EnergyNetwork implements IElectricityNetwork {
 
 					if (sentToAcceptor / currentSending > 1.002F && sentToAcceptor > 0.01F) {
 						if (!this.spamstop) {
-							GalacticraftCore.logger.info("Energy network: acceptor took too much energy, offered " + currentSending + ", took " + sentToAcceptor + ". " + tileEntity.toString());
+							Galacticraft.logger.info("Energy network: acceptor took too much energy, offered " + currentSending + ", took " + sentToAcceptor + ". " + tileEntity.toString());
 							this.spamstop = true;
 						}
 						sentToAcceptor = currentSending;
@@ -414,9 +414,9 @@ public class EnergyNetwork implements IElectricityNetwork {
 					sent += sentToAcceptor;
 				}
 			} catch (Exception e) {
-				GalacticraftCore.logger.error("DEBUG Energy network loop issue, please report this");
+				Galacticraft.logger.error("DEBUG Energy network loop issue, please report this");
 				if (debugTE instanceof TileEntity) {
-					GalacticraftCore.logger.error("Problem was likely caused by tile in dim " + GCCoreUtil.getDimensionID(((TileEntity) debugTE).getWorld()) + " at " + ((TileEntity) debugTE).getPos() + " Type:"
+					Galacticraft.logger.error("Problem was likely caused by tile in dim " + GCCoreUtil.getDimensionID(((TileEntity) debugTE).getWorld()) + " at " + ((TileEntity) debugTE).getPos() + " Type:"
 							+ debugTE.getClass().getSimpleName());
 				}
 			}
@@ -537,7 +537,7 @@ public class EnergyNetwork implements IElectricityNetwork {
 				EnergyUtil.setAdjacentPowerConnections((TileEntity) conductor, this.connectedAcceptors, this.connectedDirections);
 			}
 		} catch (Exception e) {
-			GalacticraftCore.logger.error("GC Aluminium Wire: Error when testing whether another mod's tileEntity can accept energy.");
+			Galacticraft.logger.error("GC Aluminium Wire: Error when testing whether another mod's tileEntity can accept energy.");
 			e.printStackTrace();
 		}
 	}

@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.planets.venus.items;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.api.item.IItemThermal;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
@@ -47,7 +47,7 @@ public class ItemThermalPaddingTier2 extends Item implements IItemThermal, ISort
 	@SideOnly(Side.CLIENT)
 	@Override
 	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftItemsTab;
+		return Galacticraft.galacticraftItemsTab;
 	}
 
 	@Override
@@ -57,7 +57,7 @@ public class ItemThermalPaddingTier2 extends Item implements IItemThermal, ISort
 
 	@Override
 	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> subItems) {
-		if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
 			for (int i = 0; i < ItemThermalPaddingTier2.names.length; i++) {
 				subItems.add(new ItemStack(this, 1, i));
 			}

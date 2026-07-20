@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.item.EnumExtendedInventorySlot;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.command.CommandGCAstroMiner;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
@@ -82,14 +82,14 @@ public class AsteroidsModule implements IPlanetsModule {
 	public void preInit(FMLPreInitializationEvent event) {
 		nodeAsteroids = new CelestialNode(new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "asteroids"))
 				.addTrait(new BiomeSpawnTrait().setBiomeInfo(BiomeAsteroids.asteroid));
-		UniversalRegistry.register(GalacticraftCore.nodeSun, nodeAsteroids);
+		UniversalRegistry.register(Galacticraft.nodeSun, nodeAsteroids);
 		GalaxyRegistry.register(nodeAsteroids);
 
 		playerHandler = new AsteroidsPlayerHandler();
 		MinecraftForge.EVENT_BUS.register(playerHandler);
 		EventHandlerAsteroids eventHandler = new EventHandlerAsteroids();
 		MinecraftForge.EVENT_BUS.register(eventHandler);
-		RecipeSorter.register("galacticraftplanets:canisterRecipe", CanisterRecipes.class, RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
+		RecipeSorter.register("galacticraft:canisterRecipe", CanisterRecipes.class, RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
 
 		registerFluid("methane", 1, 11, 295, true);
 		registerFluid("atmosphericgases", 1, 13, 295, true);
@@ -115,13 +115,13 @@ public class AsteroidsModule implements IPlanetsModule {
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-		GalacticraftCore.galacticraftItemsTab.setItemForTab(new ItemStack(AsteroidsItems.astroMiner));
+		Galacticraft.galacticraftItemsTab.setItemForTab(new ItemStack(AsteroidsItems.astroMiner));
 
 		registerMicroBlocks();
 		SchematicRegistry.registerSchematicRecipe(new SchematicTier3Rocket());
 		SchematicRegistry.registerSchematicRecipe(new SchematicAstroMiner());
 
-		GalacticraftCore.packetPipeline.addDiscriminator(7, PacketSimpleAsteroids.class);
+		Galacticraft.packetPipeline.addDiscriminator(7, PacketSimpleAsteroids.class);
 
 		AsteroidsTickHandlerServer eventHandler = new AsteroidsTickHandlerServer();
 		MinecraftForge.EVENT_BUS.register(eventHandler);

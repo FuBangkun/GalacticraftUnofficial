@@ -32,7 +32,7 @@ import micdoodle8.mods.galacticraft.api.world.ITeleportType;
 import micdoodle8.mods.galacticraft.api.world.SpaceStationType;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceStationWorldData;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.entities.EntityCelestialFake;
@@ -129,7 +129,7 @@ public class WorldUtil {
 			}
 		}
 
-		GalacticraftCore.logger.info("Failed to find matching world for '" + par1String + "'");
+		Galacticraft.logger.info("Failed to find matching world for '" + par1String + "'");
 		return null;
 	}
 
@@ -150,7 +150,7 @@ public class WorldUtil {
 			}
 		}
 
-		GalacticraftCore.logger.info("Failed to find matching world for '" + par1String + "'");
+		Galacticraft.logger.info("Failed to find matching world for '" + par1String + "'");
 		return null;
 	}
 
@@ -295,7 +295,7 @@ public class WorldUtil {
 	public static World getWorldForDimensionServer(int id) {
 		MinecraftServer theServer = GCCoreUtil.getServer();
 		if (theServer == null) {
-			GalacticraftCore.logger.debug("Called WorldUtil server side method but FML returned no server - is this a bug?");
+			Galacticraft.logger.debug("Called WorldUtil server side method but FML returned no server - is this a bug?");
 			return null;
 		}
 		return theServer.getWorld(id);
@@ -344,7 +344,7 @@ public class WorldUtil {
 
 			// It's a space station
 			if (id > 0 && celestialBody == null) {
-				celestialBody = GalacticraftCore.nodeSpaceStationOverworld;
+				celestialBody = Galacticraft.nodeSpaceStationOverworld;
 				// This no longer checks whether a WorldProvider can be created,
 				// for performance reasons (that causes the dimension to load
 				// unnecessarily at map building stage)
@@ -352,7 +352,7 @@ public class WorldUtil {
 					final SpaceStationWorldData data = SpaceStationWorldData.getStationData(playerBase.world, id, null);
 					map.put(celestialBody.getName() + "$" + data.getOwner() + "$" + data.getSpaceStationName() + "$" + id + "$" + data.getHomePlanet(), id);
 				}
-			} else if (celestialBody == GalacticraftCore.nodeEarth) {
+			} else if (celestialBody == Galacticraft.nodeEarth) {
 				map.put(celestialBody.getName(), id);
 			} else {
 				WorldProvider provider = WorldUtil.getProviderForDimensionServer(id);
@@ -453,7 +453,7 @@ public class WorldUtil {
 									Int2ReferenceMap<DimensionType> result = (Int2ReferenceMap<DimensionType>) dtDI.get(null);
 									if (result != null) {
 										result.put(registeredID, WorldUtil.getDimensionTypeById(providerID));
-										GalacticraftCore.logger.info("Re-registered dimension type " + providerID);
+										Galacticraft.logger.info("Re-registered dimension type " + providerID);
 									}
 									registrationOK = true;
 								} catch (ClassNotFoundException ignore) {
@@ -469,7 +469,7 @@ public class WorldUtil {
 							}
 							WorldUtil.dimNames.put(registeredID, "Space Station " + registeredID);
 						} else {
-							GalacticraftCore.logger.error("Dimension already registered to another mod: unable to register space station dimension " + registeredID);
+							Galacticraft.logger.error("Dimension already registered to another mod: unable to register space station dimension " + registeredID);
 						}
 					} catch (Exception e) {
 						e.printStackTrace();
@@ -501,17 +501,17 @@ public class WorldUtil {
 		if (initialiseDimensionAtServerInit) {
 			if (!DimensionManager.isDimensionRegistered(id)) {
 				DimensionType dtReg = WorldUtil.getDimensionTypeById(id);
-				GalacticraftCore.logger.info("Registering planet dimension: id=%d DimensionType=%s",
+				Galacticraft.logger.info("Registering planet dimension: id=%d DimensionType=%s",
 						id,
 						dtReg != null ? dtReg.getName() : "NULL");
 				DimensionManager.registerDimension(id, dtReg);
-				GalacticraftCore.logger.info("Registered Dimension: " + id);
+				Galacticraft.logger.info("Registered Dimension: " + id);
 				WorldUtil.registeredPlanets.add(id);
 			} else if (DimensionManager.getProviderType(id).getId() == id && GalacticraftRegistry.isDimensionTypeIDRegistered(id)) {
-				GalacticraftCore.logger.info("Re-registered dimension: " + id);
+				Galacticraft.logger.info("Re-registered dimension: " + id);
 				WorldUtil.registeredPlanets.add(id);
 			} else {
-				GalacticraftCore.logger.error("Dimension already registered: unable to register planet dimension " + id);
+				Galacticraft.logger.error("Dimension already registered: unable to register planet dimension " + id);
 				WorldUtil.registeredPlanets.add(defaultID);
 				return false;
 			}
@@ -526,15 +526,15 @@ public class WorldUtil {
 					Class<? extends WorldProvider> expectedProvider = land.getProviderClass();
 					Class<? extends WorldProvider> actualProvider = wp.getClass();
 					if (!expectedProvider.equals(actualProvider)) {
-						GalacticraftCore.logger.error(
+						Galacticraft.logger.error(
 								"CRITICAL PROVIDER MISMATCH for dim %d node=%s! Expected=%s Actual=%s",
 								id, node.getTranslationKey(),
 								expectedProvider.getName(), actualProvider.getName());
-						GalacticraftCore.logger.error(
+						Galacticraft.logger.error(
 								"This dimension (-%d) will behave as %s (weather, terrain, sounds) instead of %s!",
 								id, actualProvider.getSimpleName(), expectedProvider.getSimpleName());
 					} else {
-						GalacticraftCore.logger.info(
+						Galacticraft.logger.info(
 								"Planet provider verified OK: dim=%d node=%s provider=%s",
 								id, node.getTranslationKey(), actualProvider.getName());
 					}
@@ -551,7 +551,7 @@ public class WorldUtil {
 		if (WorldUtil.registeredPlanets != null) {
 			for (Integer var1 : WorldUtil.registeredPlanets) {
 				DimensionManager.unregisterDimension(var1);
-				GalacticraftCore.logger.info("Unregistered Dimension: " + var1);
+				Galacticraft.logger.info("Unregistered Dimension: " + var1);
 			}
 
 			WorldUtil.registeredPlanets = null;
@@ -570,14 +570,14 @@ public class WorldUtil {
 		}
 
 		if (dimType == null) {
-			GalacticraftCore.logger.error("Server dimension " + dimID + " has no match on client due to earlier registration problem.");
+			Galacticraft.logger.error("Server dimension " + dimID + " has no match on client due to earlier registration problem.");
 		} else if (dimID == 0) {
-			GalacticraftCore.logger.error("Client dimension " + providerIndex + " has no match on server - probably a server dimension ID conflict problem.");
+			Galacticraft.logger.error("Client dimension " + providerIndex + " has no match on server - probably a server dimension ID conflict problem.");
 		} else if (!WorldUtil.registeredPlanets.contains(dimID)) {
 			WorldUtil.registeredPlanets.add(dimID);
 			DimensionManager.registerDimension(dimID, dimType);
 		} else {
-			GalacticraftCore.logger.error("Dimension already registered to another mod: unable to register planet dimension " + dimID);
+			Galacticraft.logger.error("Dimension already registered to another mod: unable to register planet dimension " + dimID);
 		}
 	}
 
@@ -602,7 +602,7 @@ public class WorldUtil {
 		dimNames.put(newID, "Space Station " + newID);
 		GCPlayerStats stats = GCPlayerStats.get(player);
 		stats.getSpaceStationDimensionData().put(homePlanetID, newID);
-		GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_CLIENT_ID, GCCoreUtil.getDimensionID(player.world), new Object[]
+		Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_CLIENT_ID, GCCoreUtil.getDimensionID(player.world), new Object[]
 				{WorldUtil.spaceStationDataToString(stats.getSpaceStationDimensionData())}), player);
 		return data;
 	}
@@ -623,11 +623,11 @@ public class WorldUtil {
 				WorldUtil.registeredSpaceStations.put(dimID, dynamicProviderID);
 			}
 		} else {
-			GalacticraftCore.logger.error("Dimension already registered to another mod: unable to register space station dimension " + dimID);
+			Galacticraft.logger.error("Dimension already registered to another mod: unable to register space station dimension " + dimID);
 		}
 
 		for (WorldServer server : world.getMinecraftServer().worlds) {
-			GalacticraftCore.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_LIST, GCCoreUtil.getDimensionID(server), WorldUtil.getSpaceStationList()),
+			Galacticraft.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_LIST, GCCoreUtil.getDimensionID(server), WorldUtil.getSpaceStationList()),
 					GCCoreUtil.getDimensionID(server));
 		}
 		return SpaceStationWorldData.getStationData(world, dimID, homePlanetID, dynamicProviderID, staticProviderID, player);
@@ -715,7 +715,7 @@ public class WorldUtil {
 
 				player.dimension = dimID;
 				if (ConfigManagerCore.general.enableDebug) {
-					GalacticraftCore.logger.info("DEBUG: Sending respawn packet to player for dim " + dimID);
+					Galacticraft.logger.info("DEBUG: Sending respawn packet to player for dim " + dimID);
 				}
 				player.connection.sendPacket(new SPacketRespawn(dimID, worldNew.getDifficulty(), worldNew.getWorldInfo().getTerrainType(), player.interactionManager.getGameType()));
 				player.server.getPlayerList().updatePermissionLevel(player);
@@ -726,7 +726,7 @@ public class WorldUtil {
 					{
 						NBTTagCompound var2 = new NBTTagCompound();
 						SpaceStationWorldData.getStationData(worldNew, dimID, player).writeToNBT(var2);
-						GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_DATA, GCCoreUtil.getDimensionID(player.world), new Object[]
+						Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_DATA, GCCoreUtil.getDimensionID(player.world), new Object[]
 								{dimID, var2}), player);
 					}
 				}
@@ -740,9 +740,9 @@ public class WorldUtil {
 				}
 				forceMoveEntityToPos(entity, (WorldServer) worldNew, spawnPos, true);
 
-				GalacticraftCore.logger.info("Server attempting to transfer player " + PlayerUtil.getName(player) + " to dimension " + GCCoreUtil.getDimensionID(worldNew));
+				Galacticraft.logger.info("Server attempting to transfer player " + PlayerUtil.getName(player) + " to dimension " + GCCoreUtil.getDimensionID(worldNew));
 				if (worldNew.provider instanceof WorldProviderSpaceStation) {
-					GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCCoreUtil.getDimensionID(worldNew), new Object[]
+					Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCCoreUtil.getDimensionID(worldNew), new Object[]
 							{}), player);
 				}
 				player.capabilities.isFlying = false;
@@ -803,9 +803,9 @@ public class WorldUtil {
 				}
 				forceMoveEntityToPos(entity, (WorldServer) worldNew, spawnPos, false);
 
-				GalacticraftCore.logger.info("Server attempting to transfer player " + PlayerUtil.getName(player) + " within same dimension " + GCCoreUtil.getDimensionID(worldNew));
+				Galacticraft.logger.info("Server attempting to transfer player " + PlayerUtil.getName(player) + " within same dimension " + GCCoreUtil.getDimensionID(worldNew));
 				if (worldNew.provider instanceof WorldProviderSpaceStation) {
-					GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCCoreUtil.getDimensionID(worldNew), new Object[]
+					Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCCoreUtil.getDimensionID(worldNew), new Object[]
 							{}), player);
 				}
 				player.capabilities.isFlying = false;
@@ -851,7 +851,7 @@ public class WorldUtil {
 			worldNew.updateEntityWithOptionalForce(ridingRocket, true);
 			CompatibilityManager.forceLoadChunksEnd((WorldServer) worldNew, previous);
 			entity.startRiding(ridingRocket);
-			GalacticraftCore.logger.debug("Entering rocket at : " + entity.posX + "," + entity.posZ + " rocket at: " + ridingRocket.posX + "," + ridingRocket.posZ);
+			Galacticraft.logger.debug("Entering rocket at : " + entity.posX + "," + entity.posZ + " rocket at: " + ridingRocket.posX + "," + ridingRocket.posZ);
 		} else if (otherRiddenEntity != null) {
 			if (dimChange) {
 				World worldOld = otherRiddenEntity.world;
@@ -895,7 +895,7 @@ public class WorldUtil {
 		if (dimChange) {
 			player.dimension = dimID;
 			if (ConfigManagerCore.general.enableDebug) {
-				GalacticraftCore.logger.info("DEBUG: Sending respawn packet to player for dim " + dimID);
+				Galacticraft.logger.info("DEBUG: Sending respawn packet to player for dim " + dimID);
 			}
 			player.connection.sendPacket(new SPacketRespawn(dimID, player.world.getDifficulty(), player.world.getWorldInfo().getTerrainType(), player.interactionManager.getGameType()));
 			if (worldNew.provider instanceof WorldProviderSpaceStation) {
@@ -905,13 +905,13 @@ public class WorldUtil {
 				{
 					NBTTagCompound var2 = new NBTTagCompound();
 					SpaceStationWorldData.getStationData(worldNew, dimID, player).writeToNBT(var2);
-					GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_DATA, GCCoreUtil.getDimensionID(player.world), new Object[]
+					Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_DATA, GCCoreUtil.getDimensionID(player.world), new Object[]
 							{dimID, var2}), player);
 				}
 			}
 			removeEntityFromWorld(worldOld, player, true);
 			forceMoveEntityToPos(player, (WorldServer) worldNew, spawnPos, true);
-			GalacticraftCore.logger.info("Server attempting to transfer player " + PlayerUtil.getName(player) + " to dimension " + GCCoreUtil.getDimensionID(worldNew));
+			Galacticraft.logger.info("Server attempting to transfer player " + PlayerUtil.getName(player) + " to dimension " + GCCoreUtil.getDimensionID(worldNew));
 
 			player.server.getPlayerList().preparePlayer(player, (WorldServer) worldOld);
 			player.interactionManager.setWorld((WorldServer) worldNew);
@@ -926,10 +926,10 @@ public class WorldUtil {
 			FMLCommonHandler.instance().firePlayerChangedDimensionEvent(player, oldDimID, dimID);
 		} else {
 			forceMoveEntityToPos(player, (WorldServer) worldNew, spawnPos, false);
-			GalacticraftCore.logger.info("Server attempting to transfer player " + PlayerUtil.getName(player) + " within same dimension " + GCCoreUtil.getDimensionID(worldNew));
+			Galacticraft.logger.info("Server attempting to transfer player " + PlayerUtil.getName(player) + " within same dimension " + GCCoreUtil.getDimensionID(worldNew));
 		}
 		player.capabilities.isFlying = false;
-		GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCCoreUtil.getDimensionID(player.world), new Object[]
+		Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCCoreUtil.getDimensionID(player.world), new Object[]
 				{}), player);
 
 		// Update PlayerStatsGC
@@ -947,7 +947,7 @@ public class WorldUtil {
 	public static void forceMoveEntityToPos(Entity entity, WorldServer worldNew, Vector3 spawnPos, boolean spawnRequired) {
 		boolean previous = CompatibilityManager.forceLoadChunks(worldNew);
 		ChunkPos pair = worldNew.getChunk(spawnPos.intX() >> 4, spawnPos.intZ() >> 4).getPos();
-		GalacticraftCore.logger.debug("Loading first chunk in new dimension at " + pair.x + "," + pair.z);
+		Galacticraft.logger.debug("Loading first chunk in new dimension at " + pair.x + "," + pair.z);
 		worldNew.getChunkProvider().loadChunk(pair.x, pair.z);
 		entity.setLocationAndAngles(spawnPos.x, spawnPos.y, spawnPos.z, entity.rotationYaw, entity.rotationPitch);
 		if (spawnRequired) {
@@ -1027,7 +1027,7 @@ public class WorldUtil {
 
 	/**
 	 * This must return planets in the same order their provider IDs were
-	 * registered in GalacticraftRegistry by GalacticraftCore.
+	 * registered in GalacticraftRegistry by Galacticraft.
 	 */
 	public static List<Object> getPlanetList() {
 		List<Object> objList = new ArrayList<>();
@@ -1061,7 +1061,7 @@ public class WorldUtil {
 	public static void decodePlanetsListClient(List<Object> data) {
 		try {
 			if (ConfigManagerCore.general.enableDebug) {
-				GalacticraftCore.logger.info("GC connecting to server: received planets dimension ID list.");
+				Galacticraft.logger.info("GC connecting to server: received planets dimension ID list.");
 			}
 			if (WorldUtil.registeredPlanets != null) {
 				for (Integer registeredID : WorldUtil.registeredPlanets) {
@@ -1094,18 +1094,18 @@ public class WorldUtil {
 				}
 			}
 			if (ConfigManagerCore.general.enableDebug) {
-				GalacticraftCore.logger.debug("GC clientside planet dimensions registered: " + ids);
+				Galacticraft.logger.debug("GC clientside planet dimensions registered: " + ids);
 				WorldProvider dimMoon = WorldUtil.getProviderForNameClient("moon.moon");
 				if (dimMoon != null) {
-					GalacticraftCore.logger.debug("Crosscheck: Moon is " + GCCoreUtil.getDimensionID(dimMoon));
+					Galacticraft.logger.debug("Crosscheck: Moon is " + GCCoreUtil.getDimensionID(dimMoon));
 				}
 				WorldProvider dimMars = WorldUtil.getProviderForNameClient("planet.mars");
 				if (dimMars != null) {
-					GalacticraftCore.logger.debug("Crosscheck: Mars is " + GCCoreUtil.getDimensionID(dimMars));
+					Galacticraft.logger.debug("Crosscheck: Mars is " + GCCoreUtil.getDimensionID(dimMars));
 				}
 				WorldProvider dimAst = WorldUtil.getProviderForNameClient("planet.asteroids");
 				if (dimAst != null) {
-					GalacticraftCore.logger.debug("Crosscheck: Asteroids is " + GCCoreUtil.getDimensionID(dimAst));
+					Galacticraft.logger.debug("Crosscheck: Asteroids is " + GCCoreUtil.getDimensionID(dimAst));
 				}
 			}
 		} catch (final Exception e) {
@@ -1177,7 +1177,7 @@ public class WorldUtil {
 				WorldUtil.registeredSpaceStations.put(dimID, providerKey);
 				DimensionManager.registerDimension(dimID, WorldUtil.getDimensionTypeById(providerKey));
 			} else {
-				GalacticraftCore.logger.error("Dimension already registered on client: unable to register space station dimension " + dimID);
+				Galacticraft.logger.error("Dimension already registered on client: unable to register space station dimension " + dimID);
 			}
 		}
 	}
@@ -1195,7 +1195,7 @@ public class WorldUtil {
 		}
 
 		boolean canCreateStations = PermissionAPI.hasPermission(player, Constants.PERMISSION_CREATE_STATION);
-		GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_DIMENSION_LIST, GCCoreUtil.getDimensionID(player.world), new Object[]
+		Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_DIMENSION_LIST, GCCoreUtil.getDimensionID(player.world), new Object[]
 				{PlayerUtil.getName(player), dimensionList, canCreateStations}), player);
 		stats.setUsingPlanetSelectionGui(true);
 		stats.setSavedPlanetList(dimensionList);
@@ -1348,8 +1348,8 @@ public class WorldUtil {
 			}
 		}
 
-		GalacticraftCore.logger.error("There was a problem getting WorldProvider type " + id);
-		GalacticraftCore.logger.error("(possibly this is a conflict, check Galacticraft config.)");
+		Galacticraft.logger.error("There was a problem getting WorldProvider type " + id);
+		Galacticraft.logger.error("(possibly this is a conflict, check Galacticraft config.)");
 		return null;
 	}
 

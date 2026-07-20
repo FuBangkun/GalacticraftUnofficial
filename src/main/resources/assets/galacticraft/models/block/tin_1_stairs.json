@@ -1,0 +1,8 @@
+{
+    "parent": "block/stairs",
+    "textures": {
+        "bottom": "galacticraft:blocks/deco_block_up",
+        "top": "galacticraft:blocks/deco_block",
+        "side": "galacticraft:blocks/deco_block_side"
+    }
+}

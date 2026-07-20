@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.world;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
@@ -69,10 +69,10 @@ public class ChunkLoadingCallback implements LoadingCallback {
 			if (!saveFile.exists()) {
 				try {
 					if (!saveFile.createNewFile()) {
-						GalacticraftCore.logger.error("Could not create chunk loader data file: " + saveFile.getAbsolutePath());
+						Galacticraft.logger.error("Could not create chunk loader data file: " + saveFile.getAbsolutePath());
 					}
 				} catch (IOException e) {
-					GalacticraftCore.logger.error("Could not create chunk loader data file: " + saveFile.getAbsolutePath());
+					Galacticraft.logger.error("Could not create chunk loader data file: " + saveFile.getAbsolutePath());
 					e.printStackTrace();
 				}
 			}
@@ -123,7 +123,7 @@ public class ChunkLoadingCallback implements LoadingCallback {
 
 			if (!saveDir.exists()) {
 				if (!saveDir.mkdirs()) {
-					GalacticraftCore.logger.error("Could not create chunk loader save data folder: " + saveDir.getAbsolutePath());
+					Galacticraft.logger.error("Could not create chunk loader save data folder: " + saveDir.getAbsolutePath());
 				}
 			}
 
@@ -146,7 +146,7 @@ public class ChunkLoadingCallback implements LoadingCallback {
 			if (saveDir != null) {
 				if (!saveDir.exists()) {
 					if (!saveDir.mkdirs()) {
-						GalacticraftCore.logger.error("Could not create chunk loader save data folder: " + saveDir.getAbsolutePath());
+						Galacticraft.logger.error("Could not create chunk loader save data folder: " + saveDir.getAbsolutePath());
 					}
 				}
 

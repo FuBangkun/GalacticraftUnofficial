@@ -37,7 +37,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import micdoodle8.mods.galacticraft.api.item.IPaintable;
 import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSpaceGlass;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
@@ -226,7 +226,7 @@ public class TileEntityPainter extends TileEntityInventory implements IDisableab
         {
             // Request any networked information from server on first client
             // update
-            GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
+            Galacticraft.packetPipeline.sendToServer(new PacketDynamic(this));
         } else
         {
             this.getLoadedTiles(this.world).add(new BlockVec3(this.pos));

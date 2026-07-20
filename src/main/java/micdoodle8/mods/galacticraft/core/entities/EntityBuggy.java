@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.settings.GameSettings;
@@ -49,7 +50,6 @@ import micdoodle8.mods.galacticraft.api.entity.IDockable;
 import micdoodle8.mods.galacticraft.api.tile.IFuelDock;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
@@ -108,7 +108,7 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
 
         if (var1 != null && var1.isRemote)
         {
-            GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
+            Galacticraft.packetPipeline.sendToServer(new PacketDynamic(this));
         }
     }
 
@@ -456,11 +456,11 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
 
         if (this.world.isRemote)
         {
-            GalacticraftCore.packetPipeline.sendToServer(new PacketEntityUpdate(this));
+            Galacticraft.packetPipeline.sendToServer(new PacketEntityUpdate(this));
         } else if (this.ticks % 5 == 0)
         {
-            GalacticraftCore.packetPipeline.sendToAllAround(new PacketEntityUpdate(this), new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 50.0D));
-            GalacticraftCore.packetPipeline.sendToAllAround(new PacketDynamic(this), new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 50.0D));
+            Galacticraft.packetPipeline.sendToAllAround(new PacketEntityUpdate(this), new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 50.0D));
+            Galacticraft.packetPipeline.sendToAllAround(new PacketDynamic(this), new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 50.0D));
         }
     }
 
@@ -654,7 +654,7 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
     {
         if (this.world.isRemote && (key == 6 || key == 8 || key == 9))
         {
-            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_CONTROL_ENTITY, GCCoreUtil.getDimensionID(this.world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_CONTROL_ENTITY, GCCoreUtil.getDimensionID(this.world), new Object[]
             {key}));
             return true;
         }

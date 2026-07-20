@@ -29,7 +29,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
 import micdoodle8.mods.galacticraft.api.event.client.CelestialBodyRenderEvent;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.screen.GuiCelestialSelection;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
@@ -100,11 +100,11 @@ public class EventHandlerClient
     @SubscribeEvent
     public void onRenderPlanetPre(CelestialBodyRenderEvent.Pre event)
     {
-        if (event.celestialBody == GalacticraftCore.nodeEarth)
+        if (event.celestialBody == Galacticraft.nodeEarth)
         {
             if (!ClientProxyCore.earthTextureRequestSent)
             {
-                GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(mc.world), new Object[]
                 {}));
                 ClientProxyCore.earthTextureRequestSent = true;
             }
@@ -122,12 +122,12 @@ public class EventHandlerClient
     {
         if (mc.currentScreen instanceof GuiCelestialSelection)
         {
-            if (event.celestialBody == GalacticraftCore.nodeSaturn)
+            if (event.celestialBody == Galacticraft.nodeSaturn)
             {
                 mc.renderEngine.bindTexture(ClientProxyCore.saturnRingTexture);
                 float size = ((GuiCelestialSelection) mc.currentScreen).getWidthForCelestialNode(event.celestialBody) / 6.0F;
                 ((GuiCelestialSelection) mc.currentScreen).drawTexturedModalRect(-7.5F * size, -1.75F * size, 15.0F * size, 3.5F * size, 0, 0, 30, 7, false, false, 32, 32);
-            } else if (event.celestialBody == GalacticraftCore.nodeUranus)
+            } else if (event.celestialBody == Galacticraft.nodeUranus)
             {
                 mc.renderEngine.bindTexture(ClientProxyCore.uranusRingTexture);
                 float size = ((GuiCelestialSelection) mc.currentScreen).getWidthForCelestialNode(event.celestialBody) / 6.0F;

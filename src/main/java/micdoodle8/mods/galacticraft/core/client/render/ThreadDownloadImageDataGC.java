@@ -14,7 +14,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.imageio.ImageIO;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.client.renderer.IImageBuffer;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureUtil;
@@ -94,7 +95,7 @@ public class ThreadDownloadImageDataGC extends SimpleTexture
         {
             if (this.field_152434_e != null && this.field_152434_e.isFile())
             {
-                GalacticraftCore.logger.debug("Loading http texture from local cache (%s)", this.field_152434_e);
+                Galacticraft.logger.debug("Loading http texture from local cache (%s)", this.field_152434_e);
 
                 try
                 {
@@ -125,7 +126,7 @@ public class ThreadDownloadImageDataGC extends SimpleTexture
             public void run()
             {
                 HttpURLConnection httpurlconnection = null;
-                GalacticraftCore.logger.debug("Downloading http texture from %s to %s", ThreadDownloadImageDataGC.this.imageUrl, ThreadDownloadImageDataGC.this.field_152434_e);
+                Galacticraft.logger.debug("Downloading http texture from %s to %s", ThreadDownloadImageDataGC.this.imageUrl, ThreadDownloadImageDataGC.this.field_152434_e);
 
                 try
                 {

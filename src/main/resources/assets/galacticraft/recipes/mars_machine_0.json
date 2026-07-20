@@ -1,0 +1,29 @@
+{
+  "result": {
+    "item": "galacticraft:mars_machine",
+    "data": 0
+  },
+  "pattern": [
+    "XWX",
+    "XZX",
+    "WVW"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "V": {
+      "item": "galacticraft:oxygen_concentrator"
+    },
+    "W": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "desh_plate"
+    },
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "desh_ingot"
+    },
+    "Z": {
+      "item": "galacticraft:canister",
+      "data": 0
+    }
+  }
+}

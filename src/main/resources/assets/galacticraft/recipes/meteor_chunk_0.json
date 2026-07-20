@@ -1,0 +1,13 @@
+{
+  "result": {
+    "item": "galacticraft:meteor_chunk",
+    "data": 0,
+    "count": 3
+  },
+  "ingredients": [
+    {
+      "item": "galacticraft:meteoric_iron_raw"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

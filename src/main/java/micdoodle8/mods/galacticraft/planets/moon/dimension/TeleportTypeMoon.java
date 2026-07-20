@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.planets.moon.dimension;
 
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.ITeleportType;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.EntityLander;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
@@ -91,7 +91,7 @@ public class TeleportTypeMoon implements ITeleportType {
 				newWorld.updateEntityWithOptionalForce(lander, true);
 				player.startRiding(lander);
 				CompatibilityManager.forceLoadChunksEnd((WorldServer) newWorld, previous);
-				GalacticraftCore.logger.debug("Entering lander at : " + player.posX + "," + player.posZ + " lander spawn at: " + lander.posX + "," + lander.posZ);
+				Galacticraft.logger.debug("Entering lander at : " + player.posX + "," + player.posZ + " lander spawn at: " + lander.posX + "," + lander.posZ);
 			}
 
 			stats.setTeleportCooldown(10);

@@ -1,0 +1,20 @@
+{
+  "result": {
+    "item": "galacticraft:atmospheric_valve"
+  },
+  "pattern": [
+    "   ",
+    "XYX",
+    " X "
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "desh_ingot"
+    },
+    "Y": {
+      "item": "galacticraft:air_vent"
+    }
+  }
+}

@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.venus.items;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
@@ -42,7 +42,7 @@ public class ItemBatteryAtomic extends ItemElectricBase implements ISortableItem
 
 	@Override
 	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftItemsTab;
+		return Galacticraft.galacticraftItemsTab;
 	}
 
 	@Override
@@ -82,7 +82,7 @@ public class ItemBatteryAtomic extends ItemElectricBase implements ISortableItem
 
 	@Override
 	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> par3List) {
-		if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
 			par3List.add(new ItemStack(this, 1, 0));
 		}
 	}

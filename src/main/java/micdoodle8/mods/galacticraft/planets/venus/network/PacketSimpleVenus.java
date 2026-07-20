@@ -11,6 +11,7 @@ import io.netty.buffer.ByteBuf;
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketBase;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.GuiIdsPlanets;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityLaserTurret;
@@ -125,7 +126,7 @@ public class PacketSimpleVenus extends PacketBase {
 				break;
 			case S_OPEN_LASER_TURRET_GUI:
 				BlockPos pos = (BlockPos) this.data.get(0);
-				player.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_VENUS, player.world, pos.getX(), pos.getY(), pos.getZ());
+				player.openGui(Galacticraft.instance, GuiIdsPlanets.MACHINE_VENUS, player.world, pos.getX(), pos.getY(), pos.getZ());
 				break;
 			case S_MODIFY_LASER_TARGET:
 				TileEntity tile1 = player.world.getTileEntity((BlockPos) this.data.get(1));

@@ -1,0 +1,19 @@
+{
+  "result": {
+    "item": "galacticraft:flag"
+  },
+  "pattern": [
+    "XYY",
+    "XYY",
+    "X  "
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:steel_pole"
+    },
+    "Y": {
+      "item": "galacticraft:canvas"
+    }
+  }
+}

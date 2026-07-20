@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.client.gui;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
@@ -63,7 +63,7 @@ public class GuiLaserTurret extends GuiContainerGC implements GuiElementCheckbox
 
 		switch (button.id) {
 			case 0:
-				GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
+				Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
 						{this.laserTurret.getPos(), 0}));
 				laserTurret.setDisabled(0, !laserTurret.getDisabled(0));
 				initGui();
@@ -180,11 +180,11 @@ public class GuiLaserTurret extends GuiContainerGC implements GuiElementCheckbox
 		this.cannotEditTimer = 40;
 		if (checkbox.equals(this.blacklistMode)) {
 			this.laserTurret.blacklistMode = newSelected;
-			GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+			Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
 					{0, this.laserTurret.getPos(), this.laserTurret.blacklistMode ? 1 : 0}));
 		} else if (checkbox.equals(this.targetMeteors)) {
 			this.laserTurret.targetMeteors = newSelected;
-			GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+			Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
 					{1, this.laserTurret.getPos(), this.laserTurret.targetMeteors ? 1 : 0}));
 		}
 	}

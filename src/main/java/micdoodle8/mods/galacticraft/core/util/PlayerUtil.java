@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.player.EntityPlayer;
@@ -22,7 +23,6 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 
@@ -70,7 +70,7 @@ public class PlayerUtil
             }
         }
 
-        GalacticraftCore.logger.error("Warning: Could not find player base server instance for player " + username);
+        Galacticraft.logger.error("Warning: Could not find player base server instance for player " + username);
 
         return null;
     }
@@ -97,7 +97,7 @@ public class PlayerUtil
 
         if (clientPlayer == null && player != null)
         {
-            GalacticraftCore.logger.error("Warning: Could not find player base client instance for player " + PlayerUtil.getName(player));
+            Galacticraft.logger.error("Warning: Could not find player base client instance for player " + PlayerUtil.getName(player));
         }
 
         return clientPlayer;
@@ -148,7 +148,7 @@ public class PlayerUtil
             }
             if (!profile.getProperties().containsKey("textures"))
             {
-                GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_PLAYERSKIN, dimID, new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_PLAYERSKIN, dimID, new Object[]
                 {strName}));
             }
         }

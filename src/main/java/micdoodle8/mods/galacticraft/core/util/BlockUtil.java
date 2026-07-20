@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
@@ -21,7 +22,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.oredict.OreDictionary;
 
 import micdoodle8.mods.galacticraft.api.vector.BlockTuple;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 
 import lombok.Getter;
 
@@ -78,7 +78,7 @@ public class BlockUtil
         Block oldFormat = parseBlockFromOldConfigFormat(string);
         if (oldFormat != null)
         {
-            GalacticraftCore.logger.debug("oldFormat: " + string);
+            Galacticraft.logger.debug("oldFormat: " + string);
             return new BlockTuple(oldFormat, parseMetaFromOldConfigFormat(string));
         }
         
@@ -115,7 +115,7 @@ public class BlockUtil
 
     private static void addToBlockStackList(Resloc resloc, NonNullList<ItemStack> nnl)
     {
-        GalacticraftCore.logger.debug("Attempting to locate Block with ResourceLocation: " + resloc.toString() + " | Input: " + resloc.rawInput);
+        Galacticraft.logger.debug("Attempting to locate Block with ResourceLocation: " + resloc.toString() + " | Input: " + resloc.rawInput);
         Block block = Block.REGISTRY.getObject(resloc);
         if (resloc.isBlock(block))
         {
@@ -129,7 +129,7 @@ public class BlockUtil
             }
         } else
         {
-            GalacticraftCore.logger.error("No block with ResourceLocation (" + resloc.rawInput + ") could be located. Skipping");
+            Galacticraft.logger.error("No block with ResourceLocation (" + resloc.rawInput + ") could be located. Skipping");
         }
     }
 

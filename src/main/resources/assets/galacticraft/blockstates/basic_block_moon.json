@@ -1,0 +1,11 @@
+{
+    "forge_marker": 1,
+    "variants": {
+        "inventory": [{ "model": "galacticraft:basic_block_moon_model" }],
+        "basictypemoon=ore_copper_moon": { "model": "galacticraft:ore_copper_moon_model" },
+        "basictypemoon=ore_tin_moon": { "model": "galacticraft:ore_tin_moon_model" },
+        "basictypemoon=moon_dirt_moon": { "model": "galacticraft:moon_dirt_moon_model" },
+        "basictypemoon=moon_stone": { "model": "galacticraft:moon_stone_model" },
+        "basictypemoon=moon_turf": { "model": "galacticraft:moon_turf_model" }
+    }
+}

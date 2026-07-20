@@ -16,7 +16,7 @@ import micdoodle8.mods.galacticraft.api.recipe.SpaceStationRecipe;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.ITeleportType;
 import micdoodle8.mods.galacticraft.api.world.SpaceStationType;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -231,7 +231,7 @@ public class GalacticraftRegistry {
 		try {
 			return GalacticraftRegistry.dimensionTypeIDs.get(index);
 		} catch (IndexOutOfBoundsException e) {
-			GalacticraftCore.logger.error("Attempted to get index[%d] while 'dimensionTypeIDs' size was %d", index, GalacticraftRegistry.dimensionTypeIDs.size());
+			Galacticraft.logger.error("Attempted to get index[%d] while 'dimensionTypeIDs' size was %d", index, GalacticraftRegistry.dimensionTypeIDs.size());
 			return 0;
 		}
 	}
@@ -267,7 +267,7 @@ public class GalacticraftRegistry {
 	 * Gear IDs must be unique, and should be configurable for user convenience
 	 * <p>
 	 * Please do not use values less than 100, to avoid conflicts with future
-	 * Galacticraft core additions
+	 * Galacticraft additions
 	 *
 	 * @param gearID Unique ID for this gear item, please use values greater
 	 *               than 100
@@ -284,7 +284,7 @@ public class GalacticraftRegistry {
 	 * Gear IDs must be unique, and should be configurable for user convenience
 	 * <p>
 	 * Please do not use values less than 100, to avoid conflicts with future
-	 * Galacticraft core additions
+	 * Galacticraft additions
 	 *
 	 * @param gearID    Unique ID for this gear item, please use values greater
 	 *                  than 100

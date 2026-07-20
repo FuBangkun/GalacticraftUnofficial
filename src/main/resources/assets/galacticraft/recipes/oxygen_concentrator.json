@@ -1,0 +1,28 @@
+{
+  "result": {
+    "item": "galacticraft:oxygen_concentrator"
+  },
+  "pattern": [
+    "ZWZ",
+    "WYW",
+    "ZXZ"
+  ],
+  "type": "forge:ore_shaped",
+  "key": {
+    "W": {
+      "type": "forge:ore_dict",
+      "ore": "compressedTin"
+    },
+    "X": {
+      "item": "galacticraft:air_vent"
+    },
+    "Y": {
+      "item": "galacticraft:canister",
+      "data": 0
+    },
+    "Z": {
+      "type": "forge:ore_dict",
+      "ore": "compressedSteel"
+    }
+  }
+}

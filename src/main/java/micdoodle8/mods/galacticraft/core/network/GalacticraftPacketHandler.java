@@ -18,7 +18,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -88,7 +88,7 @@ public class GalacticraftPacketHandler extends SimpleChannelInboundHandler<IPack
     {
         INetHandler netHandler = ctx.channel().attr(NetworkRegistry.NET_HANDLER).get();
         Side side = ctx.channel().attr(NetworkRegistry.CHANNEL_SOURCE).get();
-        EntityPlayer player = GalacticraftCore.proxy.getPlayerFromNetHandler(netHandler);
+        EntityPlayer player = Galacticraft.proxy.getPlayerFromNetHandler(netHandler);
 
         if (player == null)
         {

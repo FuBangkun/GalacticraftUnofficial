@@ -1,0 +1,19 @@
+{
+  "result": {
+        "item": "galacticraft:food",
+    "data": 17
+  },
+  "ingredients": [
+    {
+      "item": "galacticraft:canister",
+      "data": 0
+    },
+    {
+      "item": "minecraft:baked_potato"
+    },
+    {
+      "item": "minecraft:baked_potato"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

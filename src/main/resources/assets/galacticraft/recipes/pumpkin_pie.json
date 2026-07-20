@@ -1,0 +1,19 @@
+{
+  "result": {
+        "item": "galacticraft:food",
+    "data": 18
+  },
+  "ingredients": [
+    {
+      "item": "galacticraft:canister",
+      "data": 0
+    },
+    {
+      "item": "minecraft:pumpkin_pie"
+    },
+    {
+      "item": "minecraft:pumpkin_pie"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

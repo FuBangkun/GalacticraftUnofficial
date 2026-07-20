@@ -20,7 +20,7 @@ import micdoodle8.mods.galacticraft.api.world.IOrbitDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GCFluids;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockLandingPadFull;
 import micdoodle8.mods.galacticraft.core.client.sounds.SoundUpdaterRocket;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
@@ -92,7 +92,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
 		super(world);
 
 		if (world != null && world.isRemote) {
-			GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
+			Galacticraft.packetPipeline.sendToServer(new PacketDynamic(this));
 		}
 	}
 
@@ -149,7 +149,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
 
 						if (foundPad) {
 							this.destinationFrequency = controllerFrequency;
-							GalacticraftCore.logger.debug("Rocket under launch control: going to target frequency " + controllerFrequency);
+							Galacticraft.logger.debug("Rocket under launch control: going to target frequency " + controllerFrequency);
 							return true;
 						}
 					}
@@ -779,7 +779,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
 
 	@Override
 	public void onLaunch() {
-		if (((this.world.provider.getDimension() != GalacticraftCore.nodeEarth.getDimensionID()) && !(this.world.provider instanceof IGalacticraftWorldProvider))) {
+		if (((this.world.provider.getDimension() != Galacticraft.nodeEarth.getDimensionID()) && !(this.world.provider instanceof IGalacticraftWorldProvider))) {
 			if (ConfigManagerCore.disableRocketLaunchAllNonGC) {
 				this.cancelLaunch();
 				return;

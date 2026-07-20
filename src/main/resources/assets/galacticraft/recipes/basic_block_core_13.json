@@ -1,0 +1,17 @@
+{
+  "result": {
+    "item": "galacticraft:basic_block_core",
+    "data": 13
+  },
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "type": "galacticraft:item_silicon"
+    }
+  }
+}

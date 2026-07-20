@@ -25,7 +25,7 @@ import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SpaceStationRecipe;
 import micdoodle8.mods.galacticraft.api.world.SpaceStationType;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
@@ -102,7 +102,7 @@ public class GuiCelestialSelection extends GuiScreen {
 	protected EnumView viewState = EnumView.PREVIEW;
 	protected EnumSelection selectionState = EnumSelection.UNSELECTED;
 	protected int zoomTooltipPos = 0;
-	protected Object selectedParent = GalacticraftCore.nodeSun;
+	protected Object selectedParent = Galacticraft.nodeSun;
 	protected String selectedStationOwner = "";
 	protected int spaceStationListOffset = 0;
 	protected boolean renamingSpaceStation;
@@ -490,14 +490,14 @@ public class GuiCelestialSelection extends GuiScreen {
 
 					if (GalaxyRegistry.isSpaceStation(node)) {
 						if (this.spaceStationMap == null) {
-							GalacticraftCore.logger.error("Please report as a BUG: spaceStationIDs was null.");
+							Galacticraft.logger.error("Please report as a BUG: spaceStationIDs was null.");
 							return;
 						}
 						Map<String, StationDataGUI> stationsForPlanet = this.spaceStationMap.get(getSpaceStationHomeID(this.selectedBody));
 						StationDataGUI data = stationsForPlanet != null ? stationsForPlanet.get(this.selectedStationOwner) : null;
 						Integer mapping = data != null ? data.getStationDimensionID() : null;
 						if (mapping == null) {
-							GalacticraftCore.logger.error("Problem matching player name in space station check: " + this.selectedStationOwner);
+							Galacticraft.logger.error("Problem matching player name in space station check: " + this.selectedStationOwner);
 							return;
 						}
 						dimensionID = mapping;
@@ -505,7 +505,7 @@ public class GuiCelestialSelection extends GuiScreen {
 						if (spacestation != null) {
 							dimension = "Space Station " + mapping;
 						} else {
-							GalacticraftCore.logger.error("Failed to find a spacestation with dimension " + dimensionID);
+							Galacticraft.logger.error("Failed to find a spacestation with dimension " + dimensionID);
 							return;
 						}
 					} else {
@@ -516,7 +516,7 @@ public class GuiCelestialSelection extends GuiScreen {
 					if (dimension.contains("$")) {
 						this.mc.gameSettings.thirdPersonView = 0;
 					}
-					GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_TELEPORT_ENTITY, GCCoreUtil.getDimensionID(mc.world), new Object[]{dimensionID}));
+					Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_TELEPORT_ENTITY, GCCoreUtil.getDimensionID(mc.world), new Object[]{dimensionID}));
 
 					mc.displayGuiScreen(new GuiTeleporting(dimensionID));
 				} catch (Exception e) {
@@ -590,7 +590,7 @@ public class GuiCelestialSelection extends GuiScreen {
 					SpaceStationRecipe recipe = WorldUtil.getSpaceStationRecipe(this.selectedBody.getDimensionID());
 					if (recipe != null && this.canCreateSpaceStation(this.selectedBody)) {
 						if (recipe.matches(this.mc.player, false) || this.mc.player.capabilities.isCreativeMode) {
-							GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_BIND_SPACE_STATION_ID, GCCoreUtil.getDimensionID(this.mc.world), new Object[]{this.selectedBody.getDimensionID()}));
+							Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_BIND_SPACE_STATION_ID, GCCoreUtil.getDimensionID(this.mc.world), new Object[]{this.selectedBody.getDimensionID()}));
 							// Zoom in on Overworld to show the new SpaceStation
 							// if not already zoomed
 							if (!this.isZoomed()) {
@@ -651,7 +651,7 @@ public class GuiCelestialSelection extends GuiScreen {
 							Integer spacestationID = data != null ? data.getStationDimensionID() : null;
 							if (spacestationID != null) {
 								data.setStationName(this.renamingString);
-								GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_RENAME_SPACE_STATION, GCCoreUtil.getDimensionID(this.mc.world), new Object[]{this.renamingString, spacestationID}));
+								Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_RENAME_SPACE_STATION, GCCoreUtil.getDimensionID(this.mc.world), new Object[]{this.renamingString, spacestationID}));
 							}
 						}
 					}
@@ -908,7 +908,7 @@ public class GuiCelestialSelection extends GuiScreen {
 				}
 			}
 		} else {
-			selectedParent = GalacticraftCore.nodeSun;
+			selectedParent = Galacticraft.nodeSun;
 		}
 
 		if (this.selectedParent != selectedParent) {
@@ -1067,8 +1067,8 @@ public class GuiCelestialSelection extends GuiScreen {
 		} catch (Exception e) {
 			if (!this.errorLogged) {
 				this.errorLogged = true;
-				GalacticraftCore.logger.error("Problem identifying planet or dimension in an add on for Galacticraft!");
-				GalacticraftCore.logger.error("(The problem is likely caused by a dimension ID conflict.  Check configs for dimension clashes.  You can also try disabling Mars space station in configs.)");
+				Galacticraft.logger.error("Problem identifying planet or dimension in an add on for Galacticraft!");
+				Galacticraft.logger.error("(The problem is likely caused by a dimension ID conflict.  Check configs for dimension clashes.  You can also try disabling Mars space station in configs.)");
 				e.printStackTrace();
 			}
 		}

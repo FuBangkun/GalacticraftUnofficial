@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.render.entities.layer;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.model.ModelPlayerGC;
 import micdoodle8.mods.galacticraft.core.client.render.entities.RenderPlayerGC;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler;
@@ -44,7 +44,7 @@ public class LayerShield implements LayerRenderer<EntityLivingBase>
     {
         if (!entitylivingbaseIn.isInvisible())
         {
-            PlayerGearData gearData = GalacticraftCore.proxy.getGearData((EntityPlayer) entitylivingbaseIn);
+            PlayerGearData gearData = Galacticraft.proxy.getGearData((EntityPlayer) entitylivingbaseIn);
 
             if (gearData != null)
             {

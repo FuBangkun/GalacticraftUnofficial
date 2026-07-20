@@ -208,7 +208,7 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
     @Override
     public boolean canFill(EnumFacing from, Fluid fluid)
     {
-//        if (from.ordinal() == this.getBlockMetadata() - BlockMachine2.OXYGEN_STORAGE_MODULE_METADATA + 2 && GalacticraftCore.isPlanetsLoaded)
+//        if (from.ordinal() == this.getBlockMetadata() - BlockMachine2.OXYGEN_STORAGE_MODULE_METADATA + 2 && Galacticraft.isPlanetsLoaded)
 //        {
 //            //Can fill with LOX only
 //            return fluid != null && fluid.getName().equals(AsteroidsModule.fluidLiquidOxygen.getName());
@@ -237,7 +237,7 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
 //        int metaside = this.getBlockMetadata() - BlockMachine2.OXYGEN_STORAGE_MODULE_METADATA + 2;
 //        int side = from.ordinal();
 //
-//        if (metaside == side && GalacticraftCore.isPlanetsLoaded)
+//        if (metaside == side && Galacticraft.isPlanetsLoaded)
 //        {
 //            tankInfo = new FluidTankInfo[] { new FluidTankInfo(new FluidStack(AsteroidsModule.fluidLiquidOxygen, (int) (this.getOxygenStored() * Constants.LOX_GAS_RATIO)), (int) (OXYGEN_CAPACITY * Constants.LOX_GAS_RATIO)) };
 //        }

@@ -11,7 +11,7 @@ import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityPlatform;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
@@ -54,7 +54,7 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
 		this.setSoundType(SoundType.METAL);
 		this.setTranslationKey(assetName);
 		this.setDefaultState(this.blockState.getBaseState().withProperty(CORNER, EnumCorner.NONE));
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	private boolean checkAxis(World worldIn, BlockPos pos, Block block, EnumFacing facing) {

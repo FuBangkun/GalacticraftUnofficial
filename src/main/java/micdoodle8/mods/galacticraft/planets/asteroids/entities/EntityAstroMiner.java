@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.api.vector.BlockTuple;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSpaceGlass;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
@@ -212,7 +212,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 		this.noClip = true;
 
 		if (world != null && world.isRemote) {
-			GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
+			Galacticraft.packetPipeline.sendToServer(new PacketDynamic(this));
 		}
 	}
 
@@ -548,7 +548,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 				this.motionX = 0;
 				this.motionY = 0;
 				this.motionZ = 0;
-				GalacticraftCore.packetPipeline.sendToDimension(new PacketDynamic(this), GCCoreUtil.getDimensionID(this.world));
+				Galacticraft.packetPipeline.sendToDimension(new PacketDynamic(this), GCCoreUtil.getDimensionID(this.world));
 			}
 			return;
 		}
@@ -634,7 +634,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 				break;
 		}
 
-		GalacticraftCore.packetPipeline.sendToDimension(new PacketDynamic(this), GCCoreUtil.getDimensionID(this.world));
+		Galacticraft.packetPipeline.sendToDimension(new PacketDynamic(this), GCCoreUtil.getDimensionID(this.world));
 
 		this.posX += this.motionX;
 		this.posY += this.motionY;

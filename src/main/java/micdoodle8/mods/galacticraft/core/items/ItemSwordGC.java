@@ -12,7 +12,7 @@ import net.minecraft.item.ItemSword;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 
 public class ItemSwordGC extends ItemSword implements ISortableItem, GCRarity
@@ -27,7 +27,7 @@ public class ItemSwordGC extends ItemSword implements ISortableItem, GCRarity
     @Override
     public CreativeTabs getCreativeTab()
     {
-        return GalacticraftCore.galacticraftItemsTab;
+        return Galacticraft.galacticraftItemsTab;
     }
 
     @Override

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.tile;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -47,7 +47,7 @@ public interface ITileClientUpdates {
 	default void clientOnLoad() {
 		TileEntity tile = (TileEntity) this;
 		if (tile.getWorld().isRemote) {
-			GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_MACHINE_DATA, tile.getWorld(), new Object[]
+			Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_MACHINE_DATA, tile.getWorld(), new Object[]
 					{tile.getPos()}));
 		}
 	}
@@ -63,7 +63,7 @@ public interface ITileClientUpdates {
 	default void sendUpdateToClient(EntityPlayerMP player) {
 		int[] data = new int[4];
 		this.buildDataPacket(data);
-		GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_MACHINE_DATA, GCCoreUtil.getDimensionID(player.world), new Object[]
+		Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_MACHINE_DATA, GCCoreUtil.getDimensionID(player.world), new Object[]
 				{((TileEntity) this).getPos(), data[0], data[1], data[2], data[3]}), player);
 	}
 
@@ -74,7 +74,7 @@ public interface ITileClientUpdates {
 		int[] data = new int[4];
 		this.buildDataPacket(data);
 		int dimID = GCCoreUtil.getDimensionID(((TileEntity) this).getWorld());
-		GalacticraftCore.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_MACHINE_DATA, dimID, new Object[]
+		Galacticraft.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_MACHINE_DATA, dimID, new Object[]
 				{((TileEntity) this).getPos(), data[0], data[1], data[2], data[3]}), dimID);
 	}
 }

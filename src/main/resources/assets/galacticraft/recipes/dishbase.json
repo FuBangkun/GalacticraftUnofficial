@@ -1,0 +1,29 @@
+{
+  "result": {
+    "item": "galacticraft:dishbase"
+  },
+  "pattern": [
+    "XFX",
+    " X ",
+    "WYW"
+  ],
+  "type": "forge:ore_shaped",
+  "key": {
+    "F": {
+      "item": "galacticraft:basic_item",
+      "data": 15
+    },
+    "W": {
+      "type": "forge:ore_dict",
+      "ore": "waferAdvanced"
+    },
+    "X": {
+      "type": "forge:ore_dict",
+      "ore": "compressedAluminum"
+    },
+    "Y": {
+      "type": "forge:ore_dict",
+      "ore": "blockIron"
+    }
+  }
+}

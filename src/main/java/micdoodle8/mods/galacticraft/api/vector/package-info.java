@@ -5,7 +5,7 @@
  * See LICENSE file in the project root for details.
  */
 
-@API(apiVersion = "1.0", owner = "galacticraftcore", provides = "GalacticraftAPI|vector")
+@API(apiVersion = "1.0", owner = "galacticraft", provides = "GalacticraftAPI|vector")
 package micdoodle8.mods.galacticraft.api.vector;
 
 import net.minecraftforge.fml.common.API;

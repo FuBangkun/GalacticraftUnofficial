@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.items;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
@@ -48,7 +48,7 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
 
 	@Override
 	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftItemsTab;
+		return Galacticraft.galacticraftItemsTab;
 	}
 
 	@Override
@@ -59,7 +59,7 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
 
 	@Override
 	public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
-		if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
 			for (int i = 1; i < ItemBasic.names.length; i++) {
 				list.add(new ItemStack(this, 1, i));
 			}

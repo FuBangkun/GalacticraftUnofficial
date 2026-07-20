@@ -16,7 +16,7 @@ import net.minecraft.item.ItemStack;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 
 public class ItemArmorGC extends ItemArmor implements ISortableItem, GCRarity
@@ -31,7 +31,7 @@ public class ItemArmorGC extends ItemArmor implements ISortableItem, GCRarity
     @Override
     public CreativeTabs getCreativeTab()
     {
-        return GalacticraftCore.galacticraftItemsTab;
+        return Galacticraft.galacticraftItemsTab;
     }
     
     @Override

@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
@@ -25,7 +26,6 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
@@ -66,7 +66,7 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
                     // Request any networked information from server on first
                     // client update (maybe client just logged on, but server
                     // networkdata didn't change recently)
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
+                    Galacticraft.packetPipeline.sendToServer(new PacketDynamic(this));
                 }
             }
         }
@@ -80,14 +80,14 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
                 PacketDynamic packet = new PacketDynamic(this);
                 if (networkDataChanged)
                 {
-                    GalacticraftCore.packetPipeline.sendToServer(packet);
+                    Galacticraft.packetPipeline.sendToServer(packet);
                 }
             } else if (!this.world.isRemote && this.fieldCacheClient.size() > 0)
             {
                 PacketDynamic packet = new PacketDynamic(this);
                 if (networkDataChanged)
                 {
-                    GalacticraftCore.packetPipeline.sendToAllAround(packet,
+                    Galacticraft.packetPipeline.sendToAllAround(packet,
                         new TargetPoint(GCCoreUtil.getDimensionID(this.world), getPos().getX(), getPos().getY(), getPos().getZ(), this.getPacketRange()));
                 }
             }
@@ -209,7 +209,7 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
     {
         if (this.world == null)
         {
-            GalacticraftCore.logger.error("World is NULL! Connot decode packet data!");
+            Galacticraft.logger.error("World is NULL! Connot decode packet data!");
             return;
         }
 

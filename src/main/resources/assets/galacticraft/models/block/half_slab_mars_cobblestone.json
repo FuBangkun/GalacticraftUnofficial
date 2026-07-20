@@ -1,0 +1,8 @@
+{
+    "parent": "block/half_slab",
+    "textures": {
+        "bottom": "galacticraft:blocks/cobblestone",
+        "top": "galacticraft:blocks/cobblestone",
+        "side": "galacticraft:blocks/cobblestone"
+    }
+}

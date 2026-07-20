@@ -1,0 +1,15 @@
+{
+    "forge_marker": 1,
+    "defaults": {
+        "textures": {
+            "lights": "galacticraft:blocks/panel_light_off",
+            "texture": "galacticraft:blocks/panel_light_off",
+            "particle": "blocks/glass"
+        },
+        "model": "galacticraft:panel_lighting"
+    },
+    "variants": {
+        "normal": [{  }],
+        "inventory": [{  }]
+    }
+}

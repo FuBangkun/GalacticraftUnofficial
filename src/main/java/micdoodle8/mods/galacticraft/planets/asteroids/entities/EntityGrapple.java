@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.planets.asteroids.entities;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.asteroids.network.PacketSimpleAsteroids;
@@ -236,7 +236,7 @@ public class EntityGrapple extends Entity implements IProjectile {
 						this.shootingEntity.motionY = (this.posY - this.shootingEntity.posY) / 16.0F;
 						this.shootingEntity.motionZ = (this.posZ - this.shootingEntity.posZ) / 16.0F;
 						if (this.shootingEntity instanceof EntityPlayerMP)
-							GalacticraftCore.handler.preventFlyingKicks((EntityPlayerMP) this.shootingEntity);
+							Galacticraft.handler.preventFlyingKicks((EntityPlayerMP) this.shootingEntity);
 					}
 
 					if (!this.world.isRemote && this.ticksInGround < 5) {
@@ -383,7 +383,7 @@ public class EntityGrapple extends Entity implements IProjectile {
 		}
 
 		if (!this.world.isRemote && (this.ticksInGround - 1) % 10 == 0) {
-			GalacticraftCore.packetPipeline
+			Galacticraft.packetPipeline
 					.sendToAllAround(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.C_UPDATE_GRAPPLE_POS, GCCoreUtil.getDimensionID(this.world), new Object[]
 							{this.getEntityId(), new Vector3(this)}), new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 150));
 		}

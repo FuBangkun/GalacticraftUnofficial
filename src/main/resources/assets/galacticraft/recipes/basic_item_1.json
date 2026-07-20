@@ -1,0 +1,22 @@
+{
+  "result": {
+    "item": "galacticraft:basic_item",
+    "data": 1
+  },
+  "pattern": [
+    "XXX",
+    "YYY",
+    "XXX"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:basic_item",
+      "data": 0
+    },
+    "Y": {
+      "item": "galacticraft:aluminum_wire",
+      "data": 0
+    }
+  }
+}

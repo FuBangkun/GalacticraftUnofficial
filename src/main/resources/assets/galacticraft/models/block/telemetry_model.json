@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "particle": "galacticraft:blocks/cargo_pad",
+        "down": "galacticraft:blocks/cargo_pad",
+        "up": "galacticraft:blocks/cargo_pad",
+        "north": "galacticraft:blocks/cargo_pad",
+        "east": "galacticraft:blocks/cargo_pad",
+        "south": "galacticraft:blocks/cargo_pad",
+        "west": "galacticraft:blocks/cargo_pad"
+    }
+}

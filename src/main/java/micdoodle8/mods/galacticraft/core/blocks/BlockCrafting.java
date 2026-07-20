@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityCrafting;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
@@ -35,7 +35,7 @@ public class BlockCrafting extends BlockAdvancedTile implements ITileEntityProvi
 	public BlockCrafting(String assetName) {
 		super(Material.IRON);
 		this.setTranslationKey(assetName);
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	public static EnumFacing getFacingFromEntity(BlockPos clickedBlock, EntityLivingBase entityIn) {
@@ -69,7 +69,7 @@ public class BlockCrafting extends BlockAdvancedTile implements ITileEntityProvi
 		}
 
 		if (!worldIn.isRemote) {
-			playerIn.openGui(GalacticraftCore.instance, -1, worldIn, pos.getX(), pos.getY(), pos.getZ());
+			playerIn.openGui(Galacticraft.instance, -1, worldIn, pos.getX(), pos.getY(), pos.getZ());
 		}
 		return true;
 	}

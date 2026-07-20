@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.api.entity.ITelemetry;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
 import micdoodle8.mods.galacticraft.api.world.IExitHeight;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.screen.GameScreenText;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
@@ -310,8 +310,8 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
 		this.prevPosZ = this.posZ;
 
 		if (!this.world.isRemote && this.ticks % 3 == 0) {
-			GalacticraftCore.packetPipeline.sendToDimension(new PacketDynamic(this), this.world.provider.getDimension());
-			// PacketDispatcher.sendPacketToAllInDimension(GCCorePacketManager.getPacket(GalacticraftCore.CHANNELENTITIES,
+			Galacticraft.packetPipeline.sendToDimension(new PacketDynamic(this), this.world.provider.getDimension());
+			// PacketDispatcher.sendPacketToAllInDimension(GCCorePacketManager.getPacket(galacticraft.CHANNELENTITIES,
 			// this, this.getNetworkedData(new ArrayList())),
 			// this.world.provider.getDimension());
 		}

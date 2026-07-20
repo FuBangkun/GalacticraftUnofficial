@@ -1,0 +1,21 @@
+{
+  "result": {
+    "item": "galacticraft:beam_receiver"
+  },
+  "pattern": [
+    " X ",
+    "XYX",
+    " X "
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "titanium_plate"
+    },
+    "Y": {
+      "item": "galacticraft:item_basic_asteroids",
+      "data": 8
+    }
+  }
+}

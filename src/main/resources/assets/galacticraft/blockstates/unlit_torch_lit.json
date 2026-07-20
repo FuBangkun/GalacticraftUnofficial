@@ -1,0 +1,9 @@
+{
+    "variants": {
+        "facing=up": { "model": "galacticraft:unlit_torch_lit_model" },
+        "facing=east": { "model": "galacticraft:unlit_torch_lit_wall_model" },
+        "facing=south": { "model": "galacticraft:unlit_torch_lit_wall_model", "y": 90 },
+        "facing=west": { "model": "galacticraft:unlit_torch_lit_wall_model", "y": 180 },
+        "facing=north": { "model": "galacticraft:unlit_torch_lit_wall_model", "y": 270 }
+    }
+}

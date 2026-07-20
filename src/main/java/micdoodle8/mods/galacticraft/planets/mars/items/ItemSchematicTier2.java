@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.planets.mars.items;
 
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicItem;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.items.ItemSchematic;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
@@ -32,7 +32,7 @@ public class ItemSchematicTier2 extends ItemSchematic implements ISchematicItem,
 	private static int indexOffset = 0;
 
 	public ItemSchematicTier2() {
-		super("schematic");
+		super("schematic_mars");
 	}
 
 	/**
@@ -49,20 +49,20 @@ public class ItemSchematicTier2 extends ItemSchematic implements ISchematicItem,
 	 */
 	@SideOnly(value = Side.CLIENT)
 	public static void registerTextures() {
-		SchematicRegistry.registerTexture(new ResourceLocation("galacticraftplanets", "textures/items/schematic_rocket_t3.png"));
-		SchematicRegistry.registerTexture(new ResourceLocation("galacticraftplanets", "textures/items/schematic_rocket_cargo.png"));
-		SchematicRegistry.registerTexture(new ResourceLocation("galacticraftplanets", "textures/items/schematic_astro_miner.png"));
+		SchematicRegistry.registerTexture(new ResourceLocation("galacticraft", "textures/items/schematic_rocket_t3.png"));
+		SchematicRegistry.registerTexture(new ResourceLocation("galacticraft", "textures/items/schematic_rocket_cargo.png"));
+		SchematicRegistry.registerTexture(new ResourceLocation("galacticraft", "textures/items/schematic_astro_miner.png"));
 	}
 
 	@SideOnly(Side.CLIENT)
 	@Override
 	public CreativeTabs getCreativeTab() {
-		return GalacticraftCore.galacticraftItemsTab;
+		return Galacticraft.galacticraftItemsTab;
 	}
 
 	@Override
 	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
-		if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
 			for (int i = 0; i < 3; i++) {
 				list.add(new ItemStack(this, 1, i));
 			}

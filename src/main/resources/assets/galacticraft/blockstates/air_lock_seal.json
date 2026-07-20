@@ -1,0 +1,22 @@
+{
+    "variants": {
+        "connection=x": { 
+			"model": "galacticraft:air_lock_seal_model",
+			"textures": {
+				"all": "galacticraft:blocks/air_lock_seal"
+			}
+		},
+        "connection=z": { 
+			"model": "galacticraft:air_lock_seal_model", "y": 90,
+			"textures": {
+				"all": "galacticraft:blocks/air_lock_seal"
+			}
+		},
+        "connection=flat": { 
+			"model": "galacticraft:air_lock_seal_flat_model",
+			"textures": {
+				"all": "galacticraft:blocks/air_lock_seal"
+			}
+		}
+    }
+}

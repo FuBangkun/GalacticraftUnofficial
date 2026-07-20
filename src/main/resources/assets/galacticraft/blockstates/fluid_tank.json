@@ -1,0 +1,8 @@
+{
+    "variants": {
+        "down=false,up=false": { "model": "galacticraft:tank_ud" },
+        "down=true,up=false": { "model": "galacticraft:tank_u" },
+        "down=false,up=true": { "model": "galacticraft:tank_d" },
+        "down=true,up=true": { "model": "galacticraft:tank" }
+    }
+}

@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 import net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -26,7 +26,7 @@ public abstract class NetworkedEntity extends Entity implements IPacketReceiver
 
         if (par1World != null && par1World.isRemote)
         {
-            GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
+            Galacticraft.packetPipeline.sendToServer(new PacketDynamic(this));
         }
     }
 
@@ -40,10 +40,10 @@ public abstract class NetworkedEntity extends Entity implements IPacketReceiver
         {
             if (!this.world.isRemote)
             {
-                GalacticraftCore.packetPipeline.sendToAllAround(packet, new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, this.getPacketRange()));
+                Galacticraft.packetPipeline.sendToAllAround(packet, new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, this.getPacketRange()));
             } else
             {
-                GalacticraftCore.packetPipeline.sendToServer(packet);
+                Galacticraft.packetPipeline.sendToServer(packet);
             }
         }
     }

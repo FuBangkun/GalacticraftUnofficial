@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.planets.asteroids;
 
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ItemCanisterGeneric;
 import micdoodle8.mods.galacticraft.core.wrappers.PartialCanister;
 import micdoodle8.mods.galacticraft.planets.IPlanetsItems;
@@ -76,9 +76,9 @@ public class AsteroidsItems implements IPlanetsItems {
 		titaniumHoe = new ItemHoeAsteroids("titanium_hoe");
 		titaniumSword = new ItemSwordAsteroids("titanium_sword");
 
-		GalacticraftCore.proxy.registerCanister(new PartialCanister(methaneCanister, Constants.MOD_ID_PLANETS, "methane_canister_partial", 7));
-		GalacticraftCore.proxy.registerCanister(new PartialCanister(canisterLOX, Constants.MOD_ID_PLANETS, "canister_partial_lox", 7));
-		GalacticraftCore.proxy.registerCanister(new PartialCanister(canisterLN2, Constants.MOD_ID_PLANETS, "canister_partial_ln2", 7));
+		Galacticraft.proxy.registerCanister(new PartialCanister(methaneCanister, Constants.MOD_ID_PLANETS, "methane_canister_partial", 7));
+		Galacticraft.proxy.registerCanister(new PartialCanister(canisterLOX, Constants.MOD_ID_PLANETS, "canister_partial_lox", 7));
+		Galacticraft.proxy.registerCanister(new PartialCanister(canisterLN2, Constants.MOD_ID_PLANETS, "canister_partial_ln2", 7));
 	}
 
 	@Override

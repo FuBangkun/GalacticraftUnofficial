@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.core.tile;
 import java.util.Iterator;
 import java.util.List;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.inventory.ItemStackHelper;
@@ -26,7 +27,6 @@ import net.minecraftforge.fml.relauncher.Side;
 
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.BlockParaChest;
 import micdoodle8.mods.galacticraft.core.entities.IScaleableFuelLevel;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerParaChest;
@@ -61,7 +61,7 @@ public class TileEntityParaChest extends TileEntityAdvanced implements IInventor
         if (this.world.isRemote)
         {
             // Request size + contents information from server
-            GalacticraftCore.packetPipeline.sendToServer(new PacketDynamicInventory(this));
+            Galacticraft.packetPipeline.sendToServer(new PacketDynamicInventory(this));
         }
     }
 

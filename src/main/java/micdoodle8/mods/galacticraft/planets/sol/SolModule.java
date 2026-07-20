@@ -6,8 +6,9 @@ import micdoodle8.mods.galacticraft.api.celestial.traits.*;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModule;
 import micdoodle8.mods.galacticraft.planets.sol.blocks.BlockSunPlasma;
@@ -54,8 +55,8 @@ public class SolModule implements IPlanetsModule {
 		// 1. 注册太阳等离子体流体
 		if (!FluidRegistry.isFluidRegistered("sol_plasma")) {
 			solPlasmaTTSR = new Fluid("sol_plasma",
-					new ResourceLocation(Constants.MOD_ID_PLANETS, "blocks/fluids/sol_plasma_still"),
-					new ResourceLocation(Constants.MOD_ID_PLANETS, "blocks/fluids/sol_plasma_flow"),
+					new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "blocks/fluids/sol_plasma_still"),
+					new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "blocks/fluids/sol_plasma_flow"),
 					Color.YELLOW)
 					.setDensity((int) Math.round(SolHelper.realDensityToForgeDensity(1410.0)))
 					.setViscosity((int) Math.round(SolHelper.realViscosityToForgeViscosity(0.000041)))
@@ -92,8 +93,8 @@ public class SolModule implements IPlanetsModule {
 
 		ForgeRegistries.BIOMES.register(biomeSolFlat);
 
-		// 4. 获取由 GalacticraftCore 在更早阶段注册好的太阳节点
-		nodeSun = GalacticraftCore.nodeSun;
+		// 4. 获取由 Galacticraft 在更早阶段注册好的太阳节点
+		nodeSun = Galacticraft.nodeSun;
 	}
 
 	@Override
@@ -129,10 +130,10 @@ public class SolModule implements IPlanetsModule {
 					land.getProviderClass(),
 					land.shouldForceStaticLoad());
 			if (type != null) {
-				GalacticraftCore.logger.info("Sun DimensionType registered: id=%d typeName=%s", type.getId(), type.getName());
+				Galacticraft.logger.info("Sun DimensionType registered: id=%d typeName=%s", type.getId(), type.getName());
 				nodeSun.initialiseMobSpawns();
 			} else {
-				GalacticraftCore.logger.error("FAILED to register Sun DimensionType! id=%d may be already registered", land.getDimensionId());
+				Galacticraft.logger.error("FAILED to register Sun DimensionType! id=%d may be already registered", land.getDimensionId());
 			}
 		}
 	}

@@ -7,13 +7,13 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.math.BlockPos;
 
 import net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint;
 
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
@@ -324,13 +324,13 @@ public class ColorUtil
     public static void sendUpdatedColorsToPlayer(GCPlayerStats stats)
     {
         int dimID = stats.getPlayer().get().dimension;
-        GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RECOLOR_ALL_GLASS, dimID, new Object[]
+        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RECOLOR_ALL_GLASS, dimID, new Object[]
         {Integer.valueOf(stats.getGlassColor1()), Integer.valueOf(stats.getGlassColor2()), Integer.valueOf(stats.getGlassColor3())}), stats.getPlayer().get());
     }
 
     public static void updateColorsForArea(int dimID, BlockPos pos, int range, int color1, int color2, int color3)
     {
-        GalacticraftCore.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_RECOLOR_ALL_GLASS, dimID, new Object[]
+        Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_RECOLOR_ALL_GLASS, dimID, new Object[]
         {color1, color2, color3}), new TargetPoint(dimID, pos.getX(), pos.getY(), pos.getZ(), range));
     }
 

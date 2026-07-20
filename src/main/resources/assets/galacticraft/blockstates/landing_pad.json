@@ -1,0 +1,7 @@
+{
+    "variants": {
+        "normal": { "model": "galacticraft:landing_pad_model" },
+        "type=rocket": { "model": "galacticraft:landing_pad_model" },
+        "type=buggy": { "model": "galacticraft:buggy_pad_model" }
+    }
+}

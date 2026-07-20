@@ -1,0 +1,29 @@
+{
+  "result": {
+    "item": "galacticraft:machine_tiered",
+    "data": 12
+  },
+  "pattern": [
+    "XXX",
+    "XZX",
+    "WYW"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "W": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "meteoric_iron_ingot"
+    },
+    "X": {
+      "item": "galacticraft:heavy_plating"
+    },
+    "Y": {
+      "type": "forge:ore_dict",
+      "ore": "waferAdvanced"
+    },
+    "Z": {
+      "item": "galacticraft:machine_tiered",
+      "data": 4
+    }
+  }
+}

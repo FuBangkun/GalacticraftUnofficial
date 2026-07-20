@@ -1,0 +1,29 @@
+{
+  "result": {
+    "item": "galacticraft:fuel_loader"
+  },
+  "pattern": [
+    "XXX",
+    "XZX",
+    "WYW"
+  ],
+  "type": "forge:ore_shaped",
+  "key": {
+    "W": {
+      "type": "forge:ore_dict",
+      "ore": "compressedTin"
+    },
+    "X": {
+      "type": "forge:ore_dict",
+      "ore": "compressedCopper"
+    },
+    "Y": {
+      "type": "forge:ore_dict",
+      "ore": "waferBasic"
+    },
+    "Z": {
+      "item": "galacticraft:canister",
+      "data": 0
+    }
+  }
+}

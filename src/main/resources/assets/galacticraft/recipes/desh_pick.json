@@ -1,0 +1,21 @@
+{
+  "result": {
+    "item": "galacticraft:desh_pick"
+  },
+  "pattern": [
+    "XXX",
+    " Y ",
+    " Y "
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "desh_ingot"
+    },
+    "Y": {
+      "item": "galacticraft:item_basic_mars",
+      "data": 1
+    }
+  }
+}

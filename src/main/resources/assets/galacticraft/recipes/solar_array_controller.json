@@ -1,0 +1,26 @@
+{
+  "result": {
+    "item": "galacticraft:solar_array_controller",
+    "data": 0
+  },
+  "pattern": [
+    "X X",
+    "YZY",
+    "XYX"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "forge:ore_dict",
+      "ore": "compressedSteel"
+    },
+    "Y": {
+      "item": "galacticraft:aluminum_wire",
+      "data": 1
+    },
+    "Z": {
+      "type": "forge:ore_dict",
+      "ore": "waferAdvanced"
+    }
+  }
+}

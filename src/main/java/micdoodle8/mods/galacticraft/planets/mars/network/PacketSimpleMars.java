@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.planets.mars.network;
 
 import io.netty.buffer.ByteBuf;
 import lombok.Getter;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.event.EventWakePlayer;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketBase;
@@ -108,7 +108,7 @@ public class PacketSimpleMars extends PacketBase {
 						break;
 				}
 
-				GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_CONTAINER_SLOT_REFRESH, GCCoreUtil.getDimensionID(player.world), new Object[]
+				Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_CONTAINER_SLOT_REFRESH, GCCoreUtil.getDimensionID(player.world), new Object[]
 						{player.openContainer.windowId}));
 				break;
 			case C_OPEN_CUSTOM_GUI_TILE:
@@ -122,7 +122,7 @@ public class PacketSimpleMars extends PacketBase {
 
 					player.openContainer.windowId = (Integer) this.data.get(0);
 				}
-				GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_CONTAINER_SLOT_REFRESH, GCCoreUtil.getDimensionID(player.world), new Object[]
+				Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_CONTAINER_SLOT_REFRESH, GCCoreUtil.getDimensionID(player.world), new Object[]
 						{player.openContainer.windowId}));
 				break;
 			case C_BEGIN_CRYOGENIC_SLEEP:
@@ -214,7 +214,7 @@ public class PacketSimpleMars extends PacketBase {
 							MarsUtil.openAdvancedLaunchController(playerBase, launchController);
 							break;
 						case 1:
-							player.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_MARS, player.world, pos.getX(), pos.getY(), pos.getZ());
+							player.openGui(Galacticraft.instance, GuiIdsPlanets.MACHINE_MARS, player.world, pos.getX(), pos.getY(), pos.getZ());
 							break;
 					}
 				}

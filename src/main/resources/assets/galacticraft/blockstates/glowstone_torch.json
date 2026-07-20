@@ -1,0 +1,9 @@
+{
+    "variants": {
+        "facing=up": { "model": "galacticraft:glowstone_torch_model" },
+        "facing=east": { "model": "galacticraft:glowstone_torch_wall_model" },
+        "facing=south": { "model": "galacticraft:glowstone_torch_wall_model", "y": 90 },
+        "facing=west": { "model": "galacticraft:glowstone_torch_wall_model", "y": 180 },
+        "facing=north": { "model": "galacticraft:glowstone_torch_wall_model", "y": 270 }
+    }
+}

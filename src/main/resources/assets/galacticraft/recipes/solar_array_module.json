@@ -1,0 +1,26 @@
+{
+  "result": {
+    "item": "galacticraft:solar_array_module",
+    "data": 0
+  },
+  "pattern": [
+    "XXX",
+    "YZY"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "item": "galacticraft:basic_item_venus",
+      "data": 5,
+      "count": 3
+    },
+    "Y": {
+      "item": "galacticraft:aluminum_wire",
+      "data": 1
+    },
+    "Z": {
+      "type": "forge:ore_dict",
+      "ore": "waferAdvanced"
+    }
+  }
+}

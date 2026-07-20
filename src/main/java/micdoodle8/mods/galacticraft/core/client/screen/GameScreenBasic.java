@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.client.screen;
 import micdoodle8.mods.galacticraft.api.client.IGameScreen;
 import micdoodle8.mods.galacticraft.api.client.IScreenManager;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.render.RenderPlanet;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
@@ -102,7 +102,7 @@ public class GameScreenBasic implements IGameScreen
                     this.renderEngine.bindTexture(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png"));
                     if (!ClientProxyCore.earthTextureRequestSent)
                     {
-                        GalacticraftCore.packetPipeline.sendToServer(
+                        Galacticraft.packetPipeline.sendToServer(
                             new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
                             {}));
                         ClientProxyCore.earthTextureRequestSent = true;

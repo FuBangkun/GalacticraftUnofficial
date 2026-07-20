@@ -11,7 +11,7 @@ import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.tile.IColorable;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidPipe;
@@ -279,7 +279,7 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
 	@Nonnull
 	public CreativeTabs getCreativeTab() {
 		if (this.mode == EnumPipeMode.NORMAL) {
-			return GalacticraftCore.galacticraftBlocksTab;
+			return Galacticraft.galacticraftBlocksTab;
 		}
 
 		return null;
@@ -316,7 +316,7 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
 
 					worldIn.setBlockState(pos, state.withProperty(COLOR, EnumDyeColor.byDyeDamage(dyeColor)));
 
-					GalacticraftCore.packetPipeline.sendToAllAround(new PacketSimple(PacketSimple.EnumSimplePacket.C_RECOLOR_PIPE, GCCoreUtil.getDimensionID(worldIn), new Object[]
+					Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(PacketSimple.EnumSimplePacket.C_RECOLOR_PIPE, GCCoreUtil.getDimensionID(worldIn), new Object[]
 							{pos}), new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(worldIn), pos.getX(), pos.getY(), pos.getZ(), 40.0));
 
 					if (colorBefore != (byte) dyeColor && !playerIn.capabilities.isCreativeMode) {
@@ -327,7 +327,7 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
 						spawnItem(worldIn, pos, colorBefore);
 					}
 
-					// GCCorePacketManager.sendPacketToClients(GCCorePacketManager.getPacket(GalacticraftCore.CHANNELENTITIES,
+					// GCCorePacketManager.sendPacketToClients(GCCorePacketManager.getPacket(Galacticraft.CHANNELENTITIES,
 					// tileEntity, tileEntity.getColor(), (byte) -1)); TODO Fix
 					// pipe color
 

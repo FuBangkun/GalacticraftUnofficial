@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.tile;
 import io.netty.buffer.ByteBuf;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockPanelLighting;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
@@ -165,7 +165,7 @@ public class TileEntityPanelLight extends TileEntity implements IPacketReceiver 
 	public void onLoad() {
 		if (this.world.isRemote) {
 			// Request any networked information from server on first client update
-			GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
+			Galacticraft.packetPipeline.sendToServer(new PacketDynamic(this));
 		}
 	}
 

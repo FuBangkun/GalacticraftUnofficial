@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "particle": "galacticraft:blocks/crafting_table_top",
+        "down": "galacticraft:blocks/crafting_table_base",
+        "up": "galacticraft:blocks/crafting_table_top",
+        "north": "galacticraft:blocks/crafting_table_side",
+        "east": "galacticraft:blocks/crafting_table_side",
+        "south": "galacticraft:blocks/crafting_table_side",
+        "west": "galacticraft:blocks/crafting_table_side"
+    }
+}

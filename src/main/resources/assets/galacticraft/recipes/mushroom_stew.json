@@ -1,0 +1,16 @@
+{
+  "result": {
+    "item": "galacticraft:food",
+    "data": 4
+  },
+  "ingredients": [
+    {
+      "item": "galacticraft:canister",
+      "data": 0
+    },
+    {
+      "item": "minecraft:mushroom_stew"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

@@ -17,6 +17,7 @@ import java.util.Random;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockGravel;
@@ -101,7 +102,6 @@ import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.client.SkyProviderEarth;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiPositionedContainer;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
@@ -356,7 +356,7 @@ public class EventHandlerGC
         final EntityLivingBase entityLiving = event.getEntityLiving();
         if (entityLiving instanceof EntityPlayerMP)
         {
-            GalacticraftCore.handler.onPlayerUpdate((EntityPlayerMP) entityLiving);
+            Galacticraft.handler.onPlayerUpdate((EntityPlayerMP) entityLiving);
             AsteroidsModule.playerHandler.onPlayerUpdate((EntityPlayerMP) entityLiving);
             return;
         }
@@ -702,7 +702,7 @@ public class EventHandlerGC
                 List<Object> objList = new ArrayList<>();
                 objList.add(iArray);
 
-                GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SCHEMATIC_LIST, GCCoreUtil.getDimensionID(event.player.world), objList), event.player);
+                Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SCHEMATIC_LIST, GCCoreUtil.getDimensionID(event.player.world), objList), event.player);
             }
         }
     }
@@ -735,8 +735,8 @@ public class EventHandlerGC
                 benchY = ((GuiPositionedContainer) cs).getY();
                 benchZ = ((GuiPositionedContainer) cs).getZ();
             }
-            GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_OPEN_SCHEMATIC_PAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[] {page.getPageID(), benchX, benchY, benchZ}));
-            FMLClientHandler.instance().getClient().player.openGui(GalacticraftCore.instance, page.getGuiID(), FMLClientHandler.instance().getClient().player.world, benchX, benchY, benchZ);
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_OPEN_SCHEMATIC_PAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[] {page.getPageID(), benchX, benchY, benchZ}));
+            FMLClientHandler.instance().getClient().player.openGui(Galacticraft.instance, page.getGuiID(), FMLClientHandler.instance().getClient().player.world, benchX, benchY, benchZ);
         }
     }
 
@@ -854,7 +854,7 @@ public class EventHandlerGC
 
             if (player.world.isRemote)
             {
-                GalacticraftCore.packetPipeline.sendToServer(new PacketSimpleMars(PacketSimpleMars.EnumSimplePacketMars.S_WAKE_PLAYER, GCCoreUtil.getDimensionID(player.world), new Object[] {}));
+                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(PacketSimpleMars.EnumSimplePacketMars.S_WAKE_PLAYER, GCCoreUtil.getDimensionID(player.world), new Object[] {}));
             }
         }
     }
@@ -980,7 +980,7 @@ public class EventHandlerGC
                         }
                         else
                         {
-                            GalacticraftCore.logger.error("Sound event null! " + event.getName() + " " + event.getResultSound().getSoundLocation());
+                            Galacticraft.logger.error("Sound event null! " + event.getName() + " " + event.getResultSound().getSoundLocation());
                         }
                     }
                 }

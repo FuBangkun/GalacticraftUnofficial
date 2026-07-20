@@ -5,7 +5,7 @@
  * See LICENSE file in the project root for details.
  */
 
-@API(apiVersion = "1.0", owner = "galacticraftcore", provides = "GalacticraftAPI|recipe")
+@API(apiVersion = "1.0", owner = "galacticraft", provides = "GalacticraftAPI|recipe")
 package micdoodle8.mods.galacticraft.api.recipe;
 
 import net.minecraftforge.fml.common.API;

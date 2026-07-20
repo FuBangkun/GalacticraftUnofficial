@@ -1,0 +1,17 @@
+{
+  "result": {
+    "item": "galacticraft:desh_leggings"
+  },
+  "pattern": [
+    "XXX",
+    "X X",
+    "X X"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "desh_ingot"
+    }
+  }
+}

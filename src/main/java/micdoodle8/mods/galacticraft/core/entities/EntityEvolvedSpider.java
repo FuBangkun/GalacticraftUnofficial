@@ -28,7 +28,7 @@ import net.minecraftforge.common.ForgeHooks;
 import micdoodle8.mods.galacticraft.api.entity.IEntityBreathable;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 
@@ -80,7 +80,7 @@ public class EntityEvolvedSpider extends EntitySpider implements IEntityBreathab
             entity.dismountRidingEntity();
             if (!(entity instanceof EntitySkeleton))
             {
-                GalacticraftCore.logger.error("Removed unexpected passenger from spider: " + entity);
+                Galacticraft.logger.error("Removed unexpected passenger from spider: " + entity);
             } else
             {
                 entity.setDead();

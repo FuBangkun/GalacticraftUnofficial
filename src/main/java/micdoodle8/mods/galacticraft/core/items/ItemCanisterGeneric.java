@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.core.items;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
@@ -28,7 +29,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.JavaUtil;
@@ -67,14 +67,14 @@ public abstract class ItemCanisterGeneric extends ItemFluidContainer implements 
     @Override
     public CreativeTabs getCreativeTab()
     {
-        return GalacticraftCore.galacticraftItemsTab;
+        return Galacticraft.galacticraftItemsTab;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list)
     {
-        if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
         {
             list.add(new ItemStack(this, 1, 1));
         }

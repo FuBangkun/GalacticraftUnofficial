@@ -21,6 +21,7 @@ import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAir;
 import net.minecraft.entity.Entity;
@@ -48,7 +49,6 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
 import micdoodle8.mods.galacticraft.api.world.IOrbitDimension;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.blocks.BlockUnlitTorch;
 import micdoodle8.mods.galacticraft.core.command.CommandGCHouston;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRace;
@@ -288,7 +288,7 @@ public class TickHandlerServer
                     if (provider != null)
                     {
                         final int dim = GCCoreUtil.getDimensionID(provider);
-                        GalacticraftCore.logger.info("Found matching world (" + dim + ") for name: " + change.getDimensionId());
+                        Galacticraft.logger.info("Found matching world (" + dim + ") for name: " + change.getDimensionId());
 
                         if (change.getPlayer().world instanceof WorldServer)
                         {
@@ -298,15 +298,15 @@ public class TickHandlerServer
                         }
                     } else
                     {
-                        GalacticraftCore.logger.error("World not found when attempting to transfer entity to dimension: " + change.getDimensionId());
+                        Galacticraft.logger.error("World not found when attempting to transfer entity to dimension: " + change.getDimensionId());
                     }
 
                     stats.setTeleportCooldown(10);
-                    GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_CLOSE_GUI, GCCoreUtil.getDimensionID(change.getPlayer().world), new Object[]
+                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_CLOSE_GUI, GCCoreUtil.getDimensionID(change.getPlayer().world), new Object[]
                     {}), change.getPlayer());
                 } catch (Exception e)
                 {
-                    GalacticraftCore.logger.error("Error occurred when attempting to transfer entity to dimension: " + change.getDimensionId());
+                    Galacticraft.logger.error("Error occurred when attempting to transfer entity to dimension: " + change.getDimensionId());
                     e.printStackTrace();
                 }
             }
@@ -395,7 +395,7 @@ public class TickHandlerServer
                                     footprintMap.put(chunkKey, footprints);
                                     mapChanged = true;
 
-                                    GalacticraftCore.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_FOOTPRINT_LIST, worlds[i].provider.getDimension(), new Object[]
+                                    Galacticraft.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_FOOTPRINT_LIST, worlds[i].provider.getDimension(), new Object[]
                                     {chunkKey, footprints.toArray(new Footprint[footprints.size()])}), worlds[i].provider.getDimension());
                                 }
                             }
@@ -422,7 +422,7 @@ public class TickHandlerServer
                         if (GCCoreUtil.getDimensionID(world) == targetPoint.dim)
                         {
                             long chunkKey = ChunkPos.asLong((int) targetPoint.x >> 4, (int) targetPoint.z >> 4);
-                            GalacticraftCore.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_FOOTPRINTS_REMOVED, GCCoreUtil.getDimensionID(world), new Object[]
+                            Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_FOOTPRINTS_REMOVED, GCCoreUtil.getDimensionID(world), new Object[]
                             {chunkKey, new BlockVec3(targetPoint.x, targetPoint.y, targetPoint.z)}), new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
 
 //                            Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(world.provider.dimensionId);
@@ -431,7 +431,7 @@ public class TickHandlerServer
 //                            {
 //                                List<Footprint> footprints = footprintMap.get(chunkKey);
 //                                if (footprints != null)
-//                                	GalacticraftCore.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_UPDATE_FOOTPRINT_LIST, new Object[] { chunkKey, footprints.toArray(new Footprint[footprints.size()]) }), new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
+//                                	Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_UPDATE_FOOTPRINT_LIST, new Object[] { chunkKey, footprints.toArray(new Footprint[footprints.size()]) }), new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
 //                            }
                         }
                     }
@@ -448,7 +448,7 @@ public class TickHandlerServer
                     if (!baseFolder.exists() && !baseFolder.mkdirs())
                     {
 
-                        GalacticraftCore.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
+                        Galacticraft.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
                     } else
                     {
                         ArrayList<EntityPlayerMP> copy = new ArrayList<EntityPlayerMP>(playersRequestingMapData);

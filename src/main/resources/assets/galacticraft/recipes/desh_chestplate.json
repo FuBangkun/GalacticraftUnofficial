@@ -1,0 +1,17 @@
+{
+  "result": {
+    "item": "galacticraft:desh_chestplate"
+  },
+  "pattern": [
+    "X X",
+    "XXX",
+    "XXX"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "desh_ingot"
+    }
+  }
+}

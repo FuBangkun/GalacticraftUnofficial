@@ -11,7 +11,7 @@ import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.item.IPaintable;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -109,7 +109,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
 
 	public BlockSpaceGlass(String assetName, GlassType newType, GlassFrame newFrame, Block base) {
 		super(Material.GLASS);
-		this.isClient = "micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore".equals(GalacticraftCore.proxy.getClass().getName());
+		this.isClient = "micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore".equals(Galacticraft.proxy.getClass().getName());
 		this.type = newType;
 		this.frame = newFrame;
 		this.baseBlock = base == null ? this : base;
@@ -118,7 +118,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
 		this.setSoundType(SoundType.GLASS);
 		this.hasTileEntity = true;
 		this.setDefaultState(this.blockState.getBaseState().withProperty(MODEL, GlassModel.STANDARD_PANE).withProperty(ROTATION, GlassRotation.N));
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	@SideOnly(Side.CLIENT)

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityPlayerDetector;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
@@ -41,7 +41,7 @@ public class BlockConcealedDetector extends Block implements ISortableBlock, ITi
 		this.blockResistance = 15F;
 		this.setTranslationKey(assetName);
 		this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, 0).withProperty(VARIANT, 0).withProperty(DETECTED, false));
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	@Override

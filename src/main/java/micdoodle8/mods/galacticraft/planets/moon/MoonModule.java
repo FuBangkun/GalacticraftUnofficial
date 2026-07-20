@@ -10,7 +10,7 @@ import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
 import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.TeleportTypeMoon;
@@ -41,7 +41,7 @@ public class MoonModule implements IPlanetsModule {
 						.setRelativeDistance(13F, 13F)
 						.setRelativeOrbitTime(1 / 0.01F))
 				.addTrait(new BiomeSpawnTrait().setBiomeInfo(BiomeMoon.moonFlat));
-		UniversalRegistry.register(GalacticraftCore.nodeEarth, nodeMoon);
+		UniversalRegistry.register(Galacticraft.nodeEarth, nodeMoon);
 		GalaxyRegistry.register(nodeMoon);
 	}
 
@@ -84,10 +84,10 @@ public class MoonModule implements IPlanetsModule {
 					land.getProviderClass(),
 					land.shouldForceStaticLoad());
 			if (type != null) {
-				GalacticraftCore.logger.info("Moon DimensionType registered OK: id=%d typeName=%s",
+				Galacticraft.logger.info("Moon DimensionType registered OK: id=%d typeName=%s",
 						type.getId(), type.getName());
 			} else {
-				GalacticraftCore.logger.error("FAILED to register Moon DimensionType! id=%d may be already registered",
+				Galacticraft.logger.error("FAILED to register Moon DimensionType! id=%d may be already registered",
 						land.getDimensionId());
 			}
 		}

@@ -1,0 +1,16 @@
+{
+  "result": {
+    "item": "galacticraft:magnetic_table"
+  },
+  "ingredients": [
+    {
+      "type": "forge:ore_dict",
+      "ore": "workbench"
+    },
+    {
+      "type": "forge:ore_dict",
+      "ore": "compressedIron"
+    }
+  ],
+  "type": "forge:ore_shapeless"
+}

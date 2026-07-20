@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.blocks;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRedstoneRepeater;
@@ -41,7 +41,7 @@ public class BlockConcealedRedstone extends Block implements ISortableBlock {
 		this.blockResistance = 15F;
 		this.setTranslationKey(assetName);
 		this.setDefaultState(this.blockState.getBaseState().withProperty(POWER, 0));
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	protected static boolean canRedstoneConnect(IBlockAccess world, BlockPos pos, EnumFacing side) {

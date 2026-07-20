@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "facing=north": { "model": "galacticraft:arclamp_base_side_model", 			"y": 90 	},
+        "facing=east":  { "model": "galacticraft:arclamp_base_side_model", 			"y": 180 	},
+        "facing=west":  { "model": "galacticraft:arclamp_base_side_model" 						},
+        "facing=south": { "model": "galacticraft:arclamp_base_side_model", 			"y": 270 	},
+        "facing=up": 	{ "model": "galacticraft:arclamp_base_model", 		"x": 180 			},
+        "facing=down": 	{ "model": "galacticraft:arclamp_base_model" 								}
+    }
+}

@@ -1,0 +1,32 @@
+{
+  "result": {
+    "item": "galacticraft:geothermal_generator"
+  },
+  "pattern": [
+    "XVX",
+    "WGW",
+    "XYX"
+  ],
+  "type": "forge:ore_shaped",
+  "key": {
+    "V": {
+      "item": "galacticraft:atmospheric_valve"
+    },
+    "W": {
+      "item": "galacticraft:aluminum_wire",
+      "data": 0
+    },
+    "G": {
+      "item": "galacticraft:machine",
+      "data": 0
+    },
+    "X": {
+      "type": "forge:ore_dict",
+      "ore": "compressedBronze"
+    },
+    "Y": {
+      "item": "galacticraft:basic_item_venus",
+      "data": 1
+    }
+  }
+}

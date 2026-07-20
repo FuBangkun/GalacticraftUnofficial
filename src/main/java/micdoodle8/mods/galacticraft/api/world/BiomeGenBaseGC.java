@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.world;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ASMUtil;
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.passive.EntityAmbientCreature;
@@ -26,7 +26,7 @@ public abstract class BiomeGenBaseGC extends Biome implements IMobSpawnBiome {
 	protected BiomeGenBaseGC(BiomeData data) {
 		super(data.toBiomeProperties());
 		this.setRegistryName(data.getBiomeName());
-		GalacticraftCore.biomesList.add(this);
+		Galacticraft.biomesList.add(this);
 		this.isAdaptiveBiome = false;
 	}
 
@@ -45,7 +45,7 @@ public abstract class BiomeGenBaseGC extends Biome implements IMobSpawnBiome {
 	protected BiomeGenBaseGC(BiomeProperties properties) {
 		super(properties);
 		this.setRegistryName(ASMUtil.getBiomeName(properties));
-		GalacticraftCore.biomesList.add(this);
+		Galacticraft.biomesList.add(this);
 		this.isAdaptiveBiome = false;
 	}
 

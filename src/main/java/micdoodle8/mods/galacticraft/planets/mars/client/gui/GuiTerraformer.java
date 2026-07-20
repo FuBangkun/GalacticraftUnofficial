@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.client.gui;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox.ICheckBoxCallback;
@@ -103,11 +103,11 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
 		if (par1GuiButton.enabled) {
 			switch (par1GuiButton.id) {
 				case 0:
-					GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
+					Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
 							{this.terraformer.getPos(), 0}));
 					break;
 				case 1:
-					GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
+					Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
 							{this.terraformer.getPos(), 1}));
 					break;
 				case 2:
@@ -204,7 +204,7 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
 	@Override
 	public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected) {
 		this.terraformer.shouldRenderBubble = newSelected;
-		GalacticraftCore.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCCoreUtil.getDimensionID(mc.world), new Object[]
+		Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCCoreUtil.getDimensionID(mc.world), new Object[]
 				{6, this.terraformer.getPos(), newSelected ? 1 : 0}));
 	}
 

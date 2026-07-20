@@ -1,0 +1,30 @@
+{
+  "result": {
+    "item": "galacticraft:engine",
+    "data": 0
+  },
+  "pattern": [
+    "VY ",
+    "XWX",
+    "XZX"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "V": {
+      "item": "minecraft:stone_button"
+    },
+    "W": {
+      "item": "galacticraft:canister",
+      "data": 32767
+    },
+    "X": {
+      "item": "galacticraft:heavy_plating"
+    },
+    "Y": {
+      "item": "minecraft:flint_and_steel"
+    },
+    "Z": {
+      "item": "galacticraft:air_vent"
+    }
+  }
+}

@@ -18,7 +18,7 @@ import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.*;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.planets.*;
@@ -63,7 +63,7 @@ public class MarsModule implements IPlanetsModule {
 						.setRelativeDistance(1.25F, 1.25F)
 						.setRelativeOrbitTime(1.8811610076670317634173055859803F))
 				.addTrait(new BiomeSpawnTrait().setBiomeInfo(BiomeMars.marsFlat));
-		UniversalRegistry.register(GalacticraftCore.nodeSun, nodeMars);
+		UniversalRegistry.register(Galacticraft.nodeSun, nodeMars);
 		GalaxyRegistry.register(nodeMars);
 
 		MinecraftForge.EVENT_BUS.register(new EventHandlerMars());
@@ -75,7 +75,7 @@ public class MarsModule implements IPlanetsModule {
 		SchematicRegistry.registerSchematicRecipe(new SchematicTier2Rocket());
 		SchematicRegistry.registerSchematicRecipe(new SchematicCargoRocket());
 
-		GalacticraftCore.packetPipeline.addDiscriminator(6, PacketSimpleMars.class);
+		Galacticraft.packetPipeline.addDiscriminator(6, PacketSimpleMars.class);
 
 		registerTileEntities();
 		registerCreatures();

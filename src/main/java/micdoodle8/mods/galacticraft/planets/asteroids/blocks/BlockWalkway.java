@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockTransmitter;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.energy.EnergyUtil;
@@ -56,7 +56,7 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
 		this.setSoundType(SoundType.METAL);
 		this.hasTileEntity = true;
 		this.setDefaultState(this.blockState.getBaseState().withProperty(WALKWAY_TYPE, EnumWalkwayType.WALKWAY));
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	@Override

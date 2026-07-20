@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.items;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
@@ -25,12 +25,12 @@ public class ItemMoon extends Item implements ISortableItem, GCRarity {
 		this.setMaxDamage(0);
 		this.setHasSubtypes(true);
 		this.setTranslationKey(str);
-		this.setCreativeTab(GalacticraftCore.galacticraftItemsTab);
+		this.setCreativeTab(Galacticraft.galacticraftItemsTab);
 	}
 
 	@Override
 	public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
-		if (tab == GalacticraftCore.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
 			for (int i = 0; i < ItemMoon.names.length; i++) {
 				list.add(new ItemStack(this, 1, i));
 			}

@@ -1,0 +1,10 @@
+{
+    "forge_marker": 1,
+    "variants": {
+        "type=none": { "model": "galacticraft:platform_unset" },
+        "type=nw": { "model": "galacticraft:platform", "y": 270 },
+        "type=ne": { "model": "galacticraft:platform", "y": 180 },
+        "type=se": { "model": "galacticraft:platform", "y": 90 },
+        "type=sw": { "model": "galacticraft:platform" }
+    }
+}

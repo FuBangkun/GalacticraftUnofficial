@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IExitHeight;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
@@ -105,7 +105,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 				for (Integer dimID : toPreGen) {
 					this.preGenList.add(new BlockVec3(cx, dimID, cz));
 					if (ConfigManagerCore.general.enableDebug) {
-						GalacticraftCore.logger.info("Starting terrain pregen for dimension " + dimID + " at " + (cx * 16 + 8) + ", " + (cz * 16 + 8));
+						Galacticraft.logger.info("Starting terrain pregen for dimension " + dimID + " at " + (cx * 16 + 8) + ", " + (cz * 16 + 8));
 					}
 				}
 				for (int r = 1; r < 12; r++) // concentric squares with radius r
@@ -142,7 +142,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 					if (!this.world.isRemote) {
 						this.removePassengers();
 						passenger.startRiding(this, true);
-						GalacticraftCore.logger.debug("Remounting player in rocket.");
+						Galacticraft.logger.debug("Remounting player in rocket.");
 					}
 
 					this.setWaitForPlayer(false);
@@ -281,7 +281,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 									((EntityAutoRocket) e).setLaunchPhase(EnumLaunchPhase.LANDING);
 									((EntityAutoRocket) e).setWaitForPlayer(false);
 								} else {
-									GalacticraftCore.logger.info("Error: failed to recreate the unmanned rocket in landing mode on target planet.");
+									Galacticraft.logger.info("Error: failed to recreate the unmanned rocket in landing mode on target planet.");
 									e.setDead();
 									this.setDead();
 								}
@@ -306,7 +306,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 							WorldUtil.forceMoveEntityToPos(passenger, (WorldServer) this.world, new Vector3(this.targetVec.getX() + 0.5F, this.targetVec.getY() + 800, this.targetVec.getZ() + 0.5F),
 									false);
 							this.setWaitForPlayer(true);
-							GalacticraftCore.logger.debug("Rocket repositioned, waiting for player");
+							Galacticraft.logger.debug("Rocket repositioned, waiting for player");
 						}
 					}
 					this.setLaunchPhase(EnumLaunchPhase.LANDING);
@@ -316,7 +316,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 			} else {
 				// Launch controlled launch but no valid target frequency =
 				// rocket loss [INVESTIGATE]
-				GalacticraftCore.logger.info("Error: the launch controlled rocket failed to find a valid landing spot when it reached space.");
+				Galacticraft.logger.info("Error: the launch controlled rocket failed to find a valid landing spot when it reached space.");
 				this.fuelTank.drain(Integer.MAX_VALUE, true);
 				this.posY = Math.max(255, (this.world.provider instanceof IExitHeight ? ((IExitHeight) this.world.provider).getYCoordinateToTeleport() : 1200) - 200);
 				return;
@@ -380,7 +380,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 
 		if (!this.getPassengers().isEmpty() && this.getPassengers().contains(player)) {
 			if (!this.world.isRemote) {
-				GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, this.world.provider.getDimension(), new Object[]
+				Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, this.world.provider.getDimension(), new Object[]
 						{}), (EntityPlayerMP) player);
 				GCPlayerStats stats = GCPlayerStats.get(player);
 				stats.setChatCooldown(0);
@@ -394,7 +394,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 			return true;
 		} else if (player instanceof EntityPlayerMP) {
 			if (!this.world.isRemote) {
-				GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_DISPLAY_ROCKET_CONTROLS, this.world.provider.getDimension(), new Object[]
+				Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_DISPLAY_ROCKET_CONTROLS, this.world.provider.getDimension(), new Object[]
 						{}), (EntityPlayerMP) player);
 				GCPlayerStats stats = GCPlayerStats.get(player);
 				stats.setChatCooldown(0);

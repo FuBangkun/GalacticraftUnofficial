@@ -27,7 +27,7 @@ import micdoodle8.mods.galacticraft.api.transmission.tile.IConductor;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IElectrical;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.tile.EnergyStorageTile;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseConductor;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
@@ -405,7 +405,7 @@ public class EnergyUtil {
 			long toSendBC = Math.min((long) (toSend * EnergyConfigHandler.TO_BC_RATIO), bcReceiver.getPowerRequested());
 			return (toSendBC - bcReceiver.receivePower(toSendBC, simulate)) / EnergyConfigHandler.TO_BC_RATIO;
 		} else if (isRF2Loaded && !EnergyConfigHandler.compatibility.disableRFOutput && tileAdj instanceof IEnergyReceiver) {
-			//          GalacticraftCore.logger.debug("Beam/storage offering RF2 up to " + toSend + " into pipe, it accepted " + sent);
+			//          Galacticraft.logger.debug("Beam/storage offering RF2 up to " + toSend + " into pipe, it accepted " + sent);
 			return ((IEnergyReceiver) tileAdj).receiveEnergy(inputAdj, (int) Math.floor(toSend), simulate);
 		} else if (!EnergyConfigHandler.compatibility.disableFEOutput && hasCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj)) {
 			net.minecraftforge.energy.IEnergyStorage forgeEnergy = getCapability(tileAdj, net.minecraftforge.energy.CapabilityEnergy.ENERGY, inputAdj);
@@ -556,7 +556,7 @@ public class EnergyUtil {
 		}
 
 		if (isIC2Loaded) {
-			GalacticraftCore.logger.debug("Initialising IC2 methods OK");
+			Galacticraft.logger.debug("Initialising IC2 methods OK");
 
 			try {
 				clazzIC2EnergyTile = Class.forName("ic2.core.energy.Tile");
@@ -569,7 +569,7 @@ public class EnergyUtil {
 				clazzIC2Cable = Class.forName("ic2.api.energy.tile.IEnergyConductor");
 				Class<?> clazz = Class.forName("ic2.api.energy.tile.IEnergySink");
 
-				GalacticraftCore.logger.debug("Found IC2 IEnergySink class OK");
+				Galacticraft.logger.debug("Found IC2 IEnergySink class OK");
 
 				try {
 					EnergyUtil.demandedEnergyIC2 = clazz.getMethod("getDemandedEnergy");
@@ -582,17 +582,17 @@ public class EnergyUtil {
 					}
 				}
 
-				GalacticraftCore.logger.debug("Set IC2 demandedEnergy method OK");
+				Galacticraft.logger.debug("Set IC2 demandedEnergy method OK");
 
 				try {
 					EnergyUtil.injectEnergyIC2 = clazz.getMethod("injectEnergy", EnumFacing.class, double.class, double.class);
 					EnergyUtil.voltageParameterIC2 = true;
-					GalacticraftCore.logger.debug("Set IC2 injectEnergy method OK");
+					Galacticraft.logger.debug("Set IC2 injectEnergy method OK");
 				} catch (Exception e) {
 					// if that fails, try legacy version
 					try {
 						EnergyUtil.injectEnergyIC2 = clazz.getMethod("injectEnergyUnits", EnumFacing.class, double.class);
-						GalacticraftCore.logger.debug("IC2 inject 1.7.2 succeeded");
+						Galacticraft.logger.debug("IC2 inject 1.7.2 succeeded");
 					} catch (Exception ee) {
 						ee.printStackTrace();
 					}

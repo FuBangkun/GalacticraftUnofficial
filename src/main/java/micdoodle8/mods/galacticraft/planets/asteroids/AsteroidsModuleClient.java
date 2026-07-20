@@ -105,26 +105,26 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient {
 		addPlanetVariants("walkway", "walkway", "walkway_wire", "walkway_pipe");
 
 		Item receiver = Item.getItemFromBlock(AsteroidBlocks.beamReceiver);
-		ModelResourceLocation modelResourceLocation = new ModelResourceLocation("galacticraftplanets:beam_receiver", "inventory");
+		ModelResourceLocation modelResourceLocation = new ModelResourceLocation("galacticraft:beam_receiver", "inventory");
 		ModelLoader.setCustomModelResourceLocation(receiver, 0, modelResourceLocation);
 
 		Item reflector = Item.getItemFromBlock(AsteroidBlocks.beamReflector);
-		modelResourceLocation = new ModelResourceLocation("galacticraftplanets:beam_reflector", "inventory");
+		modelResourceLocation = new ModelResourceLocation("galacticraft:beam_reflector", "inventory");
 		ModelLoader.setCustomModelResourceLocation(reflector, 0, modelResourceLocation);
 
 		Item teleporter = Item.getItemFromBlock(AsteroidBlocks.shortRangeTelepad);
-		modelResourceLocation = new ModelResourceLocation("galacticraftplanets:telepad_short", "inventory");
+		modelResourceLocation = new ModelResourceLocation("galacticraft:telepad_short", "inventory");
 		ModelLoader.setCustomModelResourceLocation(teleporter, 0, modelResourceLocation);
 
-		modelResourceLocation = new ModelResourceLocation("galacticraftplanets:grapple", "inventory");
+		modelResourceLocation = new ModelResourceLocation("galacticraft:grapple", "inventory");
 		ModelLoader.setCustomModelResourceLocation(AsteroidsItems.grapple, 0, modelResourceLocation);
 
-		modelResourceLocation = new ModelResourceLocation("galacticraftplanets:rocket_t3", "inventory");
+		modelResourceLocation = new ModelResourceLocation("galacticraft:rocket_t3", "inventory");
 		for (int i = 0; i < 5; ++i) {
 			ModelLoader.setCustomModelResourceLocation(AsteroidsItems.tier3Rocket, i, modelResourceLocation);
 		}
 
-		modelResourceLocation = new ModelResourceLocation("galacticraftplanets:astro_miner", "inventory");
+		modelResourceLocation = new ModelResourceLocation("galacticraft:astro_miner", "inventory");
 		ModelLoader.setCustomModelResourceLocation(AsteroidsItems.astroMiner, 0, modelResourceLocation);
 	}
 

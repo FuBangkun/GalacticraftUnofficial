@@ -1,0 +1,20 @@
+{
+  "result": {
+    "item": "galacticraft:titanium_shovel"
+  },
+  "pattern": [
+    " Y ",
+    " X ",
+    " X "
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "item": "minecraft:iron_ingot"
+    },
+    "Y": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "titanium_plate"
+    }
+  }
+}

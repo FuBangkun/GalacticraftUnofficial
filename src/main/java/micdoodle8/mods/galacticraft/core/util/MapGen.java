@@ -18,6 +18,7 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.init.Biomes;
 import net.minecraft.util.math.MathHelper;
@@ -31,8 +32,6 @@ import net.minecraft.world.gen.NoiseGeneratorOctaves;
 import net.minecraft.world.gen.NoiseGeneratorPerlin;
 import net.minecraft.world.gen.layer.GenLayer;
 import net.minecraft.world.storage.WorldInfo;
-
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 
 import org.apache.commons.io.FileUtils;
 
@@ -157,8 +156,8 @@ public class MapGen extends BiomeProvider implements Runnable
             agenlayer = getModdedBiomeGenerators(worldType, seed, agenlayer);
         } catch (Exception e)
         {
-            GalacticraftCore.logger.error("Galacticraft background map image generator not able to run (probably a mod conflict?)");
-            GalacticraftCore.logger.error("Please report this at https://github.com/micdoodle8/Galacticraft/issues/2481");
+            Galacticraft.logger.error("Galacticraft background map image generator not able to run (probably a mod conflict?)");
+            Galacticraft.logger.error("Please report this at https://github.com/micdoodle8/Galacticraft/issues/2481");
             e.printStackTrace();
             this.mapNeedsCalculating = false;
             MapGen.disabled = true;
@@ -167,7 +166,7 @@ public class MapGen extends BiomeProvider implements Runnable
         this.genBiomes = agenlayer[0];
         this.biomeIndexLayer = agenlayer[1];
 
-        GalacticraftCore.logger.debug("Starting map generation " + file.getName() + " top left " + ((biomeMapCx - limitX) * 16) + "," + ((biomeMapCz - limitZ) * 16));
+        Galacticraft.logger.debug("Starting map generation " + file.getName() + " top left " + ((biomeMapCx - limitX) * 16) + "," + ((biomeMapCz - limitZ) * 16));
         if (progress > 0)
         {
             this.resumeProgress(progress);
@@ -302,7 +301,7 @@ public class MapGen extends BiomeProvider implements Runnable
         if (progX > biomeMapSizeX - imagefactor)
             return;
 
-        GalacticraftCore.logger.debug("Saving partial map image progress " + progX);
+        Galacticraft.logger.debug("Saving partial map image progress " + progX);
         int offset = this.biomeAndHeightArray.length;
         this.biomeAndHeightArray[offset - 1] = (byte) 0xFE;
         this.biomeAndHeightArray[offset - 2] = (byte) 0x06;
@@ -410,8 +409,8 @@ public class MapGen extends BiomeProvider implements Runnable
             biomeMapOneChunk(biomeMapCx + biomeMapX, biomeMapCz + biomeMapZ, progX, progressZ, tickLimit);
         } catch (Exception e)
         {
-            GalacticraftCore.logger.error("Galacticraft background map image generator hit an error (probably a mod conflict?)");
-            GalacticraftCore.logger.error("--> Please report this at https://github.com/micdoodle8/Galacticraft/issues/2544 <--");
+            Galacticraft.logger.error("Galacticraft background map image generator hit an error (probably a mod conflict?)");
+            Galacticraft.logger.error("--> Please report this at https://github.com/micdoodle8/Galacticraft/issues/2544 <--");
             e.printStackTrace();
             MapGen.disabled = true;
             this.aborted.set(true);

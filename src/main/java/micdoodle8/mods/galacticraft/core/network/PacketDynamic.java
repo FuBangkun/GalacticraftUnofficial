@@ -18,7 +18,7 @@ import net.minecraft.util.math.BlockPos;
 
 import net.minecraftforge.fml.relauncher.Side;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 
 import io.netty.buffer.ByteBuf;
@@ -106,11 +106,11 @@ public class PacketDynamic extends PacketBase
     {
         super.decodeInto(buffer);
         this.type = buffer.readInt();
-//        World world = GalacticraftCore.proxy.getWorldForID(this.getDimensionID());
+//        World world = Galacticraft.proxy.getWorldForID(this.getDimensionID());
 //
 //        if (world == null)
 //        {
-//            GalacticraftCore.logger.error("Failed to get world for dimension ID: " + this.getDimensionID());
+//            Galacticraft.logger.error("Failed to get world for dimension ID: " + this.getDimensionID());
 //        }
 //
         switch (this.type)
@@ -162,7 +162,7 @@ public class PacketDynamic extends PacketBase
                     // update request specifically to that client
                     if (side == Side.SERVER && player instanceof EntityPlayerMP && entity != null)
                     {
-                        GalacticraftCore.packetPipeline.sendTo(new PacketDynamic(entity), (EntityPlayerMP) player);
+                        Galacticraft.packetPipeline.sendTo(new PacketDynamic(entity), (EntityPlayerMP) player);
                     }
                 }
                 break;
@@ -184,7 +184,7 @@ public class PacketDynamic extends PacketBase
                         // as an update request specifically to that client
                         if (side == Side.SERVER && player instanceof EntityPlayerMP && tile != null)
                         {
-                            GalacticraftCore.packetPipeline.sendTo(new PacketDynamic(tile), (EntityPlayerMP) player);
+                            Galacticraft.packetPipeline.sendTo(new PacketDynamic(tile), (EntityPlayerMP) player);
                         }
                     }
                 }

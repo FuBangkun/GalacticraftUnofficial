@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.item.EnumExtendedInventorySlot;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.*;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
@@ -74,7 +74,7 @@ public class VenusModule implements IPlanetsModule {
 						.setRelativeDistance(0.75F, 0.75F)
 						.setRelativeOrbitTime(0.61527929901423877327491785323111F))
 				.addTrait(new BiomeSpawnTrait().setBiomeInfo(BiomeVenus.venusFlat, BiomeVenus.venusMountain, BiomeVenus.venusValley));
-		UniversalRegistry.register(GalacticraftCore.nodeSun, nodeVenus);
+		UniversalRegistry.register(Galacticraft.nodeSun, nodeVenus);
 		GalaxyRegistry.register(nodeVenus);
 
 		MinecraftForge.EVENT_BUS.register(new EventHandlerVenus());
@@ -111,7 +111,7 @@ public class VenusModule implements IPlanetsModule {
 	public void init(FMLInitializationEvent event) {
 		this.registerMicroBlocks();
 
-		GalacticraftCore.packetPipeline.addDiscriminator(8, PacketSimpleVenus.class);
+		Galacticraft.packetPipeline.addDiscriminator(8, PacketSimpleVenus.class);
 
 		this.registerTileEntities();
 		this.registerCreatures();
@@ -145,7 +145,7 @@ public class VenusModule implements IPlanetsModule {
 		GalacticraftRegistry.registerGear(Constants.GEAR_ID_THERMAL_PADDING_T2_LEGGINGS, EnumExtendedInventorySlot.THERMAL_LEGGINGS, new ItemStack(VenusItems.thermalPaddingTier2, 1, 2));
 		GalacticraftRegistry.registerGear(Constants.GEAR_ID_THERMAL_PADDING_T2_BOOTS, EnumExtendedInventorySlot.THERMAL_BOOTS, new ItemStack(VenusItems.thermalPaddingTier2, 1, 3));
 
-		GalacticraftCore.proxy.registerFluidTexture(sulphuricAcid, new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/misc/underacid.png"));
+		Galacticraft.proxy.registerFluidTexture(sulphuricAcid, new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/misc/underacid.png"));
 
 		MinecraftForge.EVENT_BUS.register(new VenusTickHandlerServer());
 	}

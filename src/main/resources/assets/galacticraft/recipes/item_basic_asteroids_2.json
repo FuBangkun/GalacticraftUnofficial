@@ -1,0 +1,22 @@
+{
+  "result": {
+    "item": "galacticraft:item_basic_asteroids",
+    "data": 2
+  },
+  "pattern": [
+    " Y ",
+    "XYX",
+    "X X"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:item_basic_asteroids",
+      "data": 5
+    },
+    "Y": {
+      "item": "galacticraft:item_basic_mars",
+      "data": 3
+    }
+  }
+}

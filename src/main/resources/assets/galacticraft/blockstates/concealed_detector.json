@@ -1,0 +1,9 @@
+{
+    "forge_marker": 1,
+    "variants": {
+        "inventory": [{ "model": "galacticraft:deco_block_1_model" }],
+        "normal": { "model": "galacticraft:deco_block_1_model" },
+        "var=0": { "model": "galacticraft:deco_block_1_model" },
+        "var=1": { "model": "galacticraft:moon_stone_model" }
+    }
+}

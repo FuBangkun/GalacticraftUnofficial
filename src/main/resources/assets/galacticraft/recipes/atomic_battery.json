@@ -1,0 +1,21 @@
+{
+  "result": {
+    "item": "galacticraft:atomic_battery"
+  },
+  "pattern": [
+    "XXX",
+    "XYX",
+    "XXX"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "lead_ingot"
+    },
+    "Y": {
+      "item": "galacticraft:basic_item_venus",
+      "data": 2
+    }
+  }
+}

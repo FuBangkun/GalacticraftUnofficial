@@ -1,0 +1,17 @@
+{
+    "forge_marker": 1,
+    "variants": {
+        "inventory": [{ "model": "galacticraft:deco_block_0_model" }],
+        "basictype=deco_block_0": { "model": "galacticraft:deco_block_0_model" },
+        "basictype=deco_block_1": { "model": "galacticraft:deco_block_1_model" },
+        "basictype=ore_copper_gc": { "model": "galacticraft:ore_copper_gc_model" },
+        "basictype=ore_tin_gc": { "model": "galacticraft:ore_tin_gc_model" },
+        "basictype=ore_aluminum_gc": { "model": "galacticraft:ore_aluminum_gc_model" },
+        "basictype=ore_silicon": { "model": "galacticraft:ore_silicon_model" },
+        "basictype=block_copper_gc": { "model": "galacticraft:block_copper_gc_model" },
+        "basictype=block_tin_gc": { "model": "galacticraft:block_tin_gc_model" },
+        "basictype=block_aluminum_gc": { "model": "galacticraft:block_aluminum_gc_model" },
+        "basictype=block_meteoric_iron_gc": { "model": "galacticraft:block_meteoric_iron_gc_model" },
+        "basictype=block_silicon_gc": { "model": "galacticraft:block_silicon_gc_model" }
+    }
+}

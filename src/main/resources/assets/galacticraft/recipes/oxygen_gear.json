@@ -1,0 +1,19 @@
+{
+  "result": {
+    "item": "galacticraft:oxygen_gear"
+  },
+  "pattern": [
+    " Y ",
+    "YXY",
+    "Y Y"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:oxygen_concentrator"
+    },
+    "Y": {
+      "item": "galacticraft:fluid_pipe"
+    }
+  }
+}

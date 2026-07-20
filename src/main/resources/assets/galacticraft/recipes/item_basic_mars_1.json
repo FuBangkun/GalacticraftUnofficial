@@ -1,0 +1,17 @@
+{
+  "result": {
+    "item": "galacticraft:item_basic_mars",
+    "data": 1
+  },
+  "pattern": [
+    "X",
+    "X"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "desh_ingot"
+    }
+  }
+}

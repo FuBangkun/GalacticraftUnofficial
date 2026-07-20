@@ -1,0 +1,22 @@
+{
+  "result": {
+    "item": "galacticraft:basic_item_venus",
+    "data": 3
+  },
+  "pattern": [
+    "   ",
+    "XYX",
+    "   "
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "item": "galacticraft:item_basic_asteroids",
+      "data": 7
+    },
+    "Y": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "desh_ingot"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "result": {
+    "item": "galacticraft:parachute",
+    "data": 0
+  },
+  "pattern": [
+    "XXX",
+    "Y Y",
+    " Y "
+  ],
+  "type": "forge:ore_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:canvas"
+    },
+    "Y": {
+      "type": "forge:ore_dict",
+      "ore": "string"
+    }
+  }
+}

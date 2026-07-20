@@ -1,0 +1,24 @@
+{
+  "result": {
+    "item": "galacticraft:beam_reflector"
+  },
+  "pattern": [
+    " Y ",
+    " XZ",
+    "XXX"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "X": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "titanium_plate"
+    },
+    "Y": {
+      "item": "galacticraft:item_basic_asteroids",
+      "data": 8
+    },
+    "Z": {
+      "item": "minecraft:lever"
+    }
+  }
+}

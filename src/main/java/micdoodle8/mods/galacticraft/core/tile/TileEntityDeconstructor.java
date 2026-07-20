@@ -37,7 +37,7 @@ import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
 import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachine2;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachineBase;
 import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
@@ -227,7 +227,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
 			}
 			else
 			{
-				GalacticraftCore.logger.debug("Trying to " + this.recursiveCount + " break down " + stack.toString());
+				Galacticraft.logger.debug("Trying to " + this.recursiveCount + " break down " + stack.toString());
 				List<ItemStack> ingredients2 = this.getIngredients(stack);
 				if (ingredients2 != null)
 				{

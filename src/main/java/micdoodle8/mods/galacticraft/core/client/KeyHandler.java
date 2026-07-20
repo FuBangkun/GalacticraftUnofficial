@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.settings.KeyBinding;
 
@@ -16,8 +17,6 @@ import net.minecraftforge.fml.common.gameevent.TickEvent.ClientTickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Type;
 import net.minecraftforge.fml.relauncher.Side;
-
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -92,7 +91,7 @@ public abstract class KeyHandler
                 }
             } catch (IndexOutOfBoundsException e)
             {
-                GalacticraftCore.logger.error("Invalid keybinding! " + keyBinding.getKeyDescription());
+                Galacticraft.logger.error("Invalid keybinding! " + keyBinding.getKeyDescription());
                 continue;
             }
 
@@ -123,7 +122,7 @@ public abstract class KeyHandler
                 state = keyCode < 0 ? Mouse.isButtonDown(keyCode + 100) : Keyboard.isKeyDown(keyCode);
             } catch (IndexOutOfBoundsException e)
             {
-                GalacticraftCore.logger.error("Invalid keybinding! " + keyBinding.getKeyDescription());
+                Galacticraft.logger.error("Invalid keybinding! " + keyBinding.getKeyDescription());
                 continue;
             }
 

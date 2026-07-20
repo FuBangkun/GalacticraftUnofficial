@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.client.render.entities.layer;
 import com.google.common.base.Function;
 import com.google.common.collect.ImmutableList;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.model.ModelPlayerGC;
 import micdoodle8.mods.galacticraft.core.client.model.OBJLoaderGC;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler;
@@ -66,7 +66,7 @@ public class LayerFrequencyModule implements LayerRenderer<AbstractClientPlayer>
     {
         if (!player.isInvisible())
         {
-            PlayerGearData gearData = GalacticraftCore.proxy.getGearData(player);
+            PlayerGearData gearData = Galacticraft.proxy.getGearData(player);
 
             if (gearData != null)
             {

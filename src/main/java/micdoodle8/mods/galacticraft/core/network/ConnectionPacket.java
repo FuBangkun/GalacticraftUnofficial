@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.NetHandlerPlayServer;
@@ -26,7 +27,6 @@ import net.minecraftforge.fml.common.network.internal.FMLProxyPacket;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
@@ -70,7 +70,7 @@ public class ConnectionPacket
                     ConfigManagerCore.setConfigOverride(data);
                     if (ConfigManagerCore.general.enableDebug)
                     {
-                        GalacticraftCore.logger.info("Server-set configs received OK on client.");
+                        Galacticraft.logger.info("Server-set configs received OK on client.");
                     }
                 } catch (Exception e)
                 {
@@ -82,7 +82,7 @@ public class ConnectionPacket
         }
         if (payload.readInt() != 3519)
         {
-            GalacticraftCore.logger.error("Packet completion problem for connection packet " + packetId + " - maybe the player's Galacticraft version does not match the server version?");
+            Galacticraft.logger.error("Packet completion problem for connection packet " + packetId + " - maybe the player's Galacticraft version does not match the server version?");
         }
     }
 
@@ -161,8 +161,8 @@ public class ConnectionPacket
             this.handle(data, player);
         } catch (Exception e)
         {
-            GalacticraftCore.logger.error("GC login packet handler: Failed to read packet");
-            GalacticraftCore.logger.error(e.toString());
+            Galacticraft.logger.error("GC login packet handler: Failed to read packet");
+            Galacticraft.logger.error(e.toString());
             e.printStackTrace();
         }
     }

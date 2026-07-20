@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMulti;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMulti.EnumBlockMultiType;
 import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
@@ -143,7 +143,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
 									if (e instanceof EntityPlayerMP) {
 										((EntityPlayerMP) e).connection.setPlayerLocation(finalPos.x, finalPos.y, finalPos.z, e.rotationYaw, e.rotationPitch);
 									}
-									GalacticraftCore.packetPipeline
+									Galacticraft.packetPipeline
 											.sendToDimension(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.C_TELEPAD_SEND, GCCoreUtil.getDimensionID(this.world), new Object[]
 													{finalPos, e.getEntityId()}), GCCoreUtil.getDimensionID(this.world));
 								}
@@ -251,7 +251,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
 
 	@Override
 	public boolean onActivated(EntityPlayer entityPlayer) {
-		entityPlayer.openGui(GalacticraftPlanets.instance, GuiIdsPlanets.MACHINE_ASTEROIDS, this.world, this.getPos().getX(), this.getPos().getY(), this.getPos().getZ());
+		entityPlayer.openGui(Galacticraft.instance, GuiIdsPlanets.MACHINE_ASTEROIDS, this.world, this.getPos().getX(), this.getPos().getY(), this.getPos().getZ());
 		return true;
 	}
 

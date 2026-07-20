@@ -1,0 +1,13 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "galacticraft:reflector.obj",
+    "textures": { "particle": "galacticraft:blocks/buggy_pad_full" },
+    "custom": {
+      "flip-v": true
+    }
+  },
+  "variants": {
+     "normal" : [{}]
+  }
+}

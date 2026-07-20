@@ -13,7 +13,7 @@ import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IConductor;
 import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkConnection;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileCableIC2Sealed;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityAluminumWire;
@@ -68,7 +68,7 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
 		this.setHardness(0.4f);
 		this.setSoundType(SoundType.STONE);
 		this.setTranslationKey(assetName);
-		this.setCreativeTab(GalacticraftCore.galacticraftBlocksTab);
+		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
 	}
 
 	public static void initialiseBC() {
@@ -235,7 +235,7 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
 					Class<?> cableBusClass = Class.forName("appeng.tile.networking.TileCableBus");
 					return (TileEntity) cableBusClass.newInstance();
 				} catch (Exception e) {
-					GalacticraftCore.logger.catching(e);
+					Galacticraft.logger.catching(e);
 				}
 			}
 		} else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE.getMeta()) {

@@ -2,7 +2,7 @@ package micdoodle8.mods.galacticraft.planets;
 
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
@@ -16,8 +16,8 @@ public class PlanetsUtil {
 	public static void registerItem(Item item) {
 		String name = item.getTranslationKey().substring(5);
 		GCCoreUtil.registerGalacticraftItem(name, item);
-		GalacticraftCore.itemListTrue.add(item);
+		Galacticraft.itemListTrue.add(item);
 		item.setRegistryName(name);
-		GalacticraftPlanets.proxy.postRegisterItem(item);
+		GalacticraftPlanets.getProxy().postRegisterItem(item);
 	}
 }

@@ -1,0 +1,16 @@
+{
+  "result": {
+    "item": "galacticraft:aluminum_wire",
+    "data": 3
+  },
+  "ingredients": [
+    {
+      "item": "galacticraft:aluminum_wire",
+      "data": 1
+    },
+    {
+      "item": "minecraft:repeater"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

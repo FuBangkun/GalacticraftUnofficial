@@ -20,15 +20,6 @@ public class EnergyDisplayHelper {
 	}
 
 	public static String getEnergyDisplayS(float energyVal) {
-		if (EnergyConfigHandler.display.displayEnergyUnitsIC2) {
-			return getEnergyDisplayIC2(energyVal * EnergyConfigHandler.TO_IC2_RATIOdisp);
-		} else if (EnergyConfigHandler.display.displayEnergyUnitsBC) {
-			return getEnergyDisplayBC(energyVal * EnergyConfigHandler.TO_BC_RATIOdisp);
-		} else if (EnergyConfigHandler.display.displayEnergyUnitsMek) {
-			return getEnergyDisplayMek(energyVal * EnergyConfigHandler.TO_MEKANISM_RATIOdisp);
-		} else if (EnergyConfigHandler.display.displayEnergyUnitsRF) {
-			return getEnergyDisplayRF(energyVal * EnergyConfigHandler.TO_RF_RATIOdisp);
-		}
 		String val = String.valueOf(getEnergyDisplayI(energyVal));
 		StringBuilder newVal = new StringBuilder();
 
@@ -42,50 +33,7 @@ public class EnergyDisplayHelper {
 		return newVal + " FE";
 	}
 
-	public static String getEnergyDisplayIC2(float energyVal) {
-		String val = String.valueOf(getEnergyDisplayI(energyVal));
-		StringBuilder newVal = new StringBuilder();
-
-		for (int i = val.length() - 1; i >= 0; i--) {
-			newVal.append(val.charAt(val.length() - 1 - i));
-			if (i % 3 == 0 && i != 0) {
-				newVal.append(',');
-			}
-		}
-
-		return newVal + " EU";
-	}
-
-	public static String getEnergyDisplayBC(float energyVal) {
-		String val = String.valueOf(getEnergyDisplayI(energyVal));
-
-		return val + " MJ";
-	}
-
-	public static String getEnergyDisplayMek(float energyVal) {
-		if (energyVal < 1000) {
-			String val = String.valueOf(getEnergyDisplayI(energyVal));
-			return val + " J";
-		} else if (energyVal < 1000000) {
-			String val = getEnergyDisplay1DP(energyVal / 1000);
-			return val + " kJ";
-		} else {
-			String val = getEnergyDisplay1DP(energyVal / 1000000);
-			return val + " MJ";
-		}
-	}
-
-	public static String getEnergyDisplayRF(float energyVal) {
-		String val = String.valueOf(getEnergyDisplayI(energyVal));
-
-		return val + " RF";
-	}
-
 	public static int getEnergyDisplayI(float energyVal) {
 		return MathHelper.floor(energyVal);
-	}
-
-	public static String getEnergyDisplay1DP(float energyVal) {
-		return MathHelper.floor(energyVal) + "." + (MathHelper.floor(energyVal * 10) % 10) + (MathHelper.floor(energyVal * 100) % 10);
 	}
 }

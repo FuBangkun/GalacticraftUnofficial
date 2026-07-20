@@ -17,7 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.inventory.IInventorySettable;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityCrafting;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -178,7 +178,7 @@ public class PacketDynamicInventory extends PacketBase
 
                 if (entity instanceof IInventorySettable)
                 {
-                    GalacticraftCore.packetPipeline.sendTo(new PacketDynamicInventory(entity), (EntityPlayerMP) player);
+                    Galacticraft.packetPipeline.sendTo(new PacketDynamicInventory(entity), (EntityPlayerMP) player);
                 }
 
                 break;
@@ -187,7 +187,7 @@ public class PacketDynamicInventory extends PacketBase
 
                 if (tile instanceof IInventorySettable)
                 {
-                    GalacticraftCore.packetPipeline.sendTo(new PacketDynamicInventory(tile), (EntityPlayerMP) player);
+                    Galacticraft.packetPipeline.sendTo(new PacketDynamicInventory(tile), (EntityPlayerMP) player);
                 }
 
                 break;

@@ -17,13 +17,12 @@ import java.util.Optional;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biome.BiomeProperties;
 
 import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
-
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Preconditions;
@@ -45,7 +44,7 @@ public class ASMUtil {
         try {
             return constructor.newInstance(arguments);
         } catch (Exception e) {
-            GalacticraftCore.logger.error("Exception creating instance of " + constructor.getClass().getName());
+            Galacticraft.logger.error("Exception creating instance of " + constructor.getClass().getName());
         }
         return null;
     }
@@ -59,7 +58,7 @@ public class ASMUtil {
             }
             return (T) clazz.newInstance();
         } catch (InstantiationException | IllegalAccessException | ClassNotFoundException e) {
-            GalacticraftCore.logger.error("Exception creating instance of " + className);
+            Galacticraft.logger.error("Exception creating instance of " + className);
         }
         return null;
     }
@@ -73,7 +72,7 @@ public class ASMUtil {
      */
     public static Constructor<?> getConstructor(final String className, final Class<?>... argumentTypes) {
         if (className == null || argumentTypes == null) {
-            GalacticraftCore.logger.error("The provided class name or arguments can't be null.");
+            Galacticraft.logger.error("The provided class name or arguments can't be null.");
             return null;
         }
         try {
@@ -82,7 +81,7 @@ public class ASMUtil {
             constructor.setAccessible(true);
             return constructor;
         } catch (Exception ex) {
-            GalacticraftCore.logger.error("Exception getting constructor of " + className);
+            Galacticraft.logger.error("Exception getting constructor of " + className);
         }
         return null;
     }
@@ -100,7 +99,7 @@ public class ASMUtil {
             constructor.setAccessible(true);
             return constructor;
         } catch (Exception ex) {
-            GalacticraftCore.logger.error("Exception getting constructor of " + clazz.getName());
+            Galacticraft.logger.error("Exception getting constructor of " + clazz.getName());
         }
         return null;
     }
@@ -121,10 +120,10 @@ public class ASMUtil {
                 result.setAccessible(true);
                 return (T) result.get(object);
             } catch (Exception ex) {
-                GalacticraftCore.logger.error("Exception in getObject()");
+                Galacticraft.logger.error("Exception in getObject()");
             }
         }
-        GalacticraftCore.logger.error("Could not retrieve any object for the provided field names.");
+        Galacticraft.logger.error("Could not retrieve any object for the provided field names.");
 
         return null;
     }
@@ -148,10 +147,10 @@ public class ASMUtil {
                 modifiersField.setInt(result, result.getModifiers() & ~Modifier.FINAL);
                 return (T) result.get(object);
             } catch (Exception ex) {
-                GalacticraftCore.logger.error("Exception in getFinalObject()");
+                Galacticraft.logger.error("Exception in getFinalObject()");
             }
         }
-        GalacticraftCore.logger.error("Could not retrieve any final object for the provided field names.");
+        Galacticraft.logger.error("Could not retrieve any final object for the provided field names.");
 
         return null;
     }
@@ -285,7 +284,7 @@ public class ASMUtil {
         try {
             field.set(clazz, value);
         } catch (IllegalArgumentException | IllegalAccessException e) {
-            GalacticraftCore.logger.error("An error occured when attempting to set static Field [ " + fieldName + " ]");
+            Galacticraft.logger.error("An error occured when attempting to set static Field [ " + fieldName + " ]");
         }
     }
 
@@ -319,7 +318,7 @@ public class ASMUtil {
             }
         }
         if (field == null) {
-            GalacticraftCore.logger.error("Can't get [ " + fieldName + " ] Field from Class [ " + clazz.getSimpleName() + " ]");
+            Galacticraft.logger.error("Can't get [ " + fieldName + " ] Field from Class [ " + clazz.getSimpleName() + " ]");
         }
         sFieldCache.put(fullFieldName, field);
         return field;

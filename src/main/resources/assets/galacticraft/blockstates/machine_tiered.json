@@ -1,0 +1,118 @@
+{
+    "forge_marker": 1,
+    "defaults": {
+                        "textures": {
+                        "particle": "galacticraft:blocks/machine",
+                        "front": "galacticraft:blocks/electric_furnace",
+                        "rear": "galacticraft:blocks/machine_side",
+                        "side": "galacticraft:blocks/machine_side",
+                        "el_in": "galacticraft:blocks/machine_input",
+                        "el_out": "galacticraft:blocks/machine_side",
+                        "top": "galacticraft:blocks/machine",
+                        "base": "galacticraft:blocks/machine"  }
+    },
+    "variants": {
+        "inventory": [{ "model": "galacticraft:electric_furnace_model" }],
+
+        "facing" : {
+           "north": { },
+           "east":  { "y": 90 },
+           "west":  { "y": 270 },
+           "south": { "y": 180 }
+        },
+        
+        "msm" : {
+            "lr": { "model": "galacticraft:machine_tiered_lr" },
+            "lb": { "model": "galacticraft:machine_tiered_lb" },
+            "rl": { "model": "galacticraft:machine_tiered_rl" },
+            "rb": { "model": "galacticraft:machine_tiered_rb" },
+            "bl": { "model": "galacticraft:machine_tiered_bl" },
+            "br": { "model": "galacticraft:machine_tiered_br" }
+        },
+
+        "type" : {
+           "electric_furnace": { 
+                    "textures": {
+                        "particle": "galacticraft:blocks/machine",
+                        "front": "galacticraft:blocks/electric_furnace",
+                        "rear": "galacticraft:blocks/machine_side",
+                        "side": "galacticraft:blocks/machine_side",
+                        "el_in": "galacticraft:blocks/machine_input",
+                        "el_out": "galacticraft:blocks/machine_side",
+                        "top": "galacticraft:blocks/machine",
+                        "base": "galacticraft:blocks/machine"  }
+            },
+           "arc_furnace": { 
+                    "textures": {
+                        "particle": "galacticraft:blocks/advanced/machine",
+                        "front": "galacticraft:blocks/advanced/electric_furnace",
+                        "rear": "galacticraft:blocks/advanced/machine_side",
+                        "side": "galacticraft:blocks/advanced/machine_side",
+                        "el_in": "galacticraft:blocks/advanced/machine_input",
+                        "el_out": "galacticraft:blocks/advanced/machine_side",
+                        "top": "galacticraft:blocks/advanced/machine",
+                        "base": "galacticraft:blocks/advanced/machine" }
+            },
+           "energy_storage": { 
+                    "textures": {
+                        "particle": "galacticraft:blocks/machine",
+                        "front": "galacticraft:blocks/energy_storage_module_0",
+                        "rear": "galacticraft:blocks/energy_storage_module_0",
+                        "side": "galacticraft:blocks/machine",
+                        "el_in": "galacticraft:blocks/machine_input",
+                        "el_out": "galacticraft:blocks/machine_output",
+                        "top": "galacticraft:blocks/machine",
+                        "base": "galacticraft:blocks/machine"  }
+            },
+           "cluster_storage": { 
+               "textures": {
+                    "particle": "galacticraft:blocks/advanced/machine",
+                    "front": "galacticraft:blocks/advanced/energy_storage_module_0",
+                    "rear": "galacticraft:blocks/advanced/energy_storage_module_0",
+                    "side": "galacticraft:blocks/advanced/machine" ,
+                    "el_in": "galacticraft:blocks/advanced/machine_input" ,
+                    "el_out": "galacticraft:blocks/advanced/machine_output",
+                    "top": "galacticraft:blocks/advanced/machine",
+                    "base": "galacticraft:blocks/advanced/machine" }
+            }
+        },
+
+        "fill_value" : {
+            "0": { },
+            "1": { "textures": { "front": "galacticraft:blocks/energy_storage_module_1", "rear": "galacticraft:blocks/energy_storage_module_1"  }},
+            "2": { "textures": { "front": "galacticraft:blocks/energy_storage_module_2", "rear": "galacticraft:blocks/energy_storage_module_2"  }},
+            "3": { "textures": { "front": "galacticraft:blocks/energy_storage_module_3", "rear": "galacticraft:blocks/energy_storage_module_3"  }},
+            "4": { "textures": { "front": "galacticraft:blocks/energy_storage_module_4", "rear": "galacticraft:blocks/energy_storage_module_4"  }},
+            "5": { "textures": { "front": "galacticraft:blocks/energy_storage_module_5", "rear": "galacticraft:blocks/energy_storage_module_5"  }},
+            "6": { "textures": { "front": "galacticraft:blocks/energy_storage_module_6", "rear": "galacticraft:blocks/energy_storage_module_6"  }},
+            "7": { "textures": { "front": "galacticraft:blocks/energy_storage_module_7", "rear": "galacticraft:blocks/energy_storage_module_7"  }},
+            "8": { "textures": { "front": "galacticraft:blocks/energy_storage_module_8", "rear": "galacticraft:blocks/energy_storage_module_8"  }},
+            "9": { "textures": { "front": "galacticraft:blocks/energy_storage_module_9", "rear": "galacticraft:blocks/energy_storage_module_9"  }},
+            "10": { "textures": { "front": "galacticraft:blocks/energy_storage_module_10", "rear": "galacticraft:blocks/energy_storage_module_10"  }},
+            "11": { "textures": { "front": "galacticraft:blocks/energy_storage_module_11", "rear": "galacticraft:blocks/energy_storage_module_11"  }},
+            "12": { "textures": { "front": "galacticraft:blocks/energy_storage_module_12", "rear": "galacticraft:blocks/energy_storage_module_12"  }},
+            "13": { "textures": { "front": "galacticraft:blocks/energy_storage_module_13", "rear": "galacticraft:blocks/energy_storage_module_13"  }},
+            "14": { "textures": { "front": "galacticraft:blocks/energy_storage_module_14", "rear": "galacticraft:blocks/energy_storage_module_14"  }},
+            "15": { "textures": { "front": "galacticraft:blocks/energy_storage_module_15", "rear": "galacticraft:blocks/energy_storage_module_15"  }},
+            "16": { "textures": { "front": "galacticraft:blocks/energy_storage_module_16", "rear": "galacticraft:blocks/energy_storage_module_16"  }},
+		
+            "17": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_0", "rear": "galacticraft:blocks/advanced/energy_storage_module_0"  }},
+            "18": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_1", "rear": "galacticraft:blocks/advanced/energy_storage_module_1"  }},
+            "19": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_2", "rear": "galacticraft:blocks/advanced/energy_storage_module_2"  }},
+            "20": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_3", "rear": "galacticraft:blocks/advanced/energy_storage_module_3"  }},
+            "21": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_4", "rear": "galacticraft:blocks/advanced/energy_storage_module_4"  }},
+            "22": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_5", "rear": "galacticraft:blocks/advanced/energy_storage_module_5"  }},
+            "23": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_6", "rear": "galacticraft:blocks/advanced/energy_storage_module_6"  }},
+            "24": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_7", "rear": "galacticraft:blocks/advanced/energy_storage_module_7"  }},
+            "25": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_8", "rear": "galacticraft:blocks/advanced/energy_storage_module_8"  }},
+            "26": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_9", "rear": "galacticraft:blocks/advanced/energy_storage_module_9"  }},
+            "27": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_10", "rear": "galacticraft:blocks/advanced/energy_storage_module_10"  }},
+            "28": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_11", "rear": "galacticraft:blocks/advanced/energy_storage_module_11"  }},
+            "29": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_12", "rear": "galacticraft:blocks/advanced/energy_storage_module_12"  }},
+            "30": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_13", "rear": "galacticraft:blocks/advanced/energy_storage_module_13"  }},
+            "31": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_14", "rear": "galacticraft:blocks/advanced/energy_storage_module_14"  }},
+            "32": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_15", "rear": "galacticraft:blocks/advanced/energy_storage_module_15"  }},
+            "33": { "textures": { "front": "galacticraft:blocks/advanced/energy_storage_module_16", "rear": "galacticraft:blocks/advanced/energy_storage_module_16"  }}
+        }
+   }
+}

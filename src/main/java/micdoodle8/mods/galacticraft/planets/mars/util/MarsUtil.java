@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.mars.util;
 
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerParaChest;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerRocketInventory;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
@@ -40,7 +40,7 @@ public class MarsUtil {
 		player.getNextWindowId();
 		player.closeContainer();
 		int windowId = player.currentWindowId;
-		GalacticraftCore.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_OPEN_PARACHEST_GUI, GCCoreUtil.getDimensionID(player.world), new Object[]
+		Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_OPEN_PARACHEST_GUI, GCCoreUtil.getDimensionID(player.world), new Object[]
 				{windowId, 1, landerInv.getEntityId()}), player);
 		player.openContainer = new ContainerParaChest(player.inventory, landerInv, player);
 		player.openContainer.windowId = windowId;
@@ -51,7 +51,7 @@ public class MarsUtil {
 		player.getNextWindowId();
 		player.closeContainer();
 		int windowId = player.currentWindowId;
-		GalacticraftCore.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_OPEN_CUSTOM_GUI, GCCoreUtil.getDimensionID(player.world), new Object[]
+		Galacticraft.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_OPEN_CUSTOM_GUI, GCCoreUtil.getDimensionID(player.world), new Object[]
 				{windowId, 1, rocket.getEntityId()}), player);
 		player.openContainer = new ContainerRocketInventory(player.inventory, rocket, rocket.rocketType, player);
 		player.openContainer.windowId = windowId;
@@ -62,7 +62,7 @@ public class MarsUtil {
 		player.getNextWindowId();
 		player.closeContainer();
 		int windowId = player.currentWindowId;
-		GalacticraftCore.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_OPEN_CUSTOM_GUI_TILE, GCCoreUtil.getDimensionID(player.world), new Object[]
+		Galacticraft.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_OPEN_CUSTOM_GUI_TILE, GCCoreUtil.getDimensionID(player.world), new Object[]
 				{windowId, 0, launchController.getPos()}), player);
 		player.openContainer = new ContainerLaunchControllerAdvanced(player.inventory, launchController, player);
 		player.openContainer.windowId = windowId;

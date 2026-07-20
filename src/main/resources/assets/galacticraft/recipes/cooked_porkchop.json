@@ -1,0 +1,19 @@
+{
+  "result": {
+    "item": "galacticraft:food",
+    "data": 7
+  },
+  "ingredients": [
+    {
+      "item": "galacticraft:canister",
+      "data": 0
+    },
+    {
+      "item": "minecraft:cooked_porkchop"
+    },
+    {
+      "item": "minecraft:cooked_porkchop"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless"
+}

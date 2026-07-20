@@ -1,0 +1,5 @@
+newmtl Connector
+map_Kd galacticraft:blocks/telepad_short0
+
+newmtl Main
+map_Kd galacticraft:blocks/telepad_short

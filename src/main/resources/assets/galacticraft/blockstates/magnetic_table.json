@@ -1,0 +1,12 @@
+{
+    "forge_marker": 1,
+    "variants": {
+        "inventory": { "model": "galacticraft:magnetic_table_model" },
+        "facing=down": { "model": "galacticraft:magnetic_table_model", "x": 180 },
+        "facing=up": { "model": "galacticraft:magnetic_table_model" },
+        "facing=north": { "model": "galacticraft:magnetic_table_model", "x": 90 },
+        "facing=south": { "model": "galacticraft:magnetic_table_model", "x": 90, "y": 180 },
+        "facing=west": { "model": "galacticraft:magnetic_table_model", "x": 90, "y": 270 },
+        "facing=east": { "model": "galacticraft:magnetic_table_model", "x": 90, "y": 90 }
+    }
+}

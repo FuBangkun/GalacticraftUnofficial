@@ -1,0 +1,29 @@
+{
+  "result": {
+    "item": "galacticraft:item_basic_mars",
+    "data": 6
+  },
+  "pattern": [
+    "MXM",
+    "SWS",
+    "MXM"
+  ],
+  "type": "galacticraft:replacable",
+  "key": {
+    "S": {
+      "type": "forge:ore_dict",
+      "ore": "slimeball"
+    },
+    "W": {
+      "item": "galacticraft:basic_item",
+      "data": 14
+    },
+    "X": {
+      "item": "galacticraft:air_fan"
+    },
+    "M": {
+      "type": "galacticraft:advanced_metal",
+      "metal": "meteoric_iron_ingot"
+    }
+  }
+}

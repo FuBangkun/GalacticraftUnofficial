@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.core.dimension;
 
 import java.util.ArrayList;
 
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
@@ -23,7 +24,6 @@ import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
 import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
@@ -151,7 +151,7 @@ public class SpaceStationWorldData extends WorldSavedData
             this.homePlanet = nbttagcompound.getInteger("homePlanet");
         } else
         {
-            GalacticraftCore.logger.info("Home planet data not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
+            Galacticraft.logger.info("Home planet data not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
             this.homePlanet = 0; // Overworld dimension ID
         }
 
@@ -160,7 +160,7 @@ public class SpaceStationWorldData extends WorldSavedData
             this.dimensionIdStatic = nbttagcompound.getInteger("dimensionIdStatic");
         } else
         {
-            GalacticraftCore.logger.info("Static dimension ID not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
+            Galacticraft.logger.info("Static dimension ID not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
             this.dimensionIdStatic = ConfigManagerCore.dimensions.idDimensionEarthOrbitStatic;
         }
 
@@ -169,7 +169,7 @@ public class SpaceStationWorldData extends WorldSavedData
             this.dimensionIdDynamic = nbttagcompound.getInteger("dimensionIdDynamic");
         } else
         {
-            GalacticraftCore.logger.info("Dynamic dimension ID not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
+            Galacticraft.logger.info("Dynamic dimension ID not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
             this.dimensionIdDynamic = ConfigManagerCore.dimensions.idDimensionEarthOrbit;
         }
 
@@ -322,7 +322,7 @@ public class SpaceStationWorldData extends WorldSavedData
             var3 = (SpaceStationWorldData) var0.loadData(SpaceStationWorldData.class, Constants.GCDATAFOLDER + var2);
         } else
         {
-            GalacticraftCore.logger.error("No world for dimension 0?  That should be unpossible!  Please report at https://github.com/micdoodle8/Galacticraft/issues/2617");
+            Galacticraft.logger.error("No world for dimension 0?  That should be unpossible!  Please report at https://github.com/micdoodle8/Galacticraft/issues/2617");
         }
 
         if (var3 == null)
@@ -373,7 +373,7 @@ public class SpaceStationWorldData extends WorldSavedData
             // matches
             if (!(stats.getSpaceStationDimensionData().values().contains(stationID)))
             {
-                GalacticraftCore.logger.debug("Player owns station: " + stationData.getSpaceStationName() + " with home planet " + stationData.getHomePlanet());
+                Galacticraft.logger.debug("Player owns station: " + stationData.getSpaceStationName() + " with home planet " + stationData.getHomePlanet());
                 stats.getSpaceStationDimensionData().put(stationData.getHomePlanet(), stationID);
             }
         } else
@@ -382,7 +382,7 @@ public class SpaceStationWorldData extends WorldSavedData
             Integer savedOwned = stats.getSpaceStationDimensionData().get(stationData.getHomePlanet());
             if (savedOwned != null && savedOwned == stationID)
             {
-                GalacticraftCore.logger.debug("Player does not own station: " + stationData.getSpaceStationName() + " with home planet " + stationData.getHomePlanet());
+                Galacticraft.logger.debug("Player does not own station: " + stationData.getSpaceStationName() + " with home planet " + stationData.getHomePlanet());
                 stats.getSpaceStationDimensionData().remove(savedOwned);
             }
         }

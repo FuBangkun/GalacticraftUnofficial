@@ -1,0 +1,12 @@
+{
+    "parent": "block/cube",
+    "textures": {
+        "particle": "galacticraft:blocks/machine",
+        "down": "galacticraft:blocks/machine",
+        "up": "galacticraft:blocks/machine",
+        "north": "galacticraft:blocks/terraformer_0",
+        "east": "galacticraft:blocks/machine_input",
+        "south": "galacticraft:blocks/terraformer_0",
+        "west": "galacticraft:blocks/machine"
+    }
+}

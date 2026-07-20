@@ -1,0 +1,26 @@
+{
+  "result": {
+    "item": "galacticraft:air_lock_frame",
+    "data": 0,
+    "count": 4
+  },
+  "pattern": [
+    "XXX",
+    "YZY",
+    "XXX"
+  ],
+  "type": "forge:ore_shaped",
+  "key": {
+    "X": {
+      "type": "forge:ore_dict",
+      "ore": "compressedAluminum"
+    },
+    "Y": {
+      "type": "forge:ore_dict",
+      "ore": "compressedSteel"
+    },
+    "Z": {
+      "item": "galacticraft:oxygen_concentrator"
+    }
+  }
+}

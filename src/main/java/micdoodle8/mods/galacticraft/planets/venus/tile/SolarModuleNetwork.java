@@ -209,11 +209,11 @@ public class SolarModuleNetwork implements IGridNetwork<SolarModuleNetwork, ITra
 	}
 
 	public void register() {
-		GalacticraftPlanets.proxy.registerNetwork(this);
+		GalacticraftPlanets.getProxy().registerNetwork(this);
 	}
 
 	public void unregister() {
-		GalacticraftPlanets.proxy.unregisterNetwork(this);
+		GalacticraftPlanets.getProxy().unregisterNetwork(this);
 	}
 
 	public void addTransmitter(ITransmitter transmitter) {

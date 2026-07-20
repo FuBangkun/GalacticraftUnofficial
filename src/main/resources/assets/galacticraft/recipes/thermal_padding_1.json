@@ -1,0 +1,18 @@
+{
+  "result": {
+    "item": "galacticraft:thermal_padding",
+    "data": 1
+  },
+  "pattern": [
+    "X X",
+    "XXX",
+    "XXX"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "X": {
+      "item": "galacticraft:item_basic_asteroids",
+      "data": 7
+    }
+  }
+}

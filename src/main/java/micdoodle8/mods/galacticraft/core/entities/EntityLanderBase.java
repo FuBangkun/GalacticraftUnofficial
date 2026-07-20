@@ -31,7 +31,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import micdoodle8.mods.galacticraft.core.GCFluids;
-import micdoodle8.mods.galacticraft.core.GalacticraftCore;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.inventory.IInventorySettable;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
@@ -385,7 +385,7 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
             {
                 if (!this.hasReceivedPacket)
                 {
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketDynamic(this));
+                    Galacticraft.packetPipeline.sendToServer(new PacketDynamic(this));
                     this.hasReceivedPacket = true;
                 }
 
@@ -393,7 +393,7 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
                 if (this.stacks == null || this.stacks.isEmpty())
                 {
                     this.stacks = NonNullList.withSize(cargoLength, ItemStack.EMPTY);
-                    GalacticraftCore.packetPipeline.sendToServer(new PacketDynamicInventory(this));
+                    Galacticraft.packetPipeline.sendToServer(new PacketDynamicInventory(this));
                 }
 
                 this.fuelTank.setFluid(new FluidStack(GCFluids.fluidFuel, buffer.readInt()));

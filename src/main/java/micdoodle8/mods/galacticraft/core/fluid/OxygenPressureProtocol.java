@@ -65,7 +65,7 @@ public class OxygenPressureProtocol
         //                        list.add(meta);
         //                    } else
         //                    {
-        //                        GalacticraftCore.logger.info("[config] External Sealable IDs: skipping duplicate entry '" + s + "'.");
+        //                        Galacticraft.logger.info("[config] External Sealable IDs: skipping duplicate entry '" + s + "'.");
         //                    }
         //                } else
         //                {
@@ -75,7 +75,7 @@ public class OxygenPressureProtocol
         //                }
         //            } catch (final Exception e)
         //            {
-        //                GalacticraftCore.logger.error("[config] External Sealable IDs: error parsing '" + s + "'. Must be in the form Blockname or BlockName:metadata");
+        //                Galacticraft.logger.error("[config] External Sealable IDs: error parsing '" + s + "'. Must be in the form Blockname or BlockName:metadata");
         //            }
         //        }
     }
