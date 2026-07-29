@@ -7,10 +7,20 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
-import java.io.IOException;
-import java.util.List;
-
+import com.google.common.base.Function;
+import com.google.common.collect.ImmutableList;
+import micdoodle8.mods.galacticraft.annotations.ForRemoval;
+import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
+import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.client.model.OBJLoaderGC;
+import micdoodle8.mods.galacticraft.core.dimension.SpaceRace;
+import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
+import micdoodle8.mods.galacticraft.core.network.PacketSimple;
+import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
+import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
+import micdoodle8.mods.galacticraft.core.wrappers.ModelTransformWrapper;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
@@ -25,7 +35,6 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
-
 import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.model.IModel;
 import net.minecraftforge.client.model.obj.OBJModel;
@@ -34,25 +43,12 @@ import net.minecraftforge.common.model.TRSRTransformation;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-
-import micdoodle8.mods.galacticraft.annotations.ForRemoval;
-import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
-import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.client.model.OBJLoaderGC;
-import micdoodle8.mods.galacticraft.core.dimension.SpaceRace;
-import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
-import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
-import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
-import micdoodle8.mods.galacticraft.core.wrappers.ModelTransformWrapper;
-
-import com.google.common.base.Function;
-import com.google.common.collect.ImmutableList;
-
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
+
+import java.io.IOException;
+import java.util.List;
 
 /**
  * Starting with Release 4.1.0 this class will be removed and all methods
@@ -65,130 +61,103 @@ import org.lwjgl.opengl.GL11;
  */
 @ForRemoval(deadline = "4.1.0")
 @SideOnly(Side.CLIENT)
-public class ClientUtil
-{
-
+public class ClientUtil {
     @Deprecated
     @ReplaceWith("getClientTimeTotal()")
-    public static long getMilliseconds()
-    {
+    public static long getMilliseconds() {
         return getClientTimeTotal();
     }
 
-    public static long getClientTimeTotal()
-    {
+    public static long getClientTimeTotal() {
         return (long) (Minecraft.getMinecraft().world.getTotalWorldTime() * 66.666666666666);
     }
 
-    public static void addVariant(String modID, String name, String... variants)
-    {
+    public static void addVariant(String modID, String name, String... variants) {
         Item itemBlockVariants = Item.REGISTRY.getObject(new ResourceLocation(modID, name));
         ResourceLocation[] variants0 = new ResourceLocation[variants.length];
-        for (int i = 0; i < variants.length; ++i)
-        {
+        for (int i = 0; i < variants.length; ++i) {
             variants0[i] = new ResourceLocation(modID + ":" + variants[i]);
         }
         ModelBakery.registerItemVariants(itemBlockVariants, variants0);
     }
 
-    public static void registerBlockJson(String texturePrefix, Block block)
-    {
+    public static void registerBlockJson(String texturePrefix, Block block) {
         registerBlockJson(texturePrefix, block, 0, block.getTranslationKey().substring(5));
     }
 
-    public static void registerBlockJson(String texturePrefix, Block block, int meta, String name)
-    {
+    public static void registerBlockJson(String texturePrefix, Block block, int meta, String name) {
         FMLClientHandler.instance().getClient().getRenderItem().getItemModelMesher().register(Item.getItemFromBlock(block), meta, new ModelResourceLocation(texturePrefix + name, "inventory"));
     }
 
-    public static void registerItemJson(String texturePrefix, Item item)
-    {
+    public static void registerItemJson(String texturePrefix, Item item) {
         registerItemJson(texturePrefix, item, 0, item.getTranslationKey().substring(5));
     }
 
-    public static void registerItemJson(String texturePrefix, Item item, int meta, String name)
-    {
+    public static void registerItemJson(String texturePrefix, Item item, int meta, String name) {
         FMLClientHandler.instance().getClient().getRenderItem().getItemModelMesher().register(item, meta, new ModelResourceLocation(texturePrefix + name, "inventory"));
     }
 
-    public static ScaledResolution getScaledRes(Minecraft minecraft, int width, int height)
-    {
+    public static ScaledResolution getScaledRes(Minecraft minecraft, int width, int height) {
         return new ScaledResolution(minecraft);
     }
 
-    public static FlagData updateFlagData(String playerName, boolean sendPacket)
-    {
+    public static FlagData updateFlagData(String playerName, boolean sendPacket) {
         SpaceRace race = SpaceRaceManager.getSpaceRaceFromPlayer(playerName);
 
-        if (race != null)
-        {
+        if (race != null) {
             return race.getFlagData();
         }
-        if (!ClientProxyCore.flagRequestsSent.contains(playerName) && sendPacket)
-        {
+        if (!ClientProxyCore.flagRequestsSent.contains(playerName) && sendPacket) {
             Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
-                {playerName}));
+                    {playerName}));
             ClientProxyCore.flagRequestsSent.add(playerName);
         }
 
         return FlagData.DEFAULT;
     }
 
-    public static Vector3 updateTeamColor(String playerName, boolean sendPacket)
-    {
+    public static Vector3 updateTeamColor(String playerName, boolean sendPacket) {
         SpaceRace race = SpaceRaceManager.getSpaceRaceFromPlayer(playerName);
 
-        if (race != null)
-        {
+        if (race != null) {
             return race.getTeamColor();
         }
-        if (!ClientProxyCore.flagRequestsSent.contains(playerName) && sendPacket)
-        {
+        if (!ClientProxyCore.flagRequestsSent.contains(playerName) && sendPacket) {
             Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
-                {playerName}));
+                    {playerName}));
             ClientProxyCore.flagRequestsSent.add(playerName);
         }
 
         return new Vector3(1, 1, 1);
     }
 
-    public static void replaceModel(String modid, ModelBakeEvent event, String resLoc, String objLoc, List<String> visibleGroups, Class<? extends ModelTransformWrapper> clazz, IModelState parentState, String... variants)
-    {
+    public static void replaceModel(String modid, ModelBakeEvent event, String resLoc, String objLoc, List<String> visibleGroups, Class<? extends ModelTransformWrapper> clazz, IModelState parentState, String... variants) {
         OBJModel model;
-        try
-        {
+        try {
             model = (OBJModel) OBJLoaderGC.instance.loadModel(new ResourceLocation(modid, objLoc));
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
         Function<ResourceLocation, TextureAtlasSprite> spriteFunction = location -> Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(location.toString());
         IBakedModel newModelBase = model.bake(new OBJModel.OBJState(visibleGroups, false, parentState), DefaultVertexFormats.ITEM, spriteFunction);
         IBakedModel newModelAlt = null;
-        if (variants.length == 0)
-        {
+        if (variants.length == 0) {
             variants = new String[]
-                {"inventory"};
-        } else if (variants.length > 1 || !variants[0].equals("inventory"))
-        {
+                    {"inventory"};
+        } else if (variants.length > 1 || !"inventory".equals(variants[0])) {
             newModelAlt = model.bake(new OBJModel.OBJState(visibleGroups, false, TRSRTransformation.identity()), DefaultVertexFormats.ITEM, spriteFunction);
         }
 
-        for (String variant : variants)
-        {
+        for (String variant : variants) {
             ModelResourceLocation modelResourceLocation = new ModelResourceLocation(modid + ":" + resLoc, variant);
             IBakedModel object = event.getModelRegistry().getObject(modelResourceLocation);
-            if (object != null)
-            {
-                IBakedModel newModel = variant.equals("inventory") ? newModelBase : newModelAlt;
-                if (clazz != null)
-                {
-                    try
-                    {
+            if (object != null) {
+                IBakedModel newModel = "inventory".equals(variant) ? newModelBase : newModelAlt;
+                if (clazz != null) {
+                    try {
                         newModel = clazz.getConstructor(IBakedModel.class).newInstance(newModel);
-                    } catch (Exception e)
-                    {
+                    } catch (Exception e) {
                         Galacticraft.logger.error("ItemModel constructor problem for " + modelResourceLocation);
                         e.printStackTrace();
                     }
@@ -198,45 +167,38 @@ public class ClientUtil
         }
     }
 
-    public static IBakedModel modelFromOBJ(ResourceLocation loc) throws IOException
-    {
+    public static IBakedModel modelFromOBJ(ResourceLocation loc) throws IOException {
         return modelFromOBJ(loc, ImmutableList.of("main"));
     }
 
-    public static IBakedModel modelFromOBJ(ResourceLocation loc, List<String> visibleGroups) throws IOException
-    {
+    public static IBakedModel modelFromOBJ(ResourceLocation loc, List<String> visibleGroups) throws IOException {
         return modelFromOBJ(loc, visibleGroups, TRSRTransformation.identity());
     }
 
-    public static IBakedModel modelFromOBJ(ResourceLocation loc, List<String> visibleGroups, IModelState parentState) throws IOException
-    {
+    public static IBakedModel modelFromOBJ(ResourceLocation loc, List<String> visibleGroups, IModelState parentState) throws IOException {
         IModel model = OBJLoaderGC.instance.loadModel(loc);
         Function<ResourceLocation, TextureAtlasSprite> spriteFunction = location -> Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(location.toString());
         return model.bake(new OBJModel.OBJState(visibleGroups, false, parentState), DefaultVertexFormats.ITEM, spriteFunction);
     }
 
-    public static void drawBakedModel(IBakedModel model)
-    {
+    public static void drawBakedModel(IBakedModel model) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder worldrenderer = tessellator.getBuffer();
         worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
 
-        for (BakedQuad bakedquad : model.getQuads(null, null, 0))
-        {
+        for (BakedQuad bakedquad : model.getQuads(null, null, 0)) {
             worldrenderer.addVertexData(bakedquad.getVertexData());
         }
 
         tessellator.draw();
     }
 
-    public static void drawBakedModelColored(IBakedModel model, int color)
-    {
+    public static void drawBakedModelColored(IBakedModel model, int color) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder worldrenderer = tessellator.getBuffer();
         worldrenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.ITEM);
 
-        for (BakedQuad bakedquad : model.getQuads(null, null, 0))
-        {
+        for (BakedQuad bakedquad : model.getQuads(null, null, 0)) {
             int[] data = bakedquad.getVertexData();
             data[3] = color;
             data[10] = color;
@@ -248,14 +210,11 @@ public class ClientUtil
         tessellator.draw();
     }
 
-    public static boolean isKeyPressed(KeyBinding keyBinding)
-    {
-        try
-        {
+    public static boolean isKeyPressed(KeyBinding keyBinding) {
+        try {
             int key = keyBinding.getKeyCode();
             return key < 0 ? Mouse.isButtonDown(key + 100) : Keyboard.isKeyDown(key);
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             return false;
         }
     }

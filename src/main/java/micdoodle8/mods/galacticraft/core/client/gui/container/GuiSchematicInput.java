@@ -7,8 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import java.util.ArrayList;
-import java.util.List;
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicResultPage;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.Constants;
@@ -24,23 +22,23 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
 
-public class GuiSchematicInput extends GuiPositionedContainer implements ISchematicResultPage
-{
+import java.util.ArrayList;
+import java.util.List;
+
+public class GuiSchematicInput extends GuiPositionedContainer implements ISchematicResultPage {
 
     private static final ResourceLocation schematicInputTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/schematicpage.png");
 
     private int pageIndex;
 
-    public GuiSchematicInput(InventoryPlayer par1InventoryPlayer, BlockPos pos)
-    {
+    public GuiSchematicInput(InventoryPlayer par1InventoryPlayer, BlockPos pos) {
         super(new ContainerSchematic(par1InventoryPlayer, pos), pos);
     }
 
     @Override
-    public void initGui()
-    {
+    public void initGui() {
         super.initGui();
-        List<String> schematicSlotDesc = new ArrayList<String>();
+        List<String> schematicSlotDesc = new ArrayList<>();
         GuiButton nextButton;
         schematicSlotDesc.add(GCCoreUtil.translate("gui.new_schematic.slot.desc.0"));
         schematicSlotDesc.add(GCCoreUtil.translate("gui.new_schematic.slot.desc.1"));
@@ -54,12 +52,9 @@ public class GuiSchematicInput extends GuiPositionedContainer implements ISchema
     }
 
     @Override
-    protected void actionPerformed(GuiButton par1GuiButton)
-    {
-        if (par1GuiButton.enabled)
-        {
-            switch (par1GuiButton.id)
-            {
+    protected void actionPerformed(GuiButton par1GuiButton) {
+        if (par1GuiButton.enabled) {
+            switch (par1GuiButton.id) {
                 case 0:
                     SchematicRegistry.flipToLastPage(this, this.pageIndex);
                     break;
@@ -68,22 +63,20 @@ public class GuiSchematicInput extends GuiPositionedContainer implements ISchema
                     break;
                 case 2:
                     Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UNLOCK_NEW_SCHEMATIC, GCCoreUtil.getDimensionID(mc.world), new Object[]
-                    {}));
+                            {}));
                     break;
             }
         }
     }
 
     @Override
-    protected void drawGuiContainerForegroundLayer(int par1, int par2)
-    {
+    protected void drawGuiContainerForegroundLayer(int par1, int par2) {
         this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.addnewsch.name"), 7, -22, 4210752);
         this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, 56, 4210752);
     }
 
     @Override
-    protected void drawGuiContainerBackgroundLayer(float par1, int par2, int par3)
-    {
+    protected void drawGuiContainerBackgroundLayer(float par1, int par2, int par3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.mc.renderEngine.bindTexture(GuiSchematicInput.schematicInputTexture);
         final int var5 = (this.width - this.xSize) / 2;
@@ -92,8 +85,7 @@ public class GuiSchematicInput extends GuiPositionedContainer implements ISchema
     }
 
     @Override
-    public void setPageIndex(int index)
-    {
+    public void setPageIndex(int index) {
         this.pageIndex = index;
     }
 }

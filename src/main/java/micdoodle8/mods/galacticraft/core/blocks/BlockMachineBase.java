@@ -29,7 +29,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public abstract class BlockMachineBase extends BlockTileGC implements IShiftDescription, ISortableBlock {
 	public static final int METADATA_MASK = 0x0c; // Used to select the machine

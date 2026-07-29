@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(World.class)
 public abstract class WorldMixin {
 	@Inject(method = "getRainStrength", at = @At("HEAD"), cancellable = true)
-	private void getRainStrengthMixin(float partialTicks, CallbackInfoReturnable<Float> cir) {
+	private void getRainStrengthMixin(float delta, CallbackInfoReturnable<Float> cir) {
 		World world = (World) (Object) this;
 
 		if (world.isRemote) {
@@ -21,6 +21,6 @@ public abstract class WorldMixin {
 			}
 		}
 
-		cir.setReturnValue(world.prevRainingStrength + (world.rainingStrength - world.prevRainingStrength) * partialTicks);
+		cir.setReturnValue(world.prevRainingStrength + (world.rainingStrength - world.prevRainingStrength) * delta);
 	}
 }

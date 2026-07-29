@@ -216,9 +216,8 @@ public class GCItems {
 	}
 
 	public static void registerSorted(Item item) {
-		if (item instanceof ISortableItem) {
-			ISortableItem sortableItem = (ISortableItem) item;
-			NonNullList<ItemStack> items = NonNullList.create();
+		if (item instanceof ISortableItem sortableItem) {
+            NonNullList<ItemStack> items = NonNullList.create();
 			item.getSubItems(Galacticraft.galacticraftItemsTab, items);
 			for (ItemStack stack : items) {
 				EnumSortCategoryItem categoryItem = sortableItem.getCategory(stack.getItemDamage());

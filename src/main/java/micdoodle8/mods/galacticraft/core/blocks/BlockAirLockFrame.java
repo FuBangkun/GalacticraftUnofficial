@@ -33,7 +33,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescription, ISortableBlock {
 	private static final PropertyEnum<EnumAirLockType> AIR_LOCK_TYPE = PropertyEnum.create("airlocktype", EnumAirLockType.class);

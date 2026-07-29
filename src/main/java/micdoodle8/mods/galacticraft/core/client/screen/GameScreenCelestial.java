@@ -7,12 +7,11 @@
 
 package micdoodle8.mods.galacticraft.core.client.screen;
 
-import java.nio.DoubleBuffer;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.client.IGameScreen;
 import micdoodle8.mods.galacticraft.api.client.IScreenManager;
 import micdoodle8.mods.galacticraft.api.event.client.CelestialBodyRenderEvent;
-import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
@@ -30,42 +29,44 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Vector3f;
 
-public class GameScreenCelestial implements IGameScreen
-{
+import java.nio.DoubleBuffer;
 
+public class GameScreenCelestial implements IGameScreen {
+
+    private final int lineSegments = 90;
+    private final float cos = MathHelper.cos(Constants.twoPI / lineSegments);
+    private final float sin = MathHelper.sin(Constants.twoPI / lineSegments);
     private TextureManager renderEngine;
-
     private float frameA;
     private float frameBx;
     private float frameBy;
     private float centreX;
     private float centreY;
     private float scale;
-
-    private final int lineSegments = 90;
-    private final float cos = MathHelper.cos(Constants.twoPI / lineSegments);
-    private final float sin = MathHelper.sin(Constants.twoPI / lineSegments);
-
     private DoubleBuffer planes;
 
-    public GameScreenCelestial()
-    {
-        if (GCCoreUtil.getEffectiveSide().isClient())
-        {
+    public GameScreenCelestial() {
+        if (GCCoreUtil.getEffectiveSide().isClient()) {
             renderEngine = FMLClientHandler.instance().getClient().renderEngine;
             planes = BufferUtils.createDoubleBuffer(4 * Double.SIZE);
         }
     }
 
+    private static boolean isPlanetLevel(CelestialNode node) {
+        if (node == null || node.getParent() == null) {
+            return true;
+        }
+        CelestialNode parent = node.getParent();
+        return !parent.isReachable();
+    }
+
     @Override
-    public void setFrameSize(float frameSize)
-    {
+    public void setFrameSize(float frameSize) {
         this.frameA = frameSize;
     }
 
     @Override
-    public void render(int type, float ticks, float scaleX, float scaleY, IScreenManager scr)
-    {
+    public void render(int type, float ticks, float scaleX, float scaleY, IScreenManager scr) {
         centreX = scaleX / 2;
         centreY = scaleY / 2;
         frameBx = scaleX - frameA;
@@ -87,17 +88,14 @@ public class GameScreenCelestial implements IGameScreen
         GL11.glClipPlane(GL11.GL_CLIP_PLANE3, planes);
         GL11.glEnable(GL11.GL_CLIP_PLANE3);
 
-        switch (type)
-        {
+        switch (type) {
             case 2:
                 WorldProvider wp = scr.getWorldProvider();
                 CelestialNode body = null;
-                if (wp instanceof IGalacticraftWorldProvider)
-                {
+                if (wp instanceof IGalacticraftWorldProvider) {
                     body = ((IGalacticraftWorldProvider) wp).getCelestialBody();
                 }
-                if (body == null)
-                {
+                if (body == null) {
                     body = Galacticraft.nodeEarth;
                 }
                 drawCelestialBodies(body, ticks);
@@ -116,8 +114,7 @@ public class GameScreenCelestial implements IGameScreen
         GL11.glDisable(GL11.GL_CLIP_PLANE0);
     }
 
-    private void drawBlackBackground(float greyLevel)
-    {
+    private void drawBlackBackground(float greyLevel) {
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         final Tessellator tess = Tessellator.getInstance();
@@ -135,61 +132,48 @@ public class GameScreenCelestial implements IGameScreen
         GL11.glEnable(GL11.GL_TEXTURE_2D);
     }
 
-    private void drawCelestialBodies(CelestialNode body, float ticks)
-    {
-        CelestialNode bodyNode = body instanceof CelestialNode ? (CelestialNode) body : null;
+    private void drawCelestialBodies(CelestialNode body, float ticks) {
+        CelestialNode bodyNode = body instanceof CelestialNode ? body : null;
         CelestialNode defaultSystem = Galacticraft.nodeSun;
         CelestialNode solarSystemNode = bodyNode != null ? GalaxyRegistry.getParentSolarSystem(bodyNode) : null;
         if (solarSystemNode == null) {
             solarSystemNode = defaultSystem;
         }
-        CelestialNode starNode = GalaxyRegistry.getMainStar(solarSystemNode);
-        CelestialNode star = starNode;
+        CelestialNode star = GalaxyRegistry.getMainStar(solarSystemNode);
 
-        if (star != null && star.getBodyIcon() != null)
-        {
+        if (star != null && star.getBodyIcon() != null) {
             this.drawCelestialNode(star, 0F, 0F, ticks, 6F);
         }
 
-        for (CelestialNode planetNode : GalaxyRegistry.getPlanetsForSolarSystem(solarSystemNode))
-        {
-            CelestialNode planet = planetNode;
-            if (planet.getBodyIcon() != null)
-            {
+        for (CelestialNode planet : GalaxyRegistry.getPlanetsForSolarSystem(solarSystemNode)) {
+            if (planet.getBodyIcon() != null) {
                 Vector3f pos = this.getCelestialNodePosition(planet, ticks);
                 this.drawCircle(planet);
-                this.drawCelestialNode(planet, pos.x, pos.y, ticks, (planet.getRelativeDistanceFromCenter().unScaledDistance < 1.5F) ? 2F : 2.8F);
+                this.drawCelestialNode(planet, pos.x, pos.y, ticks, (planet.getRelativeDistanceFromCenter().unScaledDistance() < 1.5F) ? 2F : 2.8F);
             }
         }
     }
 
-    private void drawCelestialBodiesZ(CelestialNode planet, float ticks)
-    {
+    private void drawCelestialBodiesZ(CelestialNode planet, float ticks) {
         this.drawCelestialNode(planet, 0F, 0F, ticks, 11F);
-        CelestialNode planetNode = planet instanceof CelestialNode ? (CelestialNode) planet : null;
+        CelestialNode planetNode = planet instanceof CelestialNode ? planet : null;
 
-        for (CelestialNode moonNode : (planetNode != null ? GalaxyRegistry.getMoonsForPlanet(planetNode) : java.util.Collections.<CelestialNode>emptyList()))
-        {
-            CelestialNode moon = moonNode;
-            if (moon.getBodyIcon() != null)
-            {
+        for (CelestialNode moon : (planetNode != null ? GalaxyRegistry.getMoonsForPlanet(planetNode) : java.util.Collections.<CelestialNode>emptyList())) {
+            if (moon.getBodyIcon() != null) {
                 Vector3f pos = this.getCelestialNodePosition(moon, ticks);
                 this.drawCircle(moon);
                 this.drawCelestialNode(moon, pos.x, pos.y, ticks, 4F);
             }
         }
 
-        for (CelestialNode spaceStationNode : (planetNode != null ? GalaxyRegistry.getSpaceStationsForPlanet(planetNode) : java.util.Collections.<CelestialNode>emptyList()))
-        {
-            CelestialNode spaceStation = spaceStationNode;
+        for (CelestialNode spaceStation : (planetNode != null ? GalaxyRegistry.getSpaceStationsForPlanet(planetNode) : java.util.Collections.<CelestialNode>emptyList())) {
             Vector3f pos = this.getCelestialNodePosition(spaceStation, ticks);
             this.drawCircle(spaceStation);
             this.drawCelestialNode(spaceStation, pos.x, pos.y, ticks, 3F);
         }
     }
 
-    private void drawTexturedRectCBody(float x, float y, float width, float height)
-    {
+    private void drawTexturedRectCBody(float x, float y, float width, float height) {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder worldRenderer = tessellator.getBuffer();
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
@@ -200,14 +184,11 @@ public class GameScreenCelestial implements IGameScreen
         tessellator.draw();
     }
 
-    private void drawCelestialNode(CelestialNode planet, float xPos, float yPos, float ticks, float relSize)
-    {
-        if (xPos + centreX > frameBx || xPos + centreX < frameA)
-        {
+    private void drawCelestialNode(CelestialNode planet, float xPos, float yPos, float ticks, float relSize) {
+        if (xPos + centreX > frameBx || xPos + centreX < frameA) {
             return;
         }
-        if (yPos + centreY > frameBy || yPos + centreY < frameA)
-        {
+        if (yPos + centreY > frameBy || yPos + centreY < frameA) {
             return;
         }
 
@@ -220,13 +201,11 @@ public class GameScreenCelestial implements IGameScreen
         MinecraftForge.EVENT_BUS.post(preEvent);
 
         GL11.glColor4f(1, 1, 1, alpha);
-        if (preEvent.celestialBodyTexture != null)
-        {
+        if (preEvent.celestialBodyTexture != null) {
             this.renderEngine.bindTexture(preEvent.celestialBodyTexture);
         }
 
-        if (!preEvent.isCanceled())
-        {
+        if (!preEvent.isCanceled()) {
             float size = relSize / 70 * scale;
             this.drawTexturedRectCBody(-size / 2, -size / 2, size, size);
         }
@@ -237,8 +216,7 @@ public class GameScreenCelestial implements IGameScreen
         GL11.glPopMatrix();
     }
 
-    private void drawCircle(CelestialNode cBody)
-    {
+    private void drawCircle(CelestialNode cBody) {
         GL11.glPushMatrix();
         GL11.glTranslatef(centreX, centreY, 0.002F);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
@@ -256,13 +234,11 @@ public class GameScreenCelestial implements IGameScreen
         CelestialBodyRenderEvent.CelestialRingRenderEvent.Pre preEvent = new CelestialBodyRenderEvent.CelestialRingRenderEvent.Pre(cBody, new Vector3f(0.0F, 0.0F, 0.0F));
         MinecraftForge.EVENT_BUS.post(preEvent);
 
-        if (!preEvent.isCanceled())
-        {
+        if (!preEvent.isCanceled()) {
             GL11.glBegin(GL11.GL_LINE_LOOP);
 
             float temp;
-            for (int i = 0; i < lineSegments; i++)
-            {
+            for (int i = 0; i < lineSegments; i++) {
                 GL11.glVertex2f(x, y);
 
                 temp = x;
@@ -280,42 +256,30 @@ public class GameScreenCelestial implements IGameScreen
         GL11.glPopMatrix();
     }
 
-    private Vector3f getCelestialNodePosition(CelestialNode cBody, float ticks)
-    {
-        CelestialNode node = cBody instanceof CelestialNode ? (CelestialNode) cBody : null;
+    private Vector3f getCelestialNodePosition(CelestialNode cBody, float ticks) {
+        CelestialNode node = cBody instanceof CelestialNode ? cBody : null;
         boolean planetScale = isPlanetLevel(node);
         float timeScale = planetScale ? 200.0F : 2.0F;
         float distanceFromCenter = this.getScale(cBody) * scale;
         return new Vector3f((float) Math.sin(ticks / (timeScale * cBody.getRelativeOrbitTime()) + cBody.getPhaseShift()) * distanceFromCenter,
-            (float) Math.cos(ticks / (timeScale * cBody.getRelativeOrbitTime()) + cBody.getPhaseShift()) * distanceFromCenter, 0);
+                (float) Math.cos(ticks / (timeScale * cBody.getRelativeOrbitTime()) + cBody.getPhaseShift()) * distanceFromCenter, 0);
     }
 
-    private static boolean isPlanetLevel(CelestialNode node) {
-		if (node == null || node.getParent() == null) return true;
-		CelestialNode parent = node.getParent();
-		return !parent.isReachable();
-	}
-
-    private float getScale(CelestialNode celestialBody)
-    {
-        CelestialNode node = celestialBody instanceof CelestialNode ? (CelestialNode) celestialBody : null;
+    private float getScale(CelestialNode celestialBody) {
+        CelestialNode node = celestialBody instanceof CelestialNode ? celestialBody : null;
         boolean planetLevel = isPlanetLevel(node);
-        float distance = celestialBody.getRelativeDistanceFromCenter().unScaledDistance;
-        if (distance >= 1.375F)
-        {
-            if (distance >= 1.5F)
-            {
+        float distance = celestialBody.getRelativeDistanceFromCenter().unScaledDistance();
+        if (distance >= 1.375F) {
+            if (distance >= 1.5F) {
                 distance *= 1.15F;
-            } else
-            {
+            } else {
                 distance += 0.075F;
             }
         }
         return 1 / 140.0F * distance * (planetLevel ? 25.0F : 3.5F);
     }
 
-    private void planeEquation(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3)
-    {
+    private void planeEquation(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3) {
         double[] result = new double[4];
         result[0] = y1 * (z2 - z3) + y2 * (z3 - z1) + y3 * (z1 - z2);
         result[1] = z1 * (x2 - x3) + z2 * (x3 - x1) + z3 * (x1 - x2);
@@ -325,8 +289,7 @@ public class GameScreenCelestial implements IGameScreen
         planes.position(0);
     }
 
-    private void drawPlanetsTest(float ticks)
-    {
+    private void drawPlanetsTest(float ticks) {
         GL11.glPushMatrix();
         GL11.glTranslatef(centreX, centreY, 0F);
 
@@ -335,69 +298,4 @@ public class GameScreenCelestial implements IGameScreen
         GL11.glPopMatrix();
     }
 
-    private void drawTexturedRectUV(float x, float y, float width, float height, float ticks)
-    {
-        for (int ysect = 0; ysect < 6; ysect++)
-        {
-            float angle = 7.5F + 15F * ysect;
-            drawTexturedRectUVSixth(x, y, width, height, (ticks / (900F - 80F * MathHelper.cos(angle))) % 1F, ysect / 6F);
-        }
-    }
-
-    private void drawTexturedRectUVSixth(float x, float y, float width, float height, float prog, float y0)
-    {
-        y0 /= 2;
-        prog = 1.0F - prog;
-        float y1 = y0 + 1 / 12F;
-        float y2 = 1F - y1;
-        float y3 = 1F - y0;
-        float yaa = y + height * y0;
-        float yab = y + height * y1;
-        float yba = y + height * y2;
-        float ybb = y + height * y3;
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder worldRenderer = tessellator.getBuffer();
-        if (prog <= 0.75F)
-        {
-            worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-            worldRenderer.pos(x, yab, 0F).tex(prog, y1).endVertex();
-            worldRenderer.pos(x + width, yab, 0F).tex(prog + 0.25F, y1).endVertex();
-            worldRenderer.pos(x + width, yaa, 0F).tex(prog + 0.25F, y0).endVertex();
-            worldRenderer.pos(x, yaa, 0F).tex(prog, y0).endVertex();
-            tessellator.draw();
-            worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-            worldRenderer.pos(x, ybb, 0F).tex(prog, y3).endVertex();
-            worldRenderer.pos(x + width, ybb, 0F).tex(prog + 0.25F, y3).endVertex();
-            worldRenderer.pos(x + width, yba, 0F).tex(prog + 0.25F, y2).endVertex();
-            worldRenderer.pos(x, yba, 0F).tex(prog, y2).endVertex();
-            tessellator.draw();
-        } else
-        {
-            double xp = x + width * (1F - prog) / 0.25F;
-            worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-            worldRenderer.pos(x, yab, 0F).tex(prog, y1).endVertex();
-            worldRenderer.pos(xp, yab, 0F).tex(1.0F, y1).endVertex();
-            worldRenderer.pos(xp, yaa, 0F).tex(1.0F, y0).endVertex();
-            worldRenderer.pos(x, yaa, 0F).tex(prog, y0).endVertex();
-            tessellator.draw();
-            worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-            worldRenderer.pos(x, ybb, 0F).tex(prog, y3).endVertex();
-            worldRenderer.pos(xp, ybb, 0F).tex(1.0F, y3).endVertex();
-            worldRenderer.pos(xp, yba, 0F).tex(1.0F, y2).endVertex();
-            worldRenderer.pos(x, yba, 0F).tex(prog, y2).endVertex();
-            tessellator.draw();
-            worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-            worldRenderer.pos(xp, yab, 0F).tex(0F, y1).endVertex();
-            worldRenderer.pos(x + width, yab, 0F).tex(prog - 0.75F, y1).endVertex();
-            worldRenderer.pos(x + width, yaa, 0F).tex(prog - 0.75F, y0).endVertex();
-            worldRenderer.pos(xp, yaa, 0F).tex(0F, y0).endVertex();
-            tessellator.draw();
-            worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-            worldRenderer.pos(xp, ybb, 0F).tex(0F, y3).endVertex();
-            worldRenderer.pos(x + width, ybb, 0F).tex(prog - 0.75F, y3).endVertex();
-            worldRenderer.pos(x + width, yba, 0F).tex(prog - 0.75F, y2).endVertex();
-            worldRenderer.pos(xp, yba, 0F).tex(0F, y2).endVertex();
-            tessellator.draw();
-        }
-    }
 }

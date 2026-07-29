@@ -30,7 +30,7 @@ import net.minecraftforge.fml.common.Optional.InterfaceList;
 import net.minecraftforge.fml.common.Optional.Method;
 import net.minecraftforge.fml.common.eventhandler.Event;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 @InterfaceList(value = {
 		@Interface(iface = "net.minecraft.util.ITickable", modid = CompatibilityManager.modidIC2),

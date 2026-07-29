@@ -71,7 +71,7 @@ public class EventHandlerClientAsteroids {
 			float min = 72.0F;
 			float max = 78.0F;
 
-			float x = max * renderEvent.celestialBody.getRelativeDistanceFromCenter().unScaledDistance;
+			float x = max * renderEvent.celestialBody.getRelativeDistanceFromCenter().unScaledDistance();
 			float y = 0;
 
 			float temp;
@@ -86,7 +86,7 @@ public class EventHandlerClientAsteroids {
 			GL11.glEnd();
 			GL11.glBegin(GL11.GL_LINE_LOOP);
 
-			x = min * renderEvent.celestialBody.getRelativeDistanceFromCenter().unScaledDistance;
+			x = min * renderEvent.celestialBody.getRelativeDistanceFromCenter().unScaledDistance();
 			y = 0;
 
 			for (int i = 0; i < 90; i++) {
@@ -101,9 +101,9 @@ public class EventHandlerClientAsteroids {
 			GL11.glColor4f(0.7F, 0.0F, 0.0F, alpha / 10.0F);
 			GL11.glBegin(GL11.GL_QUADS);
 
-			x = min * renderEvent.celestialBody.getRelativeDistanceFromCenter().unScaledDistance;
+			x = min * renderEvent.celestialBody.getRelativeDistanceFromCenter().unScaledDistance();
 			y = 0;
-			float x2 = max * renderEvent.celestialBody.getRelativeDistanceFromCenter().unScaledDistance;
+			float x2 = max * renderEvent.celestialBody.getRelativeDistanceFromCenter().unScaledDistance();
 			float y2 = 0;
 
 			for (int i = 0; i < 90; i++) {

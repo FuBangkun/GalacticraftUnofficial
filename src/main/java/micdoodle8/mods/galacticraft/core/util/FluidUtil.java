@@ -7,11 +7,11 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-
-import javax.annotation.Nonnull;
-
+import micdoodle8.mods.galacticraft.core.GCFluids;
+import micdoodle8.mods.galacticraft.core.GCItems;
+import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
+import micdoodle8.mods.galacticraft.core.items.ItemCanisterGeneric;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -21,13 +21,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidActionResult;
-import net.minecraftforge.fluids.FluidRegistry;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidTank;
-import net.minecraftforge.fluids.IFluidBlock;
+import net.minecraftforge.fluids.*;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import net.minecraftforge.fml.relauncher.Side;
@@ -36,19 +30,15 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
 
-import micdoodle8.mods.galacticraft.core.GCFluids;
-import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
-import micdoodle8.mods.galacticraft.core.items.ItemCanisterGeneric;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
+import jakarta.annotation.Nonnull;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 
-public class FluidUtil
-{
-
-    private static boolean oldFluidIDMethod = true;
-    private static Class<?> fluidStackClass = null;
-    private static Method getFluidMethod = null;
-    private static Field fluidIdField = null;
+public class FluidUtil {
+    private static final boolean oldFluidIDMethod = true;
+    private static final Class<?> fluidStackClass = null;
+    private static final Method getFluidMethod = null;
+    private static final Field fluidIdField = null;
 
     /**
      * This looks for any type of filled or partly filled container of "fuel"
@@ -56,15 +46,12 @@ public class FluidUtil
      * @param var4 The ItemStack being examined
      * @return True if it's a container with "fuel"
      */
-    public static boolean isFuelContainerAny(ItemStack var4)
-    {
-        if (var4.getItem() instanceof ItemCanisterGeneric)
-        {
+    public static boolean isFuelContainerAny(ItemStack var4) {
+        if (var4.getItem() instanceof ItemCanisterGeneric) {
             return var4.getItem() == GCItems.fuelCanister && var4.getItemDamage() < var4.getMaxDamage();
         }
 
-        if (var4.getItem() == GCItems.bucketFuel)
-        {
+        if (var4.getItem() == GCItems.bucketFuel) {
             return true;
         }
 
@@ -77,16 +64,15 @@ public class FluidUtil
      * another mod, for compatibility (includes RotaryCraft Jet Fuel)
      *
      * @param name - which MUST be in lowercase, as always returned by
-     *        FluidRegistry.getFluidName
-     * @return true if a type of recognised fuel, false if not
+     *             FluidRegistry.getFluidName
+     * @return true if a type of recognized fuel, false if not
      */
-    public static boolean testFuel(String name)
-    {
-        if (name == null)
+    public static boolean testFuel(String name) {
+        if (name == null) {
             return false;
+        }
 
-        if (name.equals("fuel") || name.equals("fuelgc") || name.equals("fuel_light"))
-        {
+        if ("fuel".equals(name) || "fuelgc".equals(name) || "fuel_light".equals(name)) {
             return true;
         }
 
@@ -95,59 +81,51 @@ public class FluidUtil
             return true;
         }
 
-        if (name.equals("rc jet fuel")) // from RotaryCraft
+        if ("rc jet fuel".equals(name)) // from RotaryCraft
         {
             return true;
         }
 
-        if (name.startsWith("fuel"))
-        {
+        if (name.startsWith("fuel")) {
             return !name.contains("dense") && !name.contains("heavy") && !name.contains("mixed") && !name.contains("gaseous");
         }
 
-        return name.equals("refined_fuel"); // from Thermal Expansion
+        return "refined_fuel".equals(name); // from Thermal Expansion
     }
 
-    public static boolean testOil(String name)
-    {
-        if (name == null)
+    public static boolean testOil(String name) {
+        if (name == null) {
             return false;
+        }
 
-        if (name.equals("oil") || name.equals("oilgc"))
-        {
+        if ("oil".equals(name) || "oilgc".equals(name)) {
             return true;
         }
 
-        if (name.equals("crude_oil"))
-        {
+        if ("crude_oil".equals(name)) {
             return true;
         }
 
-        if (name.startsWith("oil"))
-        {
+        if (name.startsWith("oil")) {
             return !name.contains("dense") && !name.contains("residue");
         }
 
         return false;
     }
 
-    public static boolean isFuel(FluidStack fluid)
-    {
+    public static boolean isFuel(FluidStack fluid) {
         return fluid != null && testFuel(FluidRegistry.getFluidName(fluid));
     }
 
-    public static boolean isOil(FluidStack fluid)
-    {
+    public static boolean isOil(FluidStack fluid) {
         return fluid != null && testOil(FluidRegistry.getFluidName(fluid));
     }
 
-    public static boolean isFluidFuzzy(FluidStack fluid, String name)
-    {
+    public static boolean isFluidFuzzy(FluidStack fluid, String name) {
         return fluid != null && fluid.getFluid() != null && fluid.getFluid().getName().startsWith(name);
     }
 
-    public static boolean isFluidStrict(FluidStack fluid, String name)
-    {
+    public static boolean isFluidStrict(FluidStack fluid, String name) {
         return fluid != null && fluid.getFluid() != null && fluid.getFluid().getName().equals(name);
     }
 
@@ -157,27 +135,23 @@ public class FluidUtil
      * Auto-converts either one to the same type of fuel as is already
      * contained.
      *
-     * @param tank The tank
+     * @param tank   The tank
      * @param liquid A FluidStack being the fuel offered
      * @param doFill True if this is not a simulation / tank capacity test
      * @return The amount filled
      */
-    public static int fillWithGCFuel(FluidTank tank, FluidStack liquid, boolean doFill)
-    {
-        if (liquid != null && testFuel(FluidRegistry.getFluidName(liquid)))
-        {
+    public static int fillWithGCFuel(FluidTank tank, FluidStack liquid, boolean doFill) {
+        if (liquid != null && testFuel(FluidRegistry.getFluidName(liquid))) {
             final FluidStack liquidInTank = tank.getFluid();
 
             // If the tank is empty, fill it with the current type of GC fuel
-            if (liquidInTank == null)
-            {
+            if (liquidInTank == null) {
                 return tank.fill(new FluidStack(GCFluids.fluidFuel, liquid.amount), doFill);
             }
 
             // If the tank already contains something, fill it with more of the
             // same
-            if (liquidInTank.amount < tank.getCapacity())
-            {
+            if (liquidInTank.amount < tank.getCapacity()) {
                 return tank.fill(new FluidStack(liquidInTank, liquid.amount), doFill);
             }
         }
@@ -193,15 +167,12 @@ public class FluidUtil
      * @param var4 The ItemStack being examined
      * @return True if it's a container with "oil"
      */
-    public static boolean isOilContainerAny(ItemStack var4)
-    {
-        if (var4.getItem() instanceof ItemCanisterGeneric)
-        {
+    public static boolean isOilContainerAny(ItemStack var4) {
+        if (var4.getItem() instanceof ItemCanisterGeneric) {
             return var4.getItem() == GCItems.oilCanister && var4.getItemDamage() < var4.getMaxDamage();
         }
 
-        if (var4.getItem() == GCItems.bucketOil)
-        {
+        if (var4.getItem() == GCItems.bucketOil) {
             return true;
         }
 
@@ -216,10 +187,8 @@ public class FluidUtil
      * @param var4 The ItemStack being examined
      * @return True if it's a container with "methane"
      */
-    public static boolean isMethaneContainerAny(ItemStack var4)
-    {
-        if (var4.getItem() instanceof ItemCanisterGeneric)
-        {
+    public static boolean isMethaneContainerAny(ItemStack var4) {
+        if (var4.getItem() instanceof ItemCanisterGeneric) {
             return var4.getItem() == AsteroidsItems.methaneCanister && var4.getItemDamage() < var4.getMaxDamage();
         }
 
@@ -234,15 +203,12 @@ public class FluidUtil
      * @param var4 The ItemStack being examined
      * @return True if it's a full container
      */
-    public static boolean isFullContainer(ItemStack var4)
-    {
-        if (var4.getItem() instanceof ItemCanisterGeneric)
-        {
+    public static boolean isFullContainer(ItemStack var4) {
+        if (var4.getItem() instanceof ItemCanisterGeneric) {
             return var4.getItemDamage() == 1;
         }
 
-        if (var4.getItem() instanceof ItemBucketGC)
-        {
+        if (var4.getItem() instanceof ItemBucketGC) {
             return true;
         }
 
@@ -254,53 +220,43 @@ public class FluidUtil
      * This tries to fill the given container (at inventory[slot]) with fluid
      * from the specified tank If successful, it places the resulting filled
      * container in inventory[slot] <p>
-     * 
-     * @param tank The tank to take the fluid from
-     * @param liquid The type of liquid in that tank (the calling method will
-     *        normally have checked this already)
+     *
+     * @param tank         The tank to take the fluid from
+     * @param liquid       The type of liquid in that tank (the calling method will
+     *                     normally have checked this already)
      * @param inventory
      * @param slot
      * @param canisterType The type of canister to return, if it's a canister
-     *        being filled (pre-matched with the liquid type)
+     *                     being filled (pre-matched with the liquid type)
      */
-    public static void tryFillContainer(FluidTank tank, FluidStack liquid, NonNullList<ItemStack> inventory, int slot, Item canisterType)
-    {
+    public static void tryFillContainer(FluidTank tank, FluidStack liquid, NonNullList<ItemStack> inventory, int slot, Item canisterType) {
         ItemStack slotItem = inventory.get(slot);
-        if (liquid.amount <= 0 || slotItem.isEmpty())
-        {
+        if (liquid.amount <= 0 || slotItem.isEmpty()) {
             return;
         }
 
-        if (slotItem.getItem() instanceof ItemCanisterGeneric)
-        {
-            if (slotItem.getCount() != 1 || slotItem.getItem() != canisterType && slotItem.getItemDamage() != ItemCanisterGeneric.EMPTY)
-            {
+        if (slotItem.getItem() instanceof ItemCanisterGeneric) {
+            if (slotItem.getCount() != 1 || slotItem.getItem() != canisterType && slotItem.getItemDamage() != ItemCanisterGeneric.EMPTY) {
                 return;
             }
 
             final int used = Math.min(liquid.amount, slotItem.getItemDamage() - 1);
-            if (used > 0)
-            {
+            if (used > 0) {
                 inventory.set(slot, new ItemStack(canisterType, 1, slotItem.getItemDamage() - used));
                 tank.drain(used, true);
             }
-            return;
-        } else if (slotItem.getCount() == 1)
-        {
+        } else if (slotItem.getCount() == 1) {
             ItemBucketGC bucketGC;
-            if (slotItem.getItem() == Items.BUCKET && liquid.amount >= Fluid.BUCKET_VOLUME && (bucketGC = ItemBucketGC.getBucketForFluid(liquid.getFluid())) != null)
-            {
+            if (slotItem.getItem() == Items.BUCKET && liquid.amount >= Fluid.BUCKET_VOLUME && (bucketGC = ItemBucketGC.getBucketForFluid(liquid.getFluid())) != null) {
                 inventory.set(slot, new ItemStack(bucketGC));
                 tank.drain(Fluid.BUCKET_VOLUME, true);
                 return;
             }
 
             IFluidHandlerItem handler = net.minecraftforge.fluids.FluidUtil.getFluidHandler(inventory.get(slot));
-            if (handler != null)
-            {
+            if (handler != null) {
                 final int used = handler.fill(liquid, true);
-                if (used > 0)
-                {
+                if (used > 0) {
                     inventory.set(slot, handler.getContainer());
                     tank.drain(used, true);
                 }
@@ -313,37 +269,29 @@ public class FluidUtil
      * @param inventory
      * @param slot
      */
-    public static void tryFillContainerFuel(FluidTank tank, NonNullList<ItemStack> inventory, int slot)
-    {
-        if (FluidUtil.isValidContainer(inventory.get(slot)))
-        {
+    public static void tryFillContainerFuel(FluidTank tank, NonNullList<ItemStack> inventory, int slot) {
+        if (FluidUtil.isValidContainer(inventory.get(slot))) {
             FluidStack liquid = tank.getFluid();
 
-            if (liquid != null && liquid.amount > 0)
-            {
+            if (liquid != null && liquid.amount > 0) {
                 String liquidname = liquid.getFluid().getName();
 
                 // Test for the GC fuels (though anything similarly named would
                 // also pass here)
-                if (liquidname.startsWith("fuel"))
-                {
+                if (liquidname.startsWith("fuel")) {
                     // Make sure it is the current GC fuel
-                    if (!liquidname.equals(GCFluids.fluidFuel.getName()))
-                    {
+                    if (!liquidname.equals(GCFluids.fluidFuel.getName())) {
                         liquid = new FluidStack(GCFluids.fluidFuel, liquid.amount);
                     }
 
                     // But match any existing fuel fluid in the container
                     ItemStack stack = inventory.get(slot);
                     Item item = stack.isEmpty() ? null : stack.getItem();
-                    if (!(item instanceof ItemCanisterGeneric || item instanceof ItemBucketGC))
-                    {
+                    if (!(item instanceof ItemCanisterGeneric || item instanceof ItemBucketGC)) {
                         IFluidHandlerItem handler = net.minecraftforge.fluids.FluidUtil.getFluidHandler(stack);
-                        if (handler != null)
-                        {
+                        if (handler != null) {
                             FluidStack existingFluid = net.minecraftforge.fluids.FluidUtil.getFluidContained(stack);
-                            if (existingFluid != null && !existingFluid.getFluid().getName().equals(GCFluids.fluidFuel.getName()))
-                            {
+                            if (existingFluid != null && !existingFluid.getFluid().getName().equals(GCFluids.fluidFuel.getName())) {
                                 liquid = new FluidStack(existingFluid, liquid.amount);
                             }
                         }
@@ -361,62 +309,46 @@ public class FluidUtil
      * container had something different (useful for different types of fuel,
      * for example). If successful, it replaces inventory[slot] with the
      * corresponding empty container <p>
-     * 
-     * @param tank The tank to fill with the fluid
+     *
+     * @param tank          The tank to fill with the fluid
      * @param desiredLiquid The type of liquid intended for that tank
      * @param stacks
      * @param slot
      * @param amountOffered The amount in the container being offered
      */
-    public static void loadFromContainer(FluidTank tank, Fluid desiredLiquid, NonNullList<ItemStack> stacks, int slot, int amountOffered)
-    {
+    public static void loadFromContainer(FluidTank tank, Fluid desiredLiquid, NonNullList<ItemStack> stacks, int slot, int amountOffered) {
         ItemStack slotItem = stacks.get(slot);
 
-        if (slotItem.getItem() instanceof ItemCanisterGeneric)
-        {
+        if (slotItem.getItem() instanceof ItemCanisterGeneric) {
             int originalDamage = slotItem.getItemDamage();
             int used = tank.fill(new FluidStack(desiredLiquid, ItemCanisterGeneric.EMPTY - originalDamage), true);
-            if (originalDamage + used >= ItemCanisterGeneric.EMPTY)
-            {
+            if (originalDamage + used >= ItemCanisterGeneric.EMPTY) {
                 stacks.set(slot, new ItemStack(GCItems.oilCanister, 1, ItemCanisterGeneric.EMPTY));
-            } else
-            {
+            } else {
                 stacks.set(slot, new ItemStack(slotItem.getItem(), 1, originalDamage + used));
             }
-        } else if (slotItem.getItem() instanceof ItemBucketGC && amountOffered == Fluid.BUCKET_VOLUME)
-        {
-            ItemBucketGC bucket = (ItemBucketGC) slotItem.getItem();
-            if (fluidsSame(bucket.accepts, desiredLiquid, true))
-            {
+        } else if (slotItem.getItem() instanceof ItemBucketGC bucket && amountOffered == Fluid.BUCKET_VOLUME) {
+            if (fluidsSame(bucket.accepts, desiredLiquid, true)) {
                 tank.fill(new FluidStack(desiredLiquid, amountOffered), true);
                 stacks.set(slot, new ItemStack(Items.BUCKET));
             }
-        } else
-        {
-            if (tank.getFluid() == null || amountOffered <= tank.getCapacity() - tank.getFluid().amount)
-            {
+        } else {
+            if (tank.getFluid() == null || amountOffered <= tank.getCapacity() - tank.getFluid().amount) {
                 // Now deal with the resulting container
-                if (FluidUtil.isFilledContainer(slotItem))
-                {
+                if (FluidUtil.isFilledContainer(slotItem)) {
                     final int itemCount = slotItem.getCount();
-                    if (FluidUtil.isBucket(slotItem))
-                    {
+                    if (FluidUtil.isBucket(slotItem)) {
                         int used = tank.fill(new FluidStack(desiredLiquid, amountOffered), true);
-                        if (itemCount > 1)
-                        {
+                        if (itemCount > 1) {
                             tank.fill(new FluidStack(desiredLiquid, (itemCount - 1) * Fluid.BUCKET_VOLUME), true);
                         }
                         stacks.set(slot, new ItemStack(Items.BUCKET, itemCount));
-                        return;
-                    } else if (itemCount == 1)
-                    {
+                    } else if (itemCount == 1) {
                         IFluidHandlerItem handlerItem = net.minecraftforge.fluids.FluidUtil.getFluidHandler(slotItem);
-                        if (handlerItem != null)
-                        {
+                        if (handlerItem != null) {
                             int used = tank.fill(new FluidStack(desiredLiquid, amountOffered), false);
                             FluidStack given = handlerItem.drain(used, true);
-                            if (given != null)
-                            {
+                            if (given != null) {
                                 tank.fill(new FluidStack(desiredLiquid, given.amount), true);
                                 stacks.set(slot, handlerItem.getContainer());
                             }
@@ -426,7 +358,6 @@ public class FluidUtil
                         ItemStack emptyStack = FluidUtil.getUsedContainer(slotItem);
                         tank.fill(new FluidStack(desiredLiquid, FluidUtil.getContainerCapacity(slotItem)), true);
                         stacks.set(slot, emptyStack);
-                        return;
                     }
                 }
             }
@@ -443,30 +374,23 @@ public class FluidUtil
      * @param canisterType
      * @return
      */
-    public static boolean isPartialContainer(ItemStack var4, Item canisterType)
-    {
-        if (var4.getItem() instanceof ItemCanisterGeneric)
-        {
+    public static boolean isPartialContainer(ItemStack var4, Item canisterType) {
+        if (var4.getItem() instanceof ItemCanisterGeneric) {
             return var4.getItemDamage() == ItemCanisterGeneric.EMPTY || (var4.getItem() == canisterType && var4.getItemDamage() > 1);
         }
 
         IFluidHandlerItem handler = net.minecraftforge.fluids.FluidUtil.getFluidHandler(var4);
         FluidStack containedFluid = net.minecraftforge.fluids.FluidUtil.getFluidContained(var4);
 
-        if (handler != null)
-        {
-            if (containedFluid == null)
-            {
+        if (handler != null) {
+            if (containedFluid == null) {
                 return true;
             }
 
             // Check that there is at least some space in container
             containedFluid = containedFluid.copy();
             containedFluid.amount = 1;
-            if (handler.fill(containedFluid, false) > 0)
-            {
-                return true;
-            }
+            return handler.fill(containedFluid, false) > 0;
         }
 
         return false;
@@ -480,24 +404,19 @@ public class FluidUtil
      * @param targetFluid
      * @return
      */
-    public static boolean isEmptyContainerFor(ItemStack var4, FluidStack targetFluid)
-    {
-        if (var4.getItem() instanceof ItemCanisterGeneric)
-        {
-            if (var4.getItemDamage() == ItemCanisterGeneric.EMPTY)
-            {
+    public static boolean isEmptyContainerFor(ItemStack var4, FluidStack targetFluid) {
+        if (var4.getItem() instanceof ItemCanisterGeneric) {
+            if (var4.getItemDamage() == ItemCanisterGeneric.EMPTY) {
                 return true;
             }
-            if (var4.getItemDamage() == 1)
-            {
+            if (var4.getItemDamage() == 1) {
                 return false;
             }
 
             return fluidsSame(FluidUtil.getFluidContained(var4), targetFluid);
         }
 
-        if (isEmptyContainer(var4))
-        {
+        if (isEmptyContainer(var4)) {
             return true;
         }
 
@@ -507,23 +426,19 @@ public class FluidUtil
     /**
      * Returns the amount of fluid this container can provide in its current
      * state (Similar to Forge's FluidUtil.getFluidContained())
-     * 
+     *
      * @param container
      * @return
      */
-    public static int getContainerCapacity(ItemStack container)
-    {
-        if (container.getItem() instanceof ItemCanisterGeneric)
-        {
+    public static int getContainerCapacity(ItemStack container) {
+        if (container.getItem() instanceof ItemCanisterGeneric) {
             return container.getItemDamage() - 1;
         }
-        if (!container.isEmpty())
-        {
+        if (!container.isEmpty()) {
             container = container.copy();
             container.setCount(1);
             IFluidHandlerItem fluidHandler = net.minecraftforge.fluids.FluidUtil.getFluidHandler(container);
-            if (fluidHandler != null)
-            {
+            if (fluidHandler != null) {
                 FluidStack drain = fluidHandler.drain(Integer.MAX_VALUE, false);
                 return drain == null ? 0 : drain.amount;
             }
@@ -535,57 +450,44 @@ public class FluidUtil
      * @param fs1 First FluidStack to compare
      * @param fs2 Second FluidStack to compare
      * @return True if the FluidStacks are both not null and the same fluid type
-     *         False otherwise
+     * False otherwise
      */
-    public static boolean fluidsSame(FluidStack fs1, FluidStack fs2)
-    {
-        if (fs1 == null || fs2 == null)
-        {
+    public static boolean fluidsSame(FluidStack fs1, FluidStack fs2) {
+        if (fs1 == null || fs2 == null) {
             return false;
         }
         Fluid f1 = fs1.getFluid();
         Fluid f2 = fs2.getFluid();
-        if (f1 == null || f2 == null || f1.getName() == null)
-        {
+        if (f1 == null || f2 == null || f1.getName() == null) {
             return false;
         }
         return f1.getName().equals(f2.getName());
     }
 
-    public static boolean fluidsSame(Fluid f1, Fluid f2, boolean fuzzy)
-    {
-        if (f1 == null || f2 == null || f1.getName() == null)
-        {
+    public static boolean fluidsSame(Fluid f1, Fluid f2, boolean fuzzy) {
+        if (f1 == null || f2 == null || f1.getName() == null) {
             return false;
         }
-        if (fuzzy)
-        {
-            if (f1.getName().startsWith("fuel"))
-            {
+        if (fuzzy) {
+            if (f1.getName().startsWith("fuel")) {
                 return testFuel(f2.getName());
             }
-            if (f1.getName().startsWith("oil"))
-            {
+            if (f1.getName().startsWith("oil")) {
                 return f2.getName().startsWith("oil");
             }
-            if (f1.getName().startsWith("water"))
-            {
+            if (f1.getName().startsWith("water")) {
                 return f2.getName().startsWith("water");
             }
         }
         return f1.getName().equals(f2.getName());
     }
 
-    public static boolean fluidsSame(Fluid f1, String name2, boolean fuzzy)
-    {
-        if (f1 == null || name2 == null || f1.getName() == null)
-        {
+    public static boolean fluidsSame(Fluid f1, String name2, boolean fuzzy) {
+        if (f1 == null || name2 == null || f1.getName() == null) {
             return false;
         }
-        if (fuzzy)
-        {
-            if (name2.equals("fuel"))
-            {
+        if (fuzzy) {
+            if ("fuel".equals(name2)) {
                 return testFuel(f1.getName());
             }
 
@@ -601,15 +503,12 @@ public class FluidUtil
      * @param var4 The ItemStack being tested
      * @return True if the container is empty
      */
-    public static boolean isEmptyContainer(ItemStack var4)
-    {
-        if (var4.getItem() instanceof ItemCanisterGeneric)
-        {
+    public static boolean isEmptyContainer(ItemStack var4) {
+        if (var4.getItem() instanceof ItemCanisterGeneric) {
             return var4.getItemDamage() == ItemCanisterGeneric.EMPTY;
         }
 
-        if (var4.getItem() == Items.BUCKET)
-        {
+        if (var4.getItem() == Items.BUCKET) {
             return true;
         }
 
@@ -625,8 +524,7 @@ public class FluidUtil
      * @param var4 The ItemStack being tested
      * @return True if the container is empty
      */
-    public static boolean isEmptyGasContainer(ItemStack var4)
-    {
+    public static boolean isEmptyGasContainer(ItemStack var4) {
         return false;
     }
 
@@ -637,14 +535,11 @@ public class FluidUtil
      * @param var4 The ItemStack being tested
      * @return True if the container contains something
      */
-    public static boolean isFilledContainer(ItemStack var4)
-    {
-        if (net.minecraftforge.fluids.FluidUtil.getFluidHandler(var4) == null)
-        {
+    public static boolean isFilledContainer(ItemStack var4) {
+        if (net.minecraftforge.fluids.FluidUtil.getFluidHandler(var4) == null) {
             return false;
         }
-        if (var4.getItem() instanceof ItemCanisterGeneric)
-        {
+        if (var4.getItem() instanceof ItemCanisterGeneric) {
             return var4.getItemDamage() < ItemCanisterGeneric.EMPTY;
         }
         return net.minecraftforge.fluids.FluidUtil.getFluidContained(var4) != null;
@@ -657,27 +552,21 @@ public class FluidUtil
      * @param var4 The ItemStack being tested
      * @return True if the container contains water
      */
-    public static boolean isWaterContainer(ItemStack var4)
-    {
+    public static boolean isWaterContainer(ItemStack var4) {
         FluidStack liquid = net.minecraftforge.fluids.FluidUtil.getFluidContained(var4);
-        return liquid != null && liquid.getFluid() != null && liquid.getFluid().getName().equals("water");
+        return liquid != null && liquid.getFluid() != null && "water".equals(liquid.getFluid().getName());
     }
 
-    public static FluidStack getFluidContained(ItemStack container)
-    {
-        if (container == null)
-        {
+    public static FluidStack getFluidContained(ItemStack container) {
+        if (container == null) {
             return null;
         }
 
-        if (container.getItem() instanceof ItemCanisterGeneric)
-        {
-            ItemCanisterGeneric canister = (ItemCanisterGeneric) container.getItem();
+        if (container.getItem() instanceof ItemCanisterGeneric canister) {
             return canister.getFluid(container);
         }
 
-        if (container.getItem() instanceof ItemBucketGC)
-        {
+        if (container.getItem() instanceof ItemBucketGC) {
             return new FluidStack(((ItemBucketGC) container.getItem()).accepts, Fluid.BUCKET_VOLUME);
         }
 
@@ -691,10 +580,9 @@ public class FluidUtil
      * @param slotItem
      * @return True if it is a container; False if it is null or not a container
      */
-    public static boolean isValidContainer(ItemStack slotItem)
-    {
+    public static boolean isValidContainer(ItemStack slotItem) {
         return slotItem != null && slotItem.getCount() == 1
-            && (slotItem.getItem() instanceof ItemCanisterGeneric || slotItem.getItem() instanceof ItemBucketGC || net.minecraftforge.fluids.FluidUtil.getFluidHandler(slotItem) != null);
+                && (slotItem.getItem() instanceof ItemCanisterGeneric || slotItem.getItem() instanceof ItemBucketGC || net.minecraftforge.fluids.FluidUtil.getFluidHandler(slotItem) != null);
     }
 
     /**
@@ -704,22 +592,17 @@ public class FluidUtil
      * @param container
      * @return True if it is a container; False if it is null or not a container
      */
-    public static ItemStack getUsedContainer(ItemStack container)
-    {
+    public static ItemStack getUsedContainer(ItemStack container) {
         IFluidHandlerItem handler = net.minecraftforge.fluids.FluidUtil.getFluidHandler(container);
-        if (FluidUtil.isBucket(container) && handler != null)
-        {
+        if (FluidUtil.isBucket(container) && handler != null) {
             return new ItemStack(Items.BUCKET, container.getCount());
-        } else if (handler != null)
-        {
+        } else if (handler != null) {
             handler.drain(Integer.MAX_VALUE, true);
             return handler.getContainer();
-        } else
-        {
+        } else {
             container.shrink(1);
 
-            if (!container.isEmpty())
-            {
+            if (!container.isEmpty()) {
                 return ItemStack.EMPTY;
             }
 
@@ -728,8 +611,7 @@ public class FluidUtil
     }
 
     @SideOnly(Side.CLIENT)
-    public static boolean isInsideOfFluid(Entity entity, Fluid fluid)
-    {
+    public static boolean isInsideOfFluid(Entity entity, Fluid fluid) {
         double d0 = entity.posY + entity.getEyeHeight();
         int i = MathHelper.floor(entity.posX);
         int j = MathHelper.floor(MathHelper.floor(d0));
@@ -737,52 +619,39 @@ public class FluidUtil
         BlockPos pos = new BlockPos(i, j, k);
         Block block = entity.world.getBlockState(pos).getBlock();
 
-        if (block != null && block instanceof IFluidBlock && ((IFluidBlock) block).getFluid() != null && ((IFluidBlock) block).getFluid().getName().equals(fluid.getName()))
-        {
+        if (block != null && block instanceof IFluidBlock && ((IFluidBlock) block).getFluid() != null && ((IFluidBlock) block).getFluid().getName().equals(fluid.getName())) {
             double filled = ((IFluidBlock) block).getFilledPercentage(entity.world, pos);
-            if (filled < 0)
-            {
+            if (filled < 0) {
                 filled *= -1;
                 return d0 > j + (1 - filled);
-            } else
-            {
+            } else {
                 return d0 < j + filled;
             }
-        } else
-        {
+        } else {
             return false;
         }
     }
 
-    public static boolean isBucket(ItemStack container)
-    {
-        if (container == null)
-        {
+    public static boolean isBucket(ItemStack container) {
+        if (container == null) {
             return false;
         }
 
         IFluidHandlerItem handlerItem = net.minecraftforge.fluids.FluidUtil.getFluidHandler(container);
-        if (handlerItem != null)
-        {
-            if (container.getItem() == Items.BUCKET)
-            {
+        if (handlerItem != null) {
+            if (container.getItem() == Items.BUCKET) {
                 return true;
             }
 
-            if (handlerItem.getContainer().getItem() == Items.BUCKET)
-            {
-                return true;
-            }
+            return handlerItem.getContainer().getItem() == Items.BUCKET;
         }
 
         return false;
     }
 
     @Nonnull
-    public static FluidActionResult interactWithFluidHandler(@Nonnull ItemStack container, IFluidHandler fluidHandler, EntityPlayer player)
-    {
-        if (container.isEmpty() || fluidHandler == null || player == null)
-        {
+    public static FluidActionResult interactWithFluidHandler(@Nonnull ItemStack container, IFluidHandler fluidHandler, EntityPlayer player) {
+        if (container.isEmpty() || fluidHandler == null || player == null) {
             return FluidActionResult.FAILURE;
         }
 
@@ -794,18 +663,15 @@ public class FluidUtil
         // 1: Performance :)
         // 2: Tries to empty partial canister BEFORE filling it, that seems more
         // natural
-        // 3: Forge's behaviour in Creative Mode with partial canisters is not a
+        // 3: Forge's behavior in Creative Mode with partial canisters is not a
         // bug, but it still feels wrong
         //
-        if (container.getItem() instanceof ItemCanisterGeneric)
-        {
+        if (container.getItem() instanceof ItemCanisterGeneric) {
             ItemStack result;
             if ((result = FluidUtil.tryEmptyCanister(container, fluidHandler, player.capabilities.isCreativeMode)) != ItemStack.EMPTY
-                || (result = FluidUtil.tryFillCanister(container, fluidHandler, player.capabilities.isCreativeMode)) != ItemStack.EMPTY)
-            {
+                    || (result = FluidUtil.tryFillCanister(container, fluidHandler, player.capabilities.isCreativeMode)) != ItemStack.EMPTY) {
                 // send inventory updates to client
-                if (player.inventoryContainer != null)
-                {
+                if (player.inventoryContainer != null) {
                     player.inventoryContainer.detectAndSendChanges();
                 }
                 return new FluidActionResult(result);
@@ -817,18 +683,14 @@ public class FluidUtil
         // Forge's UniversalBucket appears to be non-functional, currently, for
         // FILLING modded buckets
         // Try to fill an empty vanilla bucket:
-        if (container.getItem() == Items.BUCKET)
-        {
+        if (container.getItem() == Items.BUCKET) {
             ItemStack result = ItemBucketGC.fillBucketFrom(fluidHandler);
-            if (result != null)
-            {
+            if (result != null) {
                 // Handle stacks of buckets: insert the filled bucket into
                 // another inventory slot or drop it
-                if (container.getCount() > 1)
-                {
+                if (container.getCount() > 1) {
                     ItemStack remainder = ItemHandlerHelper.insertItemStacked(new PlayerMainInvWrapper(player.inventory), result, false);
-                    if (!remainder.isEmpty() && player != null)
-                    {
+                    if (!remainder.isEmpty() && player != null) {
                         ItemHandlerHelper.giveItemToPlayer(player, remainder);
                     }
                     result = container.copy();
@@ -846,43 +708,35 @@ public class FluidUtil
         IItemHandler playerInventory = new PlayerMainInvWrapper(player.inventory);
 
         FluidActionResult fillResult = net.minecraftforge.fluids.FluidUtil.tryFillContainerAndStow(container, fluidHandler, playerInventory, Integer.MAX_VALUE, player);
-        if (fillResult.isSuccess())
-        {
+        if (fillResult.isSuccess()) {
             return fillResult;
-        } else
-        {
+        } else {
             return net.minecraftforge.fluids.FluidUtil.tryEmptyContainerAndStow(container, fluidHandler, playerInventory, Integer.MAX_VALUE, player);
         }
     }
 
-    private static ItemStack tryFillCanister(ItemStack canister, IFluidHandler tank, boolean isCreativeMode)
-    {
+    private static ItemStack tryFillCanister(ItemStack canister, IFluidHandler tank, boolean isCreativeMode) {
         int currCapacity = canister.getItemDamage() - 1;
-        if (currCapacity <= 0)
-        {
+        if (currCapacity <= 0) {
             return ItemStack.EMPTY;
         }
         FluidStack liquid = tank.drain(currCapacity, false);
         int transferred = ((ItemCanisterGeneric) canister.getItem()).fill(canister, liquid, !isCreativeMode);
-        if (transferred > 0)
-        {
+        if (transferred > 0) {
             liquid = tank.drain(transferred, true);
             return canister;
         }
         return ItemStack.EMPTY;
     }
 
-    private static ItemStack tryEmptyCanister(ItemStack canister, IFluidHandler tank, boolean isCreativeMode)
-    {
+    private static ItemStack tryEmptyCanister(ItemStack canister, IFluidHandler tank, boolean isCreativeMode) {
         int currContents = ItemCanisterGeneric.EMPTY - canister.getItemDamage();
-        if (currContents <= 0)
-        {
+        if (currContents <= 0) {
             return ItemStack.EMPTY;
         }
         FluidStack liquid = ((ItemCanisterGeneric) canister.getItem()).drain(canister, currContents, false);
         int transferred = tank.fill(liquid, true);
-        if (transferred > 0)
-        {
+        if (transferred > 0) {
             ((ItemCanisterGeneric) canister.getItem()).drain(canister, transferred, !isCreativeMode);
             return canister;
         }

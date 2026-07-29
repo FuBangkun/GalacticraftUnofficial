@@ -14,8 +14,7 @@ import net.minecraft.world.gen.FlatGeneratorInfo;
 import net.minecraft.world.gen.FlatLayerInfo;
 import net.minecraft.world.gen.feature.WorldGenerator;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import jakarta.annotation.Nonnull;
 import java.util.List;
 import java.util.Random;
 
@@ -55,34 +54,18 @@ public class ChunkProviderSol extends ChunkProviderBase {
 		}
 	}
 
-	@Override
-	public boolean generateStructures(@Nonnull Chunk chunkIn, int x, int z) {
-		return false;
-	}
-
-	@Nonnull
+    @Nonnull
 	@Override
 	public List<Biome.SpawnListEntry> getPossibleCreatures(@Nonnull EnumCreatureType creatureType, @Nonnull BlockPos pos) {
 		return flat.getPossibleCreatures(creatureType, pos);
 	}
 
-	@Nullable
-	@Override
-	public BlockPos getNearestStructurePos(@Nonnull World worldIn, @Nonnull String structureName, @Nonnull BlockPos position, boolean findUnexplored) {
-		return null;
-	}
-
-	@Override
+    @Override
 	public void recreateStructures(@Nonnull Chunk chunkIn, int x, int z) {
 		flat.recreateStructures(chunkIn, x, z);
 	}
 
-	@Override
-	public boolean isInsideStructure(@Nonnull World worldIn, @Nonnull String structureName, @Nonnull BlockPos pos) {
-		return false;
-	}
-
-	private static class WorldGenObsidianPlatform extends WorldGenerator {
+    private static class WorldGenObsidianPlatform extends WorldGenerator {
 		@Override
 		public boolean generate(@Nonnull World world, @Nonnull Random rand, @Nonnull BlockPos pos) {
 			for (int i = -4; i <= 4; i++) {

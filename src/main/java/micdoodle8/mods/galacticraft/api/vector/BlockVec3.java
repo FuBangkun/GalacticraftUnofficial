@@ -24,7 +24,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.ChunkProviderServer;
 
-import javax.annotation.Nullable;
+import jakarta.annotation.Nullable;
 
 /* BlockVec3 is similar to galacticraft.api.vector.Vector3?
  *

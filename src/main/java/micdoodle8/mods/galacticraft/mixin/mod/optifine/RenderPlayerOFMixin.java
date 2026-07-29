@@ -1,4 +1,4 @@
-package micdoodle8.mods.galacticraft.mixin.early;
+package micdoodle8.mods.galacticraft.mixin.mod.optifine;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;

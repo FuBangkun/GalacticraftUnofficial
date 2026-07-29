@@ -14,8 +14,7 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.player.EntityPlayer;
 import org.lwjgl.opengl.GL11;
 
-public class Overlay
-{
+public class Overlay {
 
     /**
      * Get the player's spaceship height off ground
@@ -23,11 +22,9 @@ public class Overlay
      * @param player thePlayer
      * @return position of player's spaceship
      */
-    protected static int getPlayerPositionY(EntityPlayer player)
-    {
-        if (player.getRidingEntity() != null && player.getRidingEntity() instanceof EntityTier1Rocket)
-        {
-            return (int) Math.floor(((EntityTier1Rocket) player.getRidingEntity()).posY);
+    protected static int getPlayerPositionY(EntityPlayer player) {
+        if (player.getRidingEntity() != null && player.getRidingEntity() instanceof EntityTier1Rocket) {
+            return (int) Math.floor(player.getRidingEntity().posY);
         }
 
         return (int) Math.floor(player.posY);
@@ -43,17 +40,16 @@ public class Overlay
      * @param par5 width
      * @param par6 height
      */
-    protected static void drawTexturedModalRect(int par1, int par2, int par3, int par4, int par5, int par6)
-    {
+    protected static void drawTexturedModalRect(int par1, int par2, int par3, int par4, int par5, int par6) {
         final float var7 = 0.00390625F;
         final float var8 = 0.00390625F;
         final Tessellator tess = Tessellator.getInstance();
         BufferBuilder worldRenderer = tess.getBuffer();
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-        worldRenderer.pos(par1 + 0, par2 + par6, 0.0).tex((par3 + 0) * var7, (par4 + par6) * var8).endVertex();
+        worldRenderer.pos(par1, par2 + par6, 0.0).tex((par3) * var7, (par4 + par6) * var8).endVertex();
         worldRenderer.pos(par1 + par5, par2 + par6, 0.0).tex((par3 + par5) * var7, (par4 + par6) * var8).endVertex();
-        worldRenderer.pos(par1 + par5, par2 + 0, 0.0).tex((par3 + par5) * var7, (par4 + 0) * var8).endVertex();
-        worldRenderer.pos(par1 + 0, par2 + 0, 0.0).tex((par3 + 0) * var7, (par4 + 0) * var8).endVertex();
+        worldRenderer.pos(par1 + par5, par2, 0.0).tex((par3 + par5) * var7, (par4) * var8).endVertex();
+        worldRenderer.pos(par1, par2, 0.0).tex((par3) * var7, (par4) * var8).endVertex();
         tess.draw();
     }
 
@@ -66,8 +62,7 @@ public class Overlay
      * @param var7 width
      * @param var9 height
      */
-    protected static void drawCenteringRectangle(double var1, double var3, double var5, double var7, double var9)
-    {
+    protected static void drawCenteringRectangle(double var1, double var3, double var5, double var7, double var9) {
         var7 *= 0.5D;
         var9 *= 0.5D;
         final Tessellator tess = Tessellator.getInstance();

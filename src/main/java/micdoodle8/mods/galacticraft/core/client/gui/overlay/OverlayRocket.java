@@ -26,16 +26,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 @SideOnly(Side.CLIENT)
-public class OverlayRocket extends Overlay
-{
+public class OverlayRocket extends Overlay {
 
     /**
      * Render the GUI when player is in inventory
      */
-    public static void renderSpaceshipOverlay(Minecraft mc, ResourceLocation guiTexture)
-    {
-        if (guiTexture == null)
-        {
+    public static void renderSpaceshipOverlay(Minecraft mc, ResourceLocation guiTexture) {
+        if (guiTexture == null) {
             return;
         }
 
@@ -49,7 +46,7 @@ public class OverlayRocket extends Overlay
         mc.renderEngine.bindTexture(guiTexture);
 
         float var1 = 0F;
-        float var2 = height / 2 - 170 / 2;
+        float var2 = (float) height / 2 - (float) 170 / 2;
         float var3 = 0.0F;
         float var3b = 0.0F;
         float var4 = 0.0F;
@@ -72,11 +69,10 @@ public class OverlayRocket extends Overlay
 
         Entity rocket = mc.player.getRidingEntity();
         float headOffset = 0;
-        if (rocket instanceof EntityTier1Rocket)
-        {
+        if (rocket instanceof EntityTier1Rocket) {
             headOffset = 5F;
         }
-        Render spaceshipRender = (Render) mc.getRenderManager().entityRenderMap.get(rocket.getClass());
+        Render spaceshipRender = mc.getRenderManager().entityRenderMap.get(rocket.getClass());
 
         final int y1 = height / 2 + 60 - (int) Math.floor(Overlay.getPlayerPositionY(mc.player) / 10.5F);
         var1 = 2.5F;
@@ -93,7 +89,7 @@ public class OverlayRocket extends Overlay
         final int i = rocket.getBrightnessForRender();
         final int j = i % 65536;
         final int k = i / 65536;
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, j / 1.0F, k / 1.0F);
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, j, k);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableColorMaterial();
         GlStateManager.translate(var1 + 4, var2 + 6, 50F);
@@ -101,11 +97,9 @@ public class OverlayRocket extends Overlay
         GlStateManager.rotate(180F, 1, 0, 0);
         GlStateManager.rotate(90F, 0, 1, 0);
 
-        try
-        {
+        try {
             spaceshipRender.doRender(rocket.getClass().getConstructor(World.class).newInstance(mc.player.world), 0, 0, 0, 0, 0);
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             e.printStackTrace();
         }
 

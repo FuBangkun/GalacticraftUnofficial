@@ -1,4 +1,4 @@
-package micdoodle8.mods.galacticraft.mixin.late;
+package micdoodle8.mods.galacticraft.mixin.mod.sync;
 
 import com.mojang.authlib.GameProfile;
 import micdoodle8.mods.galacticraft.core.entities.player.GCEntityOtherPlayerMP;

@@ -7,8 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.client.screen;
 
-import java.lang.reflect.Method;
-import java.nio.DoubleBuffer;
 import micdoodle8.mods.galacticraft.api.client.IGameScreen;
 import micdoodle8.mods.galacticraft.api.client.IScreenManager;
 import micdoodle8.mods.galacticraft.api.entity.ITelemetry;
@@ -29,11 +27,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntitySkeleton;
 import net.minecraft.entity.monster.EntityZombie;
-import net.minecraft.entity.passive.EntityHorse;
-import net.minecraft.entity.passive.EntityOcelot;
-import net.minecraft.entity.passive.EntitySheep;
-import net.minecraft.entity.passive.EntityVillager;
-import net.minecraft.entity.passive.EntityWolf;
+import net.minecraft.entity.passive.*;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.world.World;
@@ -43,8 +37,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
-public class GameScreenText implements IGameScreen
-{
+import java.lang.reflect.Method;
+import java.nio.DoubleBuffer;
+
+public class GameScreenText implements IGameScreen {
 
     private float frameA;
     private float frameBx;
@@ -54,52 +50,52 @@ public class GameScreenText implements IGameScreen
     private Method renderModelMethod;
     private Method renderLayersMethod;
 
-    public GameScreenText()
-    {
-        if (GCCoreUtil.getEffectiveSide().isClient())
-        {
+    public GameScreenText() {
+        if (GCCoreUtil.getEffectiveSide().isClient()) {
             planes = BufferUtils.createDoubleBuffer(4 * Double.SIZE);
-            try
-            {
+            try {
                 Class clazz = RenderLivingBase.class;
                 int count = 0;
-                for (Method m : clazz.getDeclaredMethods())
-                {
+                for (Method m : clazz.getDeclaredMethods()) {
                     String s = m.getName();
-                    if (s.equals(GCCoreUtil.isDeobfuscated() ? "renderModel" : "func_77036_a"))
-                    {
+                    if (s.equals(GCCoreUtil.isDeobfuscated() ? "renderModel" : "func_77036_a")) {
                         m.setAccessible(true);
                         this.renderModelMethod = m;
-                        if (count == 1)
+                        if (count == 1) {
                             break;
+                        }
                         count = 1;
-                    } else if (s.equals(GCCoreUtil.isDeobfuscated() ? "renderLayers" : "func_177093_a"))
-                    {
+                    } else if (s.equals(GCCoreUtil.isDeobfuscated() ? "renderLayers" : "func_177093_a")) {
                         m.setAccessible(true);
                         this.renderLayersMethod = m;
-                        if (count == 1)
+                        if (count == 1) {
                             break;
+                        }
                         count = 1;
                     }
                 }
-            } catch (Exception e)
-            {
+            } catch (Exception e) {
             }
         }
     }
 
+    public static String makeSpeedString(int speed100) {
+        int sp1 = speed100 / 100;
+        int sp2 = (speed100 % 100);
+        String spstr1 = GCCoreUtil.translate("gui.rocket.speed") + ": " + sp1;
+        String spstr2 = (sp2 > 9 ? "" : "0") + sp2;
+        return spstr1 + "." + spstr2 + " " + GCCoreUtil.translate("gui.lander.velocityu");
+    }
+
     @Override
-    public void setFrameSize(float frameSize)
-    {
+    public void setFrameSize(float frameSize) {
         this.frameA = frameSize;
     }
 
-    
     // TODO: Pretty this up a bit maybe?
     @Override
     @SideOnly(Side.CLIENT)
-    public void render(int type, float ticks, float sizeX, float sizeY, IScreenManager scr)
-    {
+    public void render(int type, float ticks, float sizeX, float sizeY, IScreenManager scr) {
         DrawGameScreen screen = (DrawGameScreen) scr;
 
         frameBx = sizeX - frameA;
@@ -125,85 +121,63 @@ public class GameScreenText implements IGameScreen
         // of the whole text box are correctly set here.
         String strName = "";
         String[] str =
-        {GCCoreUtil.translate("gui.display.nolink"), "", "", "", ""};
+                {GCCoreUtil.translate("gui.display.nolink"), "", "", "", ""};
         Render renderEntity = null;
         Entity entity = null;
         float Xmargin = 0;
 
-        if (telemeter != null && telemeter.clientData.length >= 3)
-        {
-            if (telemeter.clientClass != null)
-            {
-                if (telemeter.clientClass == screen.telemetryLastClass && (telemeter.clientClass != EntityPlayerMP.class || telemeter.clientName.equals(screen.telemetryLastName)))
-                {
+        if (telemeter != null && telemeter.clientData.length >= 3) {
+            if (telemeter.clientClass != null) {
+                if (telemeter.clientClass == screen.telemetryLastClass && (telemeter.clientClass != EntityPlayerMP.class || telemeter.clientName.equals(screen.telemetryLastName))) {
                     // Used cached data from last time if possible
                     entity = screen.telemetryLastEntity;
                     renderEntity = screen.telemetryLastRender;
                     strName = screen.telemetryLastName;
-                } else
-                {
-                    // Create an entity to render, based on class, and get its
-                    // name
-                    entity = null;
-
-                    if (telemeter.clientClass == EntityPlayerMP.class)
-                    {
+                } else {
+                    if (telemeter.clientClass == EntityPlayerMP.class) {
                         strName = telemeter.clientName;
                         entity = new EntityOtherPlayerMP(screen.driver.getWorld(), telemeter.clientGameProfile);
-                        renderEntity = (Render) FMLClientHandler.instance().getClient().getRenderManager().getEntityRenderObject(entity);
-                    } else
-                    {
-                        try
-                        {
+                        renderEntity = FMLClientHandler.instance().getClient().getRenderManager().getEntityRenderObject(entity);
+                    } else {
+                        try {
                             entity = (Entity) telemeter.clientClass.getConstructor(World.class).newInstance(screen.driver.getWorld());
-                        } catch (Exception ex)
-                        {
+                        } catch (Exception ex) {
                         }
-                        if (entity != null)
-                        {
+                        if (entity != null) {
                             strName = entity.getName();
                         }
-                        renderEntity = (Render) FMLClientHandler.instance().getClient().getRenderManager().entityRenderMap.get(telemeter.clientClass);
+                        renderEntity = FMLClientHandler.instance().getClient().getRenderManager().entityRenderMap.get(telemeter.clientClass);
                     }
                 }
 
                 // Setup special visual types from data sent by Telemetry
-                if (entity instanceof EntityHorse)
-                {
+                if (entity instanceof EntityHorse) {
 //                    ((EntityHorse) entity).setType(HorseType.values()[telemeter.clientData[3]]);
                     ((EntityHorse) entity).setHorseVariant(telemeter.clientData[4]);
                 }
-                if (entity instanceof EntityVillager)
-                {
+                if (entity instanceof EntityVillager) {
                     ((EntityVillager) entity).setProfession(telemeter.clientData[3]);
                     ((EntityVillager) entity).setGrowingAge(telemeter.clientData[4]);
-                } else if (entity instanceof EntityWolf)
-                {
+                } else if (entity instanceof EntityWolf) {
                     ((EntityWolf) entity).setCollarColor(EnumDyeColor.byDyeDamage(telemeter.clientData[3]));
                     ((EntityWolf) entity).setBegging(telemeter.clientData[4] == 1);
-                } else if (entity instanceof EntitySheep)
-                {
+                } else if (entity instanceof EntitySheep) {
                     ((EntitySheep) entity).setFleeceColor(EnumDyeColor.byDyeDamage(telemeter.clientData[3]));
                     ((EntitySheep) entity).setSheared(telemeter.clientData[4] == 1);
-                } else if (entity instanceof EntityOcelot)
-                {
+                } else if (entity instanceof EntityOcelot) {
                     ((EntityOcelot) entity).setTameSkin(telemeter.clientData[3]);
-                } else if (entity instanceof EntitySkeleton)
-                {
+                } else if (entity instanceof EntitySkeleton) {
 //                    ((EntitySkeleton) entity).setSkeletonType(SkeletonType.values()[telemeter.clientData[3]]);
-                } else if (entity instanceof EntityZombie)
-                {
+                } else if (entity instanceof EntityZombie) {
 //                    ((EntityZombie) entity).setVillager(telemeter.clientData[3] == 1); TODO Fix for MC 1.10
                     ((EntityZombie) entity).setChild(telemeter.clientData[4] == 1);
                 }
 
             }
 
-            if (entity instanceof ITelemetry)
-            {
+            if (entity instanceof ITelemetry) {
                 ((ITelemetry) entity).receiveData(telemeter.clientData, str);
-            } else if (entity instanceof EntityLivingBase)
-            {
+            } else if (entity instanceof EntityLivingBase) {
                 // Living entity:
                 // data0 = time to show red damage
                 // data1 = health in half-hearts
@@ -211,39 +185,31 @@ public class GameScreenText implements IGameScreen
                 // data3 = hunger (for player); horsetype (for horse)
                 // data4 = oxygen (for player); horsevariant (for horse)
                 str[0] = telemeter.clientData[0] > 0 ? GCCoreUtil.translate("gui.player.ouch") : "";
-                if (telemeter.clientData[1] >= 0)
-                {
+                if (telemeter.clientData[1] >= 0) {
                     str[1] = GCCoreUtil.translate("gui.player.health") + ": " + telemeter.clientData[1] + "%";
-                } else
-                {
+                } else {
                     str[1] = "";
                 }
-                str[2] = "" + telemeter.clientData[2] + " " + GCCoreUtil.translate("gui.player.bpm");
-                if (telemeter.clientData[3] > -1)
-                {
+                str[2] = telemeter.clientData[2] + " " + GCCoreUtil.translate("gui.player.bpm");
+                if (telemeter.clientData[3] > -1) {
                     str[3] = GCCoreUtil.translate("gui.player.food") + ": " + telemeter.clientData[3] + "%";
                 }
-                if (telemeter.clientData[4] > -1)
-                {
+                if (telemeter.clientData[4] > -1) {
                     int oxygen = telemeter.clientData[4];
                     oxygen = (oxygen % 4096) + (oxygen / 4096);
-                    if (oxygen == 180 || oxygen == 90)
-                    {
+                    if (oxygen == 180 || oxygen == 90) {
                         str[4] = GCCoreUtil.translate("gui.oxygen_storage.desc.1") + ": OK";
-                    } else
-                    {
+                    } else {
                         str[4] = GCCoreUtil.translate("gui.oxygen_storage.desc.1") + ": " + this.makeOxygenString(oxygen) + GCCoreUtil.translate("gui.seconds");
                     }
                 }
             } else
-            // Generic - could be boats or minecarts etc - just show the speed
-            // TODO can add more here, e.g. position data?
-            if (telemeter.clientData[2] >= 0)
-            {
-                str[2] = makeSpeedString(telemeter.clientData[2]);
-            }
-        } else
-        {
+                // Generic - could be boats or minecarts etc - just show the speed
+                // TODO can add more here, e.g. position data?
+                if (telemeter.clientData[2] >= 0) {
+                    str[2] = makeSpeedString(telemeter.clientData[2]);
+                }
+        } else {
             // Default - draw a simple time display just to show the Display
             // Screen is working
             World w1 = screen.driver.getWorld();
@@ -253,12 +219,10 @@ public class GameScreenText implements IGameScreen
 
         int textWidthPixels = 155;
         int textHeightPixels = 60; // 1 lines
-        if (str[3].isEmpty())
-        {
+        if (str[3].isEmpty()) {
             textHeightPixels -= 10;
         }
-        if (str[4].isEmpty())
-        {
+        if (str[4].isEmpty()) {
             textHeightPixels -= 10;
         }
 
@@ -267,8 +231,7 @@ public class GameScreenText implements IGameScreen
         float scaleXTest = (sizeX - borders) / textWidthPixels;
         float scaleYTest = (sizeY - borders) / textHeightPixels;
         float scale = sizeX;
-        if (scaleYTest < scaleXTest)
-        {
+        if (scaleYTest < scaleXTest) {
             scale = sizeY;
         }
         // Second pass - the border size may be more accurate now
@@ -277,16 +240,14 @@ public class GameScreenText implements IGameScreen
         scaleYTest = (sizeY - borders) / textHeightPixels;
         scale = sizeX;
         float scaleText = scaleXTest;
-        if (scaleYTest < scaleXTest)
-        {
+        if (scaleYTest < scaleXTest) {
             scale = sizeY;
             scaleText = scaleYTest;
         }
 
         // Centre the text in the display
         float border = frameA + 0.025F * scale;
-        if (entity != null && renderEntity != null)
-        {
+        if (entity != null && renderEntity != null) {
             Xmargin = (sizeX - borders) / 2;
         }
         float Xoffset = (sizeX - borders - textWidthPixels * scaleText) / 2 + Xmargin;
@@ -304,23 +265,19 @@ public class GameScreenText implements IGameScreen
         drawText(str[4], whiteColour);
 
         // If there is an entity to render, draw it on the left of the text
-        if (renderEntity != null && entity != null)
-        {
-            GL11.glTranslatef(-Xmargin / 2 / scaleText, textHeightPixels / 2 + (-Yoffset + (sizeY - borders) / 2) / scaleText, -0.0005F);
+        if (renderEntity != null && entity != null) {
+            GL11.glTranslatef(-Xmargin / 2 / scaleText, (float) textHeightPixels / 2 + (-Yoffset + (sizeY - borders) / 2) / scaleText, -0.0005F);
             float scalefactor = 38F / (float) Math.pow(Math.max(entity.height, entity.width), 0.65);
             GL11.glScalef(scalefactor, scalefactor, 0.0015F);
             GL11.glRotatef(180F, 0, 0, 1);
             GL11.glRotatef(180F, 0, 1, 0);
-            if (entity instanceof ITelemetry)
-            {
+            if (entity instanceof ITelemetry) {
                 ((ITelemetry) entity).adjustDisplay(telemeter.clientData);
             }
             RenderPlayerGC.flagThermalOverride = true;
-            if (entity instanceof EntityLivingBase && renderEntity instanceof RenderLivingBase && renderModelMethod != null)
-            {
+            if (entity instanceof EntityLivingBase && renderEntity instanceof RenderLivingBase && renderModelMethod != null) {
                 this.renderLiving((EntityLivingBase) entity, (RenderLivingBase) renderEntity, ticks % 1F);
-            } else
-            {
+            } else {
                 renderEntity.doRender(entity, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F);
             }
             RenderPlayerGC.flagThermalOverride = false;
@@ -348,14 +305,12 @@ public class GameScreenText implements IGameScreen
     // This is a simplified version of doRender() in RenderLivingEntity
     // No lighting adjustment, no sitting, no name text, no sneaking and no
     // Forge events
-    private void renderLiving(EntityLivingBase entity, RenderLivingBase render, float partialTicks)
-    {
+    private void renderLiving(EntityLivingBase entity, RenderLivingBase render, float partialTicks) {
         GlStateManager.pushMatrix();
         GlStateManager.disableCull();
         render.getMainModel().isChild = entity.isChild();
 
-        try
-        {
+        try {
             float f = 0F;
             float f1 = 0F;
             float f2 = f1 - f;
@@ -369,13 +324,11 @@ public class GameScreenText implements IGameScreen
             float f5 = entity.prevLimbSwingAmount + (entity.limbSwingAmount - entity.prevLimbSwingAmount) * partialTicks;
             float f6 = entity.limbSwing - entity.limbSwingAmount * (1.0F - partialTicks);
 
-            if (entity.isChild())
-            {
+            if (entity.isChild()) {
                 f6 *= 3.0F;
             }
 
-            if (f5 > 1.0F)
-            {
+            if (f5 > 1.0F) {
                 f5 = 1.0F;
             }
 
@@ -388,8 +341,7 @@ public class GameScreenText implements IGameScreen
             renderLayersMethod.invoke(render, entity, f6, f5, partialTicks, f8, f2, f7, 0.0625F);
 
             GlStateManager.disableRescaleNormal();
-        } catch (Exception exception)
-        {
+        } catch (Exception exception) {
         }
 
         GlStateManager.setActiveTexture(OpenGlHelper.lightmapTexUnit);
@@ -399,8 +351,7 @@ public class GameScreenText implements IGameScreen
         GlStateManager.popMatrix();
     }
 
-    private String makeTimeString(int l)
-    {
+    private String makeTimeString(int l) {
         int hrs = l / 360000;
         int mins = l / 6000 - hrs * 60;
         int secs = l / 100 - hrs * 3600 - mins * 60;
@@ -410,17 +361,7 @@ public class GameScreenText implements IGameScreen
         return hrsStr + ":" + minsStr + ":" + secsStr;
     }
 
-    public static String makeSpeedString(int speed100)
-    {
-        int sp1 = speed100 / 100;
-        int sp2 = (speed100 % 100);
-        String spstr1 = GCCoreUtil.translate("gui.rocket.speed") + ": " + sp1;
-        String spstr2 = (sp2 > 9 ? "" : "0") + sp2;
-        return spstr1 + "." + spstr2 + " " + GCCoreUtil.translate("gui.lander.velocityu");
-    }
-
-    private String makeOxygenString(int oxygen)
-    {
+    private String makeOxygenString(int oxygen) {
         // Server takes 1 air away every 9 ticks (OxygenUtil.getDrainSpacing)
         int sp1 = oxygen * 9 / 20;
         int sp2 = ((oxygen * 9) % 20) / 2;
@@ -429,14 +370,12 @@ public class GameScreenText implements IGameScreen
         return spstr1 + "." + spstr2;
     }
 
-    private void drawText(String str, int colour)
-    {
+    private void drawText(String str, int colour) {
         Minecraft.getMinecraft().fontRenderer.drawString(str, 0, yPos, colour, false);
         yPos += 10;
     }
 
-    private void drawBlackBackground(float greyLevel)
-    {
+    private void drawBlackBackground(float greyLevel) {
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         final Tessellator tess = Tessellator.getInstance();
@@ -453,8 +392,7 @@ public class GameScreenText implements IGameScreen
         GL11.glEnable(GL11.GL_TEXTURE_2D);
     }
 
-    private void planeEquation(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3)
-    {
+    private void planeEquation(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3) {
         double[] result = new double[4];
         result[0] = y1 * (z2 - z3) + y2 * (z3 - z1) + y3 * (z1 - z2);
         result[1] = z1 * (x2 - x3) + z2 * (x3 - x1) + z3 * (x1 - x2);

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import javax.annotation.Nullable;
+import jakarta.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.tileentity.TileEntity;

@@ -7,106 +7,96 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
-public class JavaUtil extends SecurityManager
-{
+import java.util.List;
 
+public class JavaUtil {
+    private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
     public static JavaUtil instance = new JavaUtil();
 
-    public Class<?> getCaller()
-    {
-        return getClassContext()[2];
+    private List<Class<?>> getContext(int limit) {
+        return WALKER.walk(stream -> stream
+                .<Class<?>>map(StackWalker.StackFrame::getDeclaringClass)
+                .limit(limit)
+                .toList());
     }
 
-    public boolean isCalledBy(Class<?> clazz)
-    {
-        Class<?>[] context = getClassContext();
-
-        int imax = Math.min(context.length, 6);
-        for (int i = 2; i < imax; i++)
-        {
-            if (clazz == context[i])
-            {
+    public boolean isCalledBy(Class<?> clazz) {
+        List<Class<?>> context = getContext(6);
+        int imax = Math.min(context.size(), 6);
+        for (int i = 2; i < imax; i++) {
+            if (clazz == context.get(i)) {
                 return true;
             }
         }
         return false;
     }
 
-    public boolean isCalledBy(Class<?> clazz1, Class<?> clazz2)
-    {
-        Class<?>[] context = getClassContext();
-
-        int imax = Math.min(context.length, 7);
-        for (int i = 2; i < imax; i++)
-        {
-            Class<?> test = context[i];
-            if (test == clazz1 || test == clazz2)
-            {
+    public boolean isCalledBy(Class<?> clazz1, Class<?> clazz2) {
+        List<Class<?>> context = getContext(7);
+        int imax = Math.min(context.size(), 7);
+        for (int i = 2; i < imax; i++) {
+            Class<?> test = context.get(i);
+            if (test == clazz1 || test == clazz2) {
                 return true;
             }
         }
         return false;
     }
 
-    public boolean isCalledBy(Class<?> clazz1, Class<?> clazz2, Class<?> clazz3)
-    {
-        Class<?>[] context = getClassContext();
-
-        int imax = Math.min(context.length, 6);
-        for (int i = 2; i < imax; i++)
-        {
-            Class<?> test = context[i];
-            if (test == clazz1 || test == clazz2 || test == clazz3)
-            {
+    public boolean isCalledBy(Class<?> clazz1, Class<?> clazz2, Class<?> clazz3) {
+        List<Class<?>> context = getContext(6);
+        int imax = Math.min(context.size(), 6);
+        for (int i = 2; i < imax; i++) {
+            Class<?> test = context.get(i);
+            if (test == clazz1 || test == clazz2 || test == clazz3) {
                 return true;
             }
         }
         return false;
     }
 
-    public boolean isCalledBy(String name)
-    {
-        Class<?>[] context = getClassContext();
-
-        int imax = Math.min(context.length, 6);
-        for (int i = 2; i < imax; i++)
-        {
-            if (context[i].getName().equals(name))
-            {
+    public boolean isCalledBy(String name) {
+        List<Class<?>> context = getContext(6);
+        int imax = Math.min(context.size(), 6);
+        for (int i = 2; i < imax; i++) {
+            if (context.get(i).getName().equals(name)) {
                 return true;
             }
         }
         return false;
     }
 
-    public boolean isCalledBySpecific(Class<?> clazz)
-    {
-        Class<?>[] context = getClassContext();
-        if (context.length < 6)
+    public boolean isCalledBySpecific(Class<?> clazz) {
+        List<Class<?>> context = getContext(5);
+        if (context.size() < 5) {
             return false;
-        return (clazz == context[3] && !clazz.isAssignableFrom(context[4]));
+        }
+        return (clazz == context.get(3) && !clazz.isAssignableFrom(context.get(4)));
     }
 
-    public int isCalledBySecond(Class<?> clazz1, Class<?> clazz2, Class<?> clazz3)
-    {
-        Class<?>[] context = getClassContext();
-        if (context.length < 4)
+    public int isCalledBySecond(Class<?> clazz1, Class<?> clazz2, Class<?> clazz3) {
+        List<Class<?>> context = getContext(4);
+        if (context.size() < 4) {
             return 0;
-        Class<?> test = context[3];
-        if (test == clazz1)
+        }
+        Class<?> test = context.get(3);
+        if (test == clazz1) {
             return 1;
-        if (test == clazz2)
+        }
+        if (test == clazz2) {
             return 2;
-        if (test == clazz3)
+        }
+        if (test == clazz3) {
             return 3;
+        }
         return 0;
     }
 
-    public boolean isCalledByThird(Class<?> clazz)
-    {
-        Class<?>[] context = getClassContext();
-        if (context.length < 5)
+    public boolean isCalledByThird(Class<?> clazz) {
+        List<Class<?>> context = getContext(5);
+        if (context.size() < 5) {
             return false;
-        return (context[4] == clazz);
+        }
+        return (context.get(4) == clazz);
     }
 }

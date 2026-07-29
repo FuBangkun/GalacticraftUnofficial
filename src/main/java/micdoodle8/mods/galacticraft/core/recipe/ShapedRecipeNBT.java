@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.recipe;
 
 import java.util.HashMap;
 
-import javax.annotation.Nullable;
+import jakarta.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.inventory.InventoryCrafting;

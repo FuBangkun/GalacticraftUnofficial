@@ -10,11 +10,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(RenderGlobal.class)
 public abstract class RenderGlobalMixin {
 	@Redirect(method = "setupTerrain(Lnet/minecraft/entity/Entity;DLnet/minecraft/client/renderer/culling/ICamera;IZ)V", at = @At(value = "NEW", target = "net/minecraft/util/math/BlockPos", ordinal = 0))
-	private BlockPos redirectBlockPos1(double x, double y, double z, Entity viewEntity, double partialTicks) {
+	private BlockPos redirectBlockPos1(double x, double p_i46031_2_, double y, Entity viewEntity, double partialTicks) {
 		if (viewEntity.posY >= 256.0D) {
-			return new BlockPos(x, 255.0D, z);
+			return new BlockPos(x, 255.0D, y);
 		} else {
-			return new BlockPos(x, y, z);
+			return new BlockPos(x, p_i46031_2_, y);
 		}
 	}
 }

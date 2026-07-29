@@ -1,15 +1,7 @@
 package micdoodle8.mods.galacticraft.core.util;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import javax.annotation.Nullable;
-
+import lombok.Getter;
+import micdoodle8.mods.galacticraft.api.vector.BlockTuple;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -18,47 +10,43 @@ import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
-
 import net.minecraftforge.oredict.OreDictionary;
 
-import micdoodle8.mods.galacticraft.api.vector.BlockTuple;
+import jakarta.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-import lombok.Getter;
+public class BlockUtil {
 
-public class BlockUtil
-{
+    public static final String FULL_ID_MATCHER = "^(?<resloc>(?<namespace>[a-z\\d._-]+):(?<path>[a-z\\d._-]+))(?::(?<meta>[0-9*]+))?$";
+    public static final String SHORTHAND_MATCHER = "^(?<resloc>[a-z\\d._-]+)(?::(?<meta>[0-9*]+))?$";
 
-    public static final String FULL_ID_MATCHER   = "^(?<resloc>(?<namespace>[a-z\\d\\._-]+):(?<path>[a-z\\d\\._-]+))(?::(?<meta>[0-9\\*]{1,}))?$";
-    public static final String SHORTHAND_MATCHER = "^(?<resloc>[a-z\\d\\._-]+)(?::(?<meta>[0-9\\*]{1,}))?$";
-
-    public static final Pattern FULL_ID_REGEX   = Pattern.compile(FULL_ID_MATCHER);
+    public static final Pattern FULL_ID_REGEX = Pattern.compile(FULL_ID_MATCHER);
     public static final Pattern SHORTHAND_REGEX = Pattern.compile(SHORTHAND_MATCHER);
 
-    public static NonNullList<ItemStack> getListFromStringArray(String[] strArr)
-    {
+    public static NonNullList<ItemStack> getListFromStringArray(String[] strArr) {
         NonNullList<ItemStack> nnl = NonNullList.create();
-        for (String str : strArr)
-        {
+        for (String str : strArr) {
             addToBlockStackList(getResloc(str), nnl);
         }
         return nnl;
     }
 
-    public static NonNullList<MultiBlockStateHolder> getBlockStateHolderList(NonNullList<ItemStack> itemStacks)
-    {
+    public static NonNullList<MultiBlockStateHolder> getBlockStateHolderList(NonNullList<ItemStack> itemStacks) {
         final Map<Block, List<IBlockState>> stateList = new HashMap<>();
-        for (ItemStack stack : itemStacks)
-        {
+        for (ItemStack stack : itemStacks) {
             Block b = ((ItemBlock) stack.getItem()).getBlock();
             IBlockState state = b.getStateFromMeta(stack.getItem().getMetadata(stack.getMetadata()));
-            if (stateList.keySet().contains(b))
-            {
-                if (!stateList.get(b).contains(state))
-                {
+            if (stateList.containsKey(b)) {
+                if (!stateList.get(b).contains(state)) {
                     stateList.get(b).add(state);
                 }
-            } else
-            {
+            } else {
                 List<IBlockState> list = new ArrayList<>();
                 list.add(state);
                 stateList.put(b, list);
@@ -66,89 +54,71 @@ public class BlockUtil
         }
 
         NonNullList<MultiBlockStateHolder> mbsl = NonNullList.create();
-        for (Entry<Block, List<IBlockState>> e : stateList.entrySet())
-        {
+        for (Entry<Block, List<IBlockState>> e : stateList.entrySet()) {
             mbsl.add(new MultiBlockStateHolder(e.getKey(), e.getValue()));
         }
         return mbsl;
     }
 
-    public static BlockTuple getBlockTupleFromString(String string)
-    {
+    public static BlockTuple getBlockTupleFromString(String string) {
         Block oldFormat = parseBlockFromOldConfigFormat(string);
-        if (oldFormat != null)
-        {
+        if (oldFormat != null) {
             Galacticraft.logger.debug("oldFormat: " + string);
             return new BlockTuple(oldFormat, parseMetaFromOldConfigFormat(string));
         }
-        
+
         ItemStack s = getItemStackFromString(string);
         return new BlockTuple(((ItemBlock) s.getItem()).getBlock(), s.getMetadata());
     }
 
     @Nullable
-    private static Block parseBlockFromOldConfigFormat(String string)
-    {
+    private static Block parseBlockFromOldConfigFormat(String string) {
         return Block.getBlockFromName(string);
     }
 
-    private static int parseMetaFromOldConfigFormat(String string)
-    {
+    private static int parseMetaFromOldConfigFormat(String string) {
         int lastColon = string.lastIndexOf(':');
-        int meta      = -1;
-        if (lastColon > 0)
-        {
-            try
-            {
-                meta = Integer.parseInt(string.substring(lastColon + 1, string.length()));
-            } catch (NumberFormatException ex)
-            {
+        int meta = -1;
+        if (lastColon > 0) {
+            try {
+                meta = Integer.parseInt(string.substring(lastColon + 1));
+            } catch (NumberFormatException ex) {
             }
         }
         return meta;
     }
 
-    public static ItemStack getItemStackFromString(String string)
-    {
+    public static ItemStack getItemStackFromString(String string) {
         return getItemStackFromResloc(getResloc(string));
     }
 
-    private static void addToBlockStackList(Resloc resloc, NonNullList<ItemStack> nnl)
-    {
+    private static void addToBlockStackList(Resloc resloc, NonNullList<ItemStack> nnl) {
         Galacticraft.logger.debug("Attempting to locate Block with ResourceLocation: " + resloc.toString() + " | Input: " + resloc.rawInput);
         Block block = Block.REGISTRY.getObject(resloc);
-        if (resloc.isBlock(block))
-        {
+        if (resloc.isBlock(block)) {
             ItemStack i = resloc.toItemStack(block);
-            if (resloc.isWildcard() && i.getHasSubtypes())
-            {
+            if (resloc.isWildcard() && i.getHasSubtypes()) {
                 i.getItem().getSubItems(CreativeTabs.SEARCH, nnl);
-            } else
-            {
+            } else {
                 nnl.add(i);
             }
-        } else
-        {
+        } else {
             Galacticraft.logger.error("No block with ResourceLocation (" + resloc.rawInput + ") could be located. Skipping");
         }
     }
 
-    private static ItemStack getItemStackFromResloc(Resloc resloc)
-    {
+    private static ItemStack getItemStackFromResloc(Resloc resloc) {
         NonNullList<ItemStack> nnl = NonNullList.create();
         addToBlockStackList(resloc, nnl);
-        return nnl.get(0);
+        return nnl.getFirst();
     }
 
-    public static Resloc getResloc(String string)
-    {
+    public static Resloc getResloc(String string) {
         boolean isShorthand = string.matches(SHORTHAND_MATCHER);
-        Matcher m           = isShorthand ? SHORTHAND_REGEX.matcher(string) : FULL_ID_REGEX.matcher(string);
-        boolean found       = m.find();
-        if (found)
-        {
-            if (m.group("meta") != null)
-            {
+        Matcher m = isShorthand ? SHORTHAND_REGEX.matcher(string) : FULL_ID_REGEX.matcher(string);
+        boolean found = m.find();
+        if (found) {
+            if (m.group("meta") != null) {
                 return Resloc.of(m.group("resloc"), m.group("meta"));
             }
 
@@ -158,85 +128,69 @@ public class BlockUtil
     }
 
 
-    public static class Resloc extends ResourceLocation
-    {
+    public static class Resloc extends ResourceLocation {
 
         private String rawInput;
         private int meta;
 
-        public static Resloc of(String resourceName, String meta)
-        {
-            return new Resloc(resourceName, meta);
-        }
-
-        public static Resloc of(String resourceName)
-        {
-            return new Resloc(resourceName);
-        }
-
-        public Resloc(String resourceName)
-        {
+        public Resloc(String resourceName) {
             this(resourceName, "");
         }
 
-        public Resloc(String resourceName, String meta)
-        {
+        public Resloc(String resourceName, String meta) {
             super(resourceName);
             this.rawInput = resourceName;
             setMetaValue(meta);
         }
 
-        private void setMetaValue(String meta)
-        {
-            this.rawInput = meta.isEmpty() ? rawInput : rawInput + ":" + meta;
-            this.meta = (meta.equals("*")) ? OreDictionary.WILDCARD_VALUE : safeParse(meta);
+        public static Resloc of(String resourceName, String meta) {
+            return new Resloc(resourceName, meta);
         }
 
-        public boolean isBlock(Block block)
-        {
+        public static Resloc of(String resourceName) {
+            return new Resloc(resourceName);
+        }
+
+        private void setMetaValue(String meta) {
+            this.rawInput = meta.isEmpty() ? rawInput : rawInput + ":" + meta;
+            this.meta = ("*".equals(meta)) ? OreDictionary.WILDCARD_VALUE : safeParse(meta);
+        }
+
+        public boolean isBlock(Block block) {
             return block.getRegistryName().equals(this);
         }
 
-        private int safeParse(String str)
-        {
-            try
-            {
+        private int safeParse(String str) {
+            try {
                 return Integer.parseInt(str);
-            } catch (NumberFormatException e)
-            {
+            } catch (NumberFormatException e) {
                 return 0;
             }
         }
 
-        public int getMeta()
-        {
+        public int getMeta() {
             return this.meta;
         }
 
-        public boolean isWildcard()
-        {
+        public boolean isWildcard() {
             return this.meta == OreDictionary.WILDCARD_VALUE;
         }
 
-        public ItemStack toItemStack(Block block)
-        {
+        public ItemStack toItemStack(Block block) {
             return meta > 0 ? new ItemStack(block, 1, this.meta) : new ItemStack(block);
         }
     }
 
     @Getter
-    public static class MultiBlockStateHolder
-    {
+    public static class MultiBlockStateHolder {
 
-        private Block       block;
+        private Block block;
         private List<IBlockState> blockstateList = new ArrayList<>();
 
-        private MultiBlockStateHolder()
-        {
+        private MultiBlockStateHolder() {
         }
 
-        public MultiBlockStateHolder(Block block, List<IBlockState> blockstateList)
-        {
+        public MultiBlockStateHolder(Block block, List<IBlockState> blockstateList) {
             this.block = block;
             this.blockstateList = blockstateList;
         }

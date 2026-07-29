@@ -385,13 +385,12 @@ public class GCBlocks {
 	}
 
 	public static void registerSorted(Block block) {
-		if (block instanceof ISortableBlock) {
+		if (block instanceof ISortableBlock sortableBlock) {
 			Item item = Item.getItemFromBlock(block);
 			if (item == Items.AIR) {
 				return;
 			}
-			ISortableBlock sortableBlock = (ISortableBlock) block;
-			NonNullList<ItemStack> blocks = NonNullList.create();
+            NonNullList<ItemStack> blocks = NonNullList.create();
 			registeringSorted = true;
 			block.getSubBlocks(null, blocks);
 			registeringSorted = false;

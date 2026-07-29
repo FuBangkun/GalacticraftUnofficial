@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import net.minecraft.util.ResourceLocation;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class Tier3RocketRecipeCategory implements IRecipeCategory {
 

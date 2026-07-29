@@ -161,7 +161,7 @@ public class PlayerUtil
         EntityPlayerMP entityplayermp;
         for (int i = players.size() - 1; i >= 0; --i)
         {
-            entityplayermp = (EntityPlayerMP) players.get(i);
+            entityplayermp = players.get(i);
 
             if (entityplayermp.getUniqueID().equals(theUUID))
             {
@@ -183,11 +183,13 @@ public class PlayerUtil
 
     public static String getName(EntityPlayer player)
     {
-        if (player == null)
+        if (player == null) {
             return null;
+        }
 
-        if (player.getGameProfile() == null)
+        if (player.getGameProfile() == null) {
             return null;
+        }
 
         return player.getGameProfile().getName();
     }

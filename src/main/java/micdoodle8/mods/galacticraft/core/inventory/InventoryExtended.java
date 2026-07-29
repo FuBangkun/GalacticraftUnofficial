@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.inventory;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.ItemStackHelper;

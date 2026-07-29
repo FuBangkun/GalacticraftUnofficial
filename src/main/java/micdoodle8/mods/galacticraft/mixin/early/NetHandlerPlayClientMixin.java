@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(NetHandlerPlayClient.class)
 public abstract class NetHandlerPlayClientMixin {
 	@Redirect(method = "handleSpawnPlayer", at = @At(value = "NEW", target = "net/minecraft/client/entity/EntityOtherPlayerMP"))
-	private EntityOtherPlayerMP replaceEntityOtherPlayerMP(World world, GameProfile gameProfile) {
-		return new GCEntityOtherPlayerMP(world, gameProfile);
+	private EntityOtherPlayerMP replaceEntityOtherPlayerMP(World worldIn, GameProfile gameProfileIn) {
+		return new GCEntityOtherPlayerMP(worldIn, gameProfileIn);
 	}
 }

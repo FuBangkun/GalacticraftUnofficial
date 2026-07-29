@@ -13,6 +13,6 @@ import java.io.IOException;
 
 public class GCAccessTransformer extends AccessTransformer {
 	public GCAccessTransformer() throws IOException {
-		super("accesstransformer.cfg");
+		super("META-INF/galacticraft_at.cfg");
 	}
 }

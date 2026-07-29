@@ -36,7 +36,7 @@ import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class BlockFluidTank extends Block implements IShiftDescription, ISortableBlock, ITileEntityProvider {
 	public static final PropertyBool UP = PropertyBool.create("up");

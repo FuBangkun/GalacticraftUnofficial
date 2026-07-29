@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.client.fx;
 
-import java.util.List;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
@@ -22,21 +21,21 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
+import java.util.List;
+
 @SideOnly(Side.CLIENT)
-public class ParticleLaunchFlame extends Particle
-{
+public class ParticleLaunchFlame extends Particle {
 
-    private float smokeParticleScale;
-    private boolean spawnSmokeShort;
-    private EntityLivingBase ridingEntity;
+    private final float smokeParticleScale;
+    private final boolean spawnSmokeShort;
+    private final EntityLivingBase ridingEntity;
 
-    public ParticleLaunchFlame(World par1World, Vector3 position, Vector3 motion, boolean launched, EntityLivingBase ridingEntity)
-    {
+    public ParticleLaunchFlame(World par1World, Vector3 position, Vector3 motion, boolean launched, EntityLivingBase ridingEntity) {
         super(par1World, position.x, position.y, position.z, 0.0D, 0.0D, 0.0D);
         this.motionX = motion.x;
         this.motionY = motion.y;
         this.motionZ = motion.z;
-        this.particleRed = 255F / 255F;
+        this.particleRed = 1.0f;
         this.particleGreen = 120F / 255F + this.rand.nextFloat() / 3;
         this.particleBlue = 55F / 255F;
         this.particleScale *= launched ? 4F : 0.1F;
@@ -48,19 +47,16 @@ public class ParticleLaunchFlame extends Particle
     }
 
     @Override
-    public void renderParticle(BufferBuilder worldRendererIn, Entity entityIn, float partialTicks, float rotationX, float rotationZ, float rotationYZ, float rotationXY, float rotationXZ)
-    {
+    public void renderParticle(BufferBuilder worldRendererIn, Entity entityIn, float partialTicks, float rotationX, float rotationZ, float rotationYZ, float rotationXY, float rotationXZ) {
         GL11.glDepthMask(false);
         GL11.glDisable(GL11.GL_DEPTH_TEST);
         float var8 = (this.particleAge + partialTicks) / this.particleMaxAge * 32.0F;
 
-        if (var8 < 0.0F)
-        {
+        if (var8 < 0.0F) {
             var8 = 0.0F;
         }
 
-        if (var8 > 1.0F)
-        {
+        if (var8 > 1.0F) {
             var8 = 1.0F;
         }
 
@@ -71,28 +67,25 @@ public class ParticleLaunchFlame extends Particle
     }
 
     @Override
-    public void onUpdate()
-    {
+    public void onUpdate() {
         this.prevPosX = this.posX;
         this.prevPosY = this.posY;
         this.prevPosZ = this.posZ;
 
-        if (this.particleAge++ >= this.particleMaxAge)
-        {
+        if (this.particleAge++ >= this.particleMaxAge) {
             Galacticraft.proxy.spawnParticle(this.spawnSmokeShort ? "whiteSmokeLaunched" : "whiteSmokeIdle", new Vector3(this.posX, this.posY + this.rand.nextDouble() * 2, this.posZ),
-                new Vector3(this.motionX, this.motionY, this.motionZ), new Object[]
-                {});
-            Galacticraft.proxy.spawnParticle(this.spawnSmokeShort ? "whiteSmokeLargeLaunched" : "whiteSmokeLargeIdle", new Vector3(this.posX, this.posY + this.rand.nextDouble() * 2, this.posZ),
-                new Vector3(this.motionX, this.motionY, this.motionZ), new Object[]
-                {});
-            if (!this.spawnSmokeShort)
-            {
-                Galacticraft.proxy.spawnParticle("whiteSmokeIdle", new Vector3(this.posX, this.posY + this.rand.nextDouble() * 2, this.posZ), new Vector3(this.motionX, this.motionY, this.motionZ),
-                    new Object[]
-                    {});
-                Galacticraft.proxy.spawnParticle("whiteSmokeLargeIdle", new Vector3(this.posX, this.posY + this.rand.nextDouble() * 2, this.posZ),
                     new Vector3(this.motionX, this.motionY, this.motionZ), new Object[]
-                    {});
+                            {});
+            Galacticraft.proxy.spawnParticle(this.spawnSmokeShort ? "whiteSmokeLargeLaunched" : "whiteSmokeLargeIdle", new Vector3(this.posX, this.posY + this.rand.nextDouble() * 2, this.posZ),
+                    new Vector3(this.motionX, this.motionY, this.motionZ), new Object[]
+                            {});
+            if (!this.spawnSmokeShort) {
+                Galacticraft.proxy.spawnParticle("whiteSmokeIdle", new Vector3(this.posX, this.posY + this.rand.nextDouble() * 2, this.posZ), new Vector3(this.motionX, this.motionY, this.motionZ),
+                        new Object[]
+                                {});
+                Galacticraft.proxy.spawnParticle("whiteSmokeLargeIdle", new Vector3(this.posX, this.posY + this.rand.nextDouble() * 2, this.posZ),
+                        new Vector3(this.motionX, this.motionY, this.motionZ), new Object[]
+                                {});
             }
             this.setExpired();
         }
@@ -103,8 +96,7 @@ public class ParticleLaunchFlame extends Particle
 
         this.particleGreen += 0.01F;
 
-        if (this.posY == this.prevPosY)
-        {
+        if (this.posY == this.prevPosY) {
             this.motionX *= 1.1D;
             this.motionZ *= 1.1D;
         }
@@ -113,21 +105,17 @@ public class ParticleLaunchFlame extends Particle
         this.motionY *= 0.9599999785423279D;
         this.motionZ *= 0.9599999785423279D;
 
-        if (this.world.rand.nextInt(5) == 1)
-        {
+        if (this.world.rand.nextInt(5) == 1) {
             final List<?> var3 = this.world.getEntitiesWithinAABB(Entity.class, this.getBoundingBox().grow(1.0D, 0.5D, 1.0D));
 
-            if (var3 != null)
-            {
-                for (int var4 = 0; var4 < var3.size(); ++var4)
-                {
-                    final Entity var5 = (Entity) var3.get(var4);
+            if (var3 != null) {
+                for (Object o : var3) {
+                    final Entity var5 = (Entity) o;
 
-                    if (var5 instanceof EntityLivingBase && !var5.isDead && !var5.isBurning() && !var5.equals(this.ridingEntity))
-                    {
+                    if (var5 instanceof EntityLivingBase && !var5.isDead && !var5.isBurning() && !var5.equals(this.ridingEntity)) {
                         var5.setFire(3);
                         Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_SET_ENTITY_FIRE, GCCoreUtil.getDimensionID(var5.world), new Object[]
-                        {var5.getEntityId()}));
+                                {var5.getEntityId()}));
                     }
                 }
             }
@@ -135,8 +123,7 @@ public class ParticleLaunchFlame extends Particle
     }
 
     @Override
-    public int getBrightnessForRender(float par1)
-    {
+    public int getBrightnessForRender(float par1) {
         return 15728880;
     }
 }

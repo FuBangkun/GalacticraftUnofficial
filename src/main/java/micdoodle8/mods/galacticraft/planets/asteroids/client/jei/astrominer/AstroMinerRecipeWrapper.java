@@ -13,7 +13,7 @@ import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
 import net.minecraft.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class AstroMinerRecipeWrapper implements IRecipeWrapper {
 

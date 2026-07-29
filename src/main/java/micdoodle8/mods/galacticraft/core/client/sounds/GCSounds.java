@@ -12,8 +12,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.registries.IForgeRegistry;
 
-public class GCSounds
-{
+public class GCSounds {
     public static SoundEvent slimeDeath;
     public static SoundEvent astroMiner;
     public static SoundEvent shuttle;
@@ -29,8 +28,7 @@ public class GCSounds
 
     public static SoundEvent music;
 
-    public static void registerSounds(IForgeRegistry<SoundEvent> registry)
-    {
+    public static void registerSounds(IForgeRegistry<SoundEvent> registry) {
         slimeDeath = registerSound("entity.slime_death", registry);
         astroMiner = registerSound("entity.astrominer", registry);
         shuttle = registerSound("shuttle.shuttle", registry);
@@ -46,8 +44,7 @@ public class GCSounds
         laserShoot = registerSound("laser.shoot", registry);
     }
 
-    private static SoundEvent registerSound(String soundName, IForgeRegistry<SoundEvent> registry)
-    {
+    private static SoundEvent registerSound(String soundName, IForgeRegistry<SoundEvent> registry) {
         ResourceLocation soundID = new ResourceLocation(Constants.ASSET_PREFIX, soundName);
         SoundEvent result = new SoundEvent(soundID).setRegistryName(soundID);
         registry.register(result);

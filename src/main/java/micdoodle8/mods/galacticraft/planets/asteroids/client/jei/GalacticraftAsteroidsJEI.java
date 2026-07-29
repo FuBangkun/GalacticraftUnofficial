@@ -23,7 +23,7 @@ import micdoodle8.mods.galacticraft.planets.asteroids.client.jei.tier3rocket.Tie
 import micdoodle8.mods.galacticraft.planets.asteroids.client.jei.tier3rocket.Tier3RocketRecipeWrapper;
 import net.minecraft.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 @JEIPlugin
 public class GalacticraftAsteroidsJEI extends BlankModPlugin {

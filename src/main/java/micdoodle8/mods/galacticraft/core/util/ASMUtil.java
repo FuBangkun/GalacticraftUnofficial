@@ -14,8 +14,8 @@ import java.lang.reflect.Modifier;
 import java.util.HashMap;
 import java.util.Optional;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.launchwrapper.Launch;

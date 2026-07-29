@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class ItemBlockMoon extends ItemBlockDesc implements GCRarity {
 	public ItemBlockMoon(Block block) {
@@ -41,15 +41,15 @@ public class ItemBlockMoon extends ItemBlockDesc implements GCRarity {
 				break;
 			}
 			case 2: {
-				name = "moondirt";
+				name = "moon_dirt_moon";
 				break;
 			}
 			case 3: {
-				name = "moonstone";
+				name = "moon_stone";
 				break;
 			}
 			case 4: {
-				name = "moongrass";
+				name = "moon_turf";
 				break;
 			}
 			default:

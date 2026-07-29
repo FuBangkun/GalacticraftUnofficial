@@ -43,9 +43,6 @@ public class SolModule implements IPlanetsModule {
 	public static Biome biomeSolFlat;
 	public static CelestialNode nodeSun;
 
-	// 太阳的维度ID
-	public static final int SUN_DIMENSION_ID = -60000;
-
 	static {
 		FluidRegistry.enableUniversalBucket();
 	}
@@ -99,7 +96,7 @@ public class SolModule implements IPlanetsModule {
 
 	@Override
 	public void init(FMLInitializationEvent event) {
-		nodeSun.addTrait(new LandableTrait(SUN_DIMENSION_ID, WorldProviderSol.class, 3)
+		nodeSun.addTrait(new LandableTrait(ConfigManagerSol.dimensions.idDimensionSol, WorldProviderSol.class, ConfigManagerSol.dimensions.tierRequiredSol)
 						.setDimensionSuffix("_sun")
 						.addChecklistKeys("equip_oxygen_suit", "equip_shield_controller", "thermal_padding_t2"))
 				.addTrait(new AtmosphereTrait(false, false, true, 5.0F, 0.0F, 1.0F)

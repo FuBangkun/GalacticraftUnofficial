@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.ItemMeshDefinition;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public interface IItemMeshDefinitionCustom extends ItemMeshDefinition {
 	static ItemMeshDefinition create(IItemMeshDefinitionCustom lambda) {

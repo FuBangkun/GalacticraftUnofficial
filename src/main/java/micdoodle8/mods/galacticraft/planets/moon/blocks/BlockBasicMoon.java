@@ -42,7 +42,7 @@ import net.minecraftforge.common.IPlantable;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -124,13 +124,10 @@ public class BlockBasicMoon extends Block implements IDetectableResource, ITerra
 	@Override
 	public boolean isValueable(IBlockState state) {
 		EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
-		switch (type) {
-			case ORE_COPPER_MOON:
-			case ORE_TIN_MOON:
-				return true;
-			default:
-				return false;
-		}
+        return switch (type) {
+            case ORE_COPPER_MOON, ORE_TIN_MOON -> true;
+            default -> false;
+        };
 	}
 
 	@Override
@@ -222,13 +219,10 @@ public class BlockBasicMoon extends Block implements IDetectableResource, ITerra
 	@Override
 	public EnumSortCategoryBlock getCategory(int meta) {
 		EnumBlockBasicMoon type = getStateFromMeta(meta).getValue(BASIC_TYPE_MOON);
-		switch (type) {
-			case ORE_COPPER_MOON:
-			case ORE_TIN_MOON:
-				return EnumSortCategoryBlock.ORE;
-			default:
-				return EnumSortCategoryBlock.GENERAL;
-		}
+        return switch (type) {
+            case ORE_COPPER_MOON, ORE_TIN_MOON -> EnumSortCategoryBlock.ORE;
+            default -> EnumSortCategoryBlock.GENERAL;
+        };
 	}
 
 	public enum EnumBlockBasicMoon implements IStringSerializable {

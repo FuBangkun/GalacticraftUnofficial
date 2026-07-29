@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.recipe;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 import net.minecraft.item.crafting.Ingredient;
 

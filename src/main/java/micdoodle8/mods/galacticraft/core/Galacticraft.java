@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core;
 
 import api.player.server.ServerPlayerAPI;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.celestial.UniversalRegistry;
@@ -79,7 +80,6 @@ import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.Mod.Instance;
-import net.minecraftforge.fml.common.ModMetadata;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.*;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
@@ -104,7 +104,7 @@ import java.util.LinkedList;
 @Mod(
 		modid = Constants.MOD_ID_CORE,
 		name = Galacticraft.NAME,
-		version = Tags.VERSION,
+		version = Reference.VERSION,
 		acceptedMinecraftVersions = "[1.12.2]"
 )
 public class Galacticraft {

@@ -41,7 +41,7 @@ public class GalacticraftPlanets {
 	public static GalacticLog logger;
 
 	/**
-	 * Lazily initialise the sided proxy and logger. This replaces the old
+	 * Lazily initialize the sided proxy and logger. This replaces the old
 	 * {@code @SidedProxy}/{@code @Instance} injection now that planets is no
 	 * longer a {@code @Mod}.
 	 */
@@ -54,7 +54,7 @@ public class GalacticraftPlanets {
 	}
 
 	/**
-	 * Public accessor for the planets proxy, lazily initialising it on first
+	 * Public accessor for the planets proxy, lazily initializing it on first
 	 * access. Core code calls this for GUI handling and model registration.
 	 */
 	public static PlanetsProxy getProxy() {

@@ -46,7 +46,7 @@ public class TraitMap {
 				if (ITrait.class.isAssignableFrom(clazz)) {
 					@SuppressWarnings("unchecked")
 					Class<? extends ITrait> traitClass = (Class<? extends ITrait>) clazz;
-					ITrait trait = traitClass.newInstance();
+					ITrait trait = traitClass.getDeclaredConstructor().newInstance();
 					trait.deserializeNBT(traitNbt.getCompoundTag("data"));
 					this.traits.put(traitClass, trait);
 				}

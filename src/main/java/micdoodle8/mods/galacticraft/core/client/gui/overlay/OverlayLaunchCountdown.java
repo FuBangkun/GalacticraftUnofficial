@@ -17,11 +17,9 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-public class OverlayLaunchCountdown extends Overlay
-{
+public class OverlayLaunchCountdown extends Overlay {
 
-    public static void renderCountdownOverlay(Minecraft mc)
-    {
+    public static void renderCountdownOverlay(Minecraft mc) {
         GlStateManager.disableLighting();
         int count = ((EntitySpaceshipBase) mc.player.getRidingEntity()).timeUntilLaunch / 2;
 
@@ -34,12 +32,10 @@ public class OverlayLaunchCountdown extends Overlay
 
         GlStateManager.pushMatrix();
 
-        if (count <= 10)
-        {
+        if (count <= 10) {
             GlStateManager.scale(4.0F, 4.0F, 0.0F);
             mc.fontRenderer.drawString(String.valueOf(count), width / 8 - mc.fontRenderer.getStringWidth(String.valueOf(count)) / 2, height / 20, ColorUtil.to32BitColor(255, 255, 0, 0));
-        } else
-        {
+        } else {
             GlStateManager.scale(2.0F, 2.0F, 0.0F);
             mc.fontRenderer.drawString(String.valueOf(count), width / 4 - mc.fontRenderer.getStringWidth(String.valueOf(count)) / 2, height / 8, ColorUtil.to32BitColor(255, 255, 0, 0));
         }

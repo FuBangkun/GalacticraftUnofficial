@@ -72,7 +72,7 @@ public abstract class EntityRendererMixin {
 	}
 
 	@Redirect(method = "updateFogColor(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getSkyColor(Lnet/minecraft/entity/Entity;F)Lnet/minecraft/util/math/Vec3d;"))
-	private Vec3d redirectSkyColor(World world, Entity renderViewEntity, float partialTicks) {
+	private Vec3d redirectSkyColor(World world, Entity entityIn, float partialTicks) {
 		EntityPlayerSP player = this.mc.player;
 		if (world.provider.getSkyRenderer() instanceof SkyProviderEarth || (player != null && player.posY > Constants.EARTH_CLOUD_HEIGHT && player.getRidingEntity() instanceof EntitySpaceshipBase)) {
 			float f1 = world.getCelestialAngle(1.0F);
@@ -90,7 +90,7 @@ public abstract class EntityRendererMixin {
 			float f6 = (l & 255) / 255.0F * f2;
 
 			if (player.posY <= Constants.EARTH_SKYPROVIDER_STARTHEIGHT) {
-				Vec3d vec = world.getSkyColor(renderViewEntity, 1.0F);
+				Vec3d vec = world.getSkyColor(entityIn, 1.0F);
 				double blend = (player.posY - Constants.EARTH_CLOUD_HEIGHT) / (Constants.EARTH_SKYPROVIDER_STARTHEIGHT - Constants.EARTH_CLOUD_HEIGHT);
 				double ablend = 1.0D - blend;
 				return new Vec3d(f4 * blend + vec.x * ablend, f5 * blend + vec.y * ablend, f6 * blend + vec.z * ablend);
@@ -101,20 +101,19 @@ public abstract class EntityRendererMixin {
 				return new Vec3d(f4 * ablend + blend * 31.0D, f5 * ablend + blend * 8.0D, f6 * ablend + blend * 99.0D);
 			}
 		}
-		return world.getSkyColor(renderViewEntity, 1.0F);
+		return world.getSkyColor(entityIn, 1.0F);
 	}
 
 	@Inject(method = "addRainParticles()V", at = @At("HEAD"), cancellable = true)
 	private void injectAddRainParticles(CallbackInfo ci) {
 		WorldClient world = this.mc.world;
-		if (world != null && world.provider instanceof IWeatherProvider) {
+		if (world != null && world.provider instanceof IWeatherProvider moddedProvider) {
 			float f = world.getRainStrength(1.0F);
 			if (!this.mc.gameSettings.fancyGraphics) {
 				f /= 2.0F;
 			}
 			if (f > 0.0F) {
-				IWeatherProvider moddedProvider = (IWeatherProvider) world.provider;
-				this.gc$Random.setSeed((long) this.rendererUpdateCount * 312987231L);
+                this.gc$Random.setSeed((long) this.rendererUpdateCount * 312987231L);
 
 				Entity entity = this.mc.getRenderViewEntity();
 				BlockPos blockpos = new BlockPos(entity);
@@ -170,16 +169,16 @@ public abstract class EntityRendererMixin {
 		}
 	}
 
-	@ModifyVariable(method = "orientCamera(F)V", ordinal = 3, at = @At(value = "STORE", ordinal = 0))
-	private double modifyCameraZoom(double originalD3) {
+	@ModifyVariable(method = "orientCamera(F)V", at = @At(value = "STORE", ordinal = 0), name = "d3")
+	private double modifyCameraZoom(double d3) {
 		if (ConfigManagerCore.client.disableVehicleCameraChanges) {
-			return originalD3;
+			return d3;
 		}
 		EntityPlayer player = this.mc.player;
 		if (player != null && player.getRidingEntity() instanceof ICameraZoomEntity) {
 			return ((ICameraZoomEntity) player.getRidingEntity()).getCameraZoom();
 		}
-		return originalD3;
+		return d3;
 	}
 
 	@Inject(method = "orientCamera(F)V", at = @At("TAIL"))

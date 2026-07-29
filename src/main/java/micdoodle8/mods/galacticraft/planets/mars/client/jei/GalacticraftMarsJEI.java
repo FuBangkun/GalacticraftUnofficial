@@ -30,7 +30,7 @@ import micdoodle8.mods.galacticraft.planets.mars.client.jei.tier2rocket.Tier2Roc
 import micdoodle8.mods.galacticraft.planets.mars.client.jei.tier2rocket.Tier2RocketRecipeWrapper;
 import net.minecraft.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 @JEIPlugin
 public class GalacticraftMarsJEI extends BlankModPlugin {

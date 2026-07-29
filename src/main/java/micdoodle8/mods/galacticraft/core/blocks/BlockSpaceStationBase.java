@@ -22,7 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class BlockSpaceStationBase extends BlockContainer implements ITileEntityProvider {
 	public BlockSpaceStationBase(String assetName) {

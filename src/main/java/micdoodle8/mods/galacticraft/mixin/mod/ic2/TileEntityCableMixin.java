@@ -1,4 +1,4 @@
-package micdoodle8.mods.galacticraft.mixin.late;
+package micdoodle8.mods.galacticraft.mixin.mod.ic2;
 
 import micdoodle8.mods.galacticraft.core.energy.tile.TileCableIC2Sealed;
 import net.minecraft.tileentity.TileEntity;

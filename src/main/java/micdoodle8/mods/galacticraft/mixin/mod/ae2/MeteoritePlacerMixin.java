@@ -1,4 +1,4 @@
-package micdoodle8.mods.galacticraft.mixin.late;
+package micdoodle8.mods.galacticraft.mixin.mod.ae2;
 
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.block.Block;

@@ -18,7 +18,7 @@ import net.minecraft.item.crafting.ShapelessRecipes;
 import net.minecraft.util.NonNullList;
 import net.minecraft.world.World;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class CanisterRecipes extends ShapelessRecipes {
 	public CanisterRecipes(ItemStack stack, NonNullList<Ingredient> list) {

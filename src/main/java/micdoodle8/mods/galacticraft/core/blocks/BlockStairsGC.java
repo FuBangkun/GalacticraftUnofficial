@@ -17,7 +17,7 @@ import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class BlockStairsGC extends BlockStairs implements ISortableBlock {
 	public BlockStairsGC(String name, IBlockState state) {

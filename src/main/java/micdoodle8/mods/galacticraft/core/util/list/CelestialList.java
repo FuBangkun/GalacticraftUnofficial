@@ -7,77 +7,68 @@
 
 package micdoodle8.mods.galacticraft.core.util.list;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
+import com.google.common.collect.ImmutableMap;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 
-import com.google.common.collect.ImmutableMap;
+import java.io.Serial;
+import java.util.*;
 
-public class CelestialList<T extends CelestialNode> extends ArrayList<T>
-{
-
+public class CelestialList<T extends CelestialNode> extends ArrayList<T> {
+    @Serial
     private static final long serialVersionUID = 1L;
-    private Map<String, T>    celestialListMap;
+    private Map<String, T> celestialListMap;
 
-    public static <E extends CelestialNode> CelestialList<E> create()
-    {
+    public CelestialList(Collection<? extends T> s) {
+        super(s);
+    }
+
+    public CelestialList() {
+        super();
+        this.celestialListMap = new HashMap<>();
+    }
+
+    public static <E extends CelestialNode> CelestialList<E> create() {
         return new CelestialList<>();
     }
 
     @SafeVarargs
-    public static <E extends CelestialNode> CelestialList<E> of(CelestialList<E>... lists)
-    {
+    public static <E extends CelestialNode> CelestialList<E> of(CelestialList<E>... lists) {
         List<E> temp = new ArrayList<>();
-        for (List<E> l : lists)
-        {
+        for (List<E> l : lists) {
             temp.addAll(l);
         }
         return new CelestialList<>(temp);
     }
 
-    public CelestialList(Collection<? extends T> s)
-    {
-        super(s);
-    }
-
-    public CelestialList()
-    {
-        super();
-        this.celestialListMap = new HashMap<>();
-    }
-
-    private T mapPut(String name, T t)
-    {//@noformat
-        if (celestialListMap.containsKey(name)) { return celestialListMap.get(name); }
+    private T mapPut(String name, T t) {//@noformat
+        if (celestialListMap.containsKey(name)) {
+            return celestialListMap.get(name);
+        }
         return celestialListMap.put(name, t);
     }
 
     @Override
-    public boolean add(T e)
-    {//@noformat
-        if (this.contains(e)) { return false; }
+    public boolean add(T e) {//@noformat
+        if (this.contains(e)) {
+            return false;
+        }
         mapPut(e.getName(), e);
         return super.add(e);
     }
 
     @Override
-    public boolean addAll(Collection<? extends T> c)
-    {//@noformat
-        for (T t : c) { add(t); }
+    public boolean addAll(Collection<? extends T> c) {//@noformat
+        for (T t : c) {
+            add(t);
+        }
         return true;
     }
 
-    public Map<String, T> getRegistered()
-    {
+    public Map<String, T> getRegistered() {
         return ImmutableMap.copyOf(this.celestialListMap);
     }
-    
-    public ImmutableCelestialList<T> toUnmodifiableList()
-    {
+
+    public ImmutableCelestialList<T> toUnmodifiableList() {
         return ImmutableCelestialList.unmodifiable(this);
     }
 }

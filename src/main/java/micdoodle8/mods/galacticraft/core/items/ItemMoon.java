@@ -15,7 +15,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class ItemMoon extends Item implements ISortableItem, GCRarity {
 	public static String[] names = {"meteoric_iron_ingot", "compressed_meteoric_iron"};

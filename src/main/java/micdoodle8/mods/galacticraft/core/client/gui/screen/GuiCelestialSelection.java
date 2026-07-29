@@ -214,7 +214,7 @@ public class GuiCelestialSelection extends GuiScreen {
 		}
 		CelestialNode node = celestialBody instanceof CelestialNode ? celestialBody : null;
 		boolean isPlanet = GalaxyRegistry.getPlanets().contains(node);
-		return 3.0F * celestialBody.getRelativeDistanceFromCenter().unScaledDistance * (isPlanet ? 25.0F : 1.0F / 5.0F);
+		return 3.0F * celestialBody.getRelativeDistanceFromCenter().unScaledDistance() * (isPlanet ? 25.0F : 1.0F / 5.0F);
 	}
 
 	protected List<CelestialNode> getSiblings(CelestialNode celestialBody) {
@@ -290,13 +290,13 @@ public class GuiCelestialSelection extends GuiScreen {
 
 	protected float getZoomAdvanced() {
 		if (this.ticksTotalF < 30) {
-			float scale = Math.max(0.0F, Math.min(this.ticksTotalF / 30.0F, 1.0F));
+			float scale = Math.clamp(this.ticksTotalF / 30.0F, 0.0F, 1.0F);
 			return this.lerp(-0.75F, 0.0F, (float) Math.pow(scale, 0.5F));
 		}
 
 		if (this.selectedBody == null || this.selectionState != EnumSelection.ZOOMED) {
 			if (!this.doneZooming) {
-				float unselectScale = this.lerp(this.zoom, this.preSelectZoom, Math.max(0.0F, Math.min(this.ticksSinceUnselectionF / 100.0F, 1.0F)));
+				float unselectScale = this.lerp(this.zoom, this.preSelectZoom, Math.clamp(this.ticksSinceUnselectionF / 100.0F, 0.0F, 1.0F));
 
 				if (unselectScale <= this.preSelectZoom + 0.05F) {
 					this.zoom = this.preSelectZoom;
@@ -311,7 +311,7 @@ public class GuiCelestialSelection extends GuiScreen {
 		}
 
 		if (!this.doneZooming) {
-			float f = this.lerp(this.zoom, 12, Math.max(0.0F, Math.min((this.ticksSinceSelectionF - 20) / 40.0F, 1.0F)));
+			float f = this.lerp(this.zoom, 12, Math.clamp((this.ticksSinceSelectionF - 20) / 40.0F, 0.0F, 1.0F));
 
 			if (f >= 11.95F) {
 				this.doneZooming = true;
@@ -326,7 +326,7 @@ public class GuiCelestialSelection extends GuiScreen {
 	protected Vector2f getTranslationAdvanced(float partialTicks) {
 		if (this.selectedBody == null) {
 			if (this.ticksSinceUnselectionF > 0) {
-				float f0 = Math.max(0.0F, Math.min(this.ticksSinceUnselectionF / 100.0F, 1.0F));
+				float f0 = Math.clamp(this.ticksSinceUnselectionF / 100.0F, 0.0F, 1.0F);
 				if (f0 >= 0.999999F) {
 					this.ticksSinceUnselectionF = 0;
 				}
@@ -358,7 +358,7 @@ public class GuiCelestialSelection extends GuiScreen {
 		}
 
 		Vector3f posVec = this.getCelestialNodePosition(this.selectedBody);
-		return this.lerpVec2(pos, new Vector2f(posVec.x, posVec.y), Math.max(0.0F, Math.min((this.ticksSinceSelectionF - 18) / 7.5F, 1.0F)));
+		return this.lerpVec2(pos, new Vector2f(posVec.x, posVec.y), Math.clamp((this.ticksSinceSelectionF - 18) / 7.5F, 0.0F, 1.0F));
 	}
 
 	@Override
@@ -983,9 +983,9 @@ public class GuiCelestialSelection extends GuiScreen {
 				if (this.selectedBody == null || (this.viewState == EnumView.PREVIEW && !this.isZoomed())) {
 					// Minimum zoom increased from 0.55F to 1F to allow zoom out
 					// to see other solar systems
-					this.zoom = Math.min(Math.max(this.zoom + wheel * ((this.zoom + 2.0F)) / 10.0F, -1.0F), 3);
+					this.zoom = Math.clamp(this.zoom + wheel * ((this.zoom + 2.0F)) / 10.0F, -1.0F, 3);
 				} else {
-					this.planetZoom = Math.min(Math.max(this.planetZoom + wheel, -4.9F), 5);
+					this.planetZoom = Math.clamp(this.planetZoom + wheel, -4.9F, 5);
 				}
 			}
 		}
@@ -1782,7 +1782,7 @@ public class GuiCelestialSelection extends GuiScreen {
 		for (int i = 0; i < children.size(); i++) {
 			CelestialNode child = children.get(i);
 			int xOffset = xOffsetBase + (child.equals(this.selectedBody) ? 5 : 0);
-			final int scale = (int) Math.min(95.0F, Math.max(0.0F, (this.ticksSinceMenuOpenF * 25.0F) - 95 * i));
+			final int scale = (int) Math.clamp((this.ticksSinceMenuOpenF * 25.0F) - 95 * i, 0.0F, 95.0F);
 
 			this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
 			float brightness = child.equals(this.selectedBody) ? 0.2F : 0.0F;

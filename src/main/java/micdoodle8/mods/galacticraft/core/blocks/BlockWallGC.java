@@ -29,7 +29,7 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class BlockWallGC extends Block implements ISortableBlock {
 	public final static PropertyBool UP = PropertyBool.create("up");

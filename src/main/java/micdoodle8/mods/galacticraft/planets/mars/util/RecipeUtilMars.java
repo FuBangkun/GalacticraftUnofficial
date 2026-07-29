@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.planets.mars.inventory.InventorySchematicCar
 import micdoodle8.mods.galacticraft.planets.mars.inventory.InventorySchematicTier2Rocket;
 import net.minecraft.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 public class RecipeUtilMars {
 

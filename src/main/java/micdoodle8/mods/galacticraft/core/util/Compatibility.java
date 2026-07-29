@@ -7,14 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
-import java.util.Optional;
-
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 
-public enum Compatibility
-{
+import java.util.Optional;
 
+public enum Compatibility {
     ACTUALLYADDITIONS("actuallyadditions"),
     APPLIEDENERGISTICS2("appliedenergistics2"),
     BIOMESOPLENTY("biomesoplenty"),
@@ -36,13 +34,12 @@ public enum Compatibility
     WAILA("waila");
 
 
-    private final String                 modid;
-    private final String                 displayName;
-    private final boolean                isLoaded;
+    private final String modid;
+    private final String displayName;
+    private final boolean isLoaded;
     private final Optional<ModContainer> modContainer;
 
-    Compatibility(String modid, String altModid)
-    {
+    Compatibility(String modid, String altModid) {
         final boolean loaded = (Loader.isModLoaded(modid) || Loader.isModLoaded(altModid));
         this.modid = modid;
         this.isLoaded = loaded;
@@ -50,8 +47,7 @@ public enum Compatibility
         this.displayName = loaded ? modContainer.get().getName() : "";
     }
 
-    Compatibility(String modid)
-    {
+    Compatibility(String modid) {
         final boolean loaded = Loader.isModLoaded(modid);
         this.modid = modid;
         this.isLoaded = loaded;
@@ -59,25 +55,20 @@ public enum Compatibility
         this.displayName = loaded ? modContainer.get().getName() : "";
     }
 
-    public String modid()
-    {
+    public String modid() {
         return modid;
     }
 
-    public String displayName()
-    {
+    public String displayName() {
         return displayName;
     }
 
-    public boolean isLoaded()
-    {
+    public boolean isLoaded() {
         return isLoaded;
     }
 
-    public String getVersion()
-    {
-        if (modContainer.isPresent())
-        {
+    public String getVersion() {
+        if (modContainer.isPresent()) {
             return modContainer.get().getVersion();
         }
         return "unspecified";

@@ -32,7 +32,7 @@ import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.util.Arrays;
@@ -265,7 +265,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
 
 	@Override
 	public float getSolarSize() {
-		return 1.0F / this.getCelestialNode().getRelativeDistanceFromCenter().unScaledDistance;
+		return 1.0F / this.getCelestialNode().getRelativeDistanceFromCenter().unScaledDistance();
 	}
 
 	@Override

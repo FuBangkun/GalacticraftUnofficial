@@ -7,16 +7,15 @@
 
 package micdoodle8.mods.galacticraft.core.client.jei.refinery;
 
-import java.util.ArrayList;
-import java.util.List;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import net.minecraft.item.ItemStack;
 
-public class RefineryRecipeMaker
-{
+import java.util.ArrayList;
+import java.util.List;
 
-    public static List<RefineryRecipeWrapper> getRecipesList()
-    {
+public class RefineryRecipeMaker {
+
+    public static List<RefineryRecipeWrapper> getRecipesList() {
         List<RefineryRecipeWrapper> recipes = new ArrayList<>();
 
         recipes.add(new RefineryRecipeWrapper(new ItemStack(GCItems.oilCanister, 1, 1), new ItemStack(GCItems.fuelCanister, 1, 1)));

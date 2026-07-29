@@ -18,8 +18,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import org.lwjgl.opengl.GL11;
 
-public class GuiElementDropdown extends GuiButton
-{
+public class GuiElementDropdown extends GuiButton {
 
     protected static final ResourceLocation texture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/gui.png");
 
@@ -27,10 +26,9 @@ public class GuiElementDropdown extends GuiButton
     public String[] optionStrings;
     public int selectedOption = -1;
     public FontRenderer font;
-    private IDropboxCallback parentClass;
+    private final IDropboxCallback parentClass;
 
-    public GuiElementDropdown(int id, IDropboxCallback parentClass, int x, int y, String... text)
-    {
+    public GuiElementDropdown(int id, IDropboxCallback parentClass, int x, int y, String... text) {
         super(id, x, y, 15, 15, "");
         Minecraft mc = FMLClientHandler.instance().getClient();
         this.parentClass = parentClass;
@@ -39,8 +37,7 @@ public class GuiElementDropdown extends GuiButton
 
         int largestString = Integer.MIN_VALUE;
 
-        for (String element : text)
-        {
+        for (String element : text) {
             largestString = Math.max(largestString, this.font.getStringWidth(element));
         }
 
@@ -48,15 +45,12 @@ public class GuiElementDropdown extends GuiButton
     }
 
     @Override
-    public void drawButton(Minecraft par1Minecraft, int par2, int par3, float partial)
-    {
-        if (this.selectedOption == -1)
-        {
+    public void drawButton(Minecraft par1Minecraft, int par2, int par3, float partial) {
+        if (this.selectedOption == -1) {
             this.selectedOption = this.parentClass.getInitialSelection(this);
         }
 
-        if (this.visible)
-        {
+        if (this.visible) {
 //            GL11.glDisable(GL12.GL_RESCALE_NORMAL);
 //            RenderHelper.disableStandardItemLighting();
 //            GL11.glDisable(GL11.GL_LIGHTING);
@@ -69,32 +63,28 @@ public class GuiElementDropdown extends GuiButton
             this.hovered = par2 >= this.x && par3 >= this.y && par2 < this.x + this.width && par3 < this.y + this.height;
             Gui.drawRect(this.x, this.y, this.x + this.width - 15, this.y + (this.dropdownClicked ? this.height * this.optionStrings.length : this.height), ColorUtil.to32BitColor(255, 0, 0, 0));
             Gui.drawRect(this.x + 1, this.y + 1, this.x + this.width - 16, this.y + (this.dropdownClicked ? this.height * this.optionStrings.length : this.height) - 1,
-                ColorUtil.to32BitColor(255, 150, 150, 150));
+                    ColorUtil.to32BitColor(255, 150, 150, 150));
             Gui.drawRect(this.x + this.width - 15, this.y, this.x + this.width - 1, this.y + this.height, ColorUtil.to32BitColor(255, 0, 0, 0));
             Gui.drawRect(this.x + this.width - 15, this.y + 1, this.x + this.width - 2, this.y + this.height - 1, ColorUtil.to32BitColor(255, 150, 150, 150));
 
-            if (this.dropdownClicked && par2 >= this.x && par3 >= this.y && par2 < this.x + this.width && par3 < this.y + this.height * this.optionStrings.length)
-            {
+            if (this.dropdownClicked && par2 >= this.x && par3 >= this.y && par2 < this.x + this.width && par3 < this.y + this.height * this.optionStrings.length) {
                 int hoverPos = (par3 - this.y) / this.height;
                 Gui.drawRect(this.x + 1, this.y + this.height * hoverPos + 1, this.x + this.width - 16, this.y + this.height * (hoverPos + 1) - 1, ColorUtil.to32BitColor(255, 175, 175, 175));
             }
 
             this.mouseDragged(par1Minecraft, par2, par3);
 
-            if (this.dropdownClicked)
-            {
-                for (int i = 0; i < this.optionStrings.length; i++)
-                {
-                    this.font.drawStringWithShadow(this.optionStrings[i], this.x + this.width / 2 - 7 - this.font.getStringWidth(this.optionStrings[i]) / 2,
-                        this.y + (this.height - 6) / 2 + this.height * i, ColorUtil.to32BitColor(255, 255, 255, 255));
+            if (this.dropdownClicked) {
+                for (int i = 0; i < this.optionStrings.length; i++) {
+                    this.font.drawStringWithShadow(this.optionStrings[i], this.x + (float) this.width / 2 - 7 - (float) this.font.getStringWidth(this.optionStrings[i]) / 2,
+                            this.y + (float) (this.height - 6) / 2 + this.height * i, ColorUtil.to32BitColor(255, 255, 255, 255));
                 }
-            } else
-            {
-                this.font.drawStringWithShadow(this.optionStrings[this.selectedOption], this.x + this.width / 2 - 7 - this.font.getStringWidth(this.optionStrings[this.selectedOption]) / 2,
-                    this.y + (this.height - 6) / 2, ColorUtil.to32BitColor(255, 255, 255, 255));
+            } else {
+                this.font.drawStringWithShadow(this.optionStrings[this.selectedOption], this.x + (float) this.width / 2 - 7 - (float) this.font.getStringWidth(this.optionStrings[this.selectedOption]) / 2,
+                        this.y + (float) (this.height - 6) / 2, ColorUtil.to32BitColor(255, 255, 255, 255));
             }
 
-            par1Minecraft.renderEngine.bindTexture(this.texture);
+            par1Minecraft.renderEngine.bindTexture(texture);
             this.drawTexturedModalRect(this.x + this.width - 12, this.y + 5, 185, 0, 7, 4);
 
             GL11.glPopMatrix();
@@ -107,38 +97,28 @@ public class GuiElementDropdown extends GuiButton
     }
 
     @Override
-    public boolean mousePressed(Minecraft par1Minecraft, int par2, int par3)
-    {
-        if (!this.dropdownClicked)
-        {
-            if (this.enabled && this.visible && par2 >= this.x && par3 >= this.y && par2 < this.x + this.width && par3 < this.y + this.height)
-            {
-                if (this.parentClass.canBeClickedBy(this, par1Minecraft.player))
-                {
+    public boolean mousePressed(Minecraft par1Minecraft, int par2, int par3) {
+        if (!this.dropdownClicked) {
+            if (this.enabled && this.visible && par2 >= this.x && par3 >= this.y && par2 < this.x + this.width && par3 < this.y + this.height) {
+                if (this.parentClass.canBeClickedBy(this, par1Minecraft.player)) {
                     this.dropdownClicked = true;
                     return true;
-                } else
-                {
+                } else {
                     this.parentClass.onIntruderInteraction();
                 }
             }
-        } else
-        {
-            if (this.enabled && this.visible && par2 >= this.x && par3 >= this.y && par2 < this.x + this.width && par3 < this.y + this.height * this.optionStrings.length)
-            {
-                if (this.parentClass.canBeClickedBy(this, par1Minecraft.player))
-                {
+        } else {
+            if (this.enabled && this.visible && par2 >= this.x && par3 >= this.y && par2 < this.x + this.width && par3 < this.y + this.height * this.optionStrings.length) {
+                if (this.parentClass.canBeClickedBy(this, par1Minecraft.player)) {
                     int optionClicked = (par3 - this.y) / this.height;
                     this.selectedOption = optionClicked % this.optionStrings.length;
                     this.dropdownClicked = false;
                     this.parentClass.onSelectionChanged(this, this.selectedOption);
                     return true;
-                } else
-                {
+                } else {
                     this.parentClass.onIntruderInteraction();
                 }
-            } else
-            {
+            } else {
                 this.dropdownClicked = false;
             }
         }
@@ -146,8 +126,7 @@ public class GuiElementDropdown extends GuiButton
         return false;
     }
 
-    public interface IDropboxCallback
-    {
+    public interface IDropboxCallback {
 
         boolean canBeClickedBy(GuiElementDropdown dropdown, EntityPlayer player);
 

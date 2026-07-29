@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.api.entity;
 
 import net.minecraft.item.ItemStack;
 
-import javax.annotation.Nonnull;
+import jakarta.annotation.Nonnull;
 
 /**
  * Implement into entities that can be loaded with cargo

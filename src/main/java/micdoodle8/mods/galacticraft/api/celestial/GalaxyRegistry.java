@@ -236,7 +236,7 @@ public class GalaxyRegistry {
 		if (key == null) {
 			return null;
 		}
-		for (CelestialNode n : UniversalRegistry.streamAll().collect(Collectors.toList())) {
+		for (CelestialNode n : UniversalRegistry.streamAll().toList()) {
 			if (key.equals(n.getTranslationKey())) {
 				return n;
 			}
@@ -268,7 +268,7 @@ public class GalaxyRegistry {
 		if (name == null) {
 			return null;
 		}
-		for (CelestialNode n : UniversalRegistry.streamAll().collect(Collectors.toList())) {
+		for (CelestialNode n : UniversalRegistry.streamAll().toList()) {
 			if (name.equals(n.getName()) || name.equals(n.getTranslationKey())) {
 				return n;
 			}
@@ -284,7 +284,7 @@ public class GalaxyRegistry {
 	}
 
 	public static String[] getAllTransltionKeys() {
-		List<CelestialNode> all = UniversalRegistry.streamAll().collect(Collectors.toList());
+		List<CelestialNode> all = UniversalRegistry.streamAll().toList();
 		String[] arr = new String[all.size()];
 		for (int i = 0; i < all.size(); i++) {
 			arr[i] = all.get(i).getTranslationKey();
