@@ -1,6 +1,6 @@
 {
-    "parent": "block/cube_all",
-    "textures": {
-        "all": "galacticraft:blocks/moon_middle"
-    }
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "galacticraft:blocks/moon_middle"
+  }
 }

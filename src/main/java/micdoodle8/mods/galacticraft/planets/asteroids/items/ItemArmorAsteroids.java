@@ -7,52 +7,53 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.items;
 
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 
 public class ItemArmorAsteroids extends ItemArmor implements ISortableItem, GCRarity {
 
-	public ItemArmorAsteroids(EntityEquipmentSlot armorIndex, String assetSuffix) {
-		super(AsteroidsItems.ARMOR_TITANIUM, 0, armorIndex);
-		this.setTranslationKey("titanium_" + assetSuffix);
-	}
+    public ItemArmorAsteroids(EntityEquipmentSlot armorIndex, String assetSuffix) {
+        super(AsteroidsItems.ARMOR_TITANIUM, 0, armorIndex);
+        this.setTranslationKey("titanium_" + assetSuffix);
+    }
 
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public String getArmorTexture(ItemStack stack, Entity entity, EntityEquipmentSlot slot, String type) {
-		if (this.getArmorMaterial() == AsteroidsItems.ARMOR_TITANIUM) {
-			if (stack.getItem() == AsteroidsItems.titaniumHelmet) {
-				return GalacticraftPlanets.TEXTURE_PREFIX + "textures/model/armor/titanium_1.png";
-			} else if (stack.getItem() == AsteroidsItems.titaniumChestplate || stack.getItem() == AsteroidsItems.titaniumBoots) {
-				return GalacticraftPlanets.TEXTURE_PREFIX + "textures/model/armor/titanium_2.png";
-			} else if (stack.getItem() == AsteroidsItems.titaniumLeggings) {
-				return GalacticraftPlanets.TEXTURE_PREFIX + "textures/model/armor/titanium_3.png";
-			}
-		}
+    @Override
+    public String getArmorTexture(ItemStack stack, Entity entity, EntityEquipmentSlot slot, String type) {
+        if (this.getArmorMaterial() == AsteroidsItems.ARMOR_TITANIUM) {
+            if (stack.getItem() == AsteroidsItems.titaniumHelmet) {
+                return new ResourceLocation(Reference.MOD_ID, "textures/model/armor/titanium_1.png").toString();
+            } else if (stack.getItem() == AsteroidsItems.titaniumChestplate || stack.getItem() == AsteroidsItems.titaniumBoots) {
+                return new ResourceLocation(Reference.MOD_ID, "textures/model/armor/titanium_2.png").toString();
+            } else if (stack.getItem() == AsteroidsItems.titaniumLeggings) {
+                return new ResourceLocation(Reference.MOD_ID, "textures/model/armor/titanium_3.png").toString();
+            }
+        }
 
-		return null;
-	}
+        return null;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.ARMOR;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.ARMOR;
+    }
 
-	@Override
-	public boolean getIsRepairable(ItemStack toRepair, ItemStack repair) {
-		return repair.getItem() == AsteroidsItems.basicItem && repair.getItemDamage() == 6;
-	}
+    @Override
+    public boolean getIsRepairable(ItemStack toRepair, ItemStack repair) {
+        return repair.getItem() == AsteroidsItems.basicItem && repair.getItemDamage() == 6;
+    }
 }

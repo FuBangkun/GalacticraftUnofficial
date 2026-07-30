@@ -1,6 +1,6 @@
 {
-    "parent": "block/cube_all",
-    "textures": {
-        "all": "galacticraft:blocks/air_lock_frame"
-    }
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "galacticraft:blocks/air_lock_frame"
+  }
 }

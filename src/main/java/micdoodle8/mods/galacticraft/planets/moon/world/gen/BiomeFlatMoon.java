@@ -12,12 +12,12 @@ import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.BiomeDictionary;
 
 public class BiomeFlatMoon extends BiomeMoon {
-	public BiomeFlatMoon(BiomeData properties) {
-		super(properties);
-	}
+    public BiomeFlatMoon(BiomeData properties) {
+        super(properties);
+    }
 
-	@Override
-	public void registerTypes(Biome b) {
-		BiomeDictionary.addTypes(b, BiomeDictionary.Type.COLD, BiomeDictionary.Type.DRY, BiomeDictionary.Type.DEAD);
-	}
+    @Override
+    public void registerTypes(Biome b) {
+        BiomeDictionary.addTypes(b, BiomeDictionary.Type.COLD, BiomeDictionary.Type.DRY, BiomeDictionary.Type.DEAD);
+    }
 }

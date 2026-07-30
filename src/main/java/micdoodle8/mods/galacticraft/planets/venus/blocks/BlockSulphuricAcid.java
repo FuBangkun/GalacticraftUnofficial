@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.blocks;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
@@ -23,56 +25,54 @@ import net.minecraftforge.fluids.BlockFluidClassic;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import java.util.Random;
 
 public class BlockSulphuricAcid extends BlockFluidClassic {
-	public BlockSulphuricAcid(String assetName) {
-		super(VenusModule.sulphuricAcid, VenusModule.acidMaterial);
-		this.setQuantaPerBlock(9);
-		this.setLightLevel(0.1F);
-		this.needsRandomTick = true;
-		this.setTranslationKey(assetName);
-	}
+    public BlockSulphuricAcid(String assetName) {
+        super(VenusModule.sulphuricAcid, VenusModule.acidMaterial);
+        this.setQuantaPerBlock(9);
+        this.setLightLevel(0.1F);
+        this.needsRandomTick = true;
+        this.setTranslationKey(assetName);
+    }
 
-	@Override
-	@Nullable
-	public Boolean isEntityInsideMaterial(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Entity entity, double yToTest, @Nonnull Material material, boolean testingHead) {
-		return true;
-	}
+    @Override
+    @Nullable
+    public Boolean isEntityInsideMaterial(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Entity entity, double yToTest, @Nonnull Material material, boolean testingHead) {
+        return true;
+    }
 
-	@Override
-	public boolean canDisplace(IBlockAccess world, BlockPos pos) {
-		if (world.getBlockState(pos).getMaterial().isLiquid()) {
-			return false;
-		}
-		return super.canDisplace(world, pos);
-	}
+    @Override
+    public boolean canDisplace(IBlockAccess world, BlockPos pos) {
+        if (world.getBlockState(pos).getMaterial().isLiquid()) {
+            return false;
+        }
+        return super.canDisplace(world, pos);
+    }
 
-	@Override
-	public boolean displaceIfPossible(World world, BlockPos pos) {
-		if (world.getBlockState(pos).getMaterial().isLiquid()) {
-			return false;
-		}
-		return super.displaceIfPossible(world, pos);
-	}
+    @Override
+    public boolean displaceIfPossible(World world, BlockPos pos) {
+        if (world.getBlockState(pos).getMaterial().isLiquid()) {
+            return false;
+        }
+        return super.displaceIfPossible(world, pos);
+    }
 
-	@Override
-	@SideOnly(Side.CLIENT)
-	public void randomDisplayTick(@Nonnull IBlockState stateIn, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Random rand) {
-		super.randomDisplayTick(stateIn, worldIn, pos, rand);
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void randomDisplayTick(@Nonnull IBlockState stateIn, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Random rand) {
+        super.randomDisplayTick(stateIn, worldIn, pos, rand);
 
-		if (rand.nextInt(1200) == 0) {
-			worldIn.playSound(null, pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, SoundEvents.BLOCK_LAVA_AMBIENT, SoundCategory.BLOCKS, rand.nextFloat() * 0.25F + 0.75F,
-					0.00001F + rand.nextFloat() * 0.5F);
-		}
-		if (rand.nextInt(10) == 0) {
-			BlockPos below = pos.down();
-			IBlockState state = worldIn.getBlockState(below);
-			if (state.getBlock().isSideSolid(state, worldIn, below, EnumFacing.UP) && !worldIn.getBlockState(pos.down(2)).getMaterial().blocksMovement()) {
-				GalacticraftPlanets.spawnParticle("bacterialDrip", new Vector3(pos.getX() + rand.nextFloat(), pos.getY() - 1.05D, pos.getZ() + rand.nextFloat()), new Vector3(0, 0, 0));
-			}
-		}
-	}
+        if (rand.nextInt(1200) == 0) {
+            worldIn.playSound(null, pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, SoundEvents.BLOCK_LAVA_AMBIENT, SoundCategory.BLOCKS, rand.nextFloat() * 0.25F + 0.75F,
+                    0.00001F + rand.nextFloat() * 0.5F);
+        }
+        if (rand.nextInt(10) == 0) {
+            BlockPos below = pos.down();
+            IBlockState state = worldIn.getBlockState(below);
+            if (state.isSideSolid(worldIn, below, EnumFacing.UP) && !worldIn.getBlockState(pos.down(2)).getMaterial().blocksMovement()) {
+                GalacticraftPlanets.spawnParticle("bacterialDrip", new Vector3(pos.getX() + rand.nextFloat(), pos.getY() - 1.05D, pos.getZ() + rand.nextFloat()), new Vector3(0, 0, 0));
+            }
+        }
+    }
 }

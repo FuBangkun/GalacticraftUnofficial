@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
@@ -15,56 +16,54 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 
-import jakarta.annotation.Nonnull;
-
 public class ItemMoon extends Item implements ISortableItem, GCRarity {
-	public static String[] names = {"meteoric_iron_ingot", "compressed_meteoric_iron"};
+    public static String[] names = {"meteoric_iron_ingot", "compressed_meteoric_iron"};
 
-	public ItemMoon(String str) {
-		super();
-		this.setMaxDamage(0);
-		this.setHasSubtypes(true);
-		this.setTranslationKey(str);
-		this.setCreativeTab(Galacticraft.galacticraftItemsTab);
-	}
+    public ItemMoon(String str) {
+        super();
+        this.setMaxDamage(0);
+        this.setHasSubtypes(true);
+        this.setTranslationKey(str);
+        this.setCreativeTab(Galacticraft.galacticraftItemsTab);
+    }
 
-	@Override
-	public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
-		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-			for (int i = 0; i < ItemMoon.names.length; i++) {
-				list.add(new ItemStack(this, 1, i));
-			}
-		}
-	}
+    @Override
+    public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+            for (int i = 0; i < ItemMoon.names.length; i++) {
+                list.add(new ItemStack(this, 1, i));
+            }
+        }
+    }
 
-	@Override
-	@Nonnull
-	public String getTranslationKey(ItemStack par1ItemStack) {
-		if (names.length > par1ItemStack.getItemDamage()) {
-			return "item." + ItemMoon.names[par1ItemStack.getItemDamage()];
-		}
+    @Override
+    @Nonnull
+    public String getTranslationKey(ItemStack par1ItemStack) {
+        if (names.length > par1ItemStack.getItemDamage()) {
+            return "item." + ItemMoon.names[par1ItemStack.getItemDamage()];
+        }
 
-		return "unnamed";
-	}
+        return "unnamed";
+    }
 
-	@Override
-	public int getMetadata(int par1) {
-		return par1;
-	}
+    @Override
+    public int getMetadata(int par1) {
+        return par1;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		if (meta == 0) {
-			return EnumSortCategoryItem.INGOT;
-		}
-		return EnumSortCategoryItem.PLATE;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        if (meta == 0) {
+            return EnumSortCategoryItem.INGOT;
+        }
+        return EnumSortCategoryItem.PLATE;
+    }
 
-	@Override
-	public float getSmeltingExperience(ItemStack item) {
-		if (item.getItemDamage() == 1) {
-			return 1F;
-		}
-		return -1F;
-	}
+    @Override
+    public float getSmeltingExperience(ItemStack item) {
+        if (item.getItemDamage() == 1) {
+            return 1F;
+        }
+        return -1F;
+    }
 }

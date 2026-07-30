@@ -15,5 +15,5 @@ import net.minecraft.item.ItemStack;
  * electrical ItemArmor, or other items which must extend different classes
  */
 public interface IItemElectricBase extends IItemElectric {
-	float getMaxTransferGC(ItemStack itemStack);
+    float getMaxTransferGC(ItemStack itemStack);
 }

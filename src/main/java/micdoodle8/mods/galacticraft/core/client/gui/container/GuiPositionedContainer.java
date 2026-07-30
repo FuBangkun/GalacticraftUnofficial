@@ -7,9 +7,11 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
+import lombok.Getter;
 import net.minecraft.inventory.Container;
 import net.minecraft.util.math.BlockPos;
 
+@Getter
 public abstract class GuiPositionedContainer extends GuiContainerGC {
 
     private final int x;
@@ -23,15 +25,4 @@ public abstract class GuiPositionedContainer extends GuiContainerGC {
         this.z = pos.getZ();
     }
 
-    public int getX() {
-        return this.x;
-    }
-
-    public int getY() {
-        return this.y;
-    }
-
-    public int getZ() {
-        return this.z;
-    }
 }

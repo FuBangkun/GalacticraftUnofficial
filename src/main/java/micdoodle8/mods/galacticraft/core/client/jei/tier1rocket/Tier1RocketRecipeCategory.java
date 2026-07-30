@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.jei.tier1rocket;
 
+import jakarta.annotation.Nonnull;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.IDrawable;
 import mezz.jei.api.gui.IGuiItemStackGroup;
@@ -14,17 +15,14 @@ import mezz.jei.api.gui.IRecipeLayout;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.recipe.IRecipeCategory;
 import mezz.jei.api.recipe.IRecipeWrapper;
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.util.ResourceLocation;
 
-import jakarta.annotation.Nonnull;
-
 public class Tier1RocketRecipeCategory implements IRecipeCategory {
 
-    private static final ResourceLocation rocketGuiTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/rocketbench.png");
+    private static final ResourceLocation rocketGuiTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/rocketbench.png");
 
     @Nonnull
     private final IDrawable background;
@@ -83,6 +81,6 @@ public class Tier1RocketRecipeCategory implements IRecipeCategory {
 
     @Override
     public String getModName() {
-        return Galacticraft.NAME;
+        return Reference.MOD_NAME;
     }
 }

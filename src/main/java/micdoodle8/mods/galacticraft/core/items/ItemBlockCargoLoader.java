@@ -7,31 +7,24 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-
-public class ItemBlockCargoLoader extends ItemBlockDesc implements GCRarity
-{
-
-    public ItemBlockCargoLoader(Block block)
-    {
+public class ItemBlockCargoLoader extends ItemBlockDesc implements GCRarity {
+    public ItemBlockCargoLoader(Block block) {
         super(block);
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
     }
 
     @Override
-    public String getTranslationKey(ItemStack par1ItemStack)
-    {
-        String name = "";
+    public String getTranslationKey(ItemStack par1ItemStack) {
+        String name;
 
-        if (par1ItemStack.getItemDamage() < 4)
-        {
+        if (par1ItemStack.getItemDamage() < 4) {
             name = "loader";
-        } else
-        {
+        } else {
             name = "unloader";
         }
 
@@ -39,8 +32,7 @@ public class ItemBlockCargoLoader extends ItemBlockDesc implements GCRarity
     }
 
     @Override
-    public int getMetadata(int damage)
-    {
+    public int getMetadata(int damage) {
         return damage;
     }
 }

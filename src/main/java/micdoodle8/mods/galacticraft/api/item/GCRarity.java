@@ -11,13 +11,13 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.common.IRarity;
 
 public interface GCRarity extends IRarity {
-	@Override
-	default TextFormatting getColor() {
-		return TextFormatting.BLUE;
-	}
+    @Override
+    default TextFormatting getColor() {
+        return TextFormatting.BLUE;
+    }
 
-	@Override
-	default String getName() {
-		return "Space";
-	}
+    @Override
+    default String getName() {
+        return "Space";
+    }
 }

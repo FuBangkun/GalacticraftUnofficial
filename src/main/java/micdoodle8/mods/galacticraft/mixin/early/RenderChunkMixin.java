@@ -13,10 +13,10 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(RenderChunk.class)
 public abstract class RenderChunkMixin {
-	@Redirect(method = "rebuildChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;canRenderInLayer(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/BlockRenderLayer;)Z"), remap = false)
-	private boolean redirectCanRenderInLayer(Block block, IBlockState state, BlockRenderLayer layer) {
-		boolean canRender = block.canRenderInLayer(state, layer);
-		boolean isGratingTranslucent = block instanceof BlockGrating && block != GCBlocks.grating && MinecraftForgeClient.getRenderLayer() == BlockRenderLayer.TRANSLUCENT;
-		return canRender || isGratingTranslucent;
-	}
+    @Redirect(method = "rebuildChunk", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;canRenderInLayer(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/BlockRenderLayer;)Z"), remap = false)
+    private boolean gc$rebuildChunk(Block block, IBlockState state, BlockRenderLayer layer) {
+        var canRender = block.canRenderInLayer(state, layer);
+        var isGratingTranslucent = block instanceof BlockGrating && block != GCBlocks.grating && MinecraftForgeClient.getRenderLayer() == BlockRenderLayer.TRANSLUCENT;
+        return canRender || isGratingTranslucent;
+    }
 }

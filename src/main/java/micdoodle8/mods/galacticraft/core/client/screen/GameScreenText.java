@@ -74,7 +74,7 @@ public class GameScreenText implements IGameScreen {
                         count = 1;
                     }
                 }
-            } catch (Exception e) {
+            } catch (Exception _) {
             }
         }
     }
@@ -141,7 +141,7 @@ public class GameScreenText implements IGameScreen {
                     } else {
                         try {
                             entity = (Entity) telemeter.clientClass.getConstructor(World.class).newInstance(screen.driver.getWorld());
-                        } catch (Exception ex) {
+                        } catch (Exception _) {
                         }
                         if (entity != null) {
                             strName = entity.getName();
@@ -341,7 +341,7 @@ public class GameScreenText implements IGameScreen {
             renderLayersMethod.invoke(render, entity, f6, f5, partialTicks, f8, f2, f7, 0.0625F);
 
             GlStateManager.disableRescaleNormal();
-        } catch (Exception exception) {
+        } catch (Exception _) {
         }
 
         GlStateManager.setActiveTexture(OpenGlHelper.lightmapTexUnit);

@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.jei;
 
+import jakarta.annotation.Nonnull;
 import mezz.jei.api.*;
 import mezz.jei.api.recipe.*;
 import micdoodle8.mods.galacticraft.api.recipe.CompressorRecipes;
@@ -39,13 +40,11 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 
-import jakarta.annotation.Nonnull;
 import java.util.LinkedList;
 import java.util.List;
 
 @JEIPlugin
 public class GalacticraftJEI extends BlankModPlugin {
-
     public static List<IRecipeWrapper> hidden = new LinkedList<>();
     private static IRecipeRegistry recipesCached = null;
     private static boolean hiddenSteel = false;

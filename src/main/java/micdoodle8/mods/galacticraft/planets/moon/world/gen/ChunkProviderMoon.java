@@ -7,13 +7,14 @@
 
 package micdoodle8.mods.galacticraft.planets.moon.world.gen;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.MapGenBaseMeta;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
-import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
-import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.core.perlin.generator.GradientNoise;
 import micdoodle8.mods.galacticraft.core.world.gen.EnumCraterSize;
+import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
+import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockBasicMoon;
 import net.minecraft.block.BlockFalling;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EnumCreatureType;
@@ -25,209 +26,208 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
 import net.minecraftforge.event.ForgeEventFactory;
 
-import jakarta.annotation.Nonnull;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
 public class ChunkProviderMoon extends ChunkProviderBase {
-	public static final IBlockState BLOCK_TOP = MoonBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_TURF);
-	public static final IBlockState BLOCK_FILL = MoonBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_DIRT);
-	public static final IBlockState BLOCK_LOWER = MoonBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_STONE);
-	private static final int CRATER_PROB = 300;
-	// DO NOT CHANGE
-	private static final int MID_HEIGHT = 63;
-	private static final int CHUNK_SIZE_X = 16;
-	private static final int CHUNK_SIZE_Y = 128;
-	private static final int CHUNK_SIZE_Z = 16;
-	private final Random rand;
-	private final GradientNoise noiseGen1;
-	private final GradientNoise noiseGen2;
-	private final GradientNoise noiseGen3;
-	private final GradientNoise noiseGen4;
-	private final World world;
-	private final MapGenBaseMeta caveGenerator = new MapGenCavesMoon();
+    public static final IBlockState BLOCK_TOP = MoonBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_TURF);
+    public static final IBlockState BLOCK_FILL = MoonBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_DIRT);
+    public static final IBlockState BLOCK_LOWER = MoonBlocks.blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_STONE);
+    private static final int CRATER_PROB = 300;
+    // DO NOT CHANGE
+    private static final int MID_HEIGHT = 63;
+    private static final int CHUNK_SIZE_X = 16;
+    private static final int CHUNK_SIZE_Y = 128;
+    private static final int CHUNK_SIZE_Z = 16;
+    private final Random rand;
+    private final GradientNoise noiseGen1;
+    private final GradientNoise noiseGen2;
+    private final GradientNoise noiseGen3;
+    private final GradientNoise noiseGen4;
+    private final World world;
+    private final MapGenBaseMeta caveGenerator = new MapGenCavesMoon();
 
-	public ChunkProviderMoon(World worldIn, long seed) {
-		this.world = worldIn;
-		this.rand = new Random(seed);
-		this.noiseGen1 = new GradientNoise(this.rand.nextLong(), 4, 0.25D);
-		this.noiseGen2 = new GradientNoise(this.rand.nextLong(), 4, 0.25D);
-		this.noiseGen3 = new GradientNoise(this.rand.nextLong(), 1, 0.25D);
-		this.noiseGen4 = new GradientNoise(this.rand.nextLong(), 1, 0.25D);
-	}
+    public ChunkProviderMoon(World worldIn, long seed) {
+        this.world = worldIn;
+        this.rand = new Random(seed);
+        this.noiseGen1 = new GradientNoise(this.rand.nextLong(), 4, 0.25D);
+        this.noiseGen2 = new GradientNoise(this.rand.nextLong(), 4, 0.25D);
+        this.noiseGen3 = new GradientNoise(this.rand.nextLong(), 1, 0.25D);
+        this.noiseGen4 = new GradientNoise(this.rand.nextLong(), 1, 0.25D);
+    }
 
-	public void setBlocksInChunk(int chunkX, int chunkZ, ChunkPrimer primer) {
-		this.noiseGen1.setFrequencyAll(0.012500000186264515D);
-		this.noiseGen2.setFrequencyAll(0.014999999664723873D);
-		this.noiseGen3.setFrequencyAll(0.0D);
-		this.noiseGen4.setFrequencyAll(0.019999999552965164D);
+    public void setBlocksInChunk(int chunkX, int chunkZ, ChunkPrimer primer) {
+        this.noiseGen1.setFrequencyAll(0.012500000186264515D);
+        this.noiseGen2.setFrequencyAll(0.014999999664723873D);
+        this.noiseGen3.setFrequencyAll(0.0D);
+        this.noiseGen4.setFrequencyAll(0.019999999552965164D);
 
-		for (int x = 0; x < ChunkProviderMoon.CHUNK_SIZE_X; x++) {
-			for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++) {
-				final double d = this.noiseGen1.evalNoise(x + chunkX * 16, z + chunkZ * 16) * 8;
-				final double d2 = this.noiseGen2.evalNoise(x + chunkX * 16, z + chunkZ * 16) * 24;
-				double d3 = this.noiseGen3.evalNoise(x + chunkX * 16, z + chunkZ * 16) - 0.1;
-				d3 *= 4;
+        for (int x = 0; x < ChunkProviderMoon.CHUNK_SIZE_X; x++) {
+            for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++) {
+                final double d = this.noiseGen1.evalNoise(x + chunkX * 16, z + chunkZ * 16) * 8;
+                final double d2 = this.noiseGen2.evalNoise(x + chunkX * 16, z + chunkZ * 16) * 24;
+                double d3 = this.noiseGen3.evalNoise(x + chunkX * 16, z + chunkZ * 16) - 0.1;
+                d3 *= 4;
 
-				double yDev;
+                double yDev;
 
-				if (d3 < 0.0D) {
-					yDev = d;
-				} else if (d3 > 1.0D) {
-					yDev = d2;
-				} else {
-					yDev = d + (d2 - d) * d3;
-				}
+                if (d3 < 0.0D) {
+                    yDev = d;
+                } else if (d3 > 1.0D) {
+                    yDev = d2;
+                } else {
+                    yDev = d + (d2 - d) * d3;
+                }
 
-				for (int y = 0; y < ChunkProviderMoon.CHUNK_SIZE_Y; y++) {
-					if (y < ChunkProviderMoon.MID_HEIGHT + yDev) {
-						primer.setBlockState(x, y, z, BLOCK_LOWER);
-					}
-				}
-			}
-		}
-	}
+                for (int y = 0; y < ChunkProviderMoon.CHUNK_SIZE_Y; y++) {
+                    if (y < ChunkProviderMoon.MID_HEIGHT + yDev) {
+                        primer.setBlockState(x, y, z, BLOCK_LOWER);
+                    }
+                }
+            }
+        }
+    }
 
-	public void replaceBlocksForBiome(int x, int z, ChunkPrimer primer) {
-		final int var5 = 20;
-		for (int i = 0; i < 16; ++i) {
-			for (int j = 0; j < 16; ++j) {
-				final int var12 = (int) (this.noiseGen4.evalNoise(i + x * 16, j + z * 16) / 3.0D + 3.0D + this.rand.nextDouble() * 0.25D);
-				int var13 = -1;
-				IBlockState state0 = BLOCK_TOP;
-				IBlockState state1 = BLOCK_FILL;
+    public void replaceBlocksForBiome(int x, int z, ChunkPrimer primer) {
+        final int var5 = 20;
+        for (int i = 0; i < 16; ++i) {
+            for (int j = 0; j < 16; ++j) {
+                final int var12 = (int) (this.noiseGen4.evalNoise(i + x * 16, j + z * 16) / 3.0D + 3.0D + this.rand.nextDouble() * 0.25D);
+                int var13 = -1;
+                IBlockState state0 = BLOCK_TOP;
+                IBlockState state1 = BLOCK_FILL;
 
-				for (int var16 = 127; var16 >= 0; --var16) {
-					if (var16 <= this.rand.nextInt(5)) {
-						primer.setBlockState(i, var16, j, Blocks.BEDROCK.getDefaultState());
-					} else {
-						IBlockState var18 = primer.getBlockState(i, var16, j);
-						if (Blocks.AIR == var18.getBlock()) {
-							var13 = -1;
-						} else if (var18 == BLOCK_LOWER) {
-							if (var13 == -1) {
-								if (var12 <= 0) {
-									state0 = Blocks.AIR.getDefaultState();
-									state1 = BLOCK_LOWER;
-								}
+                for (int var16 = 127; var16 >= 0; --var16) {
+                    if (var16 <= this.rand.nextInt(5)) {
+                        primer.setBlockState(i, var16, j, Blocks.BEDROCK.getDefaultState());
+                    } else {
+                        IBlockState var18 = primer.getBlockState(i, var16, j);
+                        if (Blocks.AIR == var18.getBlock()) {
+                            var13 = -1;
+                        } else if (var18 == BLOCK_LOWER) {
+                            if (var13 == -1) {
+                                if (var12 <= 0) {
+                                    state0 = Blocks.AIR.getDefaultState();
+                                    state1 = BLOCK_LOWER;
+                                }
 
-								var13 = var12;
+                                var13 = var12;
 
-								if (var16 >= var5 - 1) {
-									primer.setBlockState(i, var16, j, state0);
-								} else if (var16 == var5 - 2) {
-									primer.setBlockState(i, var16, j, state1);
-								}
-							} else if (var13 > 0) {
-								--var13;
-								primer.setBlockState(i, var16, j, state1);
-							}
-						}
-					}
-				}
-			}
-		}
-	}
+                                if (var16 >= var5 - 1) {
+                                    primer.setBlockState(i, var16, j, state0);
+                                } else if (var16 == var5 - 2) {
+                                    primer.setBlockState(i, var16, j, state1);
+                                }
+                            } else if (var13 > 0) {
+                                --var13;
+                                primer.setBlockState(i, var16, j, state1);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
-	@Override
-	@Nonnull
-	public Chunk generateChunk(int x, int z) {
-		this.rand.setSeed(x * 341873128712L + z * 132897987541L);
-		ChunkPrimer chunkprimer = new ChunkPrimer();
-		this.setBlocksInChunk(x, z, chunkprimer);
-		this.createCraters(x, z, chunkprimer);
-		this.replaceBlocksForBiome(x, z, chunkprimer);
+    @Override
+    @Nonnull
+    public Chunk generateChunk(int x, int z) {
+        this.rand.setSeed(x * 341873128712L + z * 132897987541L);
+        ChunkPrimer chunkprimer = new ChunkPrimer();
+        this.setBlocksInChunk(x, z, chunkprimer);
+        this.createCraters(x, z, chunkprimer);
+        this.replaceBlocksForBiome(x, z, chunkprimer);
 
-		this.caveGenerator.generate(this.world, x, z, chunkprimer);
+        this.caveGenerator.generate(this.world, x, z, chunkprimer);
 
-		Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
-		byte[] abyte = chunk.getBiomeArray();
-		final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
-		Arrays.fill(abyte, b);
+        Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
+        byte[] abyte = chunk.getBiomeArray();
+        final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
+        Arrays.fill(abyte, b);
 
-		chunk.generateSkylightMap();
-		return chunk;
-	}
+        chunk.generateSkylightMap();
+        return chunk;
+    }
 
-	private void createCraters(int chunkX, int chunkZ, ChunkPrimer primer) {
-		for (int cx = chunkX - 2; cx <= chunkX + 2; cx++) {
-			for (int cz = chunkZ - 2; cz <= chunkZ + 2; cz++) {
-				for (int x = 0; x < ChunkProviderMoon.CHUNK_SIZE_X; x++) {
-					for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++) {
-						if (Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000)) < this.noiseGen4.evalNoise(x * ChunkProviderMoon.CHUNK_SIZE_X + x, cz * ChunkProviderMoon.CHUNK_SIZE_Z + z)
-								/ ChunkProviderMoon.CRATER_PROB) {
-							final Random random = new Random(cx * 16L + x + (cz * 16L + z) * 5000);
-							final EnumCraterSize cSize = EnumCraterSize.sizeArray[random.nextInt(EnumCraterSize.sizeArray.length)];
-							final int size = random.nextInt(cSize.MAX_SIZE - cSize.MIN_SIZE) + cSize.MIN_SIZE;
-							this.makeCrater(cx * 16 + x, cz * 16 + z, chunkX * 16, chunkZ * 16, size, primer);
-						}
-					}
-				}
-			}
-		}
-	}
+    private void createCraters(int chunkX, int chunkZ, ChunkPrimer primer) {
+        for (int cx = chunkX - 2; cx <= chunkX + 2; cx++) {
+            for (int cz = chunkZ - 2; cz <= chunkZ + 2; cz++) {
+                for (int x = 0; x < ChunkProviderMoon.CHUNK_SIZE_X; x++) {
+                    for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++) {
+                        if (Math.abs(this.randFromPoint(cx * 16 + x, (cz * 16 + z) * 1000)) < this.noiseGen4.evalNoise(x * ChunkProviderMoon.CHUNK_SIZE_X + x, cz * ChunkProviderMoon.CHUNK_SIZE_Z + z)
+                                / ChunkProviderMoon.CRATER_PROB) {
+                            final Random random = new Random(cx * 16L + x + (cz * 16L + z) * 5000);
+                            final EnumCraterSize cSize = EnumCraterSize.sizeArray[random.nextInt(EnumCraterSize.sizeArray.length)];
+                            final int size = random.nextInt(cSize.MAX_SIZE - cSize.MIN_SIZE) + cSize.MIN_SIZE;
+                            this.makeCrater(cx * 16 + x, cz * 16 + z, chunkX * 16, chunkZ * 16, size, primer);
+                        }
+                    }
+                }
+            }
+        }
+    }
 
-	private void makeCrater(int craterX, int craterZ, int chunkX, int chunkZ, int size, ChunkPrimer primer) {
-		for (int x = 0; x < ChunkProviderMoon.CHUNK_SIZE_X; x++) {
-			for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++) {
-				double xDev = craterX - (chunkX + x);
-				double zDev = craterZ - (chunkZ + z);
-				if (xDev * xDev + zDev * zDev < size * size) {
-					xDev /= size;
-					zDev /= size;
-					final double sqrtY = xDev * xDev + zDev * zDev;
-					double yDev = sqrtY * sqrtY * 6;
-					yDev = 5 - yDev;
-					int helper = 0;
-					for (int y = 127; y > 0; y--) {
-						if (Blocks.AIR != primer.getBlockState(x, y, z).getBlock() && helper <= yDev) {
-							primer.setBlockState(x, y, z, Blocks.AIR.getDefaultState());
-							helper++;
-						}
-						if (helper > yDev) {
-							break;
-						}
-					}
-				}
-			}
-		}
-	}
+    private void makeCrater(int craterX, int craterZ, int chunkX, int chunkZ, int size, ChunkPrimer primer) {
+        for (int x = 0; x < ChunkProviderMoon.CHUNK_SIZE_X; x++) {
+            for (int z = 0; z < ChunkProviderMoon.CHUNK_SIZE_Z; z++) {
+                double xDev = craterX - (chunkX + x);
+                double zDev = craterZ - (chunkZ + z);
+                if (xDev * xDev + zDev * zDev < size * size) {
+                    xDev /= size;
+                    zDev /= size;
+                    final double sqrtY = xDev * xDev + zDev * zDev;
+                    double yDev = sqrtY * sqrtY * 6;
+                    yDev = 5 - yDev;
+                    int helper = 0;
+                    for (int y = 127; y > 0; y--) {
+                        if (Blocks.AIR != primer.getBlockState(x, y, z).getBlock() && helper <= yDev) {
+                            primer.setBlockState(x, y, z, Blocks.AIR.getDefaultState());
+                            helper++;
+                        }
+                        if (helper > yDev) {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
 
-	private double randFromPoint(int x, int z) {
-		int n;
-		n = x + z * 57;
-		n = n << 13 ^ n;
-		return 1.0 - (n * (n * n * 15731 + 789221) + 1376312589 & 0x7fffffff) / 1073741824.0;
-	}
+    private double randFromPoint(int x, int z) {
+        int n;
+        n = x + z * 57;
+        n = n << 13 ^ n;
+        return 1.0 - (n * (n * n * 15731 + 789221) + 1376312589 & 0x7fffffff) / 1073741824.0;
+    }
 
-	@Override
-	public void populate(int x, int z) {
-		BlockFalling.fallInstantly = true;
-		int i = x * 16;
-		int j = z * 16;
-		BlockPos blockpos = new BlockPos(i, 0, j);
-		Biome biomegenbase = this.world.getBiome(blockpos.add(16, 0, 16));
-		this.rand.setSeed(this.world.getSeed());
-		long k = this.rand.nextLong() / 2L * 2L + 1L;
-		long l = this.rand.nextLong() / 2L * 2L + 1L;
-		this.rand.setSeed(x * k + z * l ^ this.world.getSeed());
-		boolean flag = false;
-		ForgeEventFactory.onChunkPopulate(true, this, this.world, this.rand, x, z, flag);
+    @Override
+    public void populate(int x, int z) {
+        BlockFalling.fallInstantly = true;
+        int i = x * 16;
+        int j = z * 16;
+        BlockPos blockpos = new BlockPos(i, 0, j);
+        Biome biomegenbase = this.world.getBiome(blockpos.add(16, 0, 16));
+        this.rand.setSeed(this.world.getSeed());
+        long k = this.rand.nextLong() / 2L * 2L + 1L;
+        long l = this.rand.nextLong() / 2L * 2L + 1L;
+        this.rand.setSeed(x * k + z * l ^ this.world.getSeed());
+        boolean flag = false;
+        ForgeEventFactory.onChunkPopulate(true, this, this.world, this.rand, x, z, flag);
 
-		biomegenbase.decorate(this.world, this.rand, new BlockPos(i, 0, j));
-		ForgeEventFactory.onChunkPopulate(false, this, this.world, this.rand, x, z, flag);
-		BlockFalling.fallInstantly = false;
-	}
+        biomegenbase.decorate(this.world, this.rand, new BlockPos(i, 0, j));
+        ForgeEventFactory.onChunkPopulate(false, this, this.world, this.rand, x, z, flag);
+        BlockFalling.fallInstantly = false;
+    }
 
-	@Override
-	@Nonnull
-	public List<Biome.SpawnListEntry> getPossibleCreatures(@Nonnull EnumCreatureType creatureType, @Nonnull BlockPos pos) {
-		Biome biomegenbase = this.world.getBiome(pos);
-		return biomegenbase.getSpawnableList(creatureType);
-	}
+    @Override
+    @Nonnull
+    public List<Biome.SpawnListEntry> getPossibleCreatures(@Nonnull EnumCreatureType creatureType, @Nonnull BlockPos pos) {
+        Biome biomegenbase = this.world.getBiome(pos);
+        return biomegenbase.getSpawnableList(creatureType);
+    }
 
-	@Override
-	public void recreateStructures(@Nonnull Chunk chunk, int x, int z) {
-	}
+    @Override
+    public void recreateStructures(@Nonnull Chunk chunk, int x, int z) {
+    }
 }

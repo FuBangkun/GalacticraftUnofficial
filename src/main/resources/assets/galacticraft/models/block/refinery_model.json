@@ -1,12 +1,12 @@
 {
-    "parent": "block/cube",
-    "textures": {
-        "particle": "galacticraft:blocks/machine",
-        "down": "galacticraft:blocks/machine",
-        "up": "galacticraft:blocks/machine_input",
-        "north": "galacticraft:blocks/refinery_front",
-        "east": "galacticraft:blocks/machine_oil_input",
-        "south": "galacticraft:blocks/refinery_side",
-        "west": "galacticraft:blocks/machine_fuel_input"
-    }
+  "parent": "block/cube",
+  "textures": {
+    "particle": "galacticraft:blocks/machine",
+    "down": "galacticraft:blocks/machine",
+    "up": "galacticraft:blocks/machine_input",
+    "north": "galacticraft:blocks/refinery_front",
+    "east": "galacticraft:blocks/machine_oil_input",
+    "south": "galacticraft:blocks/refinery_side",
+    "west": "galacticraft:blocks/machine_fuel_input"
+  }
 }

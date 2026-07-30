@@ -12,9 +12,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTankInfo;
 
-public interface IFluidHandlerWrapper
-{
-
+public interface IFluidHandlerWrapper {
     int fill(EnumFacing from, FluidStack resource, boolean doFill);
 
     FluidStack drain(EnumFacing from, FluidStack resource, boolean doDrain);

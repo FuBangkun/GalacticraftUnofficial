@@ -8,13 +8,13 @@
 package micdoodle8.mods.galacticraft.api.world;
 
 public interface IOrbitDimension extends IGalacticraftWorldProvider {
-	/**
-	 * @return the y-coordinate that entities will fall back into the world we
-	 * are orbiting
-	 */
-	int getYCoordToTeleportToPlanet();
+    /**
+     * @return the y-coordinate that entities will fall back into the world we
+     * are orbiting
+     */
+    int getYCoordToTeleportToPlanet();
 
-	default int getPlanetIdToOrbit() {
-		return Integer.MIN_VALUE;
-	}
+    default int getPlanetIdToOrbit() {
+        return Integer.MIN_VALUE;
+    }
 }

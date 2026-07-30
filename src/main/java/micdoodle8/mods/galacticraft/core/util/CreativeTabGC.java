@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
+import lombok.Setter;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
@@ -15,6 +16,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.Comparator;
 
+@Setter
 public class CreativeTabGC extends CreativeTabs {
 
     private ItemStack itemForTab;
@@ -32,10 +34,6 @@ public class CreativeTabGC extends CreativeTabs {
         return this.itemForTab;
     }
 
-    public void setItemForTab(ItemStack itemForTab) {
-        this.itemForTab = itemForTab;
-    }
-
     @Override
     @SideOnly(Side.CLIENT)
     public String getTranslationKey() {
@@ -48,12 +46,9 @@ public class CreativeTabGC extends CreativeTabs {
         if (this.tabSorter != null) {
             try {
                 list.sort(tabSorter);
-            } catch (Exception ingored) {
+            } catch (Exception _) {
             }
         }
     }
 
-    public void setTabSorter(Comparator<ItemStack> tabSorter) {
-        this.tabSorter = tabSorter;
-    }
 }

@@ -16,18 +16,18 @@ import net.minecraft.block.material.MaterialLiquid;
 
 // This avoids water and oil mixing, by being a different material
 public class MaterialOleaginous extends MaterialLiquid {
-	private final Class<? extends BlockLiquid> blockLiquidName = BlockLiquid.class;
-	private final Class<? extends BlockStaticLiquid> blockLiquidStaticName = BlockStaticLiquid.class;
-	private final Class<? extends BlockDynamicLiquid> blockLiquidDynamicName = BlockDynamicLiquid.class;
+    private final Class<? extends BlockLiquid> blockLiquidName = BlockLiquid.class;
+    private final Class<? extends BlockStaticLiquid> blockLiquidStaticName = BlockStaticLiquid.class;
+    private final Class<? extends BlockDynamicLiquid> blockLiquidDynamicName = BlockDynamicLiquid.class;
 
-	public MaterialOleaginous(MapColor color) {
-		super(color);
-		this.setNoPushMobility();
-	}
+    public MaterialOleaginous(MapColor color) {
+        super(color);
+        this.setNoPushMobility();
+    }
 
-	// Water and other liquids cannot displace oil, but solid blocks can
-	@Override
-	public boolean blocksMovement() {
-		return JavaUtil.instance.isCalledBy(blockLiquidStaticName, blockLiquidName, blockLiquidDynamicName);
-	}
+    // Water and other liquids cannot displace oil, but solid blocks can
+    @Override
+    public boolean blocksMovement() {
+        return JavaUtil.instance.isCalledBy(blockLiquidStaticName, blockLiquidName, blockLiquidDynamicName);
+    }
 }

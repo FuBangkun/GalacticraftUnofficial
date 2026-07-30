@@ -19,25 +19,25 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemCarbonFragments extends Item implements ISortableItem, GCRarity {
 
-	public ItemCarbonFragments() {
-		super();
-		this.setMaxStackSize(64);
-		this.setMaxDamage(0);
-	}
+    public ItemCarbonFragments() {
+        super();
+        this.setMaxStackSize(64);
+        this.setMaxDamage(0);
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.GENERAL;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.GENERAL;
+    }
 
-	@Override
-	public int getItemBurnTime(ItemStack itemStack) {
-		return 200;
-	}
+    @Override
+    public int getItemBurnTime(ItemStack itemStack) {
+        return 200;
+    }
 }

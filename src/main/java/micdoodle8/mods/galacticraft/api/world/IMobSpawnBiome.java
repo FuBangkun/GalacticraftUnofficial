@@ -16,5 +16,5 @@ import java.util.LinkedList;
  * Celestial Body
  */
 public interface IMobSpawnBiome {
-	void initialiseMobLists(LinkedList<SpawnListEntry> mobInfo);
+    void initialiseMobLists(LinkedList<SpawnListEntry> mobInfo);
 }

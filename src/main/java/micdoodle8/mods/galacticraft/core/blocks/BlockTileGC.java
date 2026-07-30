@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -16,52 +17,44 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import jakarta.annotation.Nonnull;
+import java.util.Optional;
 
 /**
  * An advanced block class that is to be extended for wrenching capabilities.
  */
 public abstract class BlockTileGC extends BlockAdvanced implements ITileEntityProvider {
-	public BlockTileGC(Material material) {
-		super(material);
-		this.hasTileEntity = true;
-	}
+    public BlockTileGC(Material material) {
+        super(material);
+        this.hasTileEntity = true;
+    }
 
-	/**
-	 * ejects contained items into the world, and notifies neighbours of an
-	 * update, as appropriate
-	 * <p>
-	 * Note: breakBlock is called when placing blocks getTileEntity() at this
-	 * point will give the NEW block's tileEntity, if the old block's tile is
-	 * already invalid so: do NOT invalidate old tileEntities before breaking
-	 * blocks
-	 */
-	@Override
-	public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
-		if (worldIn.getTileEntity(pos) instanceof IInventory) {
-			InventoryHelper.dropInventoryItems(worldIn, pos, (IInventory) worldIn.getTileEntity(pos));
-		}
-		super.breakBlock(worldIn, pos, state);
-	}
+    /**
+     * Ejects contained items into the world, and notifies neighbors of an update.
+     */
+    @Override
+    public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+        if (worldIn.getTileEntity(pos) instanceof IInventory inventory) {
+            InventoryHelper.dropInventoryItems(worldIn, pos, inventory);
+        }
+        super.breakBlock(worldIn, pos, state);
+    }
 
-	/**
-	 * Called when the block receives a BlockEvent - see World.addBlockEvent. By
-	 * default, passes it on to the tile entity at this location. Args: world,
-	 * x, y, z, blockID, EventID, event parameter
-	 */
-	@Override
-	public boolean eventReceived(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, int eventID, int eventParam) {
-		super.eventReceived(state, worldIn, pos, eventID, eventParam);
-		TileEntity tileentity = worldIn.getTileEntity(pos);
-		return tileentity != null && tileentity.receiveClientEvent(eventID, eventParam);
-	}
+    /**
+     * Called when the block receives a BlockEvent.
+     */
+    @Override
+    public boolean eventReceived(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, int eventID, int eventParam) {
+        super.eventReceived(state, worldIn, pos, eventID, eventParam);
 
-	/**
-	 * Returns the TileEntity used by this block. You should use the metadata
-	 * sensitive version of this to get the maximum optimization!
-	 */
-	@Override
-	public TileEntity createNewTileEntity(World world, int meta) {
-		return null;
-	}
+        return Optional.ofNullable(worldIn.getTileEntity(pos)).map(tile -> tile.receiveClientEvent(eventID, eventParam)).orElse(false);
+    }
+
+    /**
+     * Returns the TileEntity used by this block.
+     * Note: Subclasses overriding createTileEntity(World, IBlockState) should use metadata-sensitive variants.
+     */
+    @Override
+    public TileEntity createNewTileEntity(World world, int meta) {
+        return null;
+    }
 }

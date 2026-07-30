@@ -7,11 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.network;
 
-import java.util.EnumMap;
-
+import io.netty.buffer.ByteBuf;
+import io.netty.channel.ChannelHandlerContext;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import net.minecraft.entity.player.EntityPlayerMP;
-
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.network.FMLEmbeddedChannel;
 import net.minecraftforge.fml.common.network.FMLIndexedMessageToMessageCodec;
@@ -19,18 +18,13 @@ import net.minecraftforge.fml.common.network.FMLOutboundHandler;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import java.util.EnumMap;
 
-import io.netty.buffer.ByteBuf;
-import io.netty.channel.ChannelHandlerContext;
-
-public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<IPacket>
-{
+public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<IPacket> {
 
     private EnumMap<Side, FMLEmbeddedChannel> channels;
 
-    private GalacticraftChannelHandler()
-    {
+    private GalacticraftChannelHandler() {
         this.addDiscriminator(0, PacketSimple.class);
         this.addDiscriminator(1, PacketRotateRocket.class);
         this.addDiscriminator(2, PacketDynamic.class);
@@ -39,28 +33,23 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
         this.addDiscriminator(5, PacketDynamicInventory.class);
     }
 
-    public static GalacticraftChannelHandler init()
-    {
+    public static GalacticraftChannelHandler init() {
         GalacticraftChannelHandler channelHandler = new GalacticraftChannelHandler();
-        channelHandler.channels = NetworkRegistry.INSTANCE.newChannel("galacticraft_channel", channelHandler, new GalacticraftPacketHandler());
+        channelHandler.channels = NetworkRegistry.INSTANCE.newChannel("galacticraft:main", channelHandler, new GalacticraftPacketHandler());
         return channelHandler;
     }
 
     @Override
-    public void encodeInto(ChannelHandlerContext ctx, IPacket msg, ByteBuf target) throws Exception
-    {
+    public void encodeInto(ChannelHandlerContext ctx, IPacket msg, ByteBuf target) {
         msg.encodeInto(target);
     }
 
     @Override
-    public void decodeInto(ChannelHandlerContext ctx, ByteBuf source, IPacket msg)
-    {
-        try
-        {
+    public void decodeInto(ChannelHandlerContext ctx, ByteBuf source, IPacket msg) {
+        try {
             msg.decodeInto(source);
-        } catch (IndexOutOfBoundsException ex)
-        {
-            Galacticraft.logger.error("Incomplete Galacticraft entity packet: dimension " + msg.getDimensionID());
+        } catch (IndexOutOfBoundsException ex) {
+            Galacticraft.LOGGER.error("Incomplete Galacticraft entity packet: dimension {}", msg.getDimensionID());
         }
     }
 
@@ -70,8 +59,7 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
      *
      * @param message The message to send
      */
-    public void sendToAll(IPacket message)
-    {
+    public void sendToAll(IPacket message) {
         this.channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.ALL);
         this.channels.get(Side.SERVER).writeOutbound(message);
     }
@@ -81,10 +69,9 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
      * in cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper
      *
      * @param message The message to send
-     * @param player The player to send it to
+     * @param player  The player to send it to
      */
-    public void sendTo(IPacket message, EntityPlayerMP player)
-    {
+    public void sendTo(IPacket message, EntityPlayerMP player) {
         this.channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.PLAYER);
         this.channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGETARGS).set(player);
         this.channels.get(Side.SERVER).writeOutbound(message);
@@ -96,20 +83,17 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
      * cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper
      *
      * @param message The message to send
-     * @param point The
-     *        {@link net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint}
-     *        around which to send
+     * @param point   The
+     *                {@link net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint}
+     *                around which to send
      */
-    public void sendToAllAround(IPacket message, NetworkRegistry.TargetPoint point)
-    {
-        try
-        {
+    public void sendToAllAround(IPacket message, NetworkRegistry.TargetPoint point) {
+        try {
             this.channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.ALLAROUNDPOINT);
             this.channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGETARGS).set(point);
             this.channels.get(Side.SERVER).writeOutbound(message);
-        } catch (Exception e)
-        {
-            Galacticraft.logger.error("Forge error when sending network packet to nearby players - this is not a Galacticraft bug, does another mod make fake players?");
+        } catch (Exception e) {
+            Galacticraft.LOGGER.error("Forge error when sending network packet to nearby players - this is not a Galacticraft bug, does another mod make fake players?");
             e.printStackTrace();
         }
     }
@@ -119,19 +103,16 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
      * from CPW's code in
      * cpw.mods.fml.common.network.simpleimpl.SimpleNetworkWrapper
      *
-     * @param message The message to send
+     * @param message     The message to send
      * @param dimensionID The dimension id to target
      */
-    public void sendToDimension(IPacket message, int dimensionID)
-    {
-        try
-        {
+    public void sendToDimension(IPacket message, int dimensionID) {
+        try {
             this.channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.DIMENSION);
             this.channels.get(Side.SERVER).attr(FMLOutboundHandler.FML_MESSAGETARGETARGS).set(dimensionID);
             this.channels.get(Side.SERVER).writeOutbound(message);
-        } catch (Exception e)
-        {
-            Galacticraft.logger.error("Forge error when sending network packet to all players in dimension - this is not a Galacticraft bug, does another mod make fake players?");
+        } catch (Exception e) {
+            Galacticraft.LOGGER.error("Forge error when sending network packet to all players in dimension - this is not a Galacticraft bug, does another mod make fake players?");
             e.printStackTrace();
         }
     }
@@ -142,10 +123,8 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
      *
      * @param message The message to send
      */
-    public void sendToServer(IPacket message)
-    {
-        if (FMLCommonHandler.instance().getSide() != Side.CLIENT)
-        {
+    public void sendToServer(IPacket message) {
+        if (FMLCommonHandler.instance().getSide() != Side.CLIENT) {
             return;
         }
         this.channels.get(Side.CLIENT).attr(FMLOutboundHandler.FML_MESSAGETARGET).set(FMLOutboundHandler.OutboundTarget.TOSERVER);

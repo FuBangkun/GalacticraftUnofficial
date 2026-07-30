@@ -1,5 +1,7 @@
 {
-    "variants": {
-        "normal": { "model": "galacticraft:grating" }
+  "variants": {
+    "normal": {
+      "model": "galacticraft:grating"
     }
+  }
 }

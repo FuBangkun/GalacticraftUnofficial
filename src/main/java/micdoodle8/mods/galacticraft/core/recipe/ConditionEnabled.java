@@ -7,42 +7,35 @@
 
 package micdoodle8.mods.galacticraft.core.recipe;
 
-import java.util.function.BooleanSupplier;
-
+import com.google.gson.JsonObject;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import net.minecraft.util.JsonUtils;
-
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.crafting.IConditionFactory;
 import net.minecraftforge.common.crafting.JsonContext;
 
-import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import java.util.function.BooleanSupplier;
 
-import com.google.gson.JsonObject;
-
-public class ConditionEnabled implements IConditionFactory
-{
-
+@SuppressWarnings("unused")
+public class ConditionEnabled implements IConditionFactory {
     @Override
-    public BooleanSupplier parse(JsonContext context, JsonObject json)
-    {
-        if (JsonUtils.hasField(json, "data"))
-        {
+    public BooleanSupplier parse(JsonContext context, JsonObject json) {
+        if (JsonUtils.hasField(json, "data")) {
             String data = JsonUtils.getString(json, "data");
-            if (data.equals("can_default"))
-            {
-                return () -> !ConfigManagerCore.compatibility.alternateCanisterRecipe;
+            switch (data) {
+                case "can_default" -> {
+                    return () -> !ConfigManagerCore.compatibility.alternateCanisterRecipe;
+                }
+                case "can_alt" -> {
+                    return () -> ConfigManagerCore.compatibility.alternateCanisterRecipe;
+                }
+                case "aa_loaded" -> {
+                    return () -> !CompatibilityManager.modAALoaded;
+                }
             }
-            if (data.equals("can_alt"))
-            {
-                return () -> ConfigManagerCore.compatibility.alternateCanisterRecipe;
-            }
-            if (data.equals("aa_loaded"))
-            {
-                return () -> !CompatibilityManager.modAALoaded;
-            }
-            Galacticraft.logger.error("Unrecognised condition data: " + data);
+            Galacticraft.LOGGER.error("Unrecognised condition data: {}", data);
         }
 
         throw new IllegalStateException("Galacticraft recipe JSON condition error in recipe for " + CraftingHelper.getItemStack(json, context));

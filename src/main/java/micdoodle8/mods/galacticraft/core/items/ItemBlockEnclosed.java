@@ -7,6 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import appeng.api.AEApi;
+import appeng.api.util.AEColor;
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
+import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed;
+import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed.EnumEnclosedBlockType;
+import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -17,80 +23,68 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed;
-import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed.EnumEnclosedBlockType;
-import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
-
-import appeng.api.AEApi;
-import appeng.api.util.AEColor;
-
 public class ItemBlockEnclosed extends ItemBlockDesc implements GCRarity {
+    public ItemBlockEnclosed(Block block) {
+        super(block);
+        this.setMaxDamage(0);
+        this.setHasSubtypes(true);
+    }
 
-	public ItemBlockEnclosed(Block block) {
-		super(block);
-		this.setMaxDamage(0);
-		this.setHasSubtypes(true);
-	}
+    @Override
+    public String getTranslationKey(ItemStack par1ItemStack) {
+        String name;
 
-	@Override
-	public String getTranslationKey(ItemStack par1ItemStack) {
-		String name;
+        try {
+            name = BlockEnclosed.EnumEnclosedBlockType.byMetadata(par1ItemStack.getItemDamage()).getName();
+            name = name.substring(9);
+        } catch (Exception e) {
+            name = "null";
+        }
 
-		try {
-			name = BlockEnclosed.EnumEnclosedBlockType.byMetadata(par1ItemStack.getItemDamage()).getName();
-			name = name.substring(9);
-		} catch (Exception e) {
-			name = "null";
-		}
+        return this.getBlock().getTranslationKey() + "." + name;
+    }
 
-		return this.getBlock().getTranslationKey() + "." + name;
-	}
+    @Override
+    public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+        ItemStack itemstack = playerIn.getHeldItem(hand);
+        int metadata = this.getMetadata(itemstack.getItemDamage());
+        if (metadata == EnumEnclosedBlockType.ME_CABLE.getMeta() && CompatibilityManager.isAppEngLoaded()) {
+            IBlockState iblockstate = worldIn.getBlockState(pos);
+            Block block = iblockstate.getBlock();
+            BlockPos origPos = pos;
 
-	@Override
-	public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
-		ItemStack itemstack = playerIn.getHeldItem(hand);
-		int metadata = this.getMetadata(itemstack.getItemDamage());
-		if (metadata == EnumEnclosedBlockType.ME_CABLE.getMeta() && CompatibilityManager.isAppEngLoaded()) {
-			IBlockState iblockstate = worldIn.getBlockState(pos);
-			Block block = iblockstate.getBlock();
-			BlockPos origPos = pos;
+            if (!block.isReplaceable(worldIn, pos)) {
+                pos = pos.offset(side);
+            }
 
-			if (!block.isReplaceable(worldIn, pos)) {
-				pos = pos.offset(side);
-			}
+            if (itemstack.getCount() == 0) {
+                return EnumActionResult.FAIL;
+            } else if (!playerIn.canPlayerEdit(pos, side, itemstack)) {
+                return EnumActionResult.FAIL;
+            } else if (worldIn.mayPlace(this.block, pos, false, side, null)) {
+                int i = this.getMetadata(itemstack.getMetadata());
+                IBlockState iblockstate1 = this.block.getStateForPlacement(worldIn, pos, side, hitX, hitY, hitZ, i, playerIn);
 
-			if (itemstack.getCount() == 0) {
-				return EnumActionResult.FAIL;
-			} else if (!playerIn.canPlayerEdit(pos, side, itemstack)) {
-				return EnumActionResult.FAIL;
-			} else if (worldIn.mayPlace(this.block, pos, false, side, null)) {
-				int i = this.getMetadata(itemstack.getMetadata());
-				IBlockState iblockstate1 = this.block.getStateForPlacement(worldIn, pos, side, hitX, hitY, hitZ, i, playerIn);
+                if (placeBlockAt(itemstack, playerIn, worldIn, pos, side, hitX, hitY, hitZ, iblockstate1)) {
+                    itemstack.shrink(1);
 
-				if (placeBlockAt(itemstack, playerIn, worldIn, pos, side, hitX, hitY, hitZ, iblockstate1)) {
-					itemstack.shrink(1);
-
-					ItemStack itemME = AEApi.instance().definitions().parts().cableGlass().stack(AEColor.TRANSPARENT, 1);
-					itemME.setCount(2); // Fool AppEng into not destroying
-					// anything in the player inventory
-					AEApi.instance().partHelper().placeBus(itemME, origPos, side, playerIn, hand, worldIn);
-				}
-				return EnumActionResult.SUCCESS;
-			} else {
-				return EnumActionResult.FAIL;
-			}
-		} else {
-			return super.onItemUse(playerIn, worldIn, pos, hand, side, hitX, hitY, hitZ);
-		}
-	}
-
+                    ItemStack itemME = AEApi.instance().definitions().parts().cableGlass().stack(AEColor.TRANSPARENT, 1);
+                    itemME.setCount(2); // Fool AppEng into not destroying
+                    // anything in the player inventory
+                    AEApi.instance().partHelper().placeBus(itemME, origPos, side, playerIn, hand, worldIn);
+                }
+                return EnumActionResult.SUCCESS;
+            } else {
+                return EnumActionResult.FAIL;
+            }
+        } else {
+            return super.onItemUse(playerIn, worldIn, pos, hand, side, hitX, hitY, hitZ);
+        }
+    }
 
 
-
-
-	@Override
-	public int getMetadata(int damage) {
-		return damage;
-	}
+    @Override
+    public int getMetadata(int damage) {
+        return damage;
+    }
 }

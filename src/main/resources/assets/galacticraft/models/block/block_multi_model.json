@@ -1,24 +1,51 @@
 {
-    "elements": [
-        {   "from": [ 0, 0, 0 ],
-            "to": [ 0, 0, 0 ],
-            "faces": {
-                "down":  { "texture": "#down", "cullface": "down" },
-                "up":    { "texture": "#up", "cullface": "up" },
-                "north": { "texture": "#north", "cullface": "north" },
-                "south": { "texture": "#south", "cullface": "south" },
-                "west":  { "texture": "#west", "cullface": "west" },
-                "east":  { "texture": "#east", "cullface": "east" }
-            }
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        0,
+        0,
+        0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
         }
-    ],
-    "textures": {
-        "particle": "galacticraft:blocks/buggy_pad_full",
-        "down": "galacticraft:blocks/buggy_pad_full",
-        "up": "galacticraft:blocks/buggy_pad_full",
-        "north": "galacticraft:blocks/buggy_pad_full",
-        "east": "galacticraft:blocks/buggy_pad_full",
-        "south": "galacticraft:blocks/buggy_pad_full",
-        "west": "galacticraft:blocks/buggy_pad_full"
+      }
     }
+  ],
+  "textures": {
+    "particle": "galacticraft:blocks/buggy_pad_full",
+    "down": "galacticraft:blocks/buggy_pad_full",
+    "up": "galacticraft:blocks/buggy_pad_full",
+    "north": "galacticraft:blocks/buggy_pad_full",
+    "east": "galacticraft:blocks/buggy_pad_full",
+    "south": "galacticraft:blocks/buggy_pad_full",
+    "west": "galacticraft:blocks/buggy_pad_full"
+  }
 }

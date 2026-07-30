@@ -13,26 +13,26 @@ import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 
 public class ItemBlockWallGC extends ItemBlock implements GCRarity {
-	private static final String[] types = new String[]{"tin", "tin", "moon", "mars"};
+    private static final String[] types = new String[]{"tin", "tin", "moon", "mars"};
 
-	public ItemBlockWallGC(Block block) {
-		super(block);
-		this.setMaxDamage(0);
-		this.setHasSubtypes(true);
-	}
+    public ItemBlockWallGC(Block block) {
+        super(block);
+        this.setMaxDamage(0);
+        this.setHasSubtypes(true);
+    }
 
-	@Override
-	public int getMetadata(int meta) {
-		return meta;
-	}
+    @Override
+    public int getMetadata(int meta) {
+        return meta;
+    }
 
-	@Override
-	public String getTranslationKey(ItemStack itemstack) {
-		int meta = itemstack.getItemDamage();
+    @Override
+    public String getTranslationKey(ItemStack itemstack) {
+        int meta = itemstack.getItemDamage();
 
-		if (meta < 0 || meta >= types.length) {
-			meta = 0;
-		}
-		return super.getTranslationKey() + "." + types[meta];
-	}
+        if (meta < 0 || meta >= types.length) {
+            meta = 0;
+        }
+        return super.getTranslationKey() + "." + types[meta];
+    }
 }

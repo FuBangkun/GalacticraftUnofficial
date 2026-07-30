@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerCrafting;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityCrafting;
@@ -26,7 +26,7 @@ import java.util.List;
 @SideOnly(Side.CLIENT)
 public class GuiCrafting extends GuiContainerGC {
 
-    private static final ResourceLocation craftingTableGuiTextures = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/crafting_table.png");
+    private static final ResourceLocation craftingTableGuiTextures = new ResourceLocation(Reference.MOD_ID, "textures/gui/crafting_table.png");
     TileEntityCrafting tile;
     List<String> memorySlotDesc = new ArrayList<>();
 

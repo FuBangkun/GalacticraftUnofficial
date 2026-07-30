@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.jei.ingotcompressor;
 
+import jakarta.annotation.Nonnull;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.api.recipe.ShapedRecipesGC;
@@ -17,7 +18,6 @@ import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
 
-import jakarta.annotation.Nonnull;
 import java.awt.*;
 import java.util.Arrays;
 
@@ -51,7 +51,7 @@ public class IngotCompressorShapedRecipeWrapper implements IRecipeWrapper {
 
         try {
             experience = furnaceRecipes.getSmeltingExperience(this.recipe.getRecipeOutput());
-        } catch (Exception e) {
+        } catch (Exception _) {
         }
 
         if (experience > 0) {

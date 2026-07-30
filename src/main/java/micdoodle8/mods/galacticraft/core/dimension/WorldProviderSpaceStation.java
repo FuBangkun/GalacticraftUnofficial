@@ -24,40 +24,40 @@ import net.minecraftforge.fml.relauncher.SideOnly;
  */
 @Getter
 public abstract class WorldProviderSpaceStation extends WorldProviderSpace {
-	private final SpinManager spinManager = new SpinManager(this);
+    private final SpinManager spinManager = new SpinManager(this);
 
-	@Override
-	public void setDimension(int var1) {
-		super.setDimension(var1);
-	}
+    @Override
+    public void setDimension(int var1) {
+        super.setDimension(var1);
+    }
 
-	/**
-	 * Called only once from WorldProvider.registerWorld() so this provides a
-	 * handy initialization method
-	 */
-	@Override
-	protected void init() {
-		super.init();
-		this.getSpinManager().registerServerSide();
-	}
+    /**
+     * Called only once from WorldProvider.registerWorld() so this provides a
+     * handy initialization method
+     */
+    @Override
+    protected void init() {
+        super.init();
+        this.getSpinManager().registerServerSide();
+    }
 
-	@Override
-	public Class<? extends IChunkGenerator> getChunkProviderClass() {
-		return ChunkProviderOrbit.class;
-	}
+    @Override
+    public Class<? extends IChunkGenerator> getChunkProviderClass() {
+        return ChunkProviderOrbit.class;
+    }
 
-	@Override
-	public void updateWeather() {
-		super.updateWeather();
-		spinManager.updateSpin();
-	}
+    @Override
+    public void updateWeather() {
+        super.updateWeather();
+        spinManager.updateSpin();
+    }
 
-	@SideOnly(Side.CLIENT)
-	public abstract void setSpinDeltaPerTick(float angle);
+    @SideOnly(Side.CLIENT)
+    public abstract void setSpinDeltaPerTick(float angle);
 
-	@SideOnly(Side.CLIENT)
-	public abstract float getSkyRotation();
+    @SideOnly(Side.CLIENT)
+    public abstract float getSkyRotation();
 
-	@SideOnly(Side.CLIENT)
-	public abstract void createSkyProvider();
+    @SideOnly(Side.CLIENT)
+    public abstract void createSkyProvider();
 }

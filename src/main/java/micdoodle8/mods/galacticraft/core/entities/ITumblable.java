@@ -7,14 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.entities;
 
-public interface ITumblable
-{
+public interface ITumblable {
+    void setTumbling(float value);
 
-    public void setTumbling(float value);
+    float getTumbleAngle(float partial);
 
-    public float getTumbleAngle(float partial);
+    float getTumbleAxisX();
 
-    public float getTumbleAxisX();
-
-    public float getTumbleAxisZ();
+    float getTumbleAxisZ();
 }

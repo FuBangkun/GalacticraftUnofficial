@@ -7,41 +7,32 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-
-public class ItemBlockAirLock extends ItemBlockDesc implements GCRarity
-{
-
-    public ItemBlockAirLock(Block block)
-    {
+public class ItemBlockAirLock extends ItemBlockDesc implements GCRarity {
+    public ItemBlockAirLock(Block block) {
         super(block);
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
     }
 
     @Override
-    public int getMetadata(int meta)
-    {
+    public int getMetadata(int meta) {
         return meta;
     }
 
     @Override
-    public String getTranslationKey(ItemStack itemstack)
-    {
-        String name = "";
+    public String getTranslationKey(ItemStack itemstack) {
+        String name;
 
-        switch (itemstack.getItemDamage())
-        {
-            case 0:
-            {
+        switch (itemstack.getItemDamage()) {
+            case 0: {
                 name = "air_lock_frame";
                 break;
             }
-            case 1:
-            {
+            case 1: {
                 name = "air_lock_controller";
                 break;
             }
@@ -53,8 +44,7 @@ public class ItemBlockAirLock extends ItemBlockDesc implements GCRarity
     }
 
     @Override
-    public String getTranslationKey()
-    {
+    public String getTranslationKey() {
         return this.getBlock().getTranslationKey() + ".0";
     }
 }

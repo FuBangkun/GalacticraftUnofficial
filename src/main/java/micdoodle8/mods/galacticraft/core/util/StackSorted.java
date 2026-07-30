@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
+import jakarta.annotation.Nonnull;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 
@@ -35,6 +36,7 @@ public record StackSorted(Item item, int meta) {
         return new HashCodeBuilder().append(item).append(meta).toHashCode();
     }
 
+    @Nonnull
     @Override
     public String toString() {
         return "Item:(" + item + "),Meta:(" + meta + ")";

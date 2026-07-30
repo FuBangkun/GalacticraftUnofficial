@@ -1,31 +1,82 @@
 {
-    "variants": {
-        "basictypevenus=venus_rock_0": [
-            { "model": "galacticraft:venus_rock_0_model" },
-            { "model": "galacticraft:venus_rock_0_model", "y": 90 },
-            { "model": "galacticraft:venus_rock_0_model", "y": 180 },
-            { "model": "galacticraft:venus_rock_0_model", "y": 270 }
-        ], 
-        "basictypevenus=venus_rock_1": [
-            { "model": "galacticraft:venus_rock_1_model" },
-            { "model": "galacticraft:venus_rock_1_model", "y": 90 },
-            { "model": "galacticraft:venus_rock_1_model", "y": 180 },
-            { "model": "galacticraft:venus_rock_1_model", "y": 270 }
-        ], 
-        "basictypevenus=venus_rock_2": { "model": "galacticraft:venus_rock_2_model" },
-        "basictypevenus=venus_rock_3": [
-            { "model": "galacticraft:venus_rock_3_model" },
-            { "model": "galacticraft:venus_rock_3_model", "y": 90 },
-            { "model": "galacticraft:venus_rock_3_model", "y": 180 },
-            { "model": "galacticraft:venus_rock_3_model", "y": 270 }
-        ],
-		"basictypevenus=venus_ore_aluminum": { "model": "galacticraft:venus_ore_aluminum" },
-        "basictypevenus=venus_ore_copper": { "model": "galacticraft:venus_ore_copper" },
-        "basictypevenus=venus_ore_galena": { "model": "galacticraft:venus_ore_galena" },
-        "basictypevenus=venus_ore_quartz": { "model": "galacticraft:venus_ore_quartz" },
-        "basictypevenus=venus_ore_silicon": { "model": "galacticraft:venus_ore_silicon" },
-        "basictypevenus=venus_ore_tin": { "model": "galacticraft:venus_ore_tin" },
-        "basictypevenus=lead_block": { "model": "galacticraft:lead_block" },
-        "basictypevenus=venus_ore_solar": { "model": "galacticraft:venus_ore_solar" }
+  "variants": {
+    "basictypevenus=venus_rock_0": [
+      {
+        "model": "galacticraft:venus_rock_0_model"
+      },
+      {
+        "model": "galacticraft:venus_rock_0_model",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:venus_rock_0_model",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:venus_rock_0_model",
+        "y": 270
+      }
+    ],
+    "basictypevenus=venus_rock_1": [
+      {
+        "model": "galacticraft:venus_rock_1_model"
+      },
+      {
+        "model": "galacticraft:venus_rock_1_model",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:venus_rock_1_model",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:venus_rock_1_model",
+        "y": 270
+      }
+    ],
+    "basictypevenus=venus_rock_2": {
+      "model": "galacticraft:venus_rock_2_model"
+    },
+    "basictypevenus=venus_rock_3": [
+      {
+        "model": "galacticraft:venus_rock_3_model"
+      },
+      {
+        "model": "galacticraft:venus_rock_3_model",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:venus_rock_3_model",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:venus_rock_3_model",
+        "y": 270
+      }
+    ],
+    "basictypevenus=venus_ore_aluminum": {
+      "model": "galacticraft:venus_ore_aluminum"
+    },
+    "basictypevenus=venus_ore_copper": {
+      "model": "galacticraft:venus_ore_copper"
+    },
+    "basictypevenus=venus_ore_galena": {
+      "model": "galacticraft:venus_ore_galena"
+    },
+    "basictypevenus=venus_ore_quartz": {
+      "model": "galacticraft:venus_ore_quartz"
+    },
+    "basictypevenus=venus_ore_silicon": {
+      "model": "galacticraft:venus_ore_silicon"
+    },
+    "basictypevenus=venus_ore_tin": {
+      "model": "galacticraft:venus_ore_tin"
+    },
+    "basictypevenus=lead_block": {
+      "model": "galacticraft:lead_block"
+    },
+    "basictypevenus=venus_ore_solar": {
+      "model": "galacticraft:venus_ore_solar"
     }
+  }
 }

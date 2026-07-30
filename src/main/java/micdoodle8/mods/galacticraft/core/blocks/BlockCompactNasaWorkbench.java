@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.GCItems;
@@ -31,83 +32,81 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-import jakarta.annotation.Nonnull;
-
 public class BlockCompactNasaWorkbench extends BlockTileGC implements ITileEntityProvider, IShiftDescription, IPartialSealableBlock, ISortableBlock {
-	public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+    public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
 
-	public BlockCompactNasaWorkbench(String assetName) {
-		super(Material.IRON);
-		this.setHardness(2.5F);
-		this.setSoundType(SoundType.METAL);
-		this.setTranslationKey(assetName);
-		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
-	}
+    public BlockCompactNasaWorkbench(String assetName) {
+        super(Material.IRON);
+        this.setHardness(2.5F);
+        this.setSoundType(SoundType.METAL);
+        this.setTranslationKey(assetName);
+        this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
+    }
 
-	@Override
-	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
-		ItemStack heldItem = playerIn.getHeldItem(hand);
+    @Override
+    public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
+        ItemStack heldItem = playerIn.getHeldItem(hand);
 
-		if (heldItem.getItem() != GCItems.wrench) {
-			playerIn.openGui(Galacticraft.instance, SchematicRegistry.getMatchingRecipeForID(0).getGuiID(), worldIn, pos.getX(), pos.getY(), pos.getZ());
-			return true;
-		}
+        if (heldItem.getItem() != GCItems.wrench) {
+            playerIn.openGui(Galacticraft.instance, SchematicRegistry.getMatchingRecipeForID(0).getGuiID(), worldIn, pos.getX(), pos.getY(), pos.getZ());
+            return true;
+        }
 
-		return true;
-	}
+        return true;
+    }
 
-	@Override
-	public TileEntity createNewTileEntity(@Nonnull World world, int meta) {
-		return new TileEntityCompactNasaWorkbench();
-	}
+    @Override
+    public TileEntity createNewTileEntity(@Nonnull World world, int meta) {
+        return new TileEntityCompactNasaWorkbench();
+    }
 
-	@Override
-	public void onBlockPlacedBy(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, EntityLivingBase placer, @Nonnull ItemStack stack) {
-		int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
-		int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
-		worldIn.setBlockState(pos, getStateFromMeta(change), 3);
-	}
+    @Override
+    public void onBlockPlacedBy(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, EntityLivingBase placer, @Nonnull ItemStack stack) {
+        int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
+        int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
+        worldIn.setBlockState(pos, getStateFromMeta(change), 3);
+    }
 
-	@Override
-	@Nonnull
-	public IBlockState getStateFromMeta(int meta) {
-		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-		return this.getDefaultState().withProperty(FACING, enumfacing);
-	}
+    @Override
+    @Nonnull
+    public IBlockState getStateFromMeta(int meta) {
+        EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
+        return this.getDefaultState().withProperty(FACING, enumfacing);
+    }
 
-	@Override
-	public int getMetaFromState(IBlockState state) {
-		return state.getValue(FACING).getHorizontalIndex();
-	}
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return state.getValue(FACING).getHorizontalIndex();
+    }
 
-	@Override
-	@Nonnull
-	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, FACING);
-	}
+    @Override
+    @Nonnull
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, FACING);
+    }
 
-	@Override
-	public String getShiftDescription(int meta) {
-		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-	}
+    @Override
+    public String getShiftDescription(int meta) {
+        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+    }
 
-	@Override
-	public boolean showDescription(int meta) {
-		return true;
-	}
+    @Override
+    public boolean showDescription(int meta) {
+        return true;
+    }
 
-	@Override
-	public boolean isOpaqueCube(@Nonnull IBlockState state) {
-		return false;
-	}
+    @Override
+    public boolean isOpaqueCube(@Nonnull IBlockState state) {
+        return false;
+    }
 
-	@Override
-	public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction) {
-		return true;
-	}
+    @Override
+    public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction) {
+        return true;
+    }
 
-	@Override
-	public EnumSortCategoryBlock getCategory(int meta) {
-		return EnumSortCategoryBlock.MACHINE;
-	}
+    @Override
+    public EnumSortCategoryBlock getCategory(int meta) {
+        return EnumSortCategoryBlock.MACHINE;
+    }
 }

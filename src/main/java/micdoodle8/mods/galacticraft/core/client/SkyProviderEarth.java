@@ -7,61 +7,50 @@
 
 package micdoodle8.mods.galacticraft.core.client;
 
-import java.lang.reflect.Method;
-import java.util.Random;
-
-import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.WorldClient;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.GLAllocation;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.launchwrapper.Launch;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-
-import net.minecraftforge.client.IRenderHandler;
-import net.minecraftforge.fml.client.FMLClientHandler;
-
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-
+import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.WorldClient;
+import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.launchwrapper.Launch;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraftforge.client.IRenderHandler;
+import net.minecraftforge.fml.client.FMLClientHandler;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.Project;
 
-public class SkyProviderEarth extends IRenderHandler
-{
+import java.lang.reflect.Method;
+import java.util.Random;
 
+public class SkyProviderEarth extends IRenderHandler {
     private static final ResourceLocation moonTexture = new ResourceLocation("textures/environment/moon_phases.png");
     private static final ResourceLocation sunTexture = new ResourceLocation("textures/environment/sun.png");
 
     private static boolean optifinePresent = false;
 
-    static
-    {
-        try
-        {
+    static {
+        try {
             optifinePresent = Launch.classLoader.getClassBytes("CustomColors") != null;
-        } catch (final Exception e)
-        {
+        } catch (final Exception _) {
         }
     }
 
-    private int starGLCallList = GLAllocation.generateDisplayLists(7);
-    private int glSkyList;
-    private int glSkyList2;
-    private final ResourceLocation planetToRender = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png");
+    private final ResourceLocation planetToRender = new ResourceLocation(Reference.MOD_ID, "textures/gui/celestialbodies/earth.png");
+    private final Minecraft minecraft = FMLClientHandler.instance().getClient();
+    private final int starGLCallList = GLAllocation.generateDisplayLists(7);
+    private final int glSkyList;
+    private final int glSkyList2;
 
-    public SkyProviderEarth()
-    {
+    public SkyProviderEarth() {
         GL11.glPushMatrix();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder worldrenderer = tessellator.getBuffer();
@@ -94,10 +83,8 @@ public class SkyProviderEarth extends IRenderHandler
         float f = 16F;
         BufferBuilder worldRenderer = tessellator.getBuffer();
 
-        for (int j = -byte2 * i; j <= byte2 * i; j += byte2)
-        {
-            for (int l = -byte2 * i; l <= byte2 * i; l += byte2)
-            {
+        for (int j = -byte2 * i; j <= byte2 * i; j += byte2) {
+            for (int l = -byte2 * i; l <= byte2 * i; l += byte2) {
                 worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
                 worldRenderer.pos(j, f, l).endVertex();
                 worldRenderer.pos(j + byte2, f, l).endVertex();
@@ -113,10 +100,8 @@ public class SkyProviderEarth extends IRenderHandler
         f = -16F;
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
 
-        for (int k = -byte2 * i; k <= byte2 * i; k += byte2)
-        {
-            for (int i1 = -byte2 * i; i1 <= byte2 * i; i1 += byte2)
-            {
+        for (int k = -byte2 * i; k <= byte2 * i; k += byte2) {
+            for (int i1 = -byte2 * i; i1 <= byte2 * i; i1 += byte2) {
                 worldRenderer.pos(k + byte2, f, i1).endVertex();
                 worldRenderer.pos(k, f, i1).endVertex();
                 worldRenderer.pos(k, f, i1 + byte2).endVertex();
@@ -128,15 +113,11 @@ public class SkyProviderEarth extends IRenderHandler
         GL11.glEndList();
     }
 
-    private final Minecraft minecraft = FMLClientHandler.instance().getClient();
-
     @Override
-    public void render(float partialTicks, WorldClient world, Minecraft mc)
-    {
-        if (!ClientProxyCore.earthTextureRequestSent)
-        {
+    public void render(float partialTicks, WorldClient world, Minecraft mc) {
+        if (!ClientProxyCore.earthTextureRequestSent) {
             Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(mc.world), new Object[]
-            {}));
+                    {}));
             ClientProxyCore.earthTextureRequestSent = true;
         }
 
@@ -145,10 +126,8 @@ public class SkyProviderEarth extends IRenderHandler
         double pitch = 0.0;
         Method m = null;
 
-        if (!optifinePresent)
-        {
-            try
-            {
+        if (!optifinePresent) {
+            try {
                 Class<?> c = mc.entityRenderer.getClass();
                 zoom = mc.entityRenderer.cameraZoom;
                 yaw = mc.entityRenderer.cameraYaw;
@@ -157,8 +136,7 @@ public class SkyProviderEarth extends IRenderHandler
                 GL11.glMatrixMode(GL11.GL_PROJECTION);
                 GL11.glLoadIdentity();
 
-                if (zoom != 1.0D)
-                {
+                if (zoom != 1.0D) {
                     GL11.glTranslatef((float) yaw, (float) (-pitch), 0.0F);
                     GL11.glScaled(zoom, zoom, 1.0D);
                 }
@@ -168,8 +146,7 @@ public class SkyProviderEarth extends IRenderHandler
                 GL11.glLoadIdentity();
 
                 mc.entityRenderer.orientCamera(partialTicks);
-            } catch (Exception e)
-            {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
@@ -185,8 +162,7 @@ public class SkyProviderEarth extends IRenderHandler
         float var5 = (float) var2.z * var21;
         float z;
 
-        if (this.minecraft.gameSettings.anaglyph)
-        {
+        if (this.minecraft.gameSettings.anaglyph) {
             final float y = (i * 30.0F + x * 59.0F + var5 * 11.0F) / 100.0F;
             final float var7 = (i * 30.0F + x * 70.0F) / 100.0F;
             z = (i * 30.0F + var5 * 70.0F) / 100.0F;
@@ -201,8 +177,7 @@ public class SkyProviderEarth extends IRenderHandler
         GL11.glDepthMask(false);
         GL11.glEnable(GL11.GL_FOG);
         GL11.glColor3f(i, x, var5);
-        if (mc.player.posY < 214)
-        {
+        if (mc.player.posY < 214) {
             GL11.glCallList(this.glSkyList);
         }
         GL11.glDisable(GL11.GL_FOG);
@@ -216,9 +191,8 @@ public class SkyProviderEarth extends IRenderHandler
         float rand1;
         float r;
 
-        if (costh != null)
-        {
-            final float sunsetModInv = Math.min(1.0F, Math.max(1.0F - theta * 50.0F, 0.0F));
+        if (costh != null) {
+            final float sunsetModInv = Math.clamp(1.0F - theta * 50.0F, 0.0F, 1.0F);
 
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             GL11.glShadeModel(GL11.GL_SMOOTH);
@@ -231,8 +205,7 @@ public class SkyProviderEarth extends IRenderHandler
             size = costh[2] * sunsetModInv;
             float rand3;
 
-            if (this.minecraft.gameSettings.anaglyph)
-            {
+            if (this.minecraft.gameSettings.anaglyph) {
                 rand1 = (z * 30.0F + var9 * 59.0F + size * 11.0F) / 100.0F;
                 r = (z * 30.0F + var9 * 70.0F) / 100.0F;
                 rand3 = (z * 30.0F + size * 70.0F) / 100.0F;
@@ -246,8 +219,7 @@ public class SkyProviderEarth extends IRenderHandler
             worldRenderer.pos(0.0D, 100.0D, 0.0D).color(z * sunsetModInv, var9 * sunsetModInv, size * sunsetModInv, costh[3]).endVertex();
             final byte phi = 16;
 
-            for (int var27 = 0; var27 <= phi; ++var27)
-            {
+            for (int var27 = 0; var27 <= phi; ++var27) {
                 rand3 = var27 * Constants.twoPI / phi;
                 final float xx = MathHelper.sin(rand3);
                 final float rand5 = MathHelper.cos(rand3);
@@ -284,8 +256,7 @@ public class SkyProviderEarth extends IRenderHandler
         var20 = MathHelper.sqrt(var20);
         float bright1 = Math.min(0.9F, var20 * 3);
 
-        if (bright1 > threshold)
-        {
+        if (bright1 > threshold) {
             GL11.glColor4f(bright1, bright1, bright1, 1.0F);
             GL11.glCallList(this.starGLCallList);
         }
@@ -338,11 +309,10 @@ public class SkyProviderEarth extends IRenderHandler
         // TODO get exact height figure here
         double var25 = playerHeight - 64;
 
-        if (var25 > this.minecraft.gameSettings.renderDistanceChunks * 16)
-        {
+        if (var25 > this.minecraft.gameSettings.renderDistanceChunks * 16) {
             theta *= 400.0F;
 
-            final float sinth = Math.max(Math.min(theta / 100.0F - 0.2F, 0.5F), 0.0F);
+            final float sinth = Math.clamp(theta / 100.0F - 0.2F, 0.0F, 0.5F);
 
             GL11.glPushMatrix();
             GL11.glEnable(GL11.GL_TEXTURE_2D);
@@ -378,15 +348,12 @@ public class SkyProviderEarth extends IRenderHandler
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         GL11.glDepthMask(true);
 
-        if (!optifinePresent)
-        {
-            try
-            {
+        if (!optifinePresent) {
+            try {
                 GL11.glMatrixMode(GL11.GL_PROJECTION);
                 GL11.glLoadIdentity();
 
-                if (zoom != 1.0D)
-                {
+                if (zoom != 1.0D) {
                     GL11.glTranslatef((float) yaw, (float) (-pitch), 0.0F);
                     GL11.glScaled(zoom, zoom, 1.0D);
                 }
@@ -396,8 +363,7 @@ public class SkyProviderEarth extends IRenderHandler
                 GL11.glLoadIdentity();
 
                 mc.entityRenderer.orientCamera(partialTicks);
-            } catch (Exception e)
-            {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
@@ -406,28 +372,24 @@ public class SkyProviderEarth extends IRenderHandler
         GL11.glDisable(GL11.GL_BLEND);
     }
 
-    private void renderStars(BufferBuilder worldRenderer, Random rand)
-    {
+    private void renderStars(BufferBuilder worldRenderer, Random rand) {
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
 
-        for (int i = 0; i < (ConfigManagerCore.client.moreStars ? 4000 : 1200); ++i)
-        {
+        for (int i = 0; i < (ConfigManagerCore.client.moreStars ? 4000 : 1200); ++i) {
             double x = rand.nextFloat() * 2.0F - 1.0F;
             double y = rand.nextFloat() * 2.0F - 1.0F;
             double z = rand.nextFloat() * 2.0F - 1.0F;
             final double size = 0.15F + rand.nextFloat() * 0.1F;
             double r = x * x + y * y + z * z;
 
-            if (r < 1.0D && r > 0.01D)
-            {
+            if (r < 1.0D && r > 0.01D) {
                 r = 1.0D / Math.sqrt(r);
                 x *= r;
                 y *= r;
                 z *= r;
                 final double xx = x * (ConfigManagerCore.client.moreStars ? rand.nextDouble() * 100D + 150D : 100.0D);
                 final double zz = z * (ConfigManagerCore.client.moreStars ? rand.nextDouble() * 100D + 150D : 100.0D);
-                if (Math.abs(xx) < 29D && Math.abs(zz) < 29D)
-                {
+                if (Math.abs(xx) < 29D && Math.abs(zz) < 29D) {
                     continue;
                 }
                 final double yy = y * (ConfigManagerCore.client.moreStars ? rand.nextDouble() * 100D + 150D : 100.0D);
@@ -441,8 +403,7 @@ public class SkyProviderEarth extends IRenderHandler
                 final double sinrho = Math.sin(rho);
                 final double cosrho = Math.cos(rho);
 
-                for (int j = 0; j < 4; ++j)
-                {
+                for (int j = 0; j < 4; ++j) {
                     final double a = 0.0D;
                     final double b = ((j & 2) - 1) * size;
                     final double c = ((j + 1 & 2) - 1) * size;

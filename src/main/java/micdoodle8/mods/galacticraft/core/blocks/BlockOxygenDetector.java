@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenDetector;
@@ -26,82 +27,80 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import jakarta.annotation.Nonnull;
-
 public class BlockOxygenDetector extends BlockContainer implements ITileEntityProvider, IShiftDescription, ISortableBlock {
-	public static final PropertyBool ACTIVE = PropertyBool.create("active");
+    public static final PropertyBool ACTIVE = PropertyBool.create("active");
 
-	public BlockOxygenDetector(String assetName) {
-		super(Material.IRON);
-		this.setHardness(1.0F);
-		this.setSoundType(SoundType.METAL);
-		this.setTranslationKey(assetName);
-		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
-	}
+    public BlockOxygenDetector(String assetName) {
+        super(Material.IRON);
+        this.setHardness(1.0F);
+        this.setSoundType(SoundType.METAL);
+        this.setTranslationKey(assetName);
+        this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
+    }
 
-	@Override
-	@Nonnull
-	public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
-		return EnumBlockRenderType.MODEL;
-	}
+    @Override
+    @Nonnull
+    public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
+        return EnumBlockRenderType.MODEL;
+    }
 
-	@Override
-	public TileEntity createNewTileEntity(@Nonnull World world, int meta) {
-		return new TileEntityOxygenDetector();
-	}
+    @Override
+    public TileEntity createNewTileEntity(@Nonnull World world, int meta) {
+        return new TileEntityOxygenDetector();
+    }
 
-	public void updateOxygenState(World worldIn, BlockPos pos, boolean valid) {
-		if (valid) {
-			worldIn.setBlockState(pos, getStateFromMeta(1), 3);
-		} else {
-			worldIn.setBlockState(pos, getStateFromMeta(0), 3);
-		}
-	}
+    public void updateOxygenState(World worldIn, BlockPos pos, boolean valid) {
+        if (valid) {
+            worldIn.setBlockState(pos, getStateFromMeta(1), 3);
+        } else {
+            worldIn.setBlockState(pos, getStateFromMeta(0), 3);
+        }
+    }
 
-	@Override
-	public boolean canProvidePower(@Nonnull IBlockState state) {
-		return true;
-	}
+    @Override
+    public boolean canProvidePower(@Nonnull IBlockState state) {
+        return true;
+    }
 
-	@Override
-	public int getWeakPower(@Nonnull IBlockState blockState, @Nonnull IBlockAccess blockAccess, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
-		return getMetaFromState(blockState) == 1 ? 15 : 0;
-	}
+    @Override
+    public int getWeakPower(@Nonnull IBlockState blockState, @Nonnull IBlockAccess blockAccess, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+        return getMetaFromState(blockState) == 1 ? 15 : 0;
+    }
 
-	@Override
-	@Nonnull
-	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(ACTIVE, meta > 0);
-	}
+    @Override
+    @Nonnull
+    public IBlockState getStateFromMeta(int meta) {
+        return this.getDefaultState().withProperty(ACTIVE, meta > 0);
+    }
 
-	@Override
-	public int getMetaFromState(IBlockState state) {
-		return state.getValue(ACTIVE) ? 1 : 0;
-	}
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return state.getValue(ACTIVE) ? 1 : 0;
+    }
 
-	@Override
-	@Nonnull
-	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, ACTIVE);
-	}
+    @Override
+    @Nonnull
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, ACTIVE);
+    }
 
-	@Override
-	public String getShiftDescription(int meta) {
-		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-	}
+    @Override
+    public String getShiftDescription(int meta) {
+        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+    }
 
-	@Override
-	public boolean showDescription(int meta) {
-		return true;
-	}
+    @Override
+    public boolean showDescription(int meta) {
+        return true;
+    }
 
-	@Override
-	public boolean isSideSolid(@Nonnull IBlockState base_state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
-		return true;
-	}
+    @Override
+    public boolean isSideSolid(@Nonnull IBlockState base_state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+        return true;
+    }
 
-	@Override
-	public EnumSortCategoryBlock getCategory(int meta) {
-		return EnumSortCategoryBlock.MACHINE;
-	}
+    @Override
+    public EnumSortCategoryBlock getCategory(int meta) {
+        return EnumSortCategoryBlock.MACHINE;
+    }
 }

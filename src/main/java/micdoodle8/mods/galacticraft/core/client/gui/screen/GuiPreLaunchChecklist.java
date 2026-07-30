@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.client.gui.screen;
 
 import com.google.common.collect.Maps;
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckboxPreLaunch;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
@@ -29,16 +29,16 @@ import java.util.List;
 import java.util.Map;
 
 public class GuiPreLaunchChecklist extends GuiScreen implements GuiElementCheckboxPreLaunch.ICheckBoxCallback {
-    private static final ResourceLocation bookGuiTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/checklist_book.png");
+    private static final ResourceLocation bookGuiTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/checklist_book.png");
     private final int bookImageWidth = 192;
     private final int bookImageHeight = 192;
     private final List<List<String>> checklistKeys;
+    private final NBTTagCompound tagCompound;
+    private final Map<Integer, String> checkboxToKeyMap = Maps.newHashMap();
     private int currPage = 0;
     private int bookTotalPages;
     private NextPageButton buttonNextPage;
     private NextPageButton buttonPreviousPage;
-    private final NBTTagCompound tagCompound;
-    private final Map<Integer, String> checkboxToKeyMap = Maps.newHashMap();
 
     public GuiPreLaunchChecklist(List<List<String>> checklistKeys, NBTTagCompound tagCompound) {
         this.tagCompound = tagCompound != null ? tagCompound : new NBTTagCompound();

@@ -7,10 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType.EnumRocketType;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntitySpaceshipBase;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityTieredRocket;
-import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerRocketInventory;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
@@ -32,7 +32,7 @@ public class GuiRocketInventory extends GuiContainerGC {
 
     static {
         for (int i = 0; i < 4; i++) {
-            GuiRocketInventory.rocketTextures[i] = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/rocket_" + i * 18 + ".png");
+            GuiRocketInventory.rocketTextures[i] = new ResourceLocation(Reference.MOD_ID, "textures/gui/rocket_" + i * 18 + ".png");
         }
     }
 

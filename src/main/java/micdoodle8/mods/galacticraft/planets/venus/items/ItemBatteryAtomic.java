@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.items;
 
+import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
@@ -20,75 +21,74 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 import net.minecraft.world.World;
 
-import jakarta.annotation.Nullable;
 import java.util.List;
 
 public class ItemBatteryAtomic extends ItemElectricBase implements ISortableItem, GCRarity {
 
-	public ItemBatteryAtomic(String assetName) {
-		super();
-		this.setTranslationKey(assetName);
-	}
+    public ItemBatteryAtomic(String assetName) {
+        super();
+        this.setTranslationKey(assetName);
+    }
 
-	@Override
-	protected void setMaxTransfer() {
-		this.transferMax = 7;
-	}
+    @Override
+    protected void setMaxTransfer() {
+        this.transferMax = 7;
+    }
 
-	@Override
-	public int getTierGC(ItemStack itemStack) {
-		return 2;
-	}
+    @Override
+    public int getTierGC(ItemStack itemStack) {
+        return 2;
+    }
 
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-		tooltip.add(EnumColor.DARK_GREEN + GCCoreUtil.translate("gui.infinite_item.desc"));
-		tooltip.add(EnumColor.ORANGE + GCCoreUtil.translate("gui.message.low_energy_output.name"));
-	}
+    @Override
+    public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+        tooltip.add(EnumColor.DARK_GREEN + GCCoreUtil.translate("gui.infinite_item.desc"));
+        tooltip.add(EnumColor.ORANGE + GCCoreUtil.translate("gui.message.low_energy_output.name"));
+    }
 
-	@Override
-	public float getElectricityStored(ItemStack itemStack) {
-		return this.getMaxElectricityStored(itemStack);
-	}
+    @Override
+    public float getElectricityStored(ItemStack itemStack) {
+        return this.getMaxElectricityStored(itemStack);
+    }
 
-	@Override
-	public void setElectricity(ItemStack itemStack, float joules) {
-	}
+    @Override
+    public void setElectricity(ItemStack itemStack, float joules) {
+    }
 
-	@Override
-	public float getMaxElectricityStored(ItemStack itemStack) {
-		return Float.POSITIVE_INFINITY;
-	}
+    @Override
+    public float getMaxElectricityStored(ItemStack itemStack) {
+        return Float.POSITIVE_INFINITY;
+    }
 
-	@Override
-	public float getTransfer(ItemStack itemStack) {
-		return 0.0F;
-	}
+    @Override
+    public float getTransfer(ItemStack itemStack) {
+        return 0.0F;
+    }
 
-	@Override
-	public float recharge(ItemStack theItem, float energy, boolean doReceive) {
-		return 0F;
-	}
+    @Override
+    public float recharge(ItemStack theItem, float energy, boolean doReceive) {
+        return 0F;
+    }
 
-	@Override
-	public float discharge(ItemStack theItem, float energy, boolean doTransfer) {
-		return super.discharge(theItem, energy, doTransfer);
-	}
+    @Override
+    public float discharge(ItemStack theItem, float energy, boolean doTransfer) {
+        return super.discharge(theItem, energy, doTransfer);
+    }
 
-	@Override
-	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> par3List) {
-		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-			par3List.add(new ItemStack(this, 1, 0));
-		}
-	}
+    @Override
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> par3List) {
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+            par3List.add(new ItemStack(this, 1, 0));
+        }
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.GENERAL;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.GENERAL;
+    }
 }

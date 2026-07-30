@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -33,137 +34,135 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import jakarta.annotation.Nonnull;
-
 public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescription, ISortableBlock {
-	private static final PropertyEnum<EnumAirLockType> AIR_LOCK_TYPE = PropertyEnum.create("airlocktype", EnumAirLockType.class);
+    private static final PropertyEnum<EnumAirLockType> AIR_LOCK_TYPE = PropertyEnum.create("airlocktype", EnumAirLockType.class);
 
-	public BlockAirLockFrame(String assetName) {
-		super(Material.ROCK);
-		this.setDefaultState(this.blockState.getBaseState().withProperty(AIR_LOCK_TYPE, EnumAirLockType.AIR_LOCK_FRAME));
-		this.setHardness(1.0F);
-		this.setSoundType(SoundType.METAL);
-		this.setTranslationKey(assetName);
-		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
-	}
+    public BlockAirLockFrame(String assetName) {
+        super(Material.ROCK);
+        this.setDefaultState(this.blockState.getBaseState().withProperty(AIR_LOCK_TYPE, EnumAirLockType.AIR_LOCK_FRAME));
+        this.setHardness(1.0F);
+        this.setSoundType(SoundType.METAL);
+        this.setTranslationKey(assetName);
+        this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
+    }
 
-	@Override
-	public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
-		list.add(new ItemStack(this, 1, EnumAirLockType.AIR_LOCK_FRAME.getMeta()));
-		list.add(new ItemStack(this, 1, EnumAirLockType.AIR_LOCK_CONTROLLER.getMeta()));
-	}
+    @Override
+    public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
+        list.add(new ItemStack(this, 1, EnumAirLockType.AIR_LOCK_FRAME.getMeta()));
+        list.add(new ItemStack(this, 1, EnumAirLockType.AIR_LOCK_CONTROLLER.getMeta()));
+    }
 
-	@Override
-	public boolean canPlaceBlockAt(@Nonnull World worldIn, @Nonnull BlockPos pos) {
-		return true;
-	}
+    @Override
+    public boolean canPlaceBlockAt(@Nonnull World worldIn, @Nonnull BlockPos pos) {
+        return true;
+    }
 
-	@Override
-	public void onBlockPlacedBy(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityLivingBase placer, @Nonnull ItemStack stack) {
-		super.onBlockPlacedBy(worldIn, pos, state, placer, stack);
+    @Override
+    public void onBlockPlacedBy(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityLivingBase placer, @Nonnull ItemStack stack) {
+        super.onBlockPlacedBy(worldIn, pos, state, placer, stack);
 
-		TileEntity tile = worldIn.getTileEntity(pos);
+        TileEntity tile = worldIn.getTileEntity(pos);
 
-		if (tile instanceof TileEntityAirLockController && placer instanceof EntityPlayer) {
-			((TileEntityAirLockController) tile).ownerName = PlayerUtil.getName(((EntityPlayer) placer));
-		}
-	}
+        if (tile instanceof TileEntityAirLockController && placer instanceof EntityPlayer) {
+            ((TileEntityAirLockController) tile).ownerName = PlayerUtil.getName(((EntityPlayer) placer));
+        }
+    }
 
-	@Override
-	public TileEntity createTileEntity(@Nonnull World world, IBlockState state) {
-		if (state.getValue(AIR_LOCK_TYPE).getMeta() == EnumAirLockType.AIR_LOCK_FRAME.getMeta()) {
-			return new TileEntityAirLock();
-		} else {
-			return new TileEntityAirLockController();
-		}
-	}
+    @Override
+    public TileEntity createTileEntity(@Nonnull World world, IBlockState state) {
+        if (state.getValue(AIR_LOCK_TYPE).getMeta() == EnumAirLockType.AIR_LOCK_FRAME.getMeta()) {
+            return new TileEntityAirLock();
+        } else {
+            return new TileEntityAirLockController();
+        }
+    }
 
-	@Override
-	public boolean canConnectRedstone(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, EnumFacing side) {
-		return true;
-	}
+    @Override
+    public boolean canConnectRedstone(@Nonnull IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, EnumFacing side) {
+        return true;
+    }
 
-	@Override
-	public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
-		TileEntity tile = world.getTileEntity(pos);
+    @Override
+    public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+        TileEntity tile = world.getTileEntity(pos);
 
-		if (state.getValue(AIR_LOCK_TYPE).getMeta() == EnumAirLockType.AIR_LOCK_CONTROLLER.getMeta() && tile instanceof TileEntityAirLockController) {
-			entityPlayer.openGui(Galacticraft.instance, -1, world, pos.getX(), pos.getY(), pos.getZ());
-			return true;
-		}
+        if (state.getValue(AIR_LOCK_TYPE).getMeta() == EnumAirLockType.AIR_LOCK_CONTROLLER.getMeta() && tile instanceof TileEntityAirLockController) {
+            entityPlayer.openGui(Galacticraft.instance, -1, world, pos.getX(), pos.getY(), pos.getZ());
+            return true;
+        }
 
-		return false;
-	}
+        return false;
+    }
 
-	@Override
-	public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
-		TileEntity tile = worldIn.getTileEntity(pos);
+    @Override
+    public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
+        TileEntity tile = worldIn.getTileEntity(pos);
 
-		if (tile instanceof TileEntityAirLockController) {
-			((TileEntityAirLockController) tile).unsealAirLock();
-		}
+        if (tile instanceof TileEntityAirLockController) {
+            ((TileEntityAirLockController) tile).unsealAirLock();
+        }
 
-		super.breakBlock(worldIn, pos, state);
-	}
+        super.breakBlock(worldIn, pos, state);
+    }
 
-	@Override
-	public int damageDropped(@Nonnull IBlockState state) {
-		return getMetaFromState(state);
-	}
+    @Override
+    public int damageDropped(@Nonnull IBlockState state) {
+        return getMetaFromState(state);
+    }
 
-	@Override
-	@Nonnull
-	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(AIR_LOCK_TYPE, EnumAirLockType.byMetadata(meta));
-	}
+    @Override
+    @Nonnull
+    public IBlockState getStateFromMeta(int meta) {
+        return this.getDefaultState().withProperty(AIR_LOCK_TYPE, EnumAirLockType.byMetadata(meta));
+    }
 
-	@Override
-	public int getMetaFromState(IBlockState state) {
-		return state.getValue(AIR_LOCK_TYPE).getMeta();
-	}
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return state.getValue(AIR_LOCK_TYPE).getMeta();
+    }
 
-	@Override
-	@Nonnull
-	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, AIR_LOCK_TYPE);
-	}
+    @Override
+    @Nonnull
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, AIR_LOCK_TYPE);
+    }
 
-	@Override
-	public String getShiftDescription(int itemDamage) {
-		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-	}
+    @Override
+    public String getShiftDescription(int itemDamage) {
+        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+    }
 
-	@Override
-	public boolean showDescription(int itemDamage) {
-		return true;
-	}
+    @Override
+    public boolean showDescription(int itemDamage) {
+        return true;
+    }
 
-	@Override
-	public EnumSortCategoryBlock getCategory(int meta) {
-		return EnumSortCategoryBlock.MACHINE;
-	}
+    @Override
+    public EnumSortCategoryBlock getCategory(int meta) {
+        return EnumSortCategoryBlock.MACHINE;
+    }
 
-	private enum EnumAirLockType implements IStringSerializable {
-		AIR_LOCK_FRAME(0, "air_lock_frame"), AIR_LOCK_CONTROLLER(1, "air_lock_controller");
+    private enum EnumAirLockType implements IStringSerializable {
+        AIR_LOCK_FRAME(0, "air_lock_frame"), AIR_LOCK_CONTROLLER(1, "air_lock_controller");
 
-		private final static EnumAirLockType[] values = values();
-		@Getter
-		private final int meta;
-		private final String name;
+        private final static EnumAirLockType[] values = values();
+        @Getter
+        private final int meta;
+        private final String name;
 
-		EnumAirLockType(int meta, String name) {
-			this.meta = meta;
-			this.name = name;
-		}
+        EnumAirLockType(int meta, String name) {
+            this.meta = meta;
+            this.name = name;
+        }
 
-		public static EnumAirLockType byMetadata(int meta) {
-			return values[meta % values.length];
-		}
+        public static EnumAirLockType byMetadata(int meta) {
+            return values[meta % values.length];
+        }
 
-		@Override
-		@Nonnull
-		public String getName() {
-			return this.name;
-		}
-	}
+        @Override
+        @Nonnull
+        public String getName() {
+            return this.name;
+        }
+    }
 }

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.entity.player.EntityPlayer;
@@ -15,11 +15,10 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 public class GuiElementSpinner extends GuiButton {
-
-    protected static final ResourceLocation texture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/gui.png");
-    public Integer value;
+    protected static final ResourceLocation texture = new ResourceLocation(Reference.MOD_ID, "textures/gui/gui.png");
     private final ISpinnerCallback parentGui;
     private final int textColor;
+    public Integer value;
 
     public GuiElementSpinner(int id, ISpinnerCallback parentGui, int x, int y) {
         this(id, parentGui, x, y, 4210752);

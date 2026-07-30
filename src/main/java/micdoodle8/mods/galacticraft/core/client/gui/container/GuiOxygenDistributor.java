@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox.ICheckBoxCallback;
@@ -29,7 +29,7 @@ import java.util.List;
 
 public class GuiOxygenDistributor extends GuiContainerGC implements ICheckBoxCallback {
 
-    private static final ResourceLocation distributorTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/oxygen_distributor.png");
+    private static final ResourceLocation distributorTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/oxygen_distributor.png");
 
     private final TileEntityOxygenDistributor distributor;
 

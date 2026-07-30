@@ -7,24 +7,18 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
+public class ItemRocketEngineGC extends Item implements ISortableItem, GCRarity {
+    public static final String[] names = {"tier1engine", "tier1booster"};
 
-public class ItemRocketEngineGC extends Item implements ISortableItem, GCRarity
-{
-
-    public static final String[] names =
-    {"tier1engine", // 0
-            "tier1booster"}; // 1
-
-    public ItemRocketEngineGC(String assetName)
-    {
+    public ItemRocketEngineGC(String assetName) {
         super();
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
@@ -32,38 +26,31 @@ public class ItemRocketEngineGC extends Item implements ISortableItem, GCRarity
     }
 
     @Override
-    public CreativeTabs getCreativeTab()
-    {
+    public CreativeTabs getCreativeTab() {
         return Galacticraft.galacticraftItemsTab;
     }
 
     @Override
-    public String getTranslationKey(ItemStack itemStack)
-    {
+    public String getTranslationKey(ItemStack itemStack) {
         return this.getTranslationKey() + "." + ItemRocketEngineGC.names[itemStack.getItemDamage()];
     }
 
     @Override
-    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
-        {
-            for (int i = 0; i < ItemRocketEngineGC.names.length; i++)
-            {
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+            for (int i = 0; i < ItemRocketEngineGC.names.length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
     }
 
     @Override
-    public int getMetadata(int par1)
-    {
+    public int getMetadata(int par1) {
         return par1;
     }
 
     @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
+    public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.GENERAL;
     }
 }

@@ -19,166 +19,164 @@ import net.minecraft.util.EnumFacing;
 
 public abstract class TileEntitySolarTransmitter extends TileEntityAdvanced implements ITransmitter {
 
-	public TileEntity[] adjacentConnections = null;
-	private IGridNetwork network;
-	private boolean validated = true;
+    public TileEntity[] adjacentConnections = null;
+    private IGridNetwork network;
+    private boolean validated = true;
 
-	public TileEntitySolarTransmitter(String tileName) {
-		super(tileName);
-	}
+    public TileEntitySolarTransmitter(String tileName) {
+        super(tileName);
+    }
 
-	@Override
-	public void validate() {
-		this.validated = false;
-		super.validate();
-	}
+    @Override
+    public void validate() {
+        this.validated = false;
+        super.validate();
+    }
 
-	@Override
-	public void invalidate() {
-		{
-			this.getNetwork().split(this);
-		}
-		super.invalidate();
-	}
+    @Override
+    public void invalidate() {
+        {
+            this.getNetwork().split(this);
+        }
+        super.invalidate();
+    }
 
-	@Override
-	public void onChunkUnload() {
-		super.invalidate();
-		super.onChunkUnload();
-	}
+    @Override
+    public void onChunkUnload() {
+        super.invalidate();
+        super.onChunkUnload();
+    }
 
-	@Override
-	public IGridNetwork getNetwork() {
-		if (this.network == null) {
-			this.resetNetwork();
-		}
+    @Override
+    public IGridNetwork getNetwork() {
+        if (this.network == null) {
+            this.resetNetwork();
+        }
 
-		return this.network;
-	}
+        return this.network;
+    }
 
-	@Override
-	public void setNetwork(IGridNetwork network) {
-		if (this.network == network) {
-			return;
-		}
+    @Override
+    public void setNetwork(IGridNetwork network) {
+        if (this.network == network) {
+            return;
+        }
 
-		if (this.world.isRemote && this.network != null) {
-			SolarModuleNetwork solarNetwork = (SolarModuleNetwork) this.network;
-			solarNetwork.removeTransmitter(this);
+        if (this.world.isRemote && this.network != null) {
+            SolarModuleNetwork solarNetwork = (SolarModuleNetwork) this.network;
+            solarNetwork.removeTransmitter(this);
 
-			if (solarNetwork.getTransmitters().isEmpty()) {
-				solarNetwork.unregister();
-			}
-		}
+            if (solarNetwork.getTransmitters().isEmpty()) {
+                solarNetwork.unregister();
+            }
+        }
 
-		this.network = network;
+        this.network = network;
 
-		if (this.world.isRemote && this.network != null) {
-			((SolarModuleNetwork) this.network).getTransmitters().add(this);
-		}
-	}
+        if (this.world.isRemote && this.network != null) {
+            ((SolarModuleNetwork) this.network).getTransmitters().add(this);
+        }
+    }
 
-	@Override
-	public boolean hasNetwork() {
-		return this.network != null;
-	}
+    @Override
+    public boolean hasNetwork() {
+        return this.network != null;
+    }
 
-	@Override
-	public void onNetworkChanged() {
-		this.world.markBlockRangeForRenderUpdate(this.getPos(), this.getPos());
-	}
+    @Override
+    public void onNetworkChanged() {
+        this.world.markBlockRangeForRenderUpdate(this.getPos(), this.getPos());
+    }
 
-	@Override
-	public void update() {
-		if (!this.world.isRemote) {
-			if (!this.validated) {
-				VenusTickHandlerServer.solarTransmitterUpdates.add(this);
-				this.validated = true;
-			}
-		}
+    @Override
+    public void update() {
+        if (!this.world.isRemote) {
+            if (!this.validated) {
+                VenusTickHandlerServer.solarTransmitterUpdates.add(this);
+                this.validated = true;
+            }
+        }
 
-		super.update();
-	}
+        super.update();
+    }
 
-	protected void resetNetwork() {
-		SolarModuleNetwork network = new SolarModuleNetwork();
-		this.setNetwork(network);
-		network.addTransmitter(this);
-		network.register();
-	}
+    protected void resetNetwork() {
+        SolarModuleNetwork network = new SolarModuleNetwork();
+        this.setNetwork(network);
+        network.addTransmitter(this);
+        network.register();
+    }
 
-	@Override
-	public void refresh() {
-		if (!this.world.isRemote) {
-			this.adjacentConnections = null;
+    @Override
+    public void refresh() {
+        if (!this.world.isRemote) {
+            this.adjacentConnections = null;
 
-			BlockVec3 thisVec = new BlockVec3(this);
-			for (EnumFacing side : EnumFacing.VALUES) {
-				TileEntity tileEntity = thisVec.getTileEntityOnSide(this.world, side);
+            BlockVec3 thisVec = new BlockVec3(this);
+            for (EnumFacing side : EnumFacing.VALUES) {
+                TileEntity tileEntity = thisVec.getTileEntityOnSide(this.world, side);
 
-				if (tileEntity != null) {
-					if (tileEntity.getClass() == this.getClass() && tileEntity instanceof INetworkProvider && ((INetworkProvider) tileEntity).hasNetwork()) {
-						if (!(tileEntity instanceof ITransmitter) || (((ITransmitter) tileEntity).canConnect(side.getOpposite(), ((ITransmitter) tileEntity).getNetworkType()))) {
-							if (!this.hasNetwork()) {
-								this.setNetwork(((INetworkProvider) tileEntity).getNetwork());
-								((SolarModuleNetwork) this.getNetwork()).addTransmitter(this);
-							} else if (this.hasNetwork() && !this.getNetwork().equals(((INetworkProvider) tileEntity).getNetwork())) {
-								this.setNetwork((IGridNetwork) this.getNetwork().merge(((INetworkProvider) tileEntity).getNetwork()));
-							}
-						}
-					}
-				}
-			}
+                if (tileEntity != null) {
+                    if (tileEntity.getClass() == this.getClass() && ((INetworkProvider) tileEntity).hasNetwork()) {
+                        if (((ITransmitter) tileEntity).canConnect(side.getOpposite(), ((ITransmitter) tileEntity).getNetworkType())) {
+                            if (!this.hasNetwork()) {
+                                this.setNetwork(((INetworkProvider) tileEntity).getNetwork());
+                                ((SolarModuleNetwork) this.getNetwork()).addTransmitter(this);
+                            } else if (this.hasNetwork() && !this.getNetwork().equals(((INetworkProvider) tileEntity).getNetwork())) {
+                                this.setNetwork((IGridNetwork) this.getNetwork().merge(((INetworkProvider) tileEntity).getNetwork()));
+                            }
+                        }
+                    }
+                }
+            }
 
-			this.getNetwork().refresh();
-		}
-	}
+            this.getNetwork().refresh();
+        }
+    }
 
-	@Override
-	public TileEntity[] getAdjacentConnections() {
-		/**
-		 * Cache the adjacentConnections.
-		 */
-		if (this.adjacentConnections == null) {
-			this.adjacentConnections = new TileEntity[EnumFacing.VALUES.length];
+    @Override
+    public TileEntity[] getAdjacentConnections() {
+        // Cache the adjacentConnections.
+        if (this.adjacentConnections == null) {
+            this.adjacentConnections = new TileEntity[EnumFacing.VALUES.length];
 
-			BlockVec3 thisVec = new BlockVec3(this);
-			for (EnumFacing direction : EnumFacing.VALUES) {
-				TileEntity tileEntity = thisVec.getTileEntityOnSide(this.world, direction);
+            BlockVec3 thisVec = new BlockVec3(this);
+            for (EnumFacing direction : EnumFacing.VALUES) {
+                TileEntity tileEntity = thisVec.getTileEntityOnSide(this.world, direction);
 
-				if (tileEntity instanceof TileEntitySolarArrayModule) {
-					if (this.world.isRemote || ((TileEntitySolarArrayModule) tileEntity).canConnect(direction.getOpposite(), NetworkType.SOLAR_MODULE)) {
-						this.adjacentConnections[direction.ordinal()] = tileEntity;
-					}
-				}
-			}
-		}
+                if (tileEntity instanceof TileEntitySolarArrayModule) {
+                    if (this.world.isRemote || ((TileEntitySolarArrayModule) tileEntity).canConnect(direction.getOpposite(), NetworkType.SOLAR_MODULE)) {
+                        this.adjacentConnections[direction.ordinal()] = tileEntity;
+                    }
+                }
+            }
+        }
 
-		return this.adjacentConnections;
-	}
+        return this.adjacentConnections;
+    }
 
-	@Override
-	public boolean canConnect(EnumFacing direction, NetworkType type) {
-		return type == NetworkType.SOLAR_MODULE;
-	}
+    @Override
+    public boolean canConnect(EnumFacing direction, NetworkType type) {
+        return type == NetworkType.SOLAR_MODULE;
+    }
 
-	@Override
-	public NetworkType getNetworkType() {
-		return NetworkType.SOLAR_MODULE;
-	}
+    @Override
+    public NetworkType getNetworkType() {
+        return NetworkType.SOLAR_MODULE;
+    }
 
-	@Override
-	public double getPacketRange() {
-		return 0;
-	}
+    @Override
+    public double getPacketRange() {
+        return 0;
+    }
 
-	@Override
-	public int getPacketCooldown() {
-		return 0;
-	}
+    @Override
+    public int getPacketCooldown() {
+        return 0;
+    }
 
-	@Override
-	public boolean isNetworkedTile() {
-		return false;
-	}
+    @Override
+    public boolean isNetworkedTile() {
+        return false;
+    }
 }

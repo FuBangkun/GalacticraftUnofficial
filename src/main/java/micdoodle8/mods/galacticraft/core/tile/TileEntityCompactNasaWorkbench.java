@@ -8,20 +8,15 @@
 package micdoodle8.mods.galacticraft.core.tile;
 
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.client.gui.GuiIdsCore;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 
-import micdoodle8.mods.galacticraft.core.client.gui.GuiIdsCore;
-
-public class TileEntityCompactNasaWorkbench extends TileEntity
-{
-
-    public TileEntityCompactNasaWorkbench()
-    {
+public class TileEntityCompactNasaWorkbench extends TileEntity {
+    public TileEntityCompactNasaWorkbench() {
     }
 
-    public boolean onActivated(EntityPlayer entityPlayer)
-    {
+    public boolean onActivated(EntityPlayer entityPlayer) {
         entityPlayer.openGui(Galacticraft.instance, GuiIdsCore.NASA_WORKBENCH_ROCKET, this.world, this.getPos().getX(), this.getPos().getY(), this.getPos().getZ());
         return true;
     }

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.entities.EntityBuggy;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerBuggy;
@@ -29,7 +29,7 @@ public class GuiBuggy extends GuiContainerGC {
 
     static {
         for (int i = 0; i < 4; i++) {
-            GuiBuggy.sealerTexture[i] = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/buggy_" + i * 18 + ".png");
+            GuiBuggy.sealerTexture[i] = new ResourceLocation(Reference.MOD_ID, "textures/gui/buggy_" + i * 18 + ".png");
         }
     }
 

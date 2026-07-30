@@ -16,53 +16,46 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
 public class VenusTickHandlerServer {
+    private static final List<SolarModuleNetwork> solarModuleNetworks = Lists.newArrayList();
+    public static LinkedList<TileEntitySolarTransmitter> solarTransmitterUpdates = new LinkedList<>();
 
-	public static LinkedList<TileEntitySolarTransmitter> solarTransmitterUpdates = new LinkedList<>();
-	private static final List<SolarModuleNetwork> solarModuleNetworks = Lists.newArrayList();
+    public static void addSolarNetwork(SolarModuleNetwork network) {
+        solarModuleNetworks.add(network);
+    }
 
-	public static void addSolarNetwork(SolarModuleNetwork network) {
-		solarModuleNetworks.add(network);
-	}
+    public static void removeSolarNetwork(SolarModuleNetwork network) {
+        solarModuleNetworks.remove(network);
+    }
 
-	public static void removeSolarNetwork(SolarModuleNetwork network) {
-		solarModuleNetworks.remove(network);
-	}
+    @SubscribeEvent
+    public void onServerTick(TickEvent.ServerTickEvent event) {
+        MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+        // Prevent issues when clients switch to LAN servers
+        if (server == null) {
+            return;
+        }
 
-	@SubscribeEvent
-	public void onServerTick(TickEvent.ServerTickEvent event) {
-		MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
-		// Prevent issues when clients switch to LAN servers
-		if (server == null) {
-			return;
-		}
+        if (event.phase == Phase.END) {
+            solarModuleNetworks.removeIf(network -> network.getTransmitters().isEmpty());
 
-		if (event.phase == Phase.END) {
-			for (SolarModuleNetwork network : new ArrayList<>(solarModuleNetworks)) {
-				if (network.getTransmitters().isEmpty()) {
-					solarModuleNetworks.remove(network);
-				}
-			}
+            int maxPasses = 10;
+            while (!solarTransmitterUpdates.isEmpty()) {
+                LinkedList<TileEntitySolarTransmitter> pass = new LinkedList<>(solarTransmitterUpdates);
+                solarTransmitterUpdates.clear();
+                for (TileEntitySolarTransmitter newTile : pass) {
+                    if (!newTile.isInvalid()) {
+                        newTile.refresh();
+                    }
+                }
 
-			int maxPasses = 10;
-			while (!solarTransmitterUpdates.isEmpty()) {
-				LinkedList<TileEntitySolarTransmitter> pass = new LinkedList<>();
-				pass.addAll(solarTransmitterUpdates);
-				solarTransmitterUpdates.clear();
-				for (TileEntitySolarTransmitter newTile : pass) {
-					if (!newTile.isInvalid()) {
-						newTile.refresh();
-					}
-				}
-
-				if (--maxPasses <= 0) {
-					break;
-				}
-			}
-		}
-	}
+                if (--maxPasses <= 0) {
+                    break;
+                }
+            }
+        }
+    }
 }

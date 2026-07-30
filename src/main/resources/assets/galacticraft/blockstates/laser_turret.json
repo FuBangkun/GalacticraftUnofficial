@@ -1,9 +1,20 @@
 {
-    "forge_marker": 1,
-    "variants": {
-        "facing=north": { "model": "galacticraft:laser_turret" },
-        "facing=east":  { "model": "galacticraft:laser_turret", "y": 90 },
-        "facing=west":  { "model": "galacticraft:laser_turret", "y": 270 },
-        "facing=south": { "model": "galacticraft:laser_turret", "y": 180 }
+  "forge_marker": 1,
+  "variants": {
+    "facing=north": {
+      "model": "galacticraft:laser_turret"
+    },
+    "facing=east": {
+      "model": "galacticraft:laser_turret",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "galacticraft:laser_turret",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "galacticraft:laser_turret",
+      "y": 180
     }
+  }
 }

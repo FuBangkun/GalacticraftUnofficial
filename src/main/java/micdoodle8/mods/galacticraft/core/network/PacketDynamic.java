@@ -7,74 +7,62 @@
 
 package micdoodle8.mods.galacticraft.core.network;
 
-import java.io.IOException;
-import java.util.ArrayList;
-
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
-
 import net.minecraftforge.fml.relauncher.Side;
 
-import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
 
 /**
  * PacketDynamic is used for updating data for regularly updating Entities and
  * TileEntities Two types of PacketDynamic: Type 0: the identifier is an Entity
  * ID Type 1: the identifier is a TileEntity's BlockPos
  */
-public class PacketDynamic extends PacketBase
-{
-
+public class PacketDynamic extends PacketBase {
     private int type;
     private Object identifier;
     private ArrayList<Object> sendData;
     private ByteBuf payloadData;
 
-    public PacketDynamic()
-    {
+    public PacketDynamic() {
         super();
     }
 
-    public PacketDynamic(Entity entity)
-    {
+    public PacketDynamic(Entity entity) {
         super(GCCoreUtil.getDimensionID(entity.world));
         assert entity instanceof IPacketReceiver : "Entity does not implement " + IPacketReceiver.class.getSimpleName();
         this.type = 0;
-        this.identifier = new Integer(entity.getEntityId());
-        this.sendData = new ArrayList<Object>();
+        this.identifier = entity.getEntityId();
+        this.sendData = new ArrayList<>();
         ((IPacketReceiver) entity).getNetworkedData(this.sendData);
     }
 
-    public PacketDynamic(TileEntity tile)
-    {
+    public PacketDynamic(TileEntity tile) {
         super(GCCoreUtil.getDimensionID(tile.getWorld()));
         assert tile instanceof IPacketReceiver : "TileEntity does not implement " + IPacketReceiver.class.getSimpleName();
         this.type = 1;
         this.identifier = tile.getPos();
-        this.sendData = new ArrayList<Object>();
+        this.sendData = new ArrayList<>();
         ((IPacketReceiver) tile).getNetworkedData(this.sendData);
     }
 
-    public boolean isEmpty()
-    {
+    public boolean isEmpty() {
         return sendData.isEmpty();
     }
 
     @Override
-    public void encodeInto(ByteBuf buffer)
-    {
+    public void encodeInto(ByteBuf buffer) {
         super.encodeInto(buffer);
         buffer.writeInt(this.type);
 
-        switch (this.type)
-        {
+        switch (this.type) {
             case 0:
                 buffer.writeInt((Integer) this.identifier);
                 break;
@@ -88,13 +76,7 @@ public class PacketDynamic extends PacketBase
 
         ByteBuf payloadData = Unpooled.buffer();
 
-        try
-        {
-            NetworkUtil.encodeData(payloadData, this.sendData);
-        } catch (IOException e)
-        {
-            e.printStackTrace();
-        }
+        NetworkUtil.encodeData(payloadData, this.sendData);
 
         int readableBytes = payloadData.readableBytes();
         buffer.writeInt(readableBytes);
@@ -102,8 +84,7 @@ public class PacketDynamic extends PacketBase
     }
 
     @Override
-    public void decodeInto(ByteBuf buffer) throws IndexOutOfBoundsException
-    {
+    public void decodeInto(ByteBuf buffer) throws IndexOutOfBoundsException {
         super.decodeInto(buffer);
         this.type = buffer.readInt();
 //        World world = Galacticraft.proxy.getWorldForID(this.getDimensionID());
@@ -113,12 +94,12 @@ public class PacketDynamic extends PacketBase
 //            Galacticraft.logger.error("Failed to get world for dimension ID: " + this.getDimensionID());
 //        }
 //
-        switch (this.type)
-        {
+        int length;
+        switch (this.type) {
             case 0:
-                this.identifier = new Integer(buffer.readInt());
+                this.identifier = buffer.readInt();
 
-                int length = buffer.readInt();
+                length = buffer.readInt();
                 payloadData = Unpooled.copiedBuffer(buffer.readBytes(length));
 //                if (entity instanceof IPacketReceiver && buffer.readableBytes() > 0)
                 break;
@@ -133,35 +114,28 @@ public class PacketDynamic extends PacketBase
     }
 
     @Override
-    public void handleClientSide(EntityPlayer player)
-    {
+    public void handleClientSide(EntityPlayer player) {
         this.handleData(Side.CLIENT, player);
     }
 
     @Override
-    public void handleServerSide(EntityPlayer player)
-    {
+    public void handleServerSide(EntityPlayer player) {
         this.handleData(Side.SERVER, player);
     }
 
-    private void handleData(Side side, EntityPlayer player)
-    {
-        switch (this.type)
-        {
+    private void handleData(Side side, EntityPlayer player) {
+        switch (this.type) {
             case 0:
                 Entity entity = player.world.getEntityByID((Integer) this.identifier);
 
-                if (entity instanceof IPacketReceiver)
-                {
-                    if (this.payloadData.readableBytes() > 0)
-                    {
+                if (entity instanceof IPacketReceiver) {
+                    if (this.payloadData.readableBytes() > 0) {
                         ((IPacketReceiver) entity).decodePacketdata(payloadData);
                     }
 
                     // Treat any packet received by a server from a client as an
                     // update request specifically to that client
-                    if (side == Side.SERVER && player instanceof EntityPlayerMP && entity != null)
-                    {
+                    if (side == Side.SERVER && player instanceof EntityPlayerMP) {
                         Galacticraft.packetPipeline.sendTo(new PacketDynamic(entity), (EntityPlayerMP) player);
                     }
                 }
@@ -169,21 +143,17 @@ public class PacketDynamic extends PacketBase
 
             case 1:
                 BlockPos bp = (BlockPos) this.identifier;
-                if (player.world.isBlockLoaded(bp, false))
-                {
+                if (player.world.isBlockLoaded(bp, false)) {
                     TileEntity tile = player.world.getTileEntity(bp);
 
-                    if (tile instanceof IPacketReceiver)
-                    {
-                        if (this.payloadData.readableBytes() > 0)
-                        {
+                    if (tile instanceof IPacketReceiver) {
+                        if (this.payloadData.readableBytes() > 0) {
                             ((IPacketReceiver) tile).decodePacketdata(payloadData);
                         }
 
                         // Treat any packet received by a server from a client
                         // as an update request specifically to that client
-                        if (side == Side.SERVER && player instanceof EntityPlayerMP && tile != null)
-                        {
+                        if (side == Side.SERVER && player instanceof EntityPlayerMP) {
                             Galacticraft.packetPipeline.sendTo(new PacketDynamic(tile), (EntityPlayerMP) player);
                         }
                     }

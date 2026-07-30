@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
@@ -27,13 +27,12 @@ import java.util.List;
 
 public class GuiSolar extends GuiContainerGC {
 
-    private static final ResourceLocation solarGuiTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/solar.png");
+    private static final ResourceLocation solarGuiTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/solar.png");
 
     private final TileEntitySolar solarPanel;
-
-    private GuiButton buttonEnableSolar;
     private final GuiElementInfoRegion electricInfoRegion =
             new GuiElementInfoRegion((this.width - this.xSize) / 2 + 107, (this.height - this.ySize) / 2 + 101, 56, 9, new ArrayList<>(), this.width, this.height, this);
+    private GuiButton buttonEnableSolar;
 
     public GuiSolar(InventoryPlayer par1InventoryPlayer, TileEntitySolar solarPanel) {
         super(new ContainerSolar(par1InventoryPlayer, solarPanel));

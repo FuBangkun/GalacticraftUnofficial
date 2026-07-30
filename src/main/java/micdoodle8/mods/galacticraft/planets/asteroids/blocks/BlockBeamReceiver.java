@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IConductor;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockTileGC;
@@ -43,209 +44,199 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import jakarta.annotation.Nonnull;
-
 public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription, ISortableBlock {
-	public static final PropertyDirection FACING = PropertyDirection.create("facing");
-	protected static final AxisAlignedBB UP_AABB = new AxisAlignedBB(0.3F, 0.3F, 0.3F, 0.7F, 1.0F, 0.7F);
-	protected static final AxisAlignedBB DOWN_AABB = new AxisAlignedBB(0.2F, 0.0F, 0.2F, 0.8F, 0.42F, 0.8F);
-	protected static final AxisAlignedBB EAST_AABB = new AxisAlignedBB(0.58F, 0.2F, 0.2F, 1.0F, 0.8F, 0.8F);
-	protected static final AxisAlignedBB WEST_AABB = new AxisAlignedBB(0.0F, 0.2F, 0.2F, 0.42F, 0.8F, 0.8F);
-	protected static final AxisAlignedBB NORTH_AABB = new AxisAlignedBB(0.2F, 0.2F, 0.0F, 0.8F, 0.8F, 0.42F);
-	protected static final AxisAlignedBB SOUTH_AABB = new AxisAlignedBB(0.2F, 0.2F, 0.58F, 0.8F, 0.8F, 1.0F);
+    public static final PropertyDirection FACING = PropertyDirection.create("facing");
+    protected static final AxisAlignedBB UP_AABB = new AxisAlignedBB(0.3F, 0.3F, 0.3F, 0.7F, 1.0F, 0.7F);
+    protected static final AxisAlignedBB DOWN_AABB = new AxisAlignedBB(0.2F, 0.0F, 0.2F, 0.8F, 0.42F, 0.8F);
+    protected static final AxisAlignedBB EAST_AABB = new AxisAlignedBB(0.58F, 0.2F, 0.2F, 1.0F, 0.8F, 0.8F);
+    protected static final AxisAlignedBB WEST_AABB = new AxisAlignedBB(0.0F, 0.2F, 0.2F, 0.42F, 0.8F, 0.8F);
+    protected static final AxisAlignedBB NORTH_AABB = new AxisAlignedBB(0.2F, 0.2F, 0.0F, 0.8F, 0.8F, 0.42F);
+    protected static final AxisAlignedBB SOUTH_AABB = new AxisAlignedBB(0.2F, 0.2F, 0.58F, 0.8F, 0.8F, 1.0F);
 
-	public BlockBeamReceiver(String assetName) {
-		super(Material.IRON);
-		this.setTranslationKey(assetName);
-		this.setSoundType(SoundType.METAL);
-		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
-	}
+    public BlockBeamReceiver(String assetName) {
+        super(Material.IRON);
+        this.setTranslationKey(assetName);
+        this.setSoundType(SoundType.METAL);
+        this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
+    }
 
-	@Override
-	public AxisAlignedBB getBoundingBox(IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
-		switch (state.getValue(FACING)) {
-			case UP:
-				return UP_AABB;
-			case DOWN:
-				return DOWN_AABB;
-			case EAST:
-				return EAST_AABB;
-			case WEST:
-				return WEST_AABB;
-			case SOUTH:
-				return SOUTH_AABB;
-			case NORTH:
-			default:
-				return NORTH_AABB;
-		}
-	}
+    @Override
+    public AxisAlignedBB getBoundingBox(IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
+        return switch (state.getValue(FACING)) {
+            case UP -> UP_AABB;
+            case DOWN -> DOWN_AABB;
+            case EAST -> EAST_AABB;
+            case WEST -> WEST_AABB;
+            case SOUTH -> SOUTH_AABB;
+            default -> NORTH_AABB;
+        };
+    }
 
-	@Override
-	public void neighborChanged(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Block blockIn, @Nonnull BlockPos fromPos) {
-		int oldMeta = getMetaFromState(state);
-		int meta = this.getMetadataFromAngle(worldIn, pos, EnumFacing.byIndex(oldMeta).getOpposite());
+    @Override
+    public void neighborChanged(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Block blockIn, @Nonnull BlockPos fromPos) {
+        int oldMeta = getMetaFromState(state);
+        int meta = this.getMetadataFromAngle(worldIn, pos, EnumFacing.byIndex(oldMeta).getOpposite());
 
-		if (meta == -1) {
-			worldIn.destroyBlock(pos, true);
-		} else if (meta != oldMeta) {
-			worldIn.setBlockState(pos, getStateFromMeta(meta), 3);
-			TileEntity thisTile = worldIn.getTileEntity(pos);
-			if (thisTile instanceof TileEntityBeamReceiver) {
-				TileEntityBeamReceiver thisReceiver = (TileEntityBeamReceiver) thisTile;
-				thisReceiver.setFacing(EnumFacing.byIndex(meta));
-				thisReceiver.invalidateReflector();
-				thisReceiver.initiateReflector();
-			}
-		}
+        if (meta == -1) {
+            worldIn.destroyBlock(pos, true);
+        } else if (meta != oldMeta) {
+            worldIn.setBlockState(pos, getStateFromMeta(meta), 3);
+            TileEntity thisTile = worldIn.getTileEntity(pos);
+            if (thisTile instanceof TileEntityBeamReceiver thisReceiver) {
+                thisReceiver.setFacing(EnumFacing.byIndex(meta));
+                thisReceiver.invalidateReflector();
+                thisReceiver.initiateReflector();
+            }
+        }
 
-		super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
-	}
+        super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
+    }
 
-	@Override
-	public void onBlockAdded(World world, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
-		TileEntity thisTile = world.getTileEntity(pos);
-		if (thisTile instanceof TileEntityBeamReceiver) {
-			((TileEntityBeamReceiver) thisTile).setFacing(EnumFacing.byIndex(getMetaFromState(state)));
-		}
-	}
+    @Override
+    public void onBlockAdded(World world, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
+        TileEntity thisTile = world.getTileEntity(pos);
+        if (thisTile instanceof TileEntityBeamReceiver) {
+            ((TileEntityBeamReceiver) thisTile).setFacing(EnumFacing.byIndex(getMetaFromState(state)));
+        }
+    }
 
-	private int getMetadataFromAngle(World world, BlockPos pos, EnumFacing side) {
-		EnumFacing direction = side.getOpposite();
+    private int getMetadataFromAngle(World world, BlockPos pos, EnumFacing side) {
+        EnumFacing direction = side.getOpposite();
 
-		TileEntity tileAt = world.getTileEntity(pos.add(direction.getXOffset(), direction.getYOffset(), direction.getZOffset()));
+        TileEntity tileAt = world.getTileEntity(pos.add(direction.getXOffset(), direction.getYOffset(), direction.getZOffset()));
 
-		if (tileAt instanceof EnergyStorageTile) {
-			if (((EnergyStorageTile) tileAt).getModeFromDirection(direction.getOpposite()) != null) {
-				return direction.ordinal();
-			} else {
-				return -1;
-			}
-		}
+        if (tileAt instanceof EnergyStorageTile) {
+            if (((EnergyStorageTile) tileAt).getModeFromDirection(direction.getOpposite()) != null) {
+                return direction.ordinal();
+            } else {
+                return -1;
+            }
+        }
 
-		if (EnergyUtil.otherModCanReceive(tileAt, direction.getOpposite())) {
-			return direction.ordinal();
-		}
+        if (EnergyUtil.otherModCanReceive(tileAt, direction.getOpposite())) {
+            return direction.ordinal();
+        }
 
-		for (EnumFacing adjacentDir : EnumFacing.VALUES) {
-			if (adjacentDir == direction) {
-				continue;
-			}
-			tileAt = world.getTileEntity(pos.add(adjacentDir.getXOffset(), adjacentDir.getYOffset(), adjacentDir.getZOffset()));
+        for (EnumFacing adjacentDir : EnumFacing.VALUES) {
+            if (adjacentDir == direction) {
+                continue;
+            }
+            tileAt = world.getTileEntity(pos.add(adjacentDir.getXOffset(), adjacentDir.getYOffset(), adjacentDir.getZOffset()));
 
-			if (tileAt instanceof IConductor) {
-				continue;
-			}
+            if (tileAt instanceof IConductor) {
+                continue;
+            }
 
-			if (tileAt instanceof EnergyStorageTile && ((EnergyStorageTile) tileAt).getModeFromDirection(adjacentDir.getOpposite()) != null) {
-				return adjacentDir.ordinal();
-			}
+            if (tileAt instanceof EnergyStorageTile && ((EnergyStorageTile) tileAt).getModeFromDirection(adjacentDir.getOpposite()) != null) {
+                return adjacentDir.ordinal();
+            }
 
-			if (EnergyUtil.otherModCanReceive(tileAt, adjacentDir.getOpposite())) {
-				return adjacentDir.ordinal();
-			}
-		}
+            if (EnergyUtil.otherModCanReceive(tileAt, adjacentDir.getOpposite())) {
+                return adjacentDir.ordinal();
+            }
+        }
 
-		return -1;
-	}
+        return -1;
+    }
 
-	@Override
-	public IBlockState getStateForPlacement(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, @Nonnull EntityLivingBase placer, @Nonnull EnumHand hand) {
-		return getStateFromMeta(this.getMetadataFromAngle(world, pos, facing));
-	}
+    @Override
+    public IBlockState getStateForPlacement(@Nonnull World world, @Nonnull BlockPos pos, @Nonnull EnumFacing facing, float hitX, float hitY, float hitZ, int meta, @Nonnull EntityLivingBase placer, @Nonnull EnumHand hand) {
+        return getStateFromMeta(this.getMetadataFromAngle(world, pos, facing));
+    }
 
-	@Override
-	public boolean canPlaceBlockOnSide(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
-		if (this.getMetadataFromAngle(worldIn, pos, side) != -1) {
-			return true;
-		}
+    @Override
+    public boolean canPlaceBlockOnSide(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+        if (this.getMetadataFromAngle(worldIn, pos, side) != -1) {
+            return true;
+        }
 
-		if (worldIn.isRemote) {
-			this.sendIncorrectSideMessage();
-		}
+        if (worldIn.isRemote) {
+            this.sendIncorrectSideMessage();
+        }
 
-		return false;
-	}
+        return false;
+    }
 
-	@SideOnly(Side.CLIENT)
-	private void sendIncorrectSideMessage() {
-		FMLClientHandler.instance().getClient().player.sendMessage(new TextComponentString(EnumColor.RED + GCCoreUtil.translate("gui.receiver.cannot_attach")));
-	}
+    @SideOnly(Side.CLIENT)
+    private void sendIncorrectSideMessage() {
+        FMLClientHandler.instance().getClient().player.sendMessage(new TextComponentString(EnumColor.RED + GCCoreUtil.translate("gui.receiver.cannot_attach")));
+    }
 
-	@Override
-	public boolean isOpaqueCube(@Nonnull IBlockState state) {
-		return false;
-	}
+    @Override
+    public boolean isOpaqueCube(@Nonnull IBlockState state) {
+        return false;
+    }
 
-	@Override
-	public boolean isFullCube(@Nonnull IBlockState state) {
-		return false;
-	}
+    @Override
+    public boolean isFullCube(@Nonnull IBlockState state) {
+        return false;
+    }
 
-	@Override
-	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
-		return BlockFaceShape.UNDEFINED;
-	}
+    @Override
+    public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+        return BlockFaceShape.UNDEFINED;
+    }
 
-	@Override
-	public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
-		return EnumBlockRenderType.INVISIBLE;
-	}
+    @Override
+    public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
+        return EnumBlockRenderType.INVISIBLE;
+    }
 
-	@Override
-	public int damageDropped(@Nonnull IBlockState metadata) {
-		return 0;
-	}
+    @Override
+    public int damageDropped(@Nonnull IBlockState metadata) {
+        return 0;
+    }
 
-	@Override
-	public TileEntity createTileEntity(@Nonnull World world, @Nonnull IBlockState metadata) {
-		return new TileEntityBeamReceiver();
-	}
+    @Override
+    public TileEntity createTileEntity(@Nonnull World world, @Nonnull IBlockState metadata) {
+        return new TileEntityBeamReceiver();
+    }
 
-	@Override
-	@SideOnly(Side.CLIENT)
-	public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
-		list.add(new ItemStack(this, 1, 0));
-	}
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
+        list.add(new ItemStack(this, 1, 0));
+    }
 
-	@Override
-	public boolean onMachineActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
-		TileEntity tile = worldIn.getTileEntity(pos);
+    @Override
+    public boolean onMachineActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+        TileEntity tile = worldIn.getTileEntity(pos);
 
-		if (tile instanceof TileEntityBeamReceiver) {
-			return ((TileEntityBeamReceiver) tile).onMachineActivated(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
-		}
+        if (tile instanceof TileEntityBeamReceiver) {
+            return ((TileEntityBeamReceiver) tile).onMachineActivated(worldIn, pos, state, playerIn, hand, heldItem, side, hitX, hitY, hitZ);
+        }
 
-		return false;
-	}
+        return false;
+    }
 
-	@Override
-	public String getShiftDescription(int meta) {
-		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-	}
+    @Override
+    public String getShiftDescription(int meta) {
+        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+    }
 
-	@Override
-	public boolean showDescription(int meta) {
-		return true;
-	}
+    @Override
+    public boolean showDescription(int meta) {
+        return true;
+    }
 
-	@Override
-	public IBlockState getStateFromMeta(int meta) {
-		EnumFacing enumfacing = EnumFacing.byIndex(meta);
-		return this.getDefaultState().withProperty(FACING, enumfacing);
-	}
+    @Override
+    public IBlockState getStateFromMeta(int meta) {
+        EnumFacing enumfacing = EnumFacing.byIndex(meta);
+        return this.getDefaultState().withProperty(FACING, enumfacing);
+    }
 
-	@Override
-	public int getMetaFromState(IBlockState state) {
-		return (state.getValue(FACING)).getIndex();
-	}
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return (state.getValue(FACING)).getIndex();
+    }
 
-	@Override
-	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, FACING);
-	}
+    @Override
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, FACING);
+    }
 
-	@Override
-	public EnumSortCategoryBlock getCategory(int meta) {
-		return EnumSortCategoryBlock.MACHINE;
-	}
+    @Override
+    public EnumSortCategoryBlock getCategory(int meta) {
+        return EnumSortCategoryBlock.MACHINE;
+    }
 }

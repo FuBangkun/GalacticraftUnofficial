@@ -7,8 +7,13 @@
 
 package micdoodle8.mods.galacticraft.core.client;
 
-import java.util.List;
-
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
+import micdoodle8.mods.galacticraft.Reference;
+import micdoodle8.mods.galacticraft.api.vector.Vector3;
+import micdoodle8.mods.galacticraft.core.entities.IBubbleProviderColored;
+import micdoodle8.mods.galacticraft.core.util.ClientUtil;
+import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -17,49 +22,32 @@ import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
-
-import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.entities.IBubbleProviderColored;
-import micdoodle8.mods.galacticraft.core.util.ClientUtil;
-import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
-
 import org.lwjgl.opengl.GL11;
 
-public class BubbleRenderer
-{
+import java.util.List;
 
+public class BubbleRenderer {
+    private static final List<IBubbleProviderColored> bubbleProviders = Lists.newArrayList();
     private static IBakedModel sphere;
-    private static List<IBubbleProviderColored> bubbleProviders = Lists.newArrayList();
 
-    public static void clearBubbles()
-    {
+    public static void clearBubbles() {
         bubbleProviders.clear();
     }
 
-    public static void addBubble(IBubbleProviderColored tile)
-    {
+    public static void addBubble(IBubbleProviderColored tile) {
         bubbleProviders.add(tile);
     }
 
-    private static void updateModels()
-    {
-        try
-        {
-            sphere = ClientUtil.modelFromOBJ(new ResourceLocation(Constants.ASSET_PREFIX, "sphere.obj"), ImmutableList.of("Sphere"));
-        } catch (Exception e)
-        {
+    private static void updateModels() {
+        try {
+            sphere = ClientUtil.modelFromOBJ(new ResourceLocation(Reference.MOD_ID, "sphere.obj"), ImmutableList.of("Sphere"));
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
-    public static void renderBubbles(EntityPlayer player, float partialTicks)
-    {
-        if (bubbleProviders.isEmpty())
-        {
+    public static void renderBubbles(EntityPlayer player, float partialTicks) {
+        if (bubbleProviders.isEmpty()) {
             return;
         }
 
@@ -67,8 +55,7 @@ public class BubbleRenderer
         double interpPosY = player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks;
         double interpPosZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
 
-        if (sphere == null)
-        {
+        if (sphere == null) {
             updateModels();
         }
 
@@ -91,11 +78,9 @@ public class BubbleRenderer
         float lightMapSaveY = OpenGlHelper.lastBrightnessY;
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
 
-        for (IBubbleProviderColored provider : bubbleProviders)
-        {
+        for (IBubbleProviderColored provider : bubbleProviders) {
             TileEntity tile = (TileEntity) provider;
-            if (!provider.getBubbleVisible())
-            {
+            if (!provider.getBubbleVisible()) {
                 continue;
             }
 

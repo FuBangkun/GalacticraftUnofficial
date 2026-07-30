@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.prefab.world.gen;
 
-import micdoodle8.mods.galacticraft.annotations.ForRemoval;
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.celestial.traits.AtmosphereTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
@@ -32,491 +32,478 @@ import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import jakarta.annotation.Nonnull;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 
 public abstract class WorldProviderSpace extends WorldProvider implements IGalacticraftWorldProvider {
-	static Field tickCounter;
+    static Field tickCounter;
 
-	static {
-		try {
-			tickCounter = VillageCollection.class.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "tickCounter" : "field_75553_e");
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
+    static {
+        try {
+            tickCounter = VillageCollection.class.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "tickCounter" : "field_75553_e");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
-	public long preTickTime = Long.MIN_VALUE;
-	private long timeCurrentOffset = 0L;
-	private long saveTCO = 0L;
+    public long preTickTime = Long.MIN_VALUE;
+    private long timeCurrentOffset = 0L;
+    private long saveTCO = 0L;
 
-	/**
-	 * @return The fog color in this dimension
-	 */
-	public abstract Vector3 getFogColor();
+    /**
+     * @return The fog color in this dimension
+     */
+    public abstract Vector3 getFogColor();
 
-	/**
-	 * @return The sky color in this dimension
-	 */
-	public abstract Vector3 getSkyColor();
+    /**
+     * @return The sky color in this dimension
+     */
+    public abstract Vector3 getSkyColor();
 
-	/**
-	 * @return The CelestialNode for this dimension. Internal native API
-	 * replacing the legacy getCelestialNode() - avoids going through
-	 * Legacy* wrapper objects and the stale AtmosphereInfo cache.
-	 */
-	public abstract CelestialNode getCelestialNode();
+    /**
+     * @return The CelestialNode for this dimension. Internal native API
+     * replacing the legacy getCelestialNode() - avoids going through
+     * Legacy* wrapper objects and the stale AtmosphereInfo cache.
+     */
+    public abstract CelestialNode getCelestialNode();
 
-	@Override
-	public CelestialNode getCelestialBody() {
-		return getCelestialNode();
-	}
+    @Override
+    public CelestialNode getCelestialBody() {
+        return getCelestialNode();
+    }
 
-	private AtmosphereTrait getAtmosphereTraitSafe() {
-		CelestialNode node = getCelestialNode();
-		return node == null ? null : node.getTrait(AtmosphereTrait.class);
-	}
+    private AtmosphereTrait getAtmosphereTraitSafe() {
+        CelestialNode node = getCelestialNode();
+        return node == null ? null : node.getTrait(AtmosphereTrait.class);
+    }
 
-	/**
-	 * Whether or not there will be rain or snow in this dimension
-	 *
-	 * @deprecated Use new shouldDisablePrecipitation method in
-	 * IGalacticraftWorldProvider interface
-	 */
-	@Deprecated
-	@ForRemoval(deadline = "4.1.0")
-	public boolean canRainOrSnow() {
-		return this.shouldDisablePrecipitation();
-	}
+    /**
+     * Whether to render vanilla sunset (can be overridden with custom
+     * sky provider)
+     */
+    public abstract boolean hasSunset();
 
-	/**
-	 * Whether or not to render vanilla sunset (can be overridden with custom
-	 * sky provider)
-	 */
-	public abstract boolean hasSunset();
+    /**
+     * The length of day in this dimension <p> Default: 24000
+     */
+    public abstract long getDayLength();
 
-	/**
-	 * The length of day in this dimension <p> Default: 24000
-	 */
-	public abstract long getDayLength();
+    public abstract Class<? extends IChunkGenerator> getChunkProviderClass();
 
-	public abstract Class<? extends IChunkGenerator> getChunkProviderClass();
+    /**
+     * If possible you should not override this so that BiomeProviderDefault is
+     * used (see Moon, Mars and Asteroids for examples)
+     * <p>
+     * But this can be used for planets where you have multiple biomes In that
+     * case if using BiomeAdaptive (see Venus for example) this will need a
+     * BiomeAdaptive.setBodyMultiBiome() call;
+     */
+    public Class<? extends BiomeProvider> getBiomeProviderClass() {
+        return null;
+    }
 
-	/**
-	 * If possible you should not override this so that BiomeProviderDefault is
-	 * used (see Moon, Mars and Asteroids for examples)
-	 * <p>
-	 * But this can be used for planets where you have multiple biomes In that
-	 * case if using BiomeAdaptive (see Venus for example) this will need a
-	 * BiomeAdaptive.setBodyMultiBiome() call;
-	 */
-	public Class<? extends BiomeProvider> getBiomeProviderClass() {
-		return null;
-	}
+    @Override
+    public void setDimension(int var1) {
+        super.setDimension(var1);
+    }
 
-	@Override
-	public void setDimension(int var1) {
-		super.setDimension(var1);
-	}
+    @Override
+    public void updateWeather() {
+        if (!this.world.isRemote) {
+            long newTime = world.getWorldInfo().getWorldTime();
+            if (this.preTickTime == Long.MIN_VALUE) {
+                // First tick: get the timeCurrentOffset from saved ticks in
+                // villages.dat :)
+                int savedTick = 0;
+                try {
+                    tickCounter.setAccessible(true);
+                    savedTick = tickCounter.getInt(this.world.villageCollection);
+                    if (savedTick < 0) {
+                        savedTick = 0;
+                    }
+                } catch (Exception ignore) {
+                }
+                this.timeCurrentOffset = savedTick - newTime;
+            } else {
+                // Detect jumps in world time (e.g. because of bed use on
+                // Overworld) and reverse them for this world
+                long diff = (newTime - this.preTickTime);
+                if (diff > 1L) {
+                    this.timeCurrentOffset -= diff - 1L;
+                    this.saveTime();
+                }
+            }
+            this.preTickTime = newTime;
+            this.saveTCO = 0L;
+        }
 
-	@Override
-	public void updateWeather() {
-		if (!this.world.isRemote) {
-			long newTime = world.getWorldInfo().getWorldTime();
-			if (this.preTickTime == Long.MIN_VALUE) {
-				// First tick: get the timeCurrentOffset from saved ticks in
-				// villages.dat :)
-				int savedTick = 0;
-				try {
-					tickCounter.setAccessible(true);
-					savedTick = tickCounter.getInt(this.world.villageCollection);
-					if (savedTick < 0) {
-						savedTick = 0;
-					}
-				} catch (Exception ignore) {
-				}
-				this.timeCurrentOffset = savedTick - newTime;
-			} else {
-				// Detect jumps in world time (e.g. because of bed use on
-				// Overworld) and reverse them for this world
-				long diff = (newTime - this.preTickTime);
-				if (diff > 1L) {
-					this.timeCurrentOffset -= diff - 1L;
-					this.saveTime();
-				}
-			}
-			this.preTickTime = newTime;
-			this.saveTCO = 0L;
-		}
+        if (this.shouldDisablePrecipitation()) {
+            this.world.getWorldInfo().setRainTime(0);
+            this.world.getWorldInfo().setRaining(false);
+            this.world.getWorldInfo().setThunderTime(0);
+            this.world.getWorldInfo().setThundering(false);
+            this.world.rainingStrength = 0.0F;
+            this.world.thunderingStrength = 0.0F;
+        } else {
+            this.updateWeatherOverride();
+        }
+    }
 
-		if (this.shouldDisablePrecipitation()) {
-			this.world.getWorldInfo().setRainTime(0);
-			this.world.getWorldInfo().setRaining(false);
-			this.world.getWorldInfo().setThunderTime(0);
-			this.world.getWorldInfo().setThundering(false);
-			this.world.rainingStrength = 0.0F;
-			this.world.thunderingStrength = 0.0F;
-		} else {
-			this.updateWeatherOverride();
-		}
-	}
+    /*
+     * Override this to circumvent vanilla updateWeather()
+     */
+    protected void updateWeatherOverride() {
+        super.updateWeather();
+    }
 
-	/*
-	 * Override this to circumvent vanilla updateWeather()
-	 */
-	protected void updateWeatherOverride() {
-		super.updateWeather();
-	}
+    @Override
+    public String getSaveFolder() {
+        CelestialNode node = getCelestialNode();
+        if (node != null) {
+            LandableTrait land = node.getTrait(LandableTrait.class);
+            if (land != null) {
+                return "DIM" + land.getDimensionId();
+            }
+        }
+        return "DIM" + this.getCelestialNode().getDimensionID();
+    }
 
-	@Override
-	public String getSaveFolder() {
-		CelestialNode node = getCelestialNode();
-		if (node != null) {
-			LandableTrait land = node.getTrait(LandableTrait.class);
-			if (land != null) {
-				return "DIM" + land.getDimensionId();
-			}
-		}
-		return "DIM" + this.getCelestialNode().getDimensionID();
-	}
+    @Override
+    public boolean isGasPresent(EnumAtmosphericGas gas) {
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait != null && trait.isGasPresent(gas);
+    }
 
-	@Override
-	public boolean isGasPresent(EnumAtmosphericGas gas) {
-		AtmosphereTrait trait = getAtmosphereTraitSafe();
-		return trait != null && trait.isGasPresent(gas);
-	}
+    @Override
+    public boolean hasNoAtmosphere() {
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait == null || trait.hasNoGases();
+    }
 
-	@Override
-	public boolean hasNoAtmosphere() {
-		AtmosphereTrait trait = getAtmosphereTraitSafe();
-		return trait == null || trait.hasNoGases();
-	}
+    @Override
+    public boolean hasBreathableAtmosphere() {
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait != null && trait.isBreathable();
+    }
 
-	@Override
-	public boolean hasBreathableAtmosphere() {
-		AtmosphereTrait trait = getAtmosphereTraitSafe();
-		return trait != null && trait.isBreathable();
-	}
+    @Override
+    public boolean shouldDisablePrecipitation() {
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait == null || !trait.hasPrecipitation();
+    }
 
-	@Override
-	public boolean shouldDisablePrecipitation() {
-		AtmosphereTrait trait = getAtmosphereTraitSafe();
-		return trait == null || !trait.hasPrecipitation();
-	}
+    @Override
+    public float getSoundVolReductionAmount() {
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        float d = trait == null ? 0.0F : trait.getDensity();
+        if (d <= 0.0F) {
+            return 20.0F;
+        }
+        if (d > 5.0F) {
+            return 0.2F;
+        }
+        return 1.0F / d;
+    }
 
-	@Override
-	public float getSoundVolReductionAmount() {
-		AtmosphereTrait trait = getAtmosphereTraitSafe();
-		float d = trait == null ? 0.0F : trait.getDensity();
-		if (d <= 0.0F) {
-			return 20.0F;
-		}
-		if (d > 5.0F) {
-			return 0.2F;
-		}
-		return 1.0F / d;
-	}
+    @Override
+    public double getMeteorFrequency() {
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        float d = trait == null ? 0.0F : trait.getDensity();
+        if (d <= 0.0F) {
+            return 5.0D;
+        }
+        return d * 100D;
+    }
 
-	@Override
-	public double getMeteorFrequency() {
-		AtmosphereTrait trait = getAtmosphereTraitSafe();
-		float d = trait == null ? 0.0F : trait.getDensity();
-		if (d <= 0.0F) {
-			return 5.0D;
-		}
-		return d * 100D;
-	}
+    @Override
+    public float getThermalLevelModifier() {
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait == null ? 0.0F : trait.getThermalLevel();
+    }
 
-	@Override
-	public float getThermalLevelModifier() {
-		AtmosphereTrait trait = getAtmosphereTraitSafe();
-		return trait == null ? 0.0F : trait.getThermalLevel();
-	}
+    @Override
+    public float getWindLevel() {
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait == null ? 0.0F : trait.getWindLevel();
+    }
 
-	@Override
-	public float getWindLevel() {
-		AtmosphereTrait trait = getAtmosphereTraitSafe();
-		return trait == null ? 0.0F : trait.getWindLevel();
-	}
+    @Override
+    public boolean shouldCorrodeArmor() {
+        AtmosphereTrait trait = getAtmosphereTraitSafe();
+        return trait != null && trait.isCorrosive();
+    }
 
-	@Override
-	public boolean shouldCorrodeArmor() {
-		AtmosphereTrait trait = getAtmosphereTraitSafe();
-		return trait != null && trait.isCorrosive();
-	}
+    @Override
+    public boolean canBlockFreeze(@Nonnull BlockPos pos, boolean byWater) {
+        // TODO: if block is water and world temperature is low, freeze
+        return super.canBlockFreeze(pos, byWater);
+    }
 
-	@Override
-	public boolean canBlockFreeze(@Nonnull BlockPos pos, boolean byWater) {
-		// TODO: if block is water and world temperature is low, freeze
-		return super.canBlockFreeze(pos, byWater);
-	}
+    @Override
+    public boolean canDoLightning(@Nonnull Chunk chunk) {
+        return !this.shouldDisablePrecipitation();
+    }
 
-	@Override
-	public boolean canDoLightning(@Nonnull Chunk chunk) {
-		return !this.shouldDisablePrecipitation();
-	}
+    @Override
+    public boolean canDoRainSnowIce(Chunk chunk) {
+        return !this.shouldDisablePrecipitation();
+    }
 
-	@Override
-	public boolean canDoRainSnowIce(Chunk chunk) {
-		return !this.shouldDisablePrecipitation();
-	}
+    @Override
+    public float getSolarSize() {
+        return 1.0F / this.getCelestialNode().getRelativeDistanceFromCenter().unScaledDistance();
+    }
 
-	@Override
-	public float getSolarSize() {
-		return 1.0F / this.getCelestialNode().getRelativeDistanceFromCenter().unScaledDistance();
-	}
+    @Override
+    public float[] calcSunriseSunsetColors(float var1, float var2) {
+        return this.hasSunset() ? super.calcSunriseSunsetColors(var1, var2) : null;
+    }
 
-	@Override
-	public float[] calcSunriseSunsetColors(float var1, float var2) {
-		return this.hasSunset() ? super.calcSunriseSunsetColors(var1, var2) : null;
-	}
+    @Override
+    public float calculateCelestialAngle(long par1, float par3) {
+        par1 = this.getWorldTime();
+        int j = (int) (par1 % this.getDayLength());
+        float f1 = (j + par3) / this.getDayLength() - 0.25F;
 
-	@Override
-	public float calculateCelestialAngle(long par1, float par3) {
-		par1 = this.getWorldTime();
-		int j = (int) (par1 % this.getDayLength());
-		float f1 = (j + par3) / this.getDayLength() - 0.25F;
+        if (f1 < 0.0F) {
+            ++f1;
+        }
 
-		if (f1 < 0.0F) {
-			++f1;
-		}
+        if (f1 > 1.0F) {
+            --f1;
+        }
 
-		if (f1 > 1.0F) {
-			--f1;
-		}
+        float f2 = f1;
+        f1 = 0.5F - MathHelper.cos(f1 * 3.1415927F) / 2.0F;
+        return f2 + (f1 - f2) / 3.0F;
+    }
 
-		float f2 = f1;
-		f1 = 0.5F - MathHelper.cos(f1 * 3.1415927F) / 2.0F;
-		return f2 + (f1 - f2) / 3.0F;
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    @Nonnull
+    public Vec3d getFogColor(float var1, float var2) {
+        Vector3 fogColor = this.getFogColor();
+        return new Vec3d(fogColor.floatX(), fogColor.floatY(), fogColor.floatZ());
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	@Nonnull
-	public Vec3d getFogColor(float var1, float var2) {
-		Vector3 fogColor = this.getFogColor();
-		return new Vec3d(fogColor.floatX(), fogColor.floatY(), fogColor.floatZ());
-	}
+    @Override
+    @Nonnull
+    public Vec3d getSkyColor(@Nonnull Entity cameraEntity, float partialTicks) {
+        Vector3 skyColor = this.getSkyColor();
+        return new Vec3d(skyColor.floatX(), skyColor.floatY(), skyColor.floatZ());
+    }
 
-	@Override
-	@Nonnull
-	public Vec3d getSkyColor(@Nonnull Entity cameraEntity, float partialTicks) {
-		Vector3 skyColor = this.getSkyColor();
-		return new Vec3d(skyColor.floatX(), skyColor.floatY(), skyColor.floatZ());
-	}
+    @Override
+    public boolean isSkyColored() {
+        return true;
+    }
 
-	@Override
-	public boolean isSkyColored() {
-		return true;
-	}
+    /**
+     * Do not override this.
+     * <p>
+     * Returns true on clients (to allow rendering of sky etc., maybe even
+     * clouds). Returns false on servers (to disable Nether Portal mob spawning
+     * and sleeping in beds).
+     */
+    @Override
+    public boolean isSurfaceWorld() {
+        return this.world != null && this.world.isRemote;
+    }
 
-	/**
-	 * Do not override this.
-	 * <p>
-	 * Returns true on clients (to allow rendering of sky etc, maybe even
-	 * clouds). Returns false on servers (to disable Nether Portal mob spawning
-	 * and sleeping in beds).
-	 */
-	@Override
-	public boolean isSurfaceWorld() {
-		return this.world != null && this.world.isRemote;
-	}
+    /**
+     * This must normally return false, so that if the dimension is set for
+     * 'static' loading it will not keep chunks around the dimension spawn
+     * position permanently loaded. It is also needed to be false so that the
+     * 'Force Overworld Respawn' setting in core.conf will work correctly - see
+     * also WorldProviderS[ace.getRespawnDimension().
+     * <p>
+     * But: returning 'false' will cause beds to explode in this dimension. If
+     * you want beds NOT to explode, you can override this, like in
+     * WorldProviderMoon.
+     */
+    @Override
+    public boolean canRespawnHere() {
+        return false;
+    }
 
-	/**
-	 * This must normally return false, so that if the dimension is set for
-	 * 'static' loading it will not keep chunks around the dimension spawn
-	 * position permanently loaded. It is also needed to be false so that the
-	 * 'Force Overworld Respawn' setting in core.conf will work correctly - see
-	 * also WorldProviderS[ace.getRespawnDimension().
-	 * <p>
-	 * But: returning 'false' will cause beds to explode in this dimension. If
-	 * you want beds NOT to explode, you can override this, like in
-	 * WorldProviderMoon.
-	 */
-	@Override
-	public boolean canRespawnHere() {
-		return false;
-	}
+    /**
+     * Do NOT override this in your add-ons.
+     * <p>
+     * This controls whether the player will respawn in the space dimension or
+     * the Overworld in accordance with the 'Force Overworld Respawn' setting on
+     * core.conf.
+     */
+    @Override
+    public int getRespawnDimension(@Nonnull EntityPlayerMP player) {
+        return this.shouldForceRespawn() ? this.getDimension() : 0;
+    }
 
-	/**
-	 * Do NOT override this in your add-ons.
-	 * <p>
-	 * This controls whether the player will respawn in the space dimension or
-	 * the Overworld in accordance with the 'Force Overworld Respawn' setting on
-	 * core.conf.
-	 */
-	@Override
-	public int getRespawnDimension(@Nonnull EntityPlayerMP player) {
-		return this.shouldForceRespawn() ? this.getDimension() : 0;
-	}
+    /**
+     * If true, the player should respawn in this dimension upon death.
+     * <p>
+     * Obeying the 'Force Overworld Respawn' setting from core.conf is an
+     * important protection for players are endlessly dying in a space
+     * dimension: for example respawning in an airless environment with no
+     * oxygen tanks and no oxygen machinery.
+     */
+    public boolean shouldForceRespawn() {
+        return !ConfigManagerCore.general.forceEarthRespawn;
+    }
 
-	/**
-	 * If true, the the player should respawn in this dimension upon death.
-	 * <p>
-	 * Obeying the 'Force Overworld Respawn' setting from core.conf is an
-	 * important protection for players are endlessly dying in a space
-	 * dimension: for example respawning in an airless environment with no
-	 * oxygen tanks and no oxygen machinery.
-	 */
-	public boolean shouldForceRespawn() {
-		return !ConfigManagerCore.general.forceEarthRespawn;
-	}
+    /**
+     * If false (the default) then Nether Portals will have no function on this
+     * world. Nether Portals can still be constructed, if the player can make
+     * fire, they just won't do anything.
+     *
+     * @return True if Nether Portals should work like on the Overworld.
+     */
+    @Override
+    public boolean netherPortalsOperational() {
+        return false;
+    }
 
-	/**
-	 * If false (the default) then Nether Portals will have no function on this
-	 * world. Nether Portals can still be constructed, if the player can make
-	 * fire, they just won't do anything.
-	 *
-	 * @return True if Nether Portals should work like on the Overworld.
-	 */
-	@Override
-	public boolean netherPortalsOperational() {
-		return false;
-	}
+    @Override
+    public float getArrowGravity() {
+        return 0.005F;
+    }
 
-	@Override
-	public float getArrowGravity() {
-		return 0.005F;
-	}
+    @Override
+    @Nonnull
+    public IChunkGenerator createChunkGenerator() {
+        try {
+            Class<? extends IChunkGenerator> chunkProviderClass = this.getChunkProviderClass();
 
-	@Override
-	@Nonnull
-	public IChunkGenerator createChunkGenerator() {
-		try {
-			Class<? extends IChunkGenerator> chunkProviderClass = this.getChunkProviderClass();
+            Constructor<?>[] constructors = chunkProviderClass.getConstructors();
+            for (Constructor<?> constr : constructors) {
+                if (Arrays.equals(constr.getParameterTypes(), new Object[]{World.class, long.class, boolean.class})) {
+                    return (IChunkGenerator) constr.newInstance(this.world, this.world.getSeed(), this.world.getWorldInfo().isMapFeaturesEnabled());
+                }
+                if (Arrays.equals(constr.getParameterTypes(), new Object[]{World.class, long.class})) {
+                    return (IChunkGenerator) constr.newInstance(this.world, this.world.getSeed());
+                } else if (constr.getParameterTypes().length == 0) {
+                    return (IChunkGenerator) constr.newInstance();
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
-			Constructor<?>[] constructors = chunkProviderClass.getConstructors();
-			for (Constructor<?> constr : constructors) {
-				if (Arrays.equals(constr.getParameterTypes(), new Object[]{World.class, long.class, boolean.class})) {
-					return (IChunkGenerator) constr.newInstance(this.world, this.world.getSeed(), this.world.getWorldInfo().isMapFeaturesEnabled());
-				}
-				if (Arrays.equals(constr.getParameterTypes(), new Object[]{World.class, long.class})) {
-					return (IChunkGenerator) constr.newInstance(this.world, this.world.getSeed());
-				} else if (constr.getParameterTypes().length == 0) {
-					return (IChunkGenerator) constr.newInstance();
-				}
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+        return null;
+    }
 
-		return null;
-	}
+    @Override
+    protected void init() {
+        this.hasSkyLight = true;
 
-	@Override
-	protected void init() {
-		this.hasSkyLight = true;
+        if (this.getBiomeProviderClass() != null) {
+            try {
+                Class<? extends BiomeProvider> biomeProviderClass = this.getBiomeProviderClass();
 
-		if (this.getBiomeProviderClass() != null) {
-			try {
-				Class<? extends BiomeProvider> biomeProviderClass = this.getBiomeProviderClass();
+                Constructor<?>[] constructors = biomeProviderClass.getConstructors();
+                for (Constructor<?> constr : constructors) {
+                    Class<?>[] params = constr.getParameterTypes();
+                    if (params.length == 1 && params[0] == World.class) {
+                        this.biomeProvider = (BiomeProvider) constr.newInstance(this.world);
+                        break;
+                    } else if (params.length == 1 && params[0] == CelestialNode.class) {
+                        this.biomeProvider = (BiomeProvider) constr.newInstance(this.getCelestialNode());
+                        break;
+                    } else if (params.length == 0) {
+                        this.biomeProvider = (BiomeProvider) constr.newInstance();
+                        break;
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
 
-				Constructor<?>[] constructors = biomeProviderClass.getConstructors();
-				for (Constructor<?> constr : constructors) {
-					Class<?>[] params = constr.getParameterTypes();
-					if (params.length == 1 && params[0] == World.class) {
-						this.biomeProvider = (BiomeProvider) constr.newInstance(this.world);
-						break;
-					} else if (params.length == 1 && params[0] == CelestialNode.class) {
-						this.biomeProvider = (BiomeProvider) constr.newInstance(this.getCelestialNode());
-						break;
-					} else if (params.length == 0) {
-						this.biomeProvider = (BiomeProvider) constr.newInstance();
-						break;
-					}
-				}
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
+        if (this.biomeProvider == null) {
+            BiomeAdaptive.setBody(this.getCelestialNode());
+            this.biomeProvider = new BiomeProviderDefault(this.getCelestialNode());
+        }
+    }
 
-		if (this.biomeProvider == null) {
-			BiomeAdaptive.setBody(this.getCelestialNode());
-			this.biomeProvider = new BiomeProviderDefault(this.getCelestialNode());
-		}
-	}
+    @Override
+    @Nonnull
+    public BiomeProvider getBiomeProvider() {
+        if (this.getBiomeProviderClass() == null) {
+            BiomeAdaptive.setBody(this.getCelestialNode());
+        }
+        return biomeProvider;
+    }
 
-	@Override
-	@Nonnull
-	public BiomeProvider getBiomeProvider() {
-		if (this.getBiomeProviderClass() == null) {
-			BiomeAdaptive.setBody(this.getCelestialNode());
-		}
-		return biomeProvider;
-	}
+    @Override
+    public boolean shouldMapSpin(@Nonnull String entity, double x, double y, double z) {
+        return false;
+    }
 
-	@Override
-	public boolean shouldMapSpin(@Nonnull String entity, double x, double y, double z) {
-		return false;
-	}
+    @Override
+    public long getWorldTime() {
+        if (JavaUtil.instance.isCalledBy(CommandTime.class)) {
+            this.saveTCO = this.timeCurrentOffset;
+        }
+        return world.getWorldInfo().getWorldTime() + this.timeCurrentOffset;
+    }
 
-	@Override
-	public long getWorldTime() {
-		if (JavaUtil.instance.isCalledBy(CommandTime.class)) {
-			this.saveTCO = this.timeCurrentOffset;
-		}
-		return world.getWorldInfo().getWorldTime() + this.timeCurrentOffset;
-	}
+    // Work around vanilla feature: worlds which are not the Overworld cannot
+    // change the time, as the worldInfo is a DerivedWorldInfo
+    // Therefore each Galacticraft dimension maintains its own timeCurrentOffset
+    @Override
+    public void setWorldTime(long time) {
+        world.getWorldInfo().setWorldTime(time);
+        if (!world.isRemote) {
+            if (JavaUtil.instance.isCalledBy(CommandTime.class)) {
+                this.timeCurrentOffset = this.saveTCO;
+                this.saveTime();
+                this.preTickTime = time;
+            } else {
+                long newTCO = time - world.getWorldInfo().getWorldTime();
+                long diff = newTCO - this.timeCurrentOffset;
+                if (diff > 1L || diff < -1L) {
+                    this.timeCurrentOffset = newTCO;
+                    this.saveTime();
+                    this.preTickTime = time;
+                }
+            }
+            this.saveTCO = 0;
+        }
+    }
 
-	// Work around vanilla feature: worlds which are not the Overworld cannot
-	// change the time, as the worldInfo is a DerivedWorldInfo
-	// Therefore each Galacticraft dimension maintains its own timeCurrentOffset
-	@Override
-	public void setWorldTime(long time) {
-		world.getWorldInfo().setWorldTime(time);
-		if (!world.isRemote) {
-			if (JavaUtil.instance.isCalledBy(CommandTime.class)) {
-				this.timeCurrentOffset = this.saveTCO;
-				this.saveTime();
-				this.preTickTime = time;
-			} else {
-				long newTCO = time - world.getWorldInfo().getWorldTime();
-				long diff = newTCO - this.timeCurrentOffset;
-				if (diff > 1L || diff < -1L) {
-					this.timeCurrentOffset = newTCO;
-					this.saveTime();
-					this.preTickTime = time;
-				}
-			}
-			this.saveTCO = 0;
-		}
-	}
+    /**
+     * Adjust time offset on Galacticraft worlds when the Overworld time jumps,
+     * and you don't want the time on all the other Galacticraft worlds to jump
+     * also - see WorldUtil.setNextMorning() for example
+     */
+    public void adjustTimeOffset(long diff) {
+        if (diff != 0L) {
+            this.timeCurrentOffset -= diff;
+            this.preTickTime += diff;
+            this.saveTime();
+        }
+    }
 
-	/**
-	 * Adjust time offset on Galacticraft worlds when the Overworld time jumps
-	 * and you don't want the time on all the other Galacticraft worlds to jump
-	 * also - see WorldUtil.setNextMorning() for example
-	 */
-	public void adjustTimeOffset(long diff) {
-		if (diff != 0L) {
-			this.timeCurrentOffset -= diff;
-			this.preTickTime += diff;
-			this.saveTime();
-		}
-	}
+    public void adjustTime(long newTime) {
+        long diff = newTime - this.preTickTime;
+        if (diff != 0L) {
+            this.timeCurrentOffset -= diff;
+            this.preTickTime = newTime;
+            this.saveTime();
+        }
+    }
 
-	public void adjustTime(long newTime) {
-		long diff = newTime - this.preTickTime;
-		if (diff != 0L) {
-			this.timeCurrentOffset -= diff;
-			this.preTickTime = newTime;
-			this.saveTime();
-		}
-	}
-
-	/**
-	 * Save this world's custom time (from timeCurrentOffset) into this world's
-	 * villages.dat :)
-	 */
-	private void saveTime() {
-		try {
-			VillageCollection vc = this.world.villageCollection;
-			tickCounter.setAccessible(true);
-			tickCounter.setInt(vc, (int) (this.getWorldTime()));
-			vc.markDirty();
-		} catch (Exception ignore) {
-		}
-	}
+    /**
+     * Save this world's custom time (from timeCurrentOffset) into this world's
+     * villages.dat :)
+     */
+    private void saveTime() {
+        try {
+            VillageCollection vc = this.world.villageCollection;
+            tickCounter.setAccessible(true);
+            tickCounter.setInt(vc, (int) (this.getWorldTime()));
+            vc.markDirty();
+        } catch (Exception ignore) {
+        }
+    }
 }

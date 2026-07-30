@@ -9,7 +9,6 @@
   ],
   "mixins": [
     "ae2.MeteoritePlacerMixin",
-    "sync.SyncTileEntityMixin",
     "ic2.TileEntityCableMixin"
   ],
   "server": [],

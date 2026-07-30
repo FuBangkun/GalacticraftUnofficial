@@ -7,13 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.client;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
+import micdoodle8.mods.galacticraft.Reference;
+import micdoodle8.mods.galacticraft.api.vector.Vector3;
+import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.core.client.gui.overlay.OverlaySensorGlasses;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
@@ -21,41 +20,32 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
-
 import net.minecraftforge.fml.client.FMLClientHandler;
-
-import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.client.gui.overlay.OverlaySensorGlasses;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
-
 import org.lwjgl.opengl.GL11;
 
-public class FootprintRenderer
-{
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-    public static Map<Long, List<Footprint>> footprints = new ConcurrentHashMap<Long, List<Footprint>>();
-    private static final ResourceLocation footprintTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/footprint.png");
+public class FootprintRenderer {
+    private static final ResourceLocation footprintTexture = new ResourceLocation(Reference.MOD_ID, "textures/misc/footprint.png");
+    public static Map<Long, List<Footprint>> footprints = new ConcurrentHashMap<>();
 
-    public static void renderFootprints(EntityPlayer player, float partialTicks)
-    {
+    public static void renderFootprints(EntityPlayer player, float partialTicks) {
         int dimActive = GCCoreUtil.getDimensionID(player.world);
         List<Footprint> footprintsToDraw = new LinkedList<>();
 
-        for (List<Footprint> footprintList : footprints.values())
-        {
-            for (Footprint footprint : footprintList)
-            {
-                if (footprint.dimension == dimActive)
-                {
+        for (List<Footprint> footprintList : footprints.values()) {
+            for (Footprint footprint : footprintList) {
+                if (footprint.dimension == dimActive) {
                     footprintsToDraw.add(footprint);
                 }
             }
         }
 
-        if (footprintsToDraw.isEmpty())
-        {
+        if (footprintsToDraw.isEmpty()) {
             return;
         }
 
@@ -82,19 +72,16 @@ public class FootprintRenderer
         float lightMapSaveX = OpenGlHelper.lastBrightnessX;
         float lightMapSaveY = OpenGlHelper.lastBrightnessY;
         boolean sensorGlasses = OverlaySensorGlasses.overrideMobTexture();
-        if (sensorGlasses)
-        {
+        if (sensorGlasses) {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0F, 240.0F);
         }
 
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 
-        for (Footprint footprint : footprintsToDraw)
-        {
+        for (Footprint footprint : footprintsToDraw) {
             GL11.glPushMatrix();
 
-            if (!sensorGlasses)
-            {
+            if (!sensorGlasses) {
                 int j = footprint.lightmapVal % 65536;
                 int k = footprint.lightmapVal / 65536;
                 OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, (float) j, (float) k);
@@ -113,66 +100,52 @@ public class FootprintRenderer
             GlStateManager.color(1F - ageScale, 1F - ageScale, 1F - ageScale, 1F - ageScale);
             double footprintScale = 0.5F;
             worldRenderer
-                .pos(Math.sin((45 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale, 0, Math.cos((45 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale)
-                .tex(f7, f9).endVertex();
+                    .pos(Math.sin((45 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale, 0, Math.cos((45 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale)
+                    .tex(f7, f9).endVertex();
             worldRenderer
-                .pos(Math.sin((135 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale, 0, Math.cos((135 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale)
-                .tex(f7, f8).endVertex();
+                    .pos(Math.sin((135 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale, 0, Math.cos((135 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale)
+                    .tex(f7, f8).endVertex();
             worldRenderer
-                .pos(Math.sin((225 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale, 0, Math.cos((225 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale)
-                .tex(f6, f8).endVertex();
+                    .pos(Math.sin((225 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale, 0, Math.cos((225 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale)
+                    .tex(f6, f8).endVertex();
             worldRenderer
-                .pos(Math.sin((315 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale, 0, Math.cos((315 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale)
-                .tex(f6, f9).endVertex();
+                    .pos(Math.sin((315 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale, 0, Math.cos((315 - footprint.rotation) / Constants.RADIANS_TO_DEGREES_D) * footprintScale)
+                    .tex(f6, f9).endVertex();
 
             tessellator.draw();
             GlStateManager.popMatrix();
         }
 
-        if (sensorGlasses)
-        {
+        if (sensorGlasses) {
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lightMapSaveX, lightMapSaveY);
         }
 
         GlStateManager.popMatrix();
     }
 
-    public static void addFootprint(long chunkKey, Footprint footprint)
-    {
+    public static void addFootprint(long chunkKey, Footprint footprint) {
         List<Footprint> footprintList = footprints.get(chunkKey);
 
-        if (footprintList == null)
-        {
-            footprintList = new ArrayList<Footprint>();
+        if (footprintList == null) {
+            footprintList = new ArrayList<>();
         }
 
         footprintList.add(new Footprint(footprint.dimension, footprint.position, footprint.rotation, footprint.owner, footprint.lightmapVal));
         footprints.put(chunkKey, footprintList);
     }
 
-    public static void addFootprint(long chunkKey, int dimension, Vector3 position, float rotation, String owner, int lightmapVal)
-    {
+    public static void addFootprint(long chunkKey, int dimension, Vector3 position, float rotation, String owner, int lightmapVal) {
         addFootprint(chunkKey, new Footprint(dimension, position, rotation, owner, lightmapVal));
     }
 
-    public static void setFootprints(long chunkKey, List<Footprint> prints)
-    {
+    public static void setFootprints(long chunkKey, List<Footprint> prints) {
         List<Footprint> footprintList = footprints.get(chunkKey);
 
-        if (footprintList == null)
-        {
-            footprintList = new ArrayList<Footprint>();
+        if (footprintList == null) {
+            footprintList = new ArrayList<>();
         }
 
-        Iterator<Footprint> i = footprintList.iterator();
-        while (i.hasNext())
-        {
-            Footprint print = i.next();
-            if (!print.owner.equals(FMLClientHandler.instance().getClient().player.getName()))
-            {
-                i.remove();
-            }
-        }
+        footprintList.removeIf(print -> !print.owner.equals(FMLClientHandler.instance().getClient().player.getName()));
 
         footprintList.addAll(prints);
         footprints.put(chunkKey, footprintList);

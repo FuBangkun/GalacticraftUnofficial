@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.items;
 
+import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.api.item.IHoldableItem;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
@@ -38,114 +39,113 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import jakarta.annotation.Nullable;
 import java.util.List;
 
 public class ItemAstroMiner extends Item implements IHoldableItem, ISortableItem, GCRarity {
 
-	public ItemAstroMiner(String assetName) {
-		super();
-		this.setMaxDamage(0);
-		this.setMaxStackSize(1);
-		this.setTranslationKey(assetName);
-		// this.setTextureName("arrow");
-	}
+    public ItemAstroMiner(String assetName) {
+        super();
+        this.setMaxDamage(0);
+        this.setMaxStackSize(1);
+        this.setTranslationKey(assetName);
+        // this.setTextureName("arrow");
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public EnumActionResult onItemUseFirst(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, EnumHand hand) {
-		TileEntity tile = null;
+    @Override
+    public EnumActionResult onItemUseFirst(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumFacing side, float hitX, float hitY, float hitZ, EnumHand hand) {
+        TileEntity tile = null;
 
-		if (playerIn == null) {
-			return EnumActionResult.PASS;
-		} else {
-			final Block id = worldIn.getBlockState(pos).getBlock();
+        if (playerIn == null) {
+            return EnumActionResult.PASS;
+        } else {
+            final Block id = worldIn.getBlockState(pos).getBlock();
 
-			if (id == GCBlocks.fakeBlock) {
-				tile = worldIn.getTileEntity(pos);
+            if (id == GCBlocks.fakeBlock) {
+                tile = worldIn.getTileEntity(pos);
 
-				if (tile instanceof TileEntityMulti) {
-					tile = ((TileEntityMulti) tile).getMainBlockTile();
-				}
-			}
+                if (tile instanceof TileEntityMulti) {
+                    tile = ((TileEntityMulti) tile).getMainBlockTile();
+                }
+            }
 
-			if (id == AsteroidBlocks.minerBaseFull) {
-				tile = worldIn.getTileEntity(pos);
-			}
+            if (id == AsteroidBlocks.minerBaseFull) {
+                tile = worldIn.getTileEntity(pos);
+            }
 
-			if (tile instanceof TileEntityMinerBase) {
-				// Don't open GUI on client
-				if (worldIn.isRemote) {
-					return EnumActionResult.FAIL;
-				}
+            if (tile instanceof TileEntityMinerBase) {
+                // Don't open GUI on client
+                if (worldIn.isRemote) {
+                    return EnumActionResult.FAIL;
+                }
 
-				if (worldIn.provider instanceof WorldProviderSpaceStation) {
-					playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner7.fail")));
-					return EnumActionResult.FAIL;
-				}
+                if (worldIn.provider instanceof WorldProviderSpaceStation) {
+                    playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner7.fail")));
+                    return EnumActionResult.FAIL;
+                }
 
-				if (((TileEntityMinerBase) tile).getLinkedMiner() != null) {
-					playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner.fail")));
-					return EnumActionResult.FAIL;
-				}
+                if (((TileEntityMinerBase) tile).getLinkedMiner() != null) {
+                    playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner.fail")));
+                    return EnumActionResult.FAIL;
+                }
 
-				// Gives a chance for any loaded Astro Miner to link itself
-				if (((TileEntityMinerBase) tile).ticks < 15) {
-					return EnumActionResult.FAIL;
-				}
+                // Gives a chance for any loaded Astro Miner to link itself
+                if (((TileEntityMinerBase) tile).ticks < 15) {
+                    return EnumActionResult.FAIL;
+                }
 
-				EntityPlayerMP playerMP = (EntityPlayerMP) playerIn;
-				GCPlayerStats stats = GCPlayerStats.get(playerIn);
+                EntityPlayerMP playerMP = (EntityPlayerMP) playerIn;
+                GCPlayerStats stats = GCPlayerStats.get(playerIn);
 
-				int astroCount = stats.getAstroMinerCount();
-				if (astroCount >= ConfigManagerAsteroids.general.maximumAstroMiners && (!playerIn.capabilities.isCreativeMode)) {
-					playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner2.fail")));
-					return EnumActionResult.FAIL;
-				}
+                int astroCount = stats.getAstroMinerCount();
+                if (astroCount >= ConfigManagerAsteroids.general.maximumAstroMiners && (!playerIn.capabilities.isCreativeMode)) {
+                    playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner2.fail")));
+                    return EnumActionResult.FAIL;
+                }
 
-				if (!((TileEntityMinerBase) tile).spawnMiner(playerMP)) {
-					playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner1.fail") + " " + GCCoreUtil.translate(EntityAstroMiner.blockingBlock.toString())));
-					return EnumActionResult.FAIL;
-				}
+                if (!((TileEntityMinerBase) tile).spawnMiner(playerMP)) {
+                    playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner1.fail") + " " + GCCoreUtil.translate(EntityAstroMiner.blockingBlock.toString())));
+                    return EnumActionResult.FAIL;
+                }
 
-				if (!playerIn.capabilities.isCreativeMode) {
-					stats.setAstroMinerCount(stats.getAstroMinerCount() + 1);
-					playerIn.getHeldItem(hand).shrink(1);
-				}
-				return EnumActionResult.SUCCESS;
-			}
-		}
-		return EnumActionResult.PASS;
-	}
+                if (!playerIn.capabilities.isCreativeMode) {
+                    stats.setAstroMinerCount(stats.getAstroMinerCount() + 1);
+                    playerIn.getHeldItem(hand).shrink(1);
+                }
+                return EnumActionResult.SUCCESS;
+            }
+        }
+        return EnumActionResult.PASS;
+    }
 
-	@Override
-	@SideOnly(Side.CLIENT)
-	public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-		// TODO
-	}
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+        // TODO
+    }
 
-	@Override
-	public boolean shouldHoldLeftHandUp(EntityPlayer player) {
-		return true;
-	}
+    @Override
+    public boolean shouldHoldLeftHandUp(EntityPlayer player) {
+        return true;
+    }
 
-	@Override
-	public boolean shouldHoldRightHandUp(EntityPlayer player) {
-		return true;
-	}
+    @Override
+    public boolean shouldHoldRightHandUp(EntityPlayer player) {
+        return true;
+    }
 
-	@Override
-	public boolean shouldCrouch(EntityPlayer player) {
-		return true;
-	}
+    @Override
+    public boolean shouldCrouch(EntityPlayer player) {
+        return true;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.GENERAL;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.GENERAL;
+    }
 }

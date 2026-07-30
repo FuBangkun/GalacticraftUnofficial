@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.util;
 
 import ic2.api.item.IC2Items;
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
 import micdoodle8.mods.galacticraft.core.inventory.InventoryBuggyBench;
@@ -23,7 +24,6 @@ import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.registries.GameData;
 
-import jakarta.annotation.Nonnull;
 import java.util.HashMap;
 
 public class RecipeUtil {
@@ -105,7 +105,7 @@ public class RecipeUtil {
 
     /**
      *
-     * @param itemstack  - it is assumed this one is not null in calling code
+     * @param itemstack - it is assumed this one is not null in calling code
      */
     public static boolean stacksMatch(ItemStack itemstack, ItemStack itemstack1) {
         return !itemstack1.isEmpty() && itemstack1.getItem() == itemstack.getItem() && (!itemstack.getHasSubtypes() || itemstack.getItemDamage() == itemstack1.getItemDamage())

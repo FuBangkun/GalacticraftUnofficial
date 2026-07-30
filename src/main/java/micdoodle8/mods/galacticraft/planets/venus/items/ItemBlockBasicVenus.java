@@ -14,29 +14,29 @@ import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 
 public class ItemBlockBasicVenus extends ItemBlock implements GCRarity {
-	public ItemBlockBasicVenus(Block block) {
-		super(block);
-		this.setMaxDamage(0);
-		this.setHasSubtypes(true);
-	}
+    public ItemBlockBasicVenus(Block block) {
+        super(block);
+        this.setMaxDamage(0);
+        this.setHasSubtypes(true);
+    }
 
-	@Override
-	public int getMetadata(int meta) {
-		return meta;
-	}
+    @Override
+    public int getMetadata(int meta) {
+        return meta;
+    }
 
-	@Override
-	public String getTranslationKey(ItemStack itemstack) {
-		String name;
+    @Override
+    public String getTranslationKey(ItemStack itemstack) {
+        String name;
 
-		itemstack.getItemDamage();
-		name = BlockBasicVenus.EnumBlockBasicVenus.values()[itemstack.getItemDamage()].getName();
+        itemstack.getItemDamage();
+        name = BlockBasicVenus.EnumBlockBasicVenus.values()[itemstack.getItemDamage()].getName();
 
-		return this.getBlock().getTranslationKey() + "." + name;
-	}
+        return this.getBlock().getTranslationKey() + "." + name;
+    }
 
-	@Override
-	public String getTranslationKey() {
-		return this.getBlock().getTranslationKey() + ".0";
-	}
+    @Override
+    public String getTranslationKey() {
+        return this.getBlock().getTranslationKey() + ".0";
+    }
 }

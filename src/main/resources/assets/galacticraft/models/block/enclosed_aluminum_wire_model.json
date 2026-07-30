@@ -1,6 +1,6 @@
 {
-    "parent": "block/cube_all",
-    "textures": {
-        "all": "galacticraft:blocks/enclosed_aluminum_wire"
-    }
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "galacticraft:blocks/enclosed_aluminum_wire"
+  }
 }

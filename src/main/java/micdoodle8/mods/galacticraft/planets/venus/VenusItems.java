@@ -14,34 +14,24 @@ import micdoodle8.mods.galacticraft.planets.venus.items.ItemThermalPaddingTier2;
 import net.minecraft.item.Item;
 
 public class VenusItems implements IPlanetsItems {
-	public static final VenusItems INSTANCE = new VenusItems();
+    public static final VenusItems INSTANCE = new VenusItems();
 
-	public static Item thermalPaddingTier2;
-	public static Item basicItem;
-	public static Item bucketSulphuricAcid;
-	public static Item atomicBattery;
+    public static Item thermalPaddingTier2;
+    public static Item basicItem;
+    public static Item bucketSulphuricAcid;
+    public static Item atomicBattery;
 
-	@Override
-	public void initItems() {
-		thermalPaddingTier2 = new ItemThermalPaddingTier2("thermal_padding_t2");
-		basicItem = new ItemBasicVenus("basic_item_venus");
-		atomicBattery = new ItemBatteryAtomic("atomic_battery");
-	}
+    @Override
+    public void initItems() {
+        thermalPaddingTier2 = new ItemThermalPaddingTier2("thermal_padding_t2");
+        basicItem = new ItemBasicVenus("basic_item_venus");
+        atomicBattery = new ItemBatteryAtomic("atomic_battery");
+    }
 
-	@Override
-	public void registerItems() {
-		registerItem(thermalPaddingTier2);
-		registerItem(basicItem);
-		registerItem(atomicBattery);
-	}
-
-	@Override
-	public void registerHarvestLevels() {
-
-	}
-
-	@Override
-	public void oreDictRegistrations() {
-
-	}
+    @Override
+    public void registerItems() {
+        registerItem(thermalPaddingTier2);
+        registerItem(basicItem);
+        registerItem(atomicBattery);
+    }
 }

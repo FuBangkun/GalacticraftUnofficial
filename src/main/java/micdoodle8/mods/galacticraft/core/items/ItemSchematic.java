@@ -7,41 +7,31 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
-import java.util.List;
-
 import jakarta.annotation.Nullable;
-
+import micdoodle8.mods.galacticraft.Reference;
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
+import micdoodle8.mods.galacticraft.api.recipe.ISchematicItem;
+import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
+import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.entities.EntityHangingSchematic;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemHangingEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.NonNullList;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.*;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.api.recipe.ISchematicItem;
-import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.entities.EntityHangingSchematic;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import java.util.List;
 
-public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, ISortableItem, GCRarity
-{
-
-    public ItemSchematic(String assetName)
-    {
+public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, ISortableItem, GCRarity {
+    public ItemSchematic(String assetName) {
         super(EntityHangingSchematic.class);
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
@@ -49,36 +39,46 @@ public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, 
         this.setTranslationKey(assetName);
     }
 
+    /**
+     * Make sure the number of these will match the index values
+     */
+    public static void registerSchematicItems() {
+        SchematicRegistry.registerSchematicItem(new ItemStack(GCItems.schematic, 1, 0));
+        SchematicRegistry.registerSchematicItem(new ItemStack(GCItems.schematic, 1, 1));
+    }
+
+    /**
+     * Make sure the order of these will match the index values
+     */
+    @SideOnly(value = Side.CLIENT)
+    public static void registerTextures() {
+        SchematicRegistry.registerTexture(new ResourceLocation(Reference.MOD_ID, "textures/items/schematic_buggy.png"));
+        SchematicRegistry.registerTexture(new ResourceLocation(Reference.MOD_ID, "textures/items/schematic_rocket_t2.png"));
+    }
+
     @Override
-    public CreativeTabs getCreativeTab()
-    {
+    public CreativeTabs getCreativeTab() {
         return Galacticraft.galacticraftItemsTab;
     }
 
     @Override
-    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
-        {
-            for (int i = 0; i < 2; i++)
-            {
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+            for (int i = 0; i < 2; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
     }
 
     @Override
-    public int getMetadata(int par1)
-    {
+    public int getMetadata(int par1) {
         return par1;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn)
-    {
-        switch (par1ItemStack.getItemDamage())
-        {
+    public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+        switch (par1ItemStack.getItemDamage()) {
             case 0:
                 tooltip.add(GCCoreUtil.translate("schematic.moonbuggy.name"));
                 break;
@@ -89,25 +89,20 @@ public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, 
     }
 
     @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
+    public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.SCHEMATIC;
     }
 
     @Override
-    public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ)
-    {
+    public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
         ItemStack stack = playerIn.getHeldItem(hand);
         BlockPos blockpos = pos.offset(facing);
 
-        if (facing != EnumFacing.DOWN && facing != EnumFacing.UP && playerIn.canPlayerEdit(blockpos, facing, stack))
-        {
+        if (facing != EnumFacing.DOWN && facing != EnumFacing.UP && playerIn.canPlayerEdit(blockpos, facing, stack)) {
             EntityHangingSchematic entityhanging = this.createEntity(worldIn, blockpos, facing, this.getIndex(stack.getItemDamage()));
 
-            if (entityhanging != null && entityhanging.onValidSurface())
-            {
-                if (!worldIn.isRemote)
-                {
+            if (entityhanging.onValidSurface()) {
+                if (!worldIn.isRemote) {
                     entityhanging.playPlaceSound();
                     worldIn.spawnEntity(entityhanging);
                     entityhanging.sendToClient(worldIn, blockpos);
@@ -117,42 +112,19 @@ public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, 
             }
 
             return EnumActionResult.SUCCESS;
-        }
-        else
-        {
+        } else {
             return EnumActionResult.FAIL;
         }
     }
 
-    private EntityHangingSchematic createEntity(World worldIn, BlockPos pos, EnumFacing clickedSide, int index)
-    {
+    private EntityHangingSchematic createEntity(World worldIn, BlockPos pos, EnumFacing clickedSide, int index) {
         return new EntityHangingSchematic(worldIn, pos, clickedSide, index);
     }
 
     /**
      * Higher tiers should override - see ItemSchematicTier2 for example
      **/
-    protected int getIndex(int damage)
-    {
+    protected int getIndex(int damage) {
         return damage;
-    }
-
-    /**
-     * Make sure the number of these will match the index values
-     */
-    public static void registerSchematicItems()
-    {
-        SchematicRegistry.registerSchematicItem(new ItemStack(GCItems.schematic, 1, 0));
-        SchematicRegistry.registerSchematicItem(new ItemStack(GCItems.schematic, 1, 1));
-    }
-
-    /**
-     * Make sure the order of these will match the index values
-     */
-    @SideOnly(value = Side.CLIENT)
-    public static void registerTextures()
-    {
-        SchematicRegistry.registerTexture(new ResourceLocation(Constants.ASSET_PREFIX, "textures/items/schematic_buggy.png"));
-        SchematicRegistry.registerTexture(new ResourceLocation(Constants.ASSET_PREFIX, "textures/items/schematic_rocket_t2.png"));
     }
 }

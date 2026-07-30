@@ -7,11 +7,11 @@
 
 package micdoodle8.mods.galacticraft.core.client.jei.circuitfabricator;
 
+import jakarta.annotation.Nonnull;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.item.ItemStack;
 
-import jakarta.annotation.Nonnull;
 import java.util.List;
 
 public class CircuitFabricatorRecipeWrapper implements IRecipeWrapper {

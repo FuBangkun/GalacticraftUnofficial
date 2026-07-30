@@ -147,8 +147,8 @@ public class MapGen extends BiomeProvider implements Runnable {
             }
             agenlayer = getModdedBiomeGenerators(worldType, seed, agenlayer);
         } catch (Exception e) {
-            Galacticraft.logger.error("Galacticraft background map image generator not able to run (probably a mod conflict?)");
-            Galacticraft.logger.error("Please report this at https://github.com/micdoodle8/Galacticraft/issues/2481");
+            Galacticraft.LOGGER.error("Galacticraft background map image generator not able to run (probably a mod conflict?)");
+            Galacticraft.LOGGER.error("Please report this at https://github.com/micdoodle8/Galacticraft/issues/2481");
             e.printStackTrace();
             this.mapNeedsCalculating = false;
             MapGen.disabled = true;
@@ -157,7 +157,7 @@ public class MapGen extends BiomeProvider implements Runnable {
         this.genBiomes = agenlayer[0];
         this.biomeIndexLayer = agenlayer[1];
 
-        Galacticraft.logger.debug("Starting map generation " + file.getName() + " top left " + ((biomeMapCx - limitX) * 16) + "," + ((biomeMapCz - limitZ) * 16));
+        Galacticraft.LOGGER.debug("Starting map generation {} top left {},{}", file.getName(), (biomeMapCx - limitX) * 16, (biomeMapCz - limitZ) * 16);
         if (progress > 0) {
             this.resumeProgress(progress);
         }
@@ -240,7 +240,7 @@ public class MapGen extends BiomeProvider implements Runnable {
         // effective
         try {
             Thread.sleep(90);
-        } catch (InterruptedException e) {
+        } catch (InterruptedException _) {
         }
 
         long seed = worldInfo.getSeed();
@@ -253,7 +253,7 @@ public class MapGen extends BiomeProvider implements Runnable {
                     // Sleep for a bit, next time around maybe will not be
                     // paused?
                     Thread.sleep(1211);
-                } catch (InterruptedException e) {
+                } catch (InterruptedException _) {
                 }
             } else {
                 // Do the actual work of the thread
@@ -284,7 +284,7 @@ public class MapGen extends BiomeProvider implements Runnable {
             return;
         }
 
-        Galacticraft.logger.debug("Saving partial map image progress " + progX);
+        Galacticraft.LOGGER.debug("Saving partial map image progress {}", progX);
         int offset = this.biomeAndHeightArray.length;
         this.biomeAndHeightArray[offset - 1] = (byte) 0xFE;
         this.biomeAndHeightArray[offset - 2] = (byte) 0x06;
@@ -361,8 +361,9 @@ public class MapGen extends BiomeProvider implements Runnable {
         try {
             biomeMapOneChunk(biomeMapCx + biomeMapX, biomeMapCz + biomeMapZ, progX, progressZ, tickLimit);
         } catch (Exception e) {
-            Galacticraft.logger.error("Galacticraft background map image generator hit an error (probably a mod conflict?)");
-            Galacticraft.logger.error("--> Please report this at https://github.com/micdoodle8/Galacticraft/issues/2544 <--");
+            Galacticraft.LOGGER.error("Galacticraft background map image generator hit an error (probably a mod conflict?)");
+            Galacticraft.LOGGER.error("""
+                    --> Please report this at https://github.com/micdoodle8/Galacticraft/issues/2544 <--""");
             e.printStackTrace();
             MapGen.disabled = true;
             this.aborted.set(true);
@@ -372,9 +373,8 @@ public class MapGen extends BiomeProvider implements Runnable {
         progressZ += imagefactor;
         if (progressZ > biomeMapSizeZ - imagefactor) {
             progressZ = 0;
-//            if (progX % 3 == 0)
-//            {
-//                System.out.println("Finished map column " + progX + " at " + (biomeMapCx + biomeMapX) + "," + (biomeMapCz + biomeMapZ));
+//            if (progX % 3 == 0) {
+//                Galacticraft.logger.debug("Finished map column {} at {},{}", progX, biomeMapCx + biomeMapX, biomeMapCz + biomeMapZ);
 //            }
             this.progressX.set(progX + imagefactor);
             biomeMapZ = biomeMap0;

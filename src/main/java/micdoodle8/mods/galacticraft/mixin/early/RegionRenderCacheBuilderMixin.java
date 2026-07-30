@@ -10,12 +10,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(RegionRenderCacheBuilder.class)
-public class RegionRenderCacheBuilderMixin {
-	@Inject(method = "getWorldRendererByLayer", at = @At("RETURN"))
-	private void onGetWorldRenderer(BlockRenderLayer layer, CallbackInfoReturnable<BufferBuilder> cir) {
-		BufferBuilder buffer = cir.getReturnValue();
-		if (buffer != null) {
-			GCMixinBridge.renderBuilder.set(buffer);
-		}
-	}
+public abstract class RegionRenderCacheBuilderMixin {
+    @Inject(method = "getWorldRendererByLayer", at = @At("RETURN"))
+    private void gc$getWorldRendererByLayer(BlockRenderLayer layer, CallbackInfoReturnable<BufferBuilder> cir) {
+        var buffer = cir.getReturnValue();
+        if (buffer != null) {
+            GCMixinBridge.renderBuilder.set(buffer);
+        }
+    }
 }

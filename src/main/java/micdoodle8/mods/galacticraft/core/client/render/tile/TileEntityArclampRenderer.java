@@ -7,14 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.client.render.tile;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityArclamp;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
@@ -24,16 +20,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 @SideOnly(Side.CLIENT)
-public class TileEntityArclampRenderer extends TileEntitySpecialRenderer<TileEntityArclamp>
-{
-
-    public static final ResourceLocation lampTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/underoil.png");
-    public static final ResourceLocation lightTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/misc/light.png");
+public class TileEntityArclampRenderer extends TileEntitySpecialRenderer<TileEntityArclamp> {
+    public static final ResourceLocation lampTexture = new ResourceLocation(Reference.MOD_ID, "textures/misc/underoil.png");
+    public static final ResourceLocation lightTexture = new ResourceLocation(Reference.MOD_ID, "textures/misc/light.png");
     private static IBakedModel lampMetal;
 
     @Override
-    public void render(TileEntityArclamp tileEntity, double d, double d1, double d2, float f, int par9, float alpha)
-    {
+    public void render(TileEntityArclamp tileEntity, double d, double d1, double d2, float f, int par9, float alpha) {
         this.updateModels();
         int side = tileEntity.getBlockMetadata();
         int metaFacing = tileEntity.facing;
@@ -44,14 +37,12 @@ public class TileEntityArclampRenderer extends TileEntitySpecialRenderer<TileEnt
         RenderHelper.enableStandardItemLighting();
         GlStateManager.enableRescaleNormal();
 
-        switch (side)
-        {
+        switch (side) {
             case 0:
                 break;
             case 1:
                 GlStateManager.rotate(180F, 1F, 0, 0);
-                if (metaFacing < 2)
-                {
+                if (metaFacing < 2) {
                     metaFacing ^= 1;
                 }
                 break;
@@ -65,16 +56,14 @@ public class TileEntityArclampRenderer extends TileEntitySpecialRenderer<TileEnt
             case 4:
                 GlStateManager.rotate(90F, 0, 0, -1F);
                 metaFacing -= 2;
-                if (metaFacing < 0)
-                {
+                if (metaFacing < 0) {
                     metaFacing = 1 - metaFacing;
                 }
                 break;
             case 5:
                 GlStateManager.rotate(90F, 0, 0, 1F);
                 metaFacing += 2;
-                if (metaFacing > 3)
-                {
+                if (metaFacing > 3) {
                     metaFacing = 5 - metaFacing;
                 }
                 break;
@@ -82,8 +71,7 @@ public class TileEntityArclampRenderer extends TileEntitySpecialRenderer<TileEnt
 
         GlStateManager.translate(0, -0.175F, 0);
 
-        switch (metaFacing)
-        {
+        switch (metaFacing) {
             case 0:
                 break;
             case 1:
@@ -119,11 +107,11 @@ public class TileEntityArclampRenderer extends TileEntitySpecialRenderer<TileEnt
         GlStateManager.color(greyLevel, greyLevel, greyLevel, 1.0F);
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
         float frameA = -3.4331F; // These co-ordinates came originally from
-                                 // arclamp_light.obj model
+        // arclamp_light.obj model
         float frameB = -frameA; // These co-ordinates came originally from
-                                // arclamp_light.obj model
+        // arclamp_light.obj model
         float frameY = 2.3703F; // These co-ordinates came originally from
-                                // arclamp_light.obj model
+        // arclamp_light.obj model
         worldRenderer.pos(frameA, frameY, frameB).endVertex();
         worldRenderer.pos(frameB, frameY, frameB).endVertex();
         worldRenderer.pos(frameB, frameY, frameA).endVertex();
@@ -139,15 +127,11 @@ public class TileEntityArclampRenderer extends TileEntitySpecialRenderer<TileEnt
         GlStateManager.popMatrix();
     }
 
-    private void updateModels()
-    {
-        if (lampMetal == null)
-        {
-            try
-            {
-                lampMetal = ClientUtil.modelFromOBJ(new ResourceLocation(Constants.ASSET_PREFIX, "arclamp_metal.obj"));
-            } catch (Exception e)
-            {
+    private void updateModels() {
+        if (lampMetal == null) {
+            try {
+                lampMetal = ClientUtil.modelFromOBJ(new ResourceLocation(Reference.MOD_ID, "arclamp_metal.obj"));
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }

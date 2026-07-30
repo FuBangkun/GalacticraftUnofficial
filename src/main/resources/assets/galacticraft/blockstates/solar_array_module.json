@@ -1,5 +1,7 @@
 {
-    "variants": {
-        "normal": { "model": "galacticraft:solar_array_module" }
+  "variants": {
+    "normal": {
+      "model": "galacticraft:solar_array_module"
     }
+  }
 }

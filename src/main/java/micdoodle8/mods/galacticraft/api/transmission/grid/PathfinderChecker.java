@@ -25,36 +25,36 @@ import java.util.Set;
  * @author Calclavia
  */
 public class PathfinderChecker extends Pathfinder {
-	public PathfinderChecker(final World world, final INetworkConnection targetConnector, final NetworkType networkType, final INetworkConnection... ignoreConnector) {
-		super(new IPathCallBack() {
-			@Override
-			public Set<BlockVec3> getConnectedNodes(Pathfinder finder, BlockVec3 currentNode) {
-				Set<BlockVec3> neighbors = new HashSet<>();
+    public PathfinderChecker(final World world, final INetworkConnection targetConnector, final NetworkType networkType, final INetworkConnection... ignoreConnector) {
+        super(new IPathCallBack() {
+            @Override
+            public Set<BlockVec3> getConnectedNodes(Pathfinder finder, BlockVec3 currentNode) {
+                Set<BlockVec3> neighbors = new HashSet<>();
 
-				for (int i = 0; i < 6; i++) {
-					EnumFacing direction = EnumFacing.byIndex(i);
-					BlockVec3 position = currentNode.clone().modifyPositionFromSide(direction);
-					TileEntity connectedBlock = position.getTileEntity(world);
+                for (int i = 0; i < 6; i++) {
+                    EnumFacing direction = EnumFacing.byIndex(i);
+                    BlockVec3 position = currentNode.clone().modifyPositionFromSide(direction);
+                    TileEntity connectedBlock = position.getTileEntity(world);
 
-					if (connectedBlock instanceof ITransmitter && !Arrays.asList(ignoreConnector).contains(connectedBlock)) {
-						if (((ITransmitter) connectedBlock).canConnect(direction.getOpposite(), networkType)) {
-							neighbors.add(position);
-						}
-					}
-				}
+                    if (connectedBlock instanceof ITransmitter && !Arrays.asList(ignoreConnector).contains(connectedBlock)) {
+                        if (((ITransmitter) connectedBlock).canConnect(direction.getOpposite(), networkType)) {
+                            neighbors.add(position);
+                        }
+                    }
+                }
 
-				return neighbors;
-			}
+                return neighbors;
+            }
 
-			@Override
-			public boolean onSearch(Pathfinder finder, BlockVec3 node) {
-				if (node.getTileEntity(world) == targetConnector) {
-					finder.results.add(node);
-					return true;
-				}
+            @Override
+            public boolean onSearch(Pathfinder finder, BlockVec3 node) {
+                if (node.getTileEntity(world) == targetConnector) {
+                    finder.results.add(node);
+                    return true;
+                }
 
-				return false;
-			}
-		});
-	}
+                return false;
+            }
+        });
+    }
 }

@@ -18,34 +18,34 @@ import net.minecraft.world.biome.Biome.BiomeProperties;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BiomeData {
-	private String biomeName;
-	@Builder.Default
-	private float baseHeight = 0.1F;
-	@Builder.Default
-	private float heightVariation = 0.2F;
-	@Builder.Default
-	private float temperature = 0.5F;
-	@Builder.Default
-	private float rainfall = 0.0F;
-	@Builder.Default
-	private int waterColor = 16777215;
-	@Builder.Default
-	private boolean enableSnow = false;
-	@Builder.Default
-	private boolean enableRain = false;
-	private String baseBiomeRegName;
+    private String biomeName;
+    @Builder.Default
+    private float baseHeight = 0.1F;
+    @Builder.Default
+    private float heightVariation = 0.2F;
+    @Builder.Default
+    private float temperature = 0.5F;
+    @Builder.Default
+    private float rainfall = 0.0F;
+    @Builder.Default
+    private int waterColor = 16777215;
+    @Builder.Default
+    private boolean enableSnow = false;
+    @Builder.Default
+    private boolean enableRain = false;
+    private String baseBiomeRegName;
 
-	public BiomeProperties toBiomeProperties() {
-		BiomeProperties biomeProperties = new BiomeProperties(biomeName)
-				.setBaseHeight(baseHeight).setHeightVariation(heightVariation)
-				.setTemperature(temperature).setRainfall(rainfall)
-				.setWaterColor(waterColor).setBaseBiome(baseBiomeRegName);
-		if (!enableRain) {
-			biomeProperties.setRainDisabled();
-		}
-		if (!enableSnow) {
-			biomeProperties.setSnowEnabled();
-		}
-		return biomeProperties;
-	}
+    public BiomeProperties toBiomeProperties() {
+        BiomeProperties biomeProperties = new BiomeProperties(biomeName)
+                .setBaseHeight(baseHeight).setHeightVariation(heightVariation)
+                .setTemperature(temperature).setRainfall(rainfall)
+                .setWaterColor(waterColor).setBaseBiome(baseBiomeRegName);
+        if (!enableRain) {
+            biomeProperties.setRainDisabled();
+        }
+        if (!enableSnow) {
+            biomeProperties.setSnowEnabled();
+        }
+        return biomeProperties;
+    }
 }

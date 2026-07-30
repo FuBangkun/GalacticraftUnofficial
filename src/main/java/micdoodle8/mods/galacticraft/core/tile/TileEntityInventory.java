@@ -7,8 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.HashMap;
-
+import lombok.Getter;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.inventory.ItemStackHelper;
@@ -20,50 +20,42 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
-
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.SidedInvWrapper;
 
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import java.util.Collections;
+import java.util.HashMap;
 
-public abstract class TileEntityInventory extends TileEntity implements ISidedInventory
-{
+public abstract class TileEntityInventory extends TileEntity implements ISidedInventory {
 
-    public NonNullList<ItemStack>             inventory;
-    private HashMap<EnumFacing, IItemHandler> itemHandlers = new HashMap<>();
-    private String tileName;
+    private final HashMap<EnumFacing, IItemHandler> itemHandlers = new HashMap<>();
+    private final String tileName;
+    @Getter
+    public NonNullList<ItemStack> inventory;
 
-    public TileEntityInventory(String tileName)
-    {
+    public TileEntityInventory(String tileName) {
         this.tileName = tileName;
     }
 
-    public NonNullList<ItemStack> getInventory()
-    {
-        return inventory;
-    }
-
-    protected boolean handleInventory()
-    {
+    protected boolean handleInventory() {
         return true;
     }
 
     @Override
-    public boolean isEmpty()
-    {
-		if(inventory == null) { return true; }
-		return getInventory().isEmpty();
+    public boolean isEmpty() {
+        if (inventory == null) {
+            return true;
+        }
+        return getInventory().isEmpty();
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound tags)
-    {
+    public void readFromNBT(NBTTagCompound tags) {
         super.readFromNBT(tags);
 
-        if (handleInventory())
-        {
+        if (handleInventory()) {
             NonNullList<ItemStack> stacks = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
             ItemStackHelper.loadAllItems(tags, stacks);
             inventory = stacks;
@@ -71,12 +63,10 @@ public abstract class TileEntityInventory extends TileEntity implements ISidedIn
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound tags)
-    {
+    public NBTTagCompound writeToNBT(NBTTagCompound tags) {
         super.writeToNBT(tags);
 
-        if (handleInventory())
-        {
+        if (handleInventory()) {
             ItemStackHelper.saveAllItems(tags, getInventory());
         }
 
@@ -84,22 +74,18 @@ public abstract class TileEntityInventory extends TileEntity implements ISidedIn
     }
 
     @Override
-    public int getSizeInventory()
-    {
+    public int getSizeInventory() {
         return getInventory() == null ? 0 : getInventory().size();
     }
 
     @Override
-    public ItemStack getStackInSlot(int slot)
-    {
+    public ItemStack getStackInSlot(int slot) {
         return getInventory() == null ? ItemStack.EMPTY : getInventory().get(slot);
     }
 
     @Override
-    public ItemStack decrStackSize(int slot, int amount)
-    {
-        if (getInventory() == null)
-        {
+    public ItemStack decrStackSize(int slot, int amount) {
+        if (getInventory() == null) {
             return ItemStack.EMPTY;
         }
 
@@ -107,10 +93,8 @@ public abstract class TileEntityInventory extends TileEntity implements ISidedIn
     }
 
     @Override
-    public ItemStack removeStackFromSlot(int slot)
-    {
-        if (getInventory() == null)
-        {
+    public ItemStack removeStackFromSlot(int slot) {
+        if (getInventory() == null) {
             return ItemStack.EMPTY;
         }
 
@@ -118,63 +102,48 @@ public abstract class TileEntityInventory extends TileEntity implements ISidedIn
     }
 
     @Override
-    public void setInventorySlotContents(int slot, ItemStack stack)
-    {
+    public void setInventorySlotContents(int slot, ItemStack stack) {
         getInventory().set(slot, stack);
-        if (!stack.isEmpty() && stack.getCount() > getInventoryStackLimit())
-        {
+        if (!stack.isEmpty() && stack.getCount() > getInventoryStackLimit()) {
             stack.setCount(getInventoryStackLimit());
         }
         markDirty();
     }
 
     @Override
-    public boolean isUsableByPlayer(EntityPlayer player)
-    {
+    public boolean isUsableByPlayer(EntityPlayer player) {
         return !isInvalid() && this.world.isBlockLoaded(this.pos);
     }
 
     @Override
-    public int getInventoryStackLimit()
-    {
+    public int getInventoryStackLimit() {
         return 64;
     }
 
     @Override
-    public boolean isItemValidForSlot(int slot, ItemStack stack)
-    {
+    public boolean isItemValidForSlot(int slot, ItemStack stack) {
         return true;
     }
 
     @Override
-    public boolean canInsertItem(int slot, ItemStack stack, EnumFacing side)
-    {
+    public boolean canInsertItem(int slot, ItemStack stack, EnumFacing side) {
         return isItemValidForSlot(slot, stack);
     }
 
     @Override
-    public boolean canExtractItem(int slot, ItemStack stack, EnumFacing side)
-    {
+    public boolean canExtractItem(int slot, ItemStack stack, EnumFacing side) {
         return true;
     }
 
     @Override
-    public boolean hasCapability(Capability<?> capability, EnumFacing side)
-    {
+    public boolean hasCapability(Capability<?> capability, EnumFacing side) {
         return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY || super.hasCapability(capability, side);
     }
 
     @Override
-    public <T> T getCapability(Capability<T> capability, EnumFacing side)
-    {
-        if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY)
-        {
-            IItemHandler handler = itemHandlers.get(side);
-            if (handler == null)
-            {
-                handler = new SidedInvWrapper(this, side);
-                itemHandlers.put(side, handler);
-            }
+    public <T> T getCapability(Capability<T> capability, EnumFacing side) {
+        if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) {
+            IItemHandler handler = itemHandlers.computeIfAbsent(side, s -> new SidedInvWrapper(this, s));
             return CapabilityItemHandler.ITEM_HANDLER_CAPABILITY.cast(handler);
         }
 
@@ -183,40 +152,31 @@ public abstract class TileEntityInventory extends TileEntity implements ISidedIn
 
     // We don't use these because we use forge containers
     @Override
-    public void openInventory(EntityPlayer player)
-    {
+    public void openInventory(EntityPlayer player) {
     }
 
     // We don't use these because we use forge containers
     @Override
-    public void closeInventory(EntityPlayer player)
-    {
+    public void closeInventory(EntityPlayer player) {
     }
 
     @Override
-    public int getField(int id)
-    {
+    public int getField(int id) {
         return 0;
     }
 
     @Override
-    public void setField(int id, int value)
-    {
+    public void setField(int id, int value) {
     }
 
     @Override
-    public int getFieldCount()
-    {
+    public int getFieldCount() {
         return 0;
     }
 
     @Override
-    public void clear()
-    {
-        for (int i = 0; i < this.getInventory().size(); ++i)
-        {
-            this.getInventory().set(i, ItemStack.EMPTY);
-        }
+    public void clear() {
+        Collections.fill(this.getInventory(), ItemStack.EMPTY);
     }
 
     /**
@@ -225,26 +185,22 @@ public abstract class TileEntityInventory extends TileEntity implements ISidedIn
      *
      **/
     @Override
-    public boolean hasCustomName()
-    {
+    public boolean hasCustomName() {
         return true;
     }
 
     @Override
-    public ITextComponent getDisplayName()
-    {
-        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName(), new Object[0]);
+    public ITextComponent getDisplayName() {
+        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName());
     }
 
     @Override
-    public String getName()
-    {
+    public String getName() {
         return GCCoreUtil.translate(tileName);
     }
 
     @Override
-    public synchronized void handleUpdateTag(NBTTagCompound tag)
-    {
+    public synchronized void handleUpdateTag(NBTTagCompound tag) {
         this.readFromNBT(tag);
     }
 }

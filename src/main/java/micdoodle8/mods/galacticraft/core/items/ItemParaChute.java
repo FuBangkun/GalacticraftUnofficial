@@ -7,7 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -20,50 +23,28 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.NonNullList;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
+import static net.minecraft.item.EnumDyeColor.*;
 
-import static net.minecraft.item.EnumDyeColor.BLACK;
-import static net.minecraft.item.EnumDyeColor.BLUE;
-import static net.minecraft.item.EnumDyeColor.BROWN;
-import static net.minecraft.item.EnumDyeColor.CYAN;
-import static net.minecraft.item.EnumDyeColor.GRAY;
-import static net.minecraft.item.EnumDyeColor.GREEN;
-import static net.minecraft.item.EnumDyeColor.LIGHT_BLUE;
-import static net.minecraft.item.EnumDyeColor.LIME;
-import static net.minecraft.item.EnumDyeColor.MAGENTA;
-import static net.minecraft.item.EnumDyeColor.ORANGE;
-import static net.minecraft.item.EnumDyeColor.PINK;
-import static net.minecraft.item.EnumDyeColor.PURPLE;
-import static net.minecraft.item.EnumDyeColor.RED;
-import static net.minecraft.item.EnumDyeColor.SILVER;
-import static net.minecraft.item.EnumDyeColor.WHITE;
-import static net.minecraft.item.EnumDyeColor.YELLOW;
-
-public class ItemParaChute extends Item implements ISortableItem, IClickableItem, GCRarity
-{
-
+public class ItemParaChute extends Item implements ISortableItem, IClickableItem, GCRarity {
     public static final String[] names =
-    {"plain", // 0
-            "black", // 1
-            "blue", // 2
-            "lime", // 3
-            "brown", // 4
-            "darkblue", // 5
-            "darkgray", // 6
-            "darkgreen", // 7
-            "gray", // 8
-            "magenta", // 9
-            "orange", // 10
-            "pink", // 11
-            "purple", // 12
-            "red", // 13
-            "teal", // 14
-            "yellow"}; // 15
+            {"plain", // 0
+                    "black", // 1
+                    "blue", // 2
+                    "lime", // 3
+                    "brown", // 4
+                    "darkblue", // 5
+                    "darkgray", // 6
+                    "darkgreen", // 7
+                    "gray", // 8
+                    "magenta", // 9
+                    "orange", // 10
+                    "pink", // 11
+                    "purple", // 12
+                    "red", // 13
+                    "teal", // 14
+                    "yellow"}; // 15
 
-    public ItemParaChute(String assetName)
-    {
+    public ItemParaChute(String assetName) {
         super();
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
@@ -71,162 +52,110 @@ public class ItemParaChute extends Item implements ISortableItem, IClickableItem
         this.setTranslationKey(assetName);
     }
 
+    public static EnumDyeColor getDyeEnumFromParachuteDamage(int damage) {
+        return switch (damage) {
+            case 1 -> BLACK;
+            case 13 -> RED;
+            case 7 -> GREEN;
+            case 4 -> BROWN;
+            case 5 -> BLUE;
+            case 12 -> PURPLE;
+            case 14 -> CYAN;
+            case 8 -> SILVER;
+            case 6 -> GRAY;
+            case 11 -> PINK;
+            case 3 -> LIME;
+            case 15 -> YELLOW;
+            case 2 -> LIGHT_BLUE;
+            case 9 -> MAGENTA;
+            case 10 -> ORANGE;
+            default -> WHITE;
+        };
+
+    }
+
+    public static int getParachuteDamageValueFromDyeEnum(EnumDyeColor color) {
+        return switch (color) {
+            case BLACK -> 1;
+            case RED -> 13;
+            case GREEN -> 7;
+            case BROWN -> 4;
+            case BLUE -> 5;
+            case PURPLE -> 12;
+            case CYAN -> 14;
+            case SILVER -> 8;
+            case GRAY -> 6;
+            case PINK -> 11;
+            case LIME -> 3;
+            case YELLOW -> 15;
+            case LIGHT_BLUE -> 2;
+            case MAGENTA -> 9;
+            case ORANGE -> 10;
+            case WHITE -> 0;
+        };
+
+    }
+
+    public static int getParachuteDamageValueFromDye(int meta) {
+        return getParachuteDamageValueFromDyeEnum(EnumDyeColor.byDyeDamage(meta));
+    }
+
     @Override
-    public boolean isEnchantable(ItemStack stack)
-    {
+    public boolean isEnchantable(ItemStack stack) {
         return false;
     }
 
     @Override
-    public CreativeTabs getCreativeTab()
-    {
+    public CreativeTabs getCreativeTab() {
         return Galacticraft.galacticraftItemsTab;
     }
 
     @Override
-    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
-        {
-            for (int i = 0; i < ItemParaChute.names.length; i++)
-            {
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+            for (int i = 0; i < ItemParaChute.names.length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
     }
 
     @Override
-    public int getMetadata(int par1)
-    {
+    public int getMetadata(int par1) {
         return par1;
     }
 
     @Override
-    public String getTranslationKey(ItemStack itemStack)
-    {
+    public String getTranslationKey(ItemStack itemStack) {
         return this.getTranslationKey() + "_" + ItemParaChute.names[itemStack.getItemDamage()];
     }
 
-    public static EnumDyeColor getDyeEnumFromParachuteDamage(int damage)
-    {
-        switch (damage)
-        {
-            case 1:
-                return BLACK;
-            case 13:
-                return RED;
-            case 7:
-                return GREEN;
-            case 4:
-                return BROWN;
-            case 5:
-                return BLUE;
-            case 12:
-                return PURPLE;
-            case 14:
-                return CYAN;
-            case 8:
-                return SILVER;
-            case 6:
-                return GRAY;
-            case 11:
-                return PINK;
-            case 3:
-                return LIME;
-            case 15:
-                return YELLOW;
-            case 2:
-                return LIGHT_BLUE;
-            case 9:
-                return MAGENTA;
-            case 10:
-                return ORANGE;
-            case 0:
-                return WHITE;
-        }
-
-        return WHITE;
-    }
-
-    public static int getParachuteDamageValueFromDyeEnum(EnumDyeColor color)
-    {
-        switch (color)
-        {
-            case BLACK:
-                return 1;
-            case RED:
-                return 13;
-            case GREEN:
-                return 7;
-            case BROWN:
-                return 4;
-            case BLUE:
-                return 5;
-            case PURPLE:
-                return 12;
-            case CYAN:
-                return 14;
-            case SILVER:
-                return 8;
-            case GRAY:
-                return 6;
-            case PINK:
-                return 11;
-            case LIME:
-                return 3;
-            case YELLOW:
-                return 15;
-            case LIGHT_BLUE:
-                return 2;
-            case MAGENTA:
-                return 9;
-            case ORANGE:
-                return 10;
-            case WHITE:
-                return 0;
-        }
-
-        return -1;
-    }
-
-    public static int getParachuteDamageValueFromDye(int meta)
-    {
-        return getParachuteDamageValueFromDyeEnum(EnumDyeColor.byDyeDamage(meta));
-    }
-
     @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
+    public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.GEAR;
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer player, EnumHand hand)
-    {
+    public ActionResult<ItemStack> onItemRightClick(World worldIn, EntityPlayer player, EnumHand hand) {
         ItemStack itemStack = player.getHeldItem(hand);
 
-        if (player instanceof EntityPlayerMP)
-        {
-            if (itemStack.getItem() instanceof IClickableItem)
-            {
+        if (player instanceof EntityPlayerMP) {
+            if (itemStack.getItem() instanceof IClickableItem) {
                 itemStack = ((IClickableItem) itemStack.getItem()).onItemRightClick(itemStack, worldIn, player);
             }
 
-            if (itemStack.isEmpty())
-            {
+            if (itemStack.isEmpty()) {
                 return new ActionResult<>(EnumActionResult.SUCCESS, itemStack);
             }
         }
         return new ActionResult<>(EnumActionResult.PASS, itemStack);
     }
 
-    public ItemStack onItemRightClick(ItemStack itemStack, World worldIn, EntityPlayer player)
-    {
+    @Override
+    public ItemStack onItemRightClick(ItemStack itemStack, World worldIn, EntityPlayer player) {
         GCPlayerStats stats = GCPlayerStats.get(player);
         ItemStack gear = stats.getExtendedInventory().getStackInSlot(4);
 
-        if (gear.isEmpty())
-        {
+        if (gear.isEmpty()) {
             stats.getExtendedInventory().setInventorySlotContents(4, itemStack.copy());
             itemStack = ItemStack.EMPTY;
         }

@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.fluid.OxygenPressureProtocol;
 import net.minecraft.block.Block;
@@ -22,95 +23,94 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import jakarta.annotation.Nonnull;
 import java.util.Random;
 
 public class BlockBreathableAir extends BlockAir {
-	public static final PropertyBool THERMAL = PropertyBool.create("thermal");
+    public static final PropertyBool THERMAL = PropertyBool.create("thermal");
 
-	public BlockBreathableAir(String assetName) {
-		this.setResistance(1000.0F);
-		this.setDefaultState(this.blockState.getBaseState().withProperty(THERMAL, false));
-		this.setHardness(0.0F);
-		this.setTranslationKey(assetName);
-	}
+    public BlockBreathableAir(String assetName) {
+        this.setResistance(1000.0F);
+        this.setDefaultState(this.blockState.getBaseState().withProperty(THERMAL, false));
+        this.setHardness(0.0F);
+        this.setTranslationKey(assetName);
+    }
 
-	@Override
-	public boolean canPlaceBlockAt(@Nonnull World worldIn, @Nonnull BlockPos pos) {
-		return true;
-	}
+    @Override
+    public boolean canPlaceBlockAt(@Nonnull World worldIn, @Nonnull BlockPos pos) {
+        return true;
+    }
 
-	@Override
-	@Nonnull
-	public EnumPushReaction getPushReaction(@Nonnull IBlockState state) {
-		return EnumPushReaction.DESTROY;
-	}
+    @Override
+    @Nonnull
+    public EnumPushReaction getPushReaction(@Nonnull IBlockState state) {
+        return EnumPushReaction.DESTROY;
+    }
 
-	@Override
-	@Nonnull
-	public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune) {
-		return Item.getItemFromBlock(Blocks.AIR);
-	}
+    @Override
+    @Nonnull
+    public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune) {
+        return Item.getItemFromBlock(Blocks.AIR);
+    }
 
-	@Override
-	public boolean shouldSideBeRendered(@Nonnull IBlockState blockState, IBlockAccess blockAccess, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
-		final Block block = blockAccess.getBlockState(pos).getBlock();
-		if (block == this || block == GCBlocks.brightBreatheableAir) {
-			return false;
-		} else {
-			return block instanceof BlockAir;
-		}
-	}
+    @Override
+    public boolean shouldSideBeRendered(@Nonnull IBlockState blockState, IBlockAccess blockAccess, @Nonnull BlockPos pos, @Nonnull EnumFacing side) {
+        final Block block = blockAccess.getBlockState(pos).getBlock();
+        if (block == this || block == GCBlocks.brightBreatheableAir) {
+            return false;
+        } else {
+            return block instanceof BlockAir;
+        }
+    }
 
-	@Override
-	public void neighborChanged(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Block oldBlock, @Nonnull BlockPos fromPos) {
-		if (Blocks.AIR != oldBlock)
-		// Do no check if replacing breatheableAir with a solid block, although
-		// that could be dividing a sealed space
-		{
-			// Check if replacing a passthrough breathable block, like a torch -
-			// if so replace with BreathableAir not Air
-			if (Blocks.AIR == state.getBlock()) {
-				EnumFacing side;
-				if (pos.getX() != fromPos.getX()) {
-					side = pos.getX() > fromPos.getX() ? EnumFacing.EAST : EnumFacing.WEST;
-				} else if (pos.getY() != fromPos.getY()) {
-					side = pos.getY() > fromPos.getY() ? EnumFacing.UP : EnumFacing.DOWN;
-				} else {
-					side = pos.getZ() > fromPos.getZ() ? EnumFacing.SOUTH : EnumFacing.NORTH;
-				}
-				if (OxygenPressureProtocol.canBlockPassAir(worldIn, state, fromPos, side)) {
-					worldIn.setBlockState(fromPos, GCBlocks.breatheableAir.getDefaultState(), 6);
-				}
-			}
-			// In all cases, trigger a leak check at this point
-			OxygenPressureProtocol.onEdgeBlockUpdated(worldIn, pos);
-		}
-	}
+    @Override
+    public void neighborChanged(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Block oldBlock, @Nonnull BlockPos fromPos) {
+        if (Blocks.AIR != oldBlock)
+        // Do no check if replacing breatheableAir with a solid block, although
+        // that could be dividing a sealed space
+        {
+            // Check if replacing a passthrough breathable block, like a torch -
+            // if so replace with BreathableAir not Air
+            if (Blocks.AIR == state.getBlock()) {
+                EnumFacing side;
+                if (pos.getX() != fromPos.getX()) {
+                    side = pos.getX() > fromPos.getX() ? EnumFacing.EAST : EnumFacing.WEST;
+                } else if (pos.getY() != fromPos.getY()) {
+                    side = pos.getY() > fromPos.getY() ? EnumFacing.UP : EnumFacing.DOWN;
+                } else {
+                    side = pos.getZ() > fromPos.getZ() ? EnumFacing.SOUTH : EnumFacing.NORTH;
+                }
+                if (OxygenPressureProtocol.canBlockPassAir(worldIn, state, fromPos, side)) {
+                    worldIn.setBlockState(fromPos, GCBlocks.breatheableAir.getDefaultState(), 6);
+                }
+            }
+            // In all cases, trigger a leak check at this point
+            OxygenPressureProtocol.onEdgeBlockUpdated(worldIn, pos);
+        }
+    }
 
-	@Override
-	@Nonnull
-	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, THERMAL);
-	}
+    @Override
+    @Nonnull
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, THERMAL);
+    }
 
-	@Override
-	@Nonnull
-	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(THERMAL, meta % 2 == 1);
-	}
+    @Override
+    @Nonnull
+    public IBlockState getStateFromMeta(int meta) {
+        return this.getDefaultState().withProperty(THERMAL, meta % 2 == 1);
+    }
 
-	@Override
-	public int getMetaFromState(IBlockState state) {
-		return (state.getValue(THERMAL) ? 1 : 0);
-	}
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return (state.getValue(THERMAL) ? 1 : 0);
+    }
 
-	@Override
-	public int getLightOpacity(@Nonnull IBlockState state) {
-		return 0;
-	}
+    @Override
+    public int getLightOpacity(@Nonnull IBlockState state) {
+        return 0;
+    }
 
-	@Override
-	public void breakBlock(@Nonnull World worldIn, @Nonnull BlockPos vec, @Nonnull IBlockState state) {
-	}
+    @Override
+    public void breakBlock(@Nonnull World worldIn, @Nonnull BlockPos vec, @Nonnull IBlockState state) {
+    }
 }

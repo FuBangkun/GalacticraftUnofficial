@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
@@ -29,127 +30,109 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
 
-import jakarta.annotation.Nonnull;
 import java.util.UUID;
 
 public class BlockTelemetry extends BlockAdvancedTile implements IShiftDescription, ISortableBlock {
-	// Metadata: 0-3 = orientation; bits 2,3 = reserved for future use
-	public BlockTelemetry(String assetName) {
-		super(Material.IRON);
-		this.setHardness(1.0F);
-		this.setSoundType(SoundType.METAL);
-		this.setTranslationKey(assetName);
-		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
-	}
+    // Metadata: 0-3 = orientation; bits 2,3 = reserved for future use
+    public BlockTelemetry(String assetName) {
+        super(Material.IRON);
+        this.setHardness(1.0F);
+        this.setSoundType(SoundType.METAL);
+        this.setTranslationKey(assetName);
+        this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
+    }
 
-	@Override
-	public void onBlockPlacedBy(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, EntityLivingBase placer, @Nonnull ItemStack stack) {
-		int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
-		int change = 0;
+    @Override
+    public void onBlockPlacedBy(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, EntityLivingBase placer, @Nonnull ItemStack stack) {
+        int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
+        int change = switch (angle) {
+            case 0 -> 3;
+            case 1 -> 4;
+            case 2 -> 2;
+            case 3 -> 5;
+            default -> 0;
+        };
 
-		switch (angle) {
-			case 0:
-				change = 3;
-				break;
-			case 1:
-				change = 4;
-				break;
-			case 2:
-				change = 2;
-				break;
-			case 3:
-				change = 5;
-				break;
-		}
+        worldIn.setBlockState(pos, getStateFromMeta(change), 3);
+    }
 
-		worldIn.setBlockState(pos, getStateFromMeta(change), 3);
-	}
+    @Override
+    public boolean onUseWrench(World world, BlockPos pos, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+        final int metadata = getMetaFromState(world.getBlockState(pos));
+        final int facing = metadata & 3;
+        int change = switch (facing) {
+            case 0 -> 1;
+            case 1 -> 3;
+            case 2 -> 5;
+            case 3 -> 4;
+            default -> 0;
+        };
 
-	@Override
-	public boolean onUseWrench(World world, BlockPos pos, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
-		final int metadata = getMetaFromState(world.getBlockState(pos));
-		final int facing = metadata & 3;
-		int change = 0;
+        change += (12 & metadata);
+        world.setBlockState(pos, getStateFromMeta(change), 2);
 
-		switch (facing) {
-			case 0:
-				change = 1;
-				break;
-			case 1:
-				change = 3;
-				break;
-			case 2:
-				change = 5;
-				break;
-			case 3:
-				change = 4;
-				break;
-		}
-		change += (12 & metadata);
-		world.setBlockState(pos, getStateFromMeta(change), 2);
+        return true;
+    }
 
-		return true;
-	}
+    @Override
+    public TileEntity createNewTileEntity(World world, int meta) {
+        return new TileEntityTelemetry();
+    }
 
-	@Override
-	public TileEntity createNewTileEntity(World world, int meta) {
-		return new TileEntityTelemetry();
-	}
+    @Override
+    public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+        if (!world.isRemote) {
+            TileEntity tile = world.getTileEntity(pos);
+            if (tile instanceof TileEntityTelemetry) {
+                ItemStack held = entityPlayer.inventory.getCurrentItem();
+                // Look for Frequency Module
+                if (!held.isEmpty() && held.getItem() == GCItems.basicItem && held.getItemDamage() == 15) {
+                    NBTTagCompound fmData = held.getTagCompound();
+                    if (fmData != null && fmData.hasKey("linkedUUIDMost") && fmData.hasKey("linkedUUIDLeast")) {
+                        UUID uuid = new UUID(fmData.getLong("linkedUUIDMost"), fmData.getLong("linkedUUIDLeast"));
+                        ((TileEntityTelemetry) tile).addTrackedEntity(uuid);
+                        entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_succeed.message")));
+                    } else {
+                        entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_fail.message")));
 
-	@Override
-	public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
-		if (!world.isRemote) {
-			TileEntity tile = world.getTileEntity(pos);
-			if (tile instanceof TileEntityTelemetry) {
-				ItemStack held = entityPlayer.inventory.getCurrentItem();
-				// Look for Frequency Module
-				if (!held.isEmpty() && held.getItem() == GCItems.basicItem && held.getItemDamage() == 15) {
-					NBTTagCompound fmData = held.getTagCompound();
-					if (fmData != null && fmData.hasKey("linkedUUIDMost") && fmData.hasKey("linkedUUIDLeast")) {
-						UUID uuid = new UUID(fmData.getLong("linkedUUIDMost"), fmData.getLong("linkedUUIDLeast"));
-						((TileEntityTelemetry) tile).addTrackedEntity(uuid);
-						entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_succeed.message")));
-					} else {
-						entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_fail.message")));
+                        if (fmData == null) {
+                            fmData = new NBTTagCompound();
+                            held.setTagCompound(fmData);
+                        }
+                    }
+                    fmData.setInteger("teCoordX", pos.getX());
+                    fmData.setInteger("teCoordY", pos.getY());
+                    fmData.setInteger("teCoordZ", pos.getZ());
+                    fmData.setInteger("teDim", GCCoreUtil.getDimensionID(world));
+                    return true;
+                }
 
-						if (fmData == null) {
-							fmData = new NBTTagCompound();
-							held.setTagCompound(fmData);
-						}
-					}
-					fmData.setInteger("teCoordX", pos.getX());
-					fmData.setInteger("teCoordY", pos.getY());
-					fmData.setInteger("teCoordZ", pos.getZ());
-					fmData.setInteger("teDim", GCCoreUtil.getDimensionID(world));
-					return true;
-				}
+                ItemStack wearing = GCPlayerStats.get(entityPlayer).getFrequencyModuleInSlot();
+                if (wearing != null) {
+                    if (wearing.hasTagCompound() && wearing.getTagCompound().hasKey("teDim")) {
+                        return false;
+                    }
+                    entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_fail_wearing_it.message")));
+                } else {
+                    entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_fail_no_frequency_module.message")));
+                }
+            }
+        }
+        return false;
+    }
 
-				ItemStack wearing = GCPlayerStats.get(entityPlayer).getFrequencyModuleInSlot();
-				if (wearing != null) {
-					if (wearing.hasTagCompound() && wearing.getTagCompound().hasKey("teDim")) {
-						return false;
-					}
-					entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_fail_wearing_it.message")));
-				} else {
-					entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_fail_no_frequency_module.message")));
-				}
-			}
-		}
-		return false;
-	}
+    @Override
+    public String getShiftDescription(int meta) {
+        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+    }
 
-	@Override
-	public String getShiftDescription(int meta) {
-		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-	}
+    @Override
+    public boolean showDescription(int meta) {
+        return true;
+    }
 
-	@Override
-	public boolean showDescription(int meta) {
-		return true;
-	}
-
-	@Override
-	public EnumSortCategoryBlock getCategory(int meta) {
-		return EnumSortCategoryBlock.MACHINE;
-	}
+    @Override
+    public EnumSortCategoryBlock getCategory(int meta) {
+        return EnumSortCategoryBlock.MACHINE;
+    }
 }

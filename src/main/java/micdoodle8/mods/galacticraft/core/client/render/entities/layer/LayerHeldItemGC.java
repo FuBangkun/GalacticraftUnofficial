@@ -22,33 +22,26 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-public class LayerHeldItemGC implements LayerRenderer<AbstractClientPlayer>
-{
-
+public class LayerHeldItemGC implements LayerRenderer<AbstractClientPlayer> {
     protected final RenderLivingBase<?> livingEntityRenderer;
 
-    public LayerHeldItemGC(RenderLivingBase<?> livingEntityRendererIn)
-    {
+    public LayerHeldItemGC(RenderLivingBase<?> livingEntityRendererIn) {
         this.livingEntityRenderer = livingEntityRendererIn;
     }
 
     @Override
-    public void doRenderLayer(AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale)
-    {
-        if (player.getRidingEntity() instanceof ICameraZoomEntity)
-        {
+    public void doRenderLayer(AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
+        if (player.getRidingEntity() instanceof ICameraZoomEntity) {
             return;
         }
         boolean flag = player.getPrimaryHand() == EnumHandSide.RIGHT;
         ItemStack itemstack = flag ? player.getHeldItemOffhand() : player.getHeldItemMainhand();
         ItemStack itemstack1 = flag ? player.getHeldItemMainhand() : player.getHeldItemOffhand();
 
-        if (!itemstack.isEmpty() || !itemstack1.isEmpty())
-        {
+        if (!itemstack.isEmpty() || !itemstack1.isEmpty()) {
             GlStateManager.pushMatrix();
 
-            if (this.livingEntityRenderer.getMainModel().isChild)
-            {
+            if (this.livingEntityRenderer.getMainModel().isChild) {
                 float f = 0.5F;
                 GlStateManager.translate(0.0F, 0.75F, 0.0F);
                 GlStateManager.scale(0.5F, 0.5F, 0.5F);
@@ -60,14 +53,11 @@ public class LayerHeldItemGC implements LayerRenderer<AbstractClientPlayer>
         }
     }
 
-    private void renderHeldItem(EntityLivingBase p_188358_1_, ItemStack p_188358_2_, ItemCameraTransforms.TransformType p_188358_3_, EnumHandSide handSide)
-    {
-        if (!p_188358_2_.isEmpty())
-        {
+    private void renderHeldItem(EntityLivingBase p_188358_1_, ItemStack p_188358_2_, ItemCameraTransforms.TransformType p_188358_3_, EnumHandSide handSide) {
+        if (!p_188358_2_.isEmpty()) {
             GlStateManager.pushMatrix();
 
-            if (p_188358_1_.isSneaking())
-            {
+            if (p_188358_1_.isSneaking()) {
                 GlStateManager.translate(0.0F, 0.2F, 0.0F);
             }
             // Forge: moved this call down, fixes incorrect offset while
@@ -83,8 +73,7 @@ public class LayerHeldItemGC implements LayerRenderer<AbstractClientPlayer>
     }
 
     @Override
-    public boolean shouldCombineTextures()
-    {
+    public boolean shouldCombineTextures() {
         return false;
     }
 }

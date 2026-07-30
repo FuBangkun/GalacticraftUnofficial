@@ -7,8 +7,8 @@
 
 package micdoodle8.mods.galacticraft.planets;
 
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.ModelTransformWrapper;
 import net.minecraft.client.renderer.block.model.ModelBakery;
@@ -24,37 +24,41 @@ import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
+import java.util.Arrays;
 import java.util.List;
 
 public interface IPlanetsModuleClient {
-	void preInit(FMLPreInitializationEvent event);
+    default void preInit(FMLPreInitializationEvent event) {}
 
-	void registerVariants();
+    default void registerVariants() {}
 
-	void init(FMLInitializationEvent event);
+    default void init(FMLInitializationEvent event) {}
 
-	void postInit(FMLPostInitializationEvent event);
+    default void postInit(FMLPostInitializationEvent event) {}
 
-	void getGuiIDs(List<Integer> idList);
+    default void getGuiIDs(List<Integer> idList) {}
 
-	Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z);
+    default Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z) {
+        return null;
+    }
 
-	void spawnParticle(String particleID, Vector3 position, Vector3 motion, Object... extraData);
+    default void spawnParticle(String particleID, Vector3 position, Vector3 motion, Object... extraData) {}
 
-	default void registerTexture(TextureStitchEvent.Pre event, String texture) {
-		event.getMap().registerSprite(new ResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + "blocks/" + texture));
-	}
+    default void registerTexture(TextureStitchEvent.Pre event, String texture) {
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "blocks/" + texture));
+    }
 
-	default void replaceModelDefault(ModelBakeEvent event, String resLoc, String objLoc, List<String> visibleGroups, Class<? extends ModelTransformWrapper> clazz, IModelState parentState, String... variants) {
-		ClientUtil.replaceModel(GalacticraftPlanets.ASSET_PREFIX, event, resLoc, objLoc, visibleGroups, clazz, parentState, variants);
-	}
+    default void replaceModelDefault(ModelBakeEvent event, String resLoc, String objLoc, List<String> visibleGroups, Class<? extends ModelTransformWrapper> clazz, IModelState parentState, String... variants) {
+        ClientUtil.replaceModel(Reference.MOD_ID, event, resLoc, objLoc, visibleGroups, clazz, parentState, variants);
+    }
 
-	default void addPlanetVariants(String name, String... variants) {
-		Item itemBlockVariants = Item.REGISTRY.getObject(new ResourceLocation(Constants.MOD_ID_PLANETS, name));
-		ResourceLocation[] variants0 = new ResourceLocation[variants.length];
-		for (int i = 0; i < variants.length; ++i) {
-			variants0[i] = new ResourceLocation(GalacticraftPlanets.TEXTURE_PREFIX + variants[i]);
-		}
-		ModelBakery.registerItemVariants(itemBlockVariants, variants0);
-	}
+    default void addPlanetVariants(String name, String... variants) {
+        var itemBlockVariants = Item.REGISTRY.getObject(new ResourceLocation(Reference.MOD_ID, name));
+        var variants0 = Arrays.stream(variants)
+                .map(variant -> new ResourceLocation(Reference.MOD_ID, variant))
+                .toArray(ResourceLocation[]::new);
+        if (itemBlockVariants != null) {
+            ModelBakery.registerItemVariants(itemBlockVariants, variants0);
+        }
+    }
 }

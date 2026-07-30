@@ -1,5 +1,7 @@
 {
-    "variants": {
-        "normal": { "model": "galacticraft:space_station_base_model" }
+  "variants": {
+    "normal": {
+      "model": "galacticraft:space_station_base_model"
     }
+  }
 }

@@ -1,7 +1,13 @@
 {
-    "variants": {
-        "normal": { "model": "galacticraft:air_lock_frame_model" },
-        "airlocktype=air_lock_frame": { "model": "galacticraft:air_lock_frame_model" },
-        "airlocktype=air_lock_controller": { "model": "galacticraft:air_lock_controller_model" }
+  "variants": {
+    "normal": {
+      "model": "galacticraft:air_lock_frame_model"
+    },
+    "airlocktype=air_lock_frame": {
+      "model": "galacticraft:air_lock_frame_model"
+    },
+    "airlocktype=air_lock_controller": {
+      "model": "galacticraft:air_lock_controller_model"
     }
+  }
 }

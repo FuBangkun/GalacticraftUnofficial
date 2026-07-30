@@ -1,12 +1,12 @@
 {
-    "parent": "block/cube",
-    "textures": {
-        "particle": "galacticraft:blocks/dishbase",
-        "down": "galacticraft:blocks/dishbase",
-        "up": "galacticraft:blocks/dishbase",
-        "north": "galacticraft:blocks/dishbase",
-        "east": "galacticraft:blocks/dishbase",
-        "south": "galacticraft:blocks/dishbase",
-        "west": "galacticraft:blocks/dishbase"
-    }
+  "parent": "block/cube",
+  "textures": {
+    "particle": "galacticraft:blocks/dishbase",
+    "down": "galacticraft:blocks/dishbase",
+    "up": "galacticraft:blocks/dishbase",
+    "north": "galacticraft:blocks/dishbase",
+    "east": "galacticraft:blocks/dishbase",
+    "south": "galacticraft:blocks/dishbase",
+    "west": "galacticraft:blocks/dishbase"
+  }
 }

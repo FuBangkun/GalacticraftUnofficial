@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.command;
 
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
@@ -15,79 +17,52 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
 
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-
-public class CommandKeepDim extends CommandBase
-{
-
+public class CommandKeepDim extends CommandBase {
     @Override
-    public String getUsage(ICommandSender var1)
-    {
+    public String getUsage(ICommandSender var1) {
         return "/" + this.getName() + " <dimension id>";
     }
 
     @Override
-    public int getRequiredPermissionLevel()
-    {
-        return 4;
-    }
-
-    @Override
-    public String getName()
-    {
+    public String getName() {
         return "gckeeploaded";
     }
 
     @Override
-    public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException
-    {
+    public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
         EntityPlayerMP playerBase;
 
-        if (args.length > 1)
-        {
-            throw new WrongUsageException("Too many command arguments! Usage: " + this.getUsage(sender), new Object[0]);
-        } else
-        {
-            try
-            {
+        if (args.length > 1) {
+            throw new WrongUsageException("Too many command arguments! Usage: " + this.getUsage(sender));
+        } else {
+            try {
                 playerBase = PlayerUtil.getPlayerBaseServerFromPlayerUsername(sender.getName(), true);
 
-                if (playerBase != null)
-                {
+                if (playerBase != null) {
                     int dimID;
 
-                    if (args.length == 0)
-                    {
+                    if (args.length == 0) {
                         dimID = playerBase.dimension;
-                    } else
-                    {
-                        try
-                        {
+                    } else {
+                        try {
                             dimID = CommandBase.parseInt(args[0]);
-                        } catch (Exception e)
-                        {
-                            throw new WrongUsageException("Needs a dimension number! Usage: " + this.getUsage(sender), new Object[0]);
+                        } catch (Exception e) {
+                            throw new WrongUsageException("Needs a dimension number! Usage: " + this.getUsage(sender));
                         }
                     }
 
-                    if (ConfigManagerCore.setLoaded(dimID))
-                    {
+                    if (ConfigManagerCore.setLoaded(dimID)) {
                         playerBase.sendMessage(new TextComponentString("[GCKeepLoaded] Successfully set dimension " + dimID + " to load staticly"));
-                    } else
-                    {
-                        if (ConfigManagerCore.setUnloaded(dimID))
-                        {
+                    } else {
+                        if (ConfigManagerCore.setUnloaded(dimID)) {
                             playerBase.sendMessage(new TextComponentString("[GCKeepLoaded] Successfully set dimension " + dimID + " to not load staticly"));
-                        } else
-                        {
+                        } else {
                             playerBase.sendMessage(new TextComponentString("[GCKeepLoaded] Failed to set dimension as not static"));
                         }
                     }
                 }
-            } catch (final Exception var6)
-            {
-                throw new CommandException(var6.getMessage(), new Object[0]);
+            } catch (final Exception var6) {
+                throw new CommandException(var6.getMessage());
             }
         }
     }

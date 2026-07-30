@@ -7,17 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.dimension;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-
-import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
-
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
+import lombok.Getter;
+import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
@@ -27,30 +20,44 @@ import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 
-public class SpaceRace
-{
+public class SpaceRace {
 
     public static final String DEFAULT_NAME = "gui.space_race.unnamed";
     private static int lastSpaceRaceID = 0;
-    private int spaceRaceID;
-    private List<String> playerNames = Lists.newArrayList();
+    private final Map<CelestialNode, Integer> celestialBodyStatusList = new HashMap<>(4, 1F);
+    private final Map<String, List<ItemStack>> schematicsToUnlock = new HashMap<>(4, 1F);
+    @Setter
     public String teamName;
+    @Setter
+    @Getter
+    private int spaceRaceID;
+    @Setter
+    @Getter
+    private List<String> playerNames = Lists.newArrayList();
+    @Setter
+    @Getter
     private FlagData flagData;
+    @Setter
+    @Getter
     private Vector3 teamColor;
+    @Getter
     private int ticksSpent;
-    private Map<CelestialNode, Integer> celestialBodyStatusList = new HashMap<>(4, 1F);
-    private Map<String, List<ItemStack>> schematicsToUnlock = new HashMap<>(4, 1F);
 
-    public SpaceRace()
-    {
+    public SpaceRace() {
     }
 
-    public SpaceRace(List<String> playerNames, String teamName, FlagData flagData, Vector3 teamColor)
-    {
+    public SpaceRace(List<String> playerNames, String teamName, FlagData flagData, Vector3 teamColor) {
         this.playerNames = playerNames;
         this.teamName = teamName;
         this.ticksSpent = 0;
@@ -59,65 +66,54 @@ public class SpaceRace
         this.spaceRaceID = ++SpaceRace.lastSpaceRaceID;
     }
 
-    public void loadFromNBT(NBTTagCompound nbt)
-    {
+    public void loadFromNBT(NBTTagCompound nbt) {
         this.teamName = nbt.getString("TeamName");
-        if (ConfigManagerCore.general.enableDebug)
-        {
-            Galacticraft.logger.info("Loading spacerace data for team " + this.teamName);
+        if (ConfigManagerCore.general.enableDebug) {
+            Galacticraft.LOGGER.info("Loading spacerace data for team {}", this.teamName);
         }
         this.spaceRaceID = nbt.getInteger("SpaceRaceID");
         this.ticksSpent = (int) nbt.getLong("TicksSpent"); // Deal with legacy
-                                                           // error
+        // error
         this.flagData = FlagData.readFlagData(nbt);
         this.teamColor = new Vector3(nbt.getDouble("teamColorR"), nbt.getDouble("teamColorG"), nbt.getDouble("teamColorB"));
 
         NBTTagList tagList = nbt.getTagList("PlayerList", 10);
-        for (int i = 0; i < tagList.tagCount(); i++)
-        {
+        for (int i = 0; i < tagList.tagCount(); i++) {
             NBTTagCompound tagAt = tagList.getCompoundTagAt(i);
             this.playerNames.add(tagAt.getString("PlayerName"));
         }
 
         tagList = nbt.getTagList("CelestialNodeList", 10);
-        for (int i = 0; i < tagList.tagCount(); i++)
-        {
+        for (int i = 0; i < tagList.tagCount(); i++) {
             NBTTagCompound tagAt = tagList.getCompoundTagAt(i);
 
             CelestialNode body = GalaxyRegistry.getCelestialObjectFromTranslationKey(tagAt.getString("CelestialNodeName"));
 
-            if (body != null)
-            {
+            if (body != null) {
                 this.celestialBodyStatusList.put(body, tagAt.getInteger("TimeTaken"));
             }
         }
 
         tagList = nbt.getTagList("SchList", 10);
-        for (int i = 0; i < tagList.tagCount(); i++)
-        {
+        for (int i = 0; i < tagList.tagCount(); i++) {
             NBTTagCompound tagAt = tagList.getCompoundTagAt(i);
             String name = tagAt.getString("Mem");
-            if (name != null && this.playerNames.contains(name))
-            {
+            if (name != null && this.playerNames.contains(name)) {
                 final NBTTagList itemList = tagAt.getTagList("Sch", 10);
-                for (int j = 0; j < itemList.tagCount(); ++j)
-                {
+                for (int j = 0; j < itemList.tagCount(); ++j) {
                     addNewSchematic(name, new ItemStack(itemList.getCompoundTagAt(j)));
                 }
             }
         }
 
-        if (ConfigManagerCore.general.enableDebug)
-        {
-            Galacticraft.logger.info("Loaded spacerace team data OK.");
+        if (ConfigManagerCore.general.enableDebug) {
+            Galacticraft.LOGGER.info("Loaded spacerace team data OK.");
         }
     }
 
-    public void saveToNBT(NBTTagCompound nbt)
-    {
-        if (ConfigManagerCore.general.enableDebug)
-        {
-            Galacticraft.logger.info("Saving spacerace data for team " + this.teamName);
+    public void saveToNBT(NBTTagCompound nbt) {
+        if (ConfigManagerCore.general.enableDebug) {
+            Galacticraft.LOGGER.info("Saving spacerace data for team {}", this.teamName);
         }
         nbt.setString("TeamName", this.teamName);
         nbt.setInteger("SpaceRaceID", this.spaceRaceID);
@@ -128,8 +124,7 @@ public class SpaceRace
         nbt.setDouble("teamColorB", this.teamColor.z);
 
         NBTTagList tagList = new NBTTagList();
-        for (String player : this.playerNames)
-        {
+        for (String player : this.playerNames) {
             NBTTagCompound tagComp = new NBTTagCompound();
             tagComp.setString("PlayerName", player);
             tagList.appendTag(tagComp);
@@ -138,8 +133,7 @@ public class SpaceRace
         nbt.setTag("PlayerList", tagList);
 
         tagList = new NBTTagList();
-        for (Entry<CelestialNode, Integer> celestialBody : this.celestialBodyStatusList.entrySet())
-        {
+        for (Entry<CelestialNode, Integer> celestialBody : this.celestialBodyStatusList.entrySet()) {
             NBTTagCompound tagComp = new NBTTagCompound();
             tagComp.setString("CelestialNodeName", celestialBody.getKey().getTranslationKey());
             tagComp.setInteger("TimeTaken", celestialBody.getValue());
@@ -148,15 +142,12 @@ public class SpaceRace
         nbt.setTag("CelestialNodeList", tagList);
 
         tagList = new NBTTagList();
-        for (Entry<String, List<ItemStack>> schematic : this.schematicsToUnlock.entrySet())
-        {
-            if (this.playerNames.contains(schematic.getKey()))
-            {
+        for (Entry<String, List<ItemStack>> schematic : this.schematicsToUnlock.entrySet()) {
+            if (this.playerNames.contains(schematic.getKey())) {
                 NBTTagCompound tagComp = new NBTTagCompound();
                 tagComp.setString("Mem", schematic.getKey());
                 final NBTTagList itemList = new NBTTagList();
-                for (ItemStack stack : schematic.getValue())
-                {
+                for (ItemStack stack : schematic.getValue()) {
                     final NBTTagCompound itemTag = new NBTTagCompound();
                     stack.writeToNBT(itemTag);
                     itemList.appendTag(itemTag);
@@ -167,98 +158,39 @@ public class SpaceRace
         }
         nbt.setTag("SchList", tagList);
 
-        if (ConfigManagerCore.general.enableDebug)
-        {
-            Galacticraft.logger.info("Saved spacerace team data OK.");
+        if (ConfigManagerCore.general.enableDebug) {
+            Galacticraft.LOGGER.info("Saved spacerace team data OK.");
         }
     }
 
-    public void tick()
-    {
+    public void tick() {
         this.ticksSpent++;
     }
 
-    public String getTeamName()
-    {
+    public String getTeamName() {
         String ret = this.teamName;
-        if (SpaceRace.DEFAULT_NAME.equals(ret))
-        {
+        if (SpaceRace.DEFAULT_NAME.equals(ret)) {
             ret = GCCoreUtil.translate(SpaceRace.DEFAULT_NAME);
         }
         return ret;
     }
 
-    public List<String> getPlayerNames()
-    {
-        return this.playerNames;
-    }
-
-    public FlagData getFlagData()
-    {
-        return this.flagData;
-    }
-
-    public void setFlagData(FlagData flagData)
-    {
-        this.flagData = flagData;
-    }
-
-    public Vector3 getTeamColor()
-    {
-        return this.teamColor;
-    }
-
-    public void setTeamColor(Vector3 teamColor)
-    {
-        this.teamColor = teamColor;
-    }
-
-    public void setTeamName(String teamName)
-    {
-        this.teamName = teamName;
-    }
-
-    public void setPlayerNames(List<String> playerNames)
-    {
-        this.playerNames = playerNames;
-    }
-
-    public void setSpaceRaceID(int raceID)
-    {
-        this.spaceRaceID = raceID;
-    }
-
-    public int getSpaceRaceID()
-    {
-        return this.spaceRaceID;
-    }
-
-    public Map<CelestialNode, Integer> getCelestialNodeStatusList()
-    {
+    public Map<CelestialNode, Integer> getCelestialNodeStatusList() {
         return ImmutableMap.copyOf(this.celestialBodyStatusList);
     }
 
-    public void setCelestialNodeReached(CelestialNode body)
-    {
+    public void setCelestialNodeReached(CelestialNode body) {
         this.celestialBodyStatusList.put(body, this.ticksSpent);
     }
 
-    public int getTicksSpent()
-    {
-        return this.ticksSpent;
-    }
-
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return this.spaceRaceID;
     }
 
     @Override
-    public boolean equals(Object other)
-    {
-        if (other instanceof SpaceRace)
-        {
+    public boolean equals(Object other) {
+        if (other instanceof SpaceRace) {
             return ((SpaceRace) other).getSpaceRaceID() == this.getSpaceRaceID();
         }
 
@@ -268,28 +200,19 @@ public class SpaceRace
     /*
      * Used to store schematics which need to be unlocked for offline players
      */
-    public void addNewSchematic(String member, ItemStack stack)
-    {
+    public void addNewSchematic(String member, ItemStack stack) {
         List<ItemStack> list;
-        list = this.schematicsToUnlock.get(member);
-        if (list == null)
-        {
-            list = new ArrayList<>(1);
-            this.schematicsToUnlock.put(member, list);
-        }
+        list = this.schematicsToUnlock.computeIfAbsent(member, k -> new ArrayList<>(1));
         list.add(stack);
     }
 
     /*
      * Used to give a stored schematic to a team player on next login
      */
-    public void updatePlayerSchematics(EntityPlayerMP player)
-    {
+    public void updatePlayerSchematics(EntityPlayerMP player) {
         List<ItemStack> list = this.schematicsToUnlock.get(PlayerUtil.getName(player));
-        if (list != null)
-        {
-            for (ItemStack stack : list)
-            {
+        if (list != null) {
+            for (ItemStack stack : list) {
                 SchematicRegistry.unlockNewPage(player, stack);
             }
             this.schematicsToUnlock.remove(PlayerUtil.getName(player));

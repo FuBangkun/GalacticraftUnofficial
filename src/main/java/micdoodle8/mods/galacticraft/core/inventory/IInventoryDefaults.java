@@ -16,47 +16,40 @@ import net.minecraft.util.text.TextComponentTranslation;
 /*
  * IInventory providing defaults for the eight methods
  * which we normally don't use in tiles and entities.
- * 
+ *
  * (It's not necessary to use the fields system where
  * we use a Container for the inventory.)
- * 
+ *
  * Override .hasCustomName() if true is required.
  */
-public interface IInventoryDefaults extends ISidedInventory
-{
+public interface IInventoryDefaults extends ISidedInventory {
 
     // We don't use these because we use forge containers
     @Override
-    public default void openInventory(EntityPlayer player)
-    {
+    default void openInventory(EntityPlayer player) {
     }
 
     // We don't use these because we use forge containers
     @Override
-    public default void closeInventory(EntityPlayer player)
-    {
+    default void closeInventory(EntityPlayer player) {
     }
 
     @Override
-    public default int getField(int id)
-    {
+    default int getField(int id) {
         return 0;
     }
 
     @Override
-    public default void setField(int id, int value)
-    {
+    default void setField(int id, int value) {
     }
 
     @Override
-    public default int getFieldCount()
-    {
+    default int getFieldCount() {
         return 0;
     }
 
     @Override
-    public default void clear()
-    {
+    default void clear() {
 
     }
 
@@ -66,14 +59,12 @@ public interface IInventoryDefaults extends ISidedInventory
      *
      **/
     @Override
-    public default boolean hasCustomName()
-    {
+    default boolean hasCustomName() {
         return false;
     }
 
     @Override
-    public default ITextComponent getDisplayName()
-    {
-        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName(), new Object[0]);
+    default ITextComponent getDisplayName() {
+        return this.hasCustomName() ? new TextComponentString(this.getName()) : new TextComponentTranslation(this.getName());
     }
 }

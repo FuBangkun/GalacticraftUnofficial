@@ -14,10 +14,10 @@ import net.minecraft.item.ItemStack;
  * activated while holding this item <p> Nothing here (yet)
  */
 public interface IKeyItem {
-	/**
-	 * Gets the tier of this object
-	 *
-	 * @return - The item's tier
-	 */
-	int getTier(ItemStack stack);
+    /**
+     * Gets the tier of this object
+     *
+     * @return - The item's tier
+     */
+    int getTier(ItemStack stack);
 }

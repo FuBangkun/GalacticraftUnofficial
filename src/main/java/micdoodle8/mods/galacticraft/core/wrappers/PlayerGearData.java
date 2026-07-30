@@ -12,143 +12,143 @@ import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 
-public class PlayerGearData
-{
+import java.util.Arrays;
+import java.util.Objects;
 
+public class PlayerGearData {
     private final EntityPlayer player;
+    private final int[] thermalPadding;
+
     private int mask;
     private int gear;
     private int leftTank;
     private int rightTank;
-    private int[] thermalPadding;
     private ResourceLocation parachute;
     private int frequencyModule;
     private int shieldController;
 
-    public PlayerGearData(EntityPlayer player)
-    {
-        this(player, GCPlayerHandler.GEAR_NOT_PRESENT, GCPlayerHandler.GEAR_NOT_PRESENT, GCPlayerHandler.GEAR_NOT_PRESENT, GCPlayerHandler.GEAR_NOT_PRESENT, GCPlayerHandler.GEAR_NOT_PRESENT, new int[]
-        {GCPlayerHandler.GEAR_NOT_PRESENT, GCPlayerHandler.GEAR_NOT_PRESENT, GCPlayerHandler.GEAR_NOT_PRESENT, GCPlayerHandler.GEAR_NOT_PRESENT});
+    public PlayerGearData(EntityPlayer player) {
+        this.player = Objects.requireNonNull(player, "Player cannot be null");
+        this.mask = GCPlayerHandler.GEAR_NOT_PRESENT;
+        this.gear = GCPlayerHandler.GEAR_NOT_PRESENT;
+        this.leftTank = GCPlayerHandler.GEAR_NOT_PRESENT;
+        this.rightTank = GCPlayerHandler.GEAR_NOT_PRESENT;
+        this.frequencyModule = GCPlayerHandler.GEAR_NOT_PRESENT;
+        this.shieldController = GCPlayerHandler.GEAR_NOT_PRESENT;
+
+        this.thermalPadding = new int[4];
+        Arrays.fill(this.thermalPadding, GCPlayerHandler.GEAR_NOT_PRESENT);
     }
 
-    public PlayerGearData(EntityPlayer player, int mask, int gear, int leftTank, int rightTank, int frequencyModule, int[] thermalPadding)
-    {
-        this.player = player;
+    /**
+     * 全量构造函数（网络同步解包使用）
+     */
+    public PlayerGearData(EntityPlayer player, int mask, int gear, int leftTank, int rightTank, int frequencyModule, int[] thermalPadding) {
+        this.player = Objects.requireNonNull(player, "Player cannot be null");
         this.mask = mask;
         this.gear = gear;
         this.leftTank = leftTank;
         this.rightTank = rightTank;
         this.frequencyModule = frequencyModule;
-        this.thermalPadding = thermalPadding;
+        this.shieldController = GCPlayerHandler.GEAR_NOT_PRESENT;
+
+        if (thermalPadding != null && thermalPadding.length == 4) {
+            this.thermalPadding = thermalPadding.clone();
+        } else {
+            this.thermalPadding = new int[4];
+            Arrays.fill(this.thermalPadding, GCPlayerHandler.GEAR_NOT_PRESENT);
+        }
     }
 
-    public int getMask()
-    {
-        return this.mask;
-    }
-
-    public void setMask(int mask)
-    {
-        this.mask = mask;
-    }
-
-    public int getGear()
-    {
-        return this.gear;
-    }
-
-    public void setGear(int gear)
-    {
-        this.gear = gear;
-    }
-
-    public int getLeftTank()
-    {
-        return this.leftTank;
-    }
-
-    public void setLeftTank(int leftTank)
-    {
-        this.leftTank = leftTank;
-    }
-
-    public int getRightTank()
-    {
-        return this.rightTank;
-    }
-
-    public void setRightTank(int rightTank)
-    {
-        this.rightTank = rightTank;
-    }
-
-    public EntityPlayer getPlayer()
-    {
+    public EntityPlayer getPlayer() {
         return this.player;
     }
 
-    public ResourceLocation getParachute()
-    {
+    public int getMask() {
+        return this.mask;
+    }
+
+    public void setMask(int mask) {
+        this.mask = mask;
+    }
+
+    public int getGear() {
+        return this.gear;
+    }
+
+    public void setGear(int gear) {
+        this.gear = gear;
+    }
+
+    public int getLeftTank() {
+        return this.leftTank;
+    }
+
+    public void setLeftTank(int leftTank) {
+        this.leftTank = leftTank;
+    }
+
+    public int getRightTank() {
+        return this.rightTank;
+    }
+
+    public void setRightTank(int rightTank) {
+        this.rightTank = rightTank;
+    }
+
+    public ResourceLocation getParachute() {
         return this.parachute;
     }
 
-    public void setParachute(ResourceLocation parachute)
-    {
+    public void setParachute(ResourceLocation parachute) {
         this.parachute = parachute;
     }
 
-    public int getFrequencyModule()
-    {
+    public int getFrequencyModule() {
         return this.frequencyModule;
     }
 
-    public void setFrequencyModule(int frequencyModule)
-    {
+    public void setFrequencyModule(int frequencyModule) {
         this.frequencyModule = frequencyModule;
     }
 
-    public int getThermalPadding(int slot)
-    {
-        if (slot >= 0 && slot < this.thermalPadding.length)
-        {
+    public int getShieldController() {
+        return this.shieldController;
+    }
+
+    public void setShieldController(int shieldController) {
+        this.shieldController = shieldController;
+    }
+
+    public int getThermalPadding(int slot) {
+        if (slot >= 0 && slot < this.thermalPadding.length) {
             return this.thermalPadding[slot];
         }
-
         return -1;
     }
 
-    public void setThermalPadding(int slot, int thermalPadding)
-    {
-        if (slot >= 0 && slot < this.thermalPadding.length)
-        {
+    public void setThermalPadding(int slot, int thermalPadding) {
+        if (slot >= 0 && slot < this.thermalPadding.length) {
             this.thermalPadding[slot] = thermalPadding;
         }
     }
 
-    public int getShieldController()
-    {
-        return shieldController;
-    }
-
-    public void setShieldController(int shieldController)
-    {
-        this.shieldController = shieldController;
-    }
-
     @Override
-    public int hashCode()
-    {
-        return PlayerUtil.getName(this.player).hashCode();
-    }
-
-    @Override
-    public boolean equals(Object obj)
-    {
-        if (obj instanceof PlayerGearData)
-        {
-            return PlayerUtil.getName(((PlayerGearData) obj).player).equals(PlayerUtil.getName(this.player));
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
         }
-
+        if (obj instanceof PlayerGearData other) {
+            String name1 = PlayerUtil.getName(this.player);
+            String name2 = PlayerUtil.getName(other.player);
+            return Objects.equals(name1, name2);
+        }
         return false;
+    }
+
+    @Override
+    public int hashCode() {
+        String name = PlayerUtil.getName(this.player);
+        return name != null ? name.hashCode() : 0;
     }
 }

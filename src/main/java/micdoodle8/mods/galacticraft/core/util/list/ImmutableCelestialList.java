@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.util.list;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 
 import java.io.Serial;
@@ -43,16 +44,19 @@ public class ImmutableCelestialList<E extends CelestialNode> extends Immutable<E
         return new ImmutableCelestialList<>(celestialList);
     }
 
+    @Nonnull
     @Override
     public Immutable.Iterator<E> iterator() {
         return listIterator();
     }
 
+    @Nonnull
     @Override
     public Immutable.Iterator<E> listIterator() {
         return listIterator(0);
     }
 
+    @Nonnull
     @Override
     public Immutable.Iterator<E> listIterator(int index) {
         return new Immutable.Iterator<>(size(), index) {

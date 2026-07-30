@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
@@ -21,12 +21,11 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 public class GuiElementCheckboxPreLaunch extends GuiButton {
-
-    protected static final ResourceLocation texture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/checklist_book.png");
-    public Boolean isSelected;
+    protected static final ResourceLocation texture = new ResourceLocation(Reference.MOD_ID, "textures/gui/checklist_book.png");
     private final ICheckBoxCallback parentGui;
     private final int texX;
     private final int texY;
+    public Boolean isSelected;
 
     public GuiElementCheckboxPreLaunch(int id, ICheckBoxCallback parentGui, int x, int y, String text) {
         this(id, parentGui, x, y, text, 4210752);
@@ -94,7 +93,7 @@ public class GuiElementCheckboxPreLaunch extends GuiButton {
 
     public int willFit(int max) {
         int size = Minecraft.getMinecraft().fontRenderer.listFormattedStringToWidth(this.displayString, 100).size() * Minecraft.getMinecraft().fontRenderer.FONT_HEIGHT;
-        Galacticraft.logger.debug(displayString + " " + size + " " + max);
+        Galacticraft.LOGGER.debug("{} {} {}", displayString, size, max);
         if (size > max) {
             return -1;
         }

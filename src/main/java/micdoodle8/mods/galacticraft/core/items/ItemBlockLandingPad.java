@@ -7,58 +7,42 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
+import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import net.minecraft.block.Block;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
-
-public class ItemBlockLandingPad extends ItemBlockDesc implements GCRarity
-{
-
-    public ItemBlockLandingPad(Block block)
-    {
+public class ItemBlockLandingPad extends ItemBlockDesc implements GCRarity {
+    public ItemBlockLandingPad(Block block) {
         super(block);
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
     }
 
     @Override
-    public String getTranslationKey(ItemStack par1ItemStack)
-    {
-        String name = "";
-
-        switch (par1ItemStack.getItemDamage())
-        {
-            case 0:
-                name = "landing_pad";
-                break;
-            case 1:
-                name = "buggy_fueler";
-                break;
-            case 2:
-                name = "cargo_pad";
-                break;
-        }
+    public String getTranslationKey(ItemStack par1ItemStack) {
+        String name = switch (par1ItemStack.getItemDamage()) {
+            case 0 -> "landing_pad";
+            case 1 -> "buggy_fueler";
+            case 2 -> "cargo_pad";
+            default -> "";
+        };
 
         return this.getBlock().getTranslationKey() + "." + name;
     }
 
     @Override
-    public void onCreated(ItemStack stack, World world, EntityPlayer player)
-    {
-        if (world.isRemote && stack.getItemDamage() == 0 && player instanceof EntityPlayerSP)
-        {
+    public void onCreated(ItemStack stack, World world, EntityPlayer player) {
+        if (world.isRemote && stack.getItemDamage() == 0 && player instanceof EntityPlayerSP) {
             ClientProxyCore.playerClientHandler.onBuild(5, (EntityPlayerSP) player);
         }
     }
 
     @Override
-    public int getMetadata(int damage)
-    {
+    public int getMetadata(int damage) {
         return damage;
     }
 }

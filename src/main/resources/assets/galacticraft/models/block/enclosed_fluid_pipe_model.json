@@ -1,6 +1,6 @@
 {
-    "parent": "block/cube_all",
-    "textures": {
-        "all": "galacticraft:blocks/enclosed_fluid_pipe"
-    }
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "galacticraft:blocks/enclosed_fluid_pipe"
+  }
 }

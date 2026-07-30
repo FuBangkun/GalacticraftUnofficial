@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerOxygenCompressor;
@@ -25,7 +25,7 @@ import java.util.List;
 
 public class GuiOxygenCompressor extends GuiContainerGC {
 
-    private static final ResourceLocation compressorTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/compressor.png");
+    private static final ResourceLocation compressorTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/compressor.png");
 
     private final TileEntityOxygenCompressor compressor;
 

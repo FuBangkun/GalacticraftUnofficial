@@ -413,7 +413,7 @@ public final class CelestialNode implements Comparable<CelestialNode> {
 
     public String getTranslatedParentGalaxyName() {
         if (this.unlocalizedGalaxyName != null) {
-            return I18n.format("galaxy." + this.unlocalizedGalaxyName);
+            return I18n.format("node." + this.unlocalizedGalaxyName);
         }
         return "";
     }

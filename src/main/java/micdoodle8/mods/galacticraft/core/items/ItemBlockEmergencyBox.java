@@ -7,26 +7,20 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-
-public class ItemBlockEmergencyBox extends ItemBlockDesc implements GCRarity
-{
-
-    public ItemBlockEmergencyBox(Block block)
-    {
+public class ItemBlockEmergencyBox extends ItemBlockDesc implements GCRarity {
+    public ItemBlockEmergencyBox(Block block) {
         super(block);
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
     }
 
     @Override
-    public String getTranslationKey(ItemStack par1ItemStack)
-    {
-        if (par1ItemStack.getItemDamage() == 1)
-        {
+    public String getTranslationKey(ItemStack par1ItemStack) {
+        if (par1ItemStack.getItemDamage() == 1) {
             return this.getBlock().getTranslationKey() + ".filled";
         }
 
@@ -34,8 +28,7 @@ public class ItemBlockEmergencyBox extends ItemBlockDesc implements GCRarity
     }
 
     @Override
-    public int getMetadata(int damage)
-    {
+    public int getMetadata(int damage) {
         return damage;
     }
 }

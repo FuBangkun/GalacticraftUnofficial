@@ -7,9 +7,9 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.client.tabs.AbstractTab;
 import micdoodle8.mods.galacticraft.api.client.tabs.TabRegistry;
-import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.client.gui.screen.InventoryTabGalacticraft;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerExtendedInventory;
 import micdoodle8.mods.galacticraft.core.inventory.InventoryExtended;
@@ -25,7 +25,7 @@ import net.minecraft.util.ResourceLocation;
 
 public class GuiExtendedInventory extends InventoryEffectRenderer {
 
-    private static final ResourceLocation inventoryTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/inventory.png");
+    private static final ResourceLocation inventoryTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/inventory.png");
     private static float rotation = 0.0F;
     private int potionOffsetLast;
     private boolean initWithPotion;
@@ -166,7 +166,7 @@ public class GuiExtendedInventory extends InventoryEffectRenderer {
                     // Active NEI undoes the standard potion offset
                     return -60;
                 }
-            } catch (Exception e) {
+            } catch (Exception _) {
             }
         }
         // No NEI, no change

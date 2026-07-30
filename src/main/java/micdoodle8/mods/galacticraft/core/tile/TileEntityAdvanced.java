@@ -7,62 +7,45 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import micdoodle8.mods.galacticraft.core.Galacticraft;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.util.ITickable;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-
-import net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint;
-import net.minecraftforge.fml.relauncher.Side;
-
+import io.netty.buffer.ByteBuf;
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
-
+import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.ITickable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint;
+import net.minecraftforge.fml.relauncher.Side;
 
-import io.netty.buffer.ByteBuf;
+import java.lang.reflect.Field;
+import java.util.*;
 
-public abstract class TileEntityAdvanced extends TileEntityInventory implements IPacketReceiver, ITickable
-{
-
+public abstract class TileEntityAdvanced extends TileEntityInventory implements IPacketReceiver, ITickable {
+    private final Map<Field, Object> lastSentData = new HashMap<>(4, 1F);
     public int ticks = 0;
     private LinkedHashSet<Field> fieldCacheClient;
     private LinkedHashSet<Field> fieldCacheServer;
-    private Map<Field, Object> lastSentData = new HashMap<Field, Object>(4, 1F);
     private boolean networkDataChanged = false;
 
-    public TileEntityAdvanced(String tileName)
-    {
+    public TileEntityAdvanced(String tileName) {
         super(tileName);
     }
 
     @Override
-    public void update()
-    {
-        if (this.ticks == 0)
-        {
+    public void update() {
+        if (this.ticks == 0) {
             this.initiate();
 
-            if (this.isNetworkedTile())
-            {
-                if (this.fieldCacheClient == null || this.fieldCacheServer == null)
-                {
+            if (this.isNetworkedTile()) {
+                if (this.fieldCacheClient == null || this.fieldCacheServer == null) {
                     this.initFieldCache();
                 }
 
-                if (this.world != null && this.world.isRemote && this.fieldCacheClient.size() > 0)
-                {
+                if (this.world != null && this.world.isRemote && !this.fieldCacheClient.isEmpty()) {
                     // Request any networked information from server on first
                     // client update (maybe client just logged on, but server
                     // networkdata didn't change recently)
@@ -73,51 +56,39 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
 
         this.ticks++;
 
-        if (this.isNetworkedTile() && this.ticks % this.getPacketCooldown() == 0)
-        {
-            if (this.world.isRemote && this.fieldCacheServer.size() > 0)
-            {
+        if (this.isNetworkedTile() && this.ticks % this.getPacketCooldown() == 0) {
+            if (this.world.isRemote && !this.fieldCacheServer.isEmpty()) {
                 PacketDynamic packet = new PacketDynamic(this);
-                if (networkDataChanged)
-                {
+                if (networkDataChanged) {
                     Galacticraft.packetPipeline.sendToServer(packet);
                 }
-            } else if (!this.world.isRemote && this.fieldCacheClient.size() > 0)
-            {
+            } else if (!this.world.isRemote && !this.fieldCacheClient.isEmpty()) {
                 PacketDynamic packet = new PacketDynamic(this);
-                if (networkDataChanged)
-                {
+                if (networkDataChanged) {
                     Galacticraft.packetPipeline.sendToAllAround(packet,
-                        new TargetPoint(GCCoreUtil.getDimensionID(this.world), getPos().getX(), getPos().getY(), getPos().getZ(), this.getPacketRange()));
+                            new TargetPoint(GCCoreUtil.getDimensionID(this.world), getPos().getX(), getPos().getY(), getPos().getZ(), this.getPacketRange()));
                 }
             }
         }
     }
 
-    private void initFieldCache()
-    {
-        try
-        {
-            this.fieldCacheClient = new LinkedHashSet<Field>();
-            this.fieldCacheServer = new LinkedHashSet<Field>();
+    private void initFieldCache() {
+        try {
+            this.fieldCacheClient = new LinkedHashSet<>();
+            this.fieldCacheServer = new LinkedHashSet<>();
 
-            for (Field field : this.getClass().getFields())
-            {
-                if (field.isAnnotationPresent(NetworkedField.class))
-                {
+            for (Field field : this.getClass().getFields()) {
+                if (field.isAnnotationPresent(NetworkedField.class)) {
                     NetworkedField f = field.getAnnotation(NetworkedField.class);
 
-                    if (f.targetSide() == Side.CLIENT)
-                    {
+                    if (f.targetSide() == Side.CLIENT) {
                         this.fieldCacheClient.add(field);
-                    } else
-                    {
+                    } else {
                         this.fieldCacheServer.add(field);
                     }
                 }
             }
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -128,75 +99,60 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
 
     public abstract boolean isNetworkedTile();
 
-    public void addExtraNetworkedData(List<Object> networkedList)
-    {
+    public void addExtraNetworkedData(List<Object> networkedList) {
     }
 
-    public void readExtraNetworkedData(ByteBuf dataStream)
-    {
+    public void readExtraNetworkedData(ByteBuf dataStream) {
     }
 
-    public void initiate()
-    {
+    public void initiate() {
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData)
-    {
-        Set<Field> fieldList = null;
+    public void getNetworkedData(ArrayList<Object> sendData) {
+        Set<Field> fieldList;
         boolean changed = false;
 
-        if (this.fieldCacheClient == null || this.fieldCacheServer == null)
-        {
+        if (this.fieldCacheClient == null || this.fieldCacheServer == null) {
             this.initFieldCache();
         }
 
-        if (this.world.isRemote)
-        {
+        if (this.world.isRemote) {
             fieldList = this.fieldCacheServer;
-        } else
-        {
+        } else {
             fieldList = this.fieldCacheClient;
         }
 
-        for (Field f : fieldList)
-        {
+        for (Field f : fieldList) {
             boolean fieldChanged = false;
-            try
-            {
+            try {
                 Object data = f.get(this);
                 Object lastData = lastSentData.get(f);
 
-                if (!NetworkUtil.fuzzyEquals(lastData, data))
-                {
+                if (!NetworkUtil.fuzzyEquals(lastData, data)) {
                     fieldChanged = true;
                 }
 
                 sendData.add(data);
 
-                if (fieldChanged)
-                {
+                if (fieldChanged) {
                     lastSentData.put(f, NetworkUtil.cloneNetworkedObject(data));
                 }
-            } catch (Exception e)
-            {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
 
             changed |= fieldChanged;
         }
 
-        if (changed)
-        {
+        if (changed) {
             this.addExtraNetworkedData(sendData);
-        } else
-        {
-            ArrayList<Object> prevSendData = new ArrayList<Object>(sendData);
+        } else {
+            ArrayList<Object> prevSendData = new ArrayList<>(sendData);
 
             this.addExtraNetworkedData(sendData);
 
-            if (!prevSendData.equals(sendData))
-            {
+            if (!prevSendData.equals(sendData)) {
                 changed = true;
             }
         }
@@ -205,36 +161,28 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer)
-    {
-        if (this.world == null)
-        {
-            Galacticraft.logger.error("World is NULL! Connot decode packet data!");
+    public void decodePacketdata(ByteBuf buffer) {
+        if (this.world == null) {
+            Galacticraft.LOGGER.error("World is NULL! Connot decode packet data!");
             return;
         }
 
-        if (this.fieldCacheClient == null || this.fieldCacheServer == null)
-        {
+        if (this.fieldCacheClient == null || this.fieldCacheServer == null) {
             this.initFieldCache();
         }
-        Set<Field> fieldSet = null;
+        Set<Field> fieldSet;
 
-        if (this.world.isRemote)
-        {
+        if (this.world.isRemote) {
             fieldSet = this.fieldCacheClient;
-        } else
-        {
+        } else {
             fieldSet = this.fieldCacheServer;
         }
 
-        for (Field field : fieldSet)
-        {
-            try
-            {
+        for (Field field : fieldSet) {
+            try {
                 Object obj = NetworkUtil.getFieldValueFromStream(field, buffer, this.world);
                 field.set(this, obj);
-            } catch (Exception e)
-            {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
@@ -243,8 +191,7 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
     }
 
     @Override
-    public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newSate)
-    {
+    public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newSate) {
         return oldState.getBlock() != newSate.getBlock();
     }
 }

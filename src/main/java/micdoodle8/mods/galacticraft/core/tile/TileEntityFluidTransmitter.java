@@ -8,20 +8,8 @@
 package micdoodle8.mods.galacticraft.core.tile;
 
 import jakarta.annotation.Nullable;
-
-import net.minecraft.block.Block;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.AxisAlignedBB;
-
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fml.common.Optional.Method;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
+import mekanism.api.gas.Gas;
+import mekanism.api.gas.GasStack;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.transmission.grid.IGridNetwork;
 import micdoodle8.mods.galacticraft.api.transmission.grid.IOxygenNetwork;
@@ -35,36 +23,39 @@ import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FluidHandlerWrapper;
 import micdoodle8.mods.galacticraft.core.wrappers.IFluidHandlerWrapper;
+import net.minecraft.block.Block;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fml.common.Optional.Method;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
-import mekanism.api.gas.Gas;
-import mekanism.api.gas.GasStack;
+public abstract class TileEntityFluidTransmitter extends TileEntityAdvanced implements IBufferTransmitter<FluidStack>, IFluidHandlerWrapper {
 
-public abstract class TileEntityFluidTransmitter extends TileEntityAdvanced implements IBufferTransmitter<FluidStack>, IFluidHandlerWrapper
-{
-
-    private IGridNetwork network;
+    private final int pullAmount;
     public TileEntity[] adjacentConnections = null;
-    private int pullAmount;
+    private IGridNetwork network;
     private boolean validated = true;
 
-    public TileEntityFluidTransmitter(String tileName, int pullAmount)
-    {
+    public TileEntityFluidTransmitter(String tileName, int pullAmount) {
         super(tileName);
         this.pullAmount = pullAmount;
     }
 
     @Override
-    public void validate()
-    {
+    public void validate() {
         this.validated = false;
         super.validate();
     }
 
     @Override
-    public void invalidate()
-    {
-        if (!BlockFluidPipe.ignoreDrop)
-        {
+    public void invalidate() {
+        if (!BlockFluidPipe.ignoreDrop) {
             this.getNetwork().split(this);
         }
 
@@ -72,17 +63,14 @@ public abstract class TileEntityFluidTransmitter extends TileEntityAdvanced impl
     }
 
     @Override
-    public void onChunkUnload()
-    {
+    public void onChunkUnload() {
         super.invalidate();
         super.onChunkUnload();
     }
 
     @Override
-    public IGridNetwork getNetwork()
-    {
-        if (this.network == null)
-        {
+    public IGridNetwork getNetwork() {
+        if (this.network == null) {
             this.resetNetwork();
         }
 
@@ -90,47 +78,59 @@ public abstract class TileEntityFluidTransmitter extends TileEntityAdvanced impl
     }
 
     @Override
-    public boolean hasNetwork()
-    {
+    public void setNetwork(IGridNetwork network) {
+        if (this.network == network) {
+            return;
+        }
+
+        if (this.world.isRemote && this.network != null) {
+            FluidNetwork fluidNetwork = (FluidNetwork) this.network;
+            fluidNetwork.removeTransmitter(this);
+
+            if (fluidNetwork.getTransmitters().isEmpty()) {
+                fluidNetwork.unregister();
+            }
+        }
+
+        this.network = network;
+
+        if (this.world.isRemote && this.network != null) {
+            ((FluidNetwork) this.network).pipes.add(this);
+        }
+    }
+
+    @Override
+    public boolean hasNetwork() {
         return this.network != null;
     }
 
     @Override
-    public void onNetworkChanged()
-    {
+    public void onNetworkChanged() {
         this.world.markBlockRangeForRenderUpdate(this.getPos(), this.getPos());
     }
 
     @Override
-    public void update()
-    {
-        if (!this.world.isRemote)
-        {
-            if (!this.validated)
-            {
+    public void update() {
+        if (!this.world.isRemote) {
+            if (!this.validated) {
                 TickHandlerServer.oxygenTransmitterUpdates.add(this);
                 this.validated = true;
             }
 
             Block blockType = this.getBlockType();
-            if (blockType instanceof BlockFluidPipe && ((BlockFluidPipe) blockType).getMode() == BlockFluidPipe.EnumPipeMode.PULL)
-            {
+            if (blockType instanceof BlockFluidPipe && ((BlockFluidPipe) blockType).getMode() == BlockFluidPipe.EnumPipeMode.PULL) {
                 TileEntity[] tiles = OxygenUtil.getAdjacentFluidConnections(this);
 
-                for (EnumFacing side : EnumFacing.VALUES)
-                {
+                for (EnumFacing side : EnumFacing.VALUES) {
                     TileEntity sideTile = tiles[side.ordinal()];
 
-                    if (sideTile != null && !(sideTile instanceof IBufferTransmitter))
-                    {
+                    if (sideTile != null && !(sideTile instanceof IBufferTransmitter)) {
                         IFluidHandler handler = sideTile.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, side.getOpposite());
 
-                        if (handler != null)
-                        {
+                        if (handler != null) {
                             FluidStack received = handler.drain(this.pullAmount, false);
 
-                            if (received != null && received.amount != 0)
-                            {
+                            if (received != null && received.amount != 0) {
                                 handler.drain(this.fill(EnumFacing.DOWN, received, true), true);
                             }
                         }
@@ -142,8 +142,7 @@ public abstract class TileEntityFluidTransmitter extends TileEntityAdvanced impl
         super.update();
     }
 
-    protected void resetNetwork()
-    {
+    protected void resetNetwork() {
         FluidNetwork network = new FluidNetwork();
         network.addTransmitter(this);
         network.register();
@@ -151,57 +150,22 @@ public abstract class TileEntityFluidTransmitter extends TileEntityAdvanced impl
     }
 
     @Override
-    public void setNetwork(IGridNetwork network)
-    {
-        if (this.network == network)
-        {
-            return;
-        }
-
-        if (this.world.isRemote && this.network != null)
-        {
-            FluidNetwork fluidNetwork = (FluidNetwork) this.network;
-            fluidNetwork.removeTransmitter(this);
-
-            if (fluidNetwork.getTransmitters().isEmpty())
-            {
-                fluidNetwork.unregister();
-            }
-        }
-
-        this.network = network;
-
-        if (this.world.isRemote && this.network != null)
-        {
-            ((FluidNetwork) this.network).pipes.add(this);
-        }
-    }
-
-    @Override
-    public void refresh()
-    {
-        if (!this.world.isRemote)
-        {
+    public void refresh() {
+        if (!this.world.isRemote) {
             this.adjacentConnections = null;
 
             BlockVec3 thisVec = new BlockVec3(this);
-            for (EnumFacing side : EnumFacing.VALUES)
-            {
+            for (EnumFacing side : EnumFacing.VALUES) {
                 TileEntity tileEntity = thisVec.getTileEntityOnSide(this.world, side);
 
-                if (tileEntity != null)
-                {
-                    if (tileEntity.getClass() == this.getClass() && tileEntity instanceof INetworkProvider && ((INetworkProvider) tileEntity).hasNetwork())
-                    {
-                        if (!(tileEntity instanceof ITransmitter) || (((ITransmitter) tileEntity).canConnect(side.getOpposite(), ((ITransmitter) tileEntity).getNetworkType())))
-                        {
-                            if (!this.hasNetwork())
-                            {
+                if (tileEntity != null) {
+                    if (tileEntity.getClass() == this.getClass() && tileEntity instanceof INetworkProvider && ((INetworkProvider) tileEntity).hasNetwork()) {
+                        if (!(tileEntity instanceof ITransmitter) || (((ITransmitter) tileEntity).canConnect(side.getOpposite(), ((ITransmitter) tileEntity).getNetworkType()))) {
+                            if (!this.hasNetwork()) {
                                 this.setNetwork(((INetworkProvider) tileEntity).getNetwork());
                                 ((FluidNetwork) this.getNetwork()).addTransmitter(this);
                                 ((FluidNetwork) this.getNetwork()).onTransmitterAdded(this);
-                            } else if (this.hasNetwork() && !this.getNetwork().equals(((INetworkProvider) tileEntity).getNetwork()))
-                            {
+                            } else if (this.hasNetwork() && !this.getNetwork().equals(((INetworkProvider) tileEntity).getNetwork())) {
                                 this.setNetwork((IGridNetwork) this.getNetwork().merge(((INetworkProvider) tileEntity).getNetwork()));
                             }
                         }
@@ -214,13 +178,9 @@ public abstract class TileEntityFluidTransmitter extends TileEntityAdvanced impl
     }
 
     @Override
-    public TileEntity[] getAdjacentConnections()
-    {
-        /**
-         * Cache the adjacentConnections.
-         */
-        if (this.adjacentConnections == null)
-        {
+    public TileEntity[] getAdjacentConnections() {
+        // Cache the adjacentConnections.
+        if (this.adjacentConnections == null) {
             this.adjacentConnections = OxygenUtil.getAdjacentFluidConnections(this, this.world.isRemote);
         }
 
@@ -228,100 +188,83 @@ public abstract class TileEntityFluidTransmitter extends TileEntityAdvanced impl
     }
 
     @Override
-    public boolean canConnect(EnumFacing direction, NetworkType type)
-    {
+    public boolean canConnect(EnumFacing direction, NetworkType type) {
         return type == NetworkType.FLUID;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public AxisAlignedBB getRenderBoundingBox()
-    {
+    public AxisAlignedBB getRenderBoundingBox() {
         return new AxisAlignedBB(this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), this.getPos().getX() + 1, this.getPos().getY() + 1, this.getPos().getZ() + 1);
     }
 
     @Override
-    public NetworkType getNetworkType()
-    {
+    public NetworkType getNetworkType() {
         return NetworkType.FLUID;
     }
 
     @Override
-    public double getPacketRange()
-    {
+    public double getPacketRange() {
         return 0;
     }
 
     @Override
-    public int getPacketCooldown()
-    {
+    public int getPacketCooldown() {
         return 0;
     }
 
     @Override
-    public boolean isNetworkedTile()
-    {
+    public boolean isNetworkedTile() {
         return false;
     }
 
     @Method(modid = "mekanism")
-    public int receiveGas(EnumFacing side, GasStack stack, boolean doTransfer)
-    {
-        if (!stack.getGas().getName().equals("oxygen"))
-        {
+    public int receiveGas(EnumFacing side, GasStack stack, boolean doTransfer) {
+        if (!"oxygen".equals(stack.getGas().getName())) {
             return 0;
         }
         return stack.amount - (int) Math.floor(((IOxygenNetwork) this.getNetwork()).produce(stack.amount, this));
     }
 
     @Method(modid = "mekanism")
-    public int receiveGas(EnumFacing side, GasStack stack)
-    {
+    public int receiveGas(EnumFacing side, GasStack stack) {
         return this.receiveGas(side, stack, true);
     }
 
     @Method(modid = "mekanism")
-    public GasStack drawGas(EnumFacing side, int amount, boolean doTransfer)
-    {
+    public GasStack drawGas(EnumFacing side, int amount, boolean doTransfer) {
         return null;
     }
 
     @Method(modid = "mekanism")
-    public GasStack drawGas(EnumFacing side, int amount)
-    {
+    public GasStack drawGas(EnumFacing side, int amount) {
         return null;
     }
 
     @Method(modid = "mekanism")
-    public boolean canDrawGas(EnumFacing side, Gas type)
-    {
+    public boolean canDrawGas(EnumFacing side, Gas type) {
         return false;
     }
 
     @Method(modid = "mekanism")
-    public boolean canReceiveGas(EnumFacing side, Gas type)
-    {
-        return type.getName().equals("oxygen");
+    public boolean canReceiveGas(EnumFacing side, Gas type) {
+        return "oxygen".equals(type.getName());
     }
 
     @Method(modid = "mekanism")
-    public boolean canTubeConnect(EnumFacing side)
-    {
+    public boolean canTubeConnect(EnumFacing side) {
         return this.canConnect(side, NetworkType.FLUID);
     }
 
     @Override
-    public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing)
-    {
+    public boolean hasCapability(Capability<?> capability, @Nullable EnumFacing facing) {
         return capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY || super.hasCapability(capability, facing);
     }
 
     @Nullable
     @Override
-    public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing)
-    {
-        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-        {
+    public <T> T getCapability(Capability<T> capability, @Nullable EnumFacing facing) {
+        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
             return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(new FluidHandlerWrapper(this, facing));
         }
         return super.getCapability(capability, facing);

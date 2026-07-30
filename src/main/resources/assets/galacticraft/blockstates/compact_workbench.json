@@ -1,9 +1,20 @@
 {
-    "forge_marker": 1,
-    "variants": {
-        "facing=north": { "model": "galacticraft:compact_workbench" },
-        "facing=east":  { "model": "galacticraft:compact_workbench", "y": 90 },
-        "facing=west":  { "model": "galacticraft:compact_workbench", "y": 270 },
-        "facing=south": { "model": "galacticraft:compact_workbench", "y": 180 }
+  "forge_marker": 1,
+  "variants": {
+    "facing=north": {
+      "model": "galacticraft:compact_workbench"
+    },
+    "facing=east": {
+      "model": "galacticraft:compact_workbench",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "galacticraft:compact_workbench",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "galacticraft:compact_workbench",
+      "y": 180
     }
+  }
 }

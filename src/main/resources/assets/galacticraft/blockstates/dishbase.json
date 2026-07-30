@@ -1,5 +1,7 @@
 {
-    "variants": {
-        "normal": { "model": "galacticraft:dishbase_model" }
+  "variants": {
+    "normal": {
+      "model": "galacticraft:dishbase_model"
     }
+  }
 }

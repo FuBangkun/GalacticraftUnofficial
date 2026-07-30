@@ -7,18 +7,13 @@
 
 package micdoodle8.mods.galacticraft.core.entities;
 
-import java.util.UUID;
-
+import micdoodle8.mods.galacticraft.api.entity.IEntityBreathable;
+import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.core.GCItems;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.EntityAIAttackMelee;
-import net.minecraft.entity.ai.EntityAIAvoidEntity;
-import net.minecraft.entity.ai.EntityAICreeperSwell;
-import net.minecraft.entity.ai.EntityAIHurtByTarget;
-import net.minecraft.entity.ai.EntityAILookIdle;
-import net.minecraft.entity.ai.EntityAINearestAttackableTarget;
-import net.minecraft.entity.ai.EntityAISwimming;
-import net.minecraft.entity.ai.EntityAIWander;
-import net.minecraft.entity.ai.EntityAIWatchClosest;
+import net.minecraft.entity.ai.*;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.monster.EntityCreeper;
@@ -36,26 +31,18 @@ import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-
 import net.minecraftforge.common.ForgeHooks;
 
-import micdoodle8.mods.galacticraft.api.entity.IEntityBreathable;
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import java.util.UUID;
 
-public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreathable
-{
-
-    private float sizeXBase = -1.0F;
-    private float sizeYBase;
-    private static final DataParameter<Boolean> IS_CHILD = EntityDataManager.<Boolean>createKey(EntityEvolvedCreeper.class, DataSerializers.BOOLEAN);
+public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreathable {
+    private static final DataParameter<Boolean> IS_CHILD = EntityDataManager.createKey(EntityEvolvedCreeper.class, DataSerializers.BOOLEAN);
     private static final UUID babySpeedBoostUUID = UUID.fromString("ef67a435-32a4-4efd-b218-e7431438b109");
     private static final AttributeModifier babySpeedBoostModifier = new AttributeModifier(babySpeedBoostUUID, "Baby speed boost evolved creeper", 0.5D, 1);
+    private float sizeXBase = -1.0F;
+    private float sizeYBase;
 
-    public EntityEvolvedCreeper(World par1World)
-    {
+    public EntityEvolvedCreeper(World par1World) {
         super(par1World);
         this.tasks.taskEntries.clear();
         this.tasks.addTask(1, new EntityAISwimming(this));
@@ -66,104 +53,78 @@ public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreath
         this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
         this.tasks.addTask(6, new EntityAILookIdle(this));
         this.targetTasks.addTask(1, new EntityAINearestAttackableTarget<>(this, EntityPlayer.class, true));
-        this.targetTasks.addTask(2, new EntityAIHurtByTarget(this, false, new Class[0]));
+        this.targetTasks.addTask(2, new EntityAIHurtByTarget(this, false));
         this.setSize(0.7F, 2.2F);
     }
 
     @Override
-    protected void entityInit()
-    {
+    protected void entityInit() {
         super.entityInit();
         this.dataManager.register(IS_CHILD, false);
     }
 
     @Override
-    protected void applyEntityAttributes()
-    {
+    protected void applyEntityAttributes() {
         super.applyEntityAttributes();
         this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(25.0D);
     }
 
     @Override
-    public void writeEntityToNBT(NBTTagCompound nbt)
-    {
+    public void writeEntityToNBT(NBTTagCompound nbt) {
         super.writeEntityToNBT(nbt);
 
-        if (this.isChild())
-        {
+        if (this.isChild()) {
             nbt.setBoolean("IsBaby", true);
         }
     }
 
     @Override
-    public void readEntityFromNBT(NBTTagCompound nbt)
-    {
+    public void readEntityFromNBT(NBTTagCompound nbt) {
         super.readEntityFromNBT(nbt);
 
-        if (nbt.getBoolean("IsBaby"))
-        {
+        if (nbt.getBoolean("IsBaby")) {
             this.setChild(true);
         }
     }
 
     @Override
-    public boolean canBreath()
-    {
+    public boolean canBreath() {
         return true;
     }
 
-    public void setChildSize(boolean isChild)
-    {
+    public void setChildSize(boolean isChild) {
         this.setCreeperScale(isChild ? 0.5F : 1.0F);
     }
 
     @Override
-    protected final void setSize(float sizeX, float sizeY)
-    {
+    protected final void setSize(float sizeX, float sizeY) {
         boolean flag = this.sizeXBase > 0.0F && this.sizeYBase > 0.0F;
         this.sizeXBase = sizeX;
         this.sizeYBase = sizeY;
 
-        if (!flag)
-        {
+        if (!flag) {
             this.setCreeperScale(1.0F);
         }
     }
 
-    protected final void setCreeperScale(float scale)
-    {
+    protected final void setCreeperScale(float scale) {
         super.setSize(this.sizeXBase * scale, this.sizeYBase * scale);
         // Galacticraft.logger.info("" + this.sizeYBase + " " + scale);
     }
 
     @Override
-    public boolean isChild()
-    {
+    public boolean isChild() {
         return this.dataManager.get(IS_CHILD);
     }
 
-    @Override
-    protected int getExperiencePoints(EntityPlayer p_70693_1_)
-    {
-        if (this.isChild())
-        {
-            this.experienceValue = (this.experienceValue * 5) / 2;
-        }
-
-        return super.getExperiencePoints(p_70693_1_);
-    }
-
-    public void setChild(boolean isChild)
-    {
+    public void setChild(boolean isChild) {
         this.dataManager.set(IS_CHILD, isChild);
 
-        if (this.world != null && !this.world.isRemote)
-        {
+        if (this.world != null && !this.world.isRemote) {
             IAttributeInstance iattributeinstance = this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
             iattributeinstance.removeModifier(babySpeedBoostModifier);
 
-            if (isChild)
-            {
+            if (isChild) {
                 iattributeinstance.applyModifier(babySpeedBoostModifier);
             }
         }
@@ -172,21 +133,26 @@ public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreath
     }
 
     @Override
-    protected void jump()
-    {
+    protected int getExperiencePoints(EntityPlayer p_70693_1_) {
+        if (this.isChild()) {
+            this.experienceValue = (this.experienceValue * 5) / 2;
+        }
+
+        return super.getExperiencePoints(p_70693_1_);
+    }
+
+    @Override
+    protected void jump() {
         this.motionY = 0.45D / WorldUtil.getGravityFactor(this);
-        if (this.motionY < 0.22D)
-        {
+        if (this.motionY < 0.22D) {
             this.motionY = 0.22D;
         }
 
-        if (this.isPotionActive(MobEffects.JUMP_BOOST))
-        {
+        if (this.isPotionActive(MobEffects.JUMP_BOOST)) {
             this.motionY += (this.getActivePotionEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
         }
 
-        if (this.isSprinting())
-        {
+        if (this.isSprinting()) {
             float f = this.rotationYaw / Constants.RADIANS_TO_DEGREES;
             this.motionX -= MathHelper.sin(f) * 0.2F;
             this.motionZ += MathHelper.cos(f) * 0.2F;
@@ -197,19 +163,15 @@ public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreath
     }
 
     @Override
-    protected Item getDropItem()
-    {
-        if (this.isBurning())
-        {
+    protected Item getDropItem() {
+        if (this.isBurning()) {
             return Items.BLAZE_ROD;
         }
         return Items.REDSTONE;
     }
 
-    protected void addRandomDrop()
-    {
-        switch (this.rand.nextInt(12))
-        {
+    protected void addRandomDrop() {
+        switch (this.rand.nextInt(12)) {
             case 0:
             case 1:
             case 2:
@@ -229,27 +191,25 @@ public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreath
                 this.entityDropItem(new ItemStack(Blocks.ICE), 0.0F);
                 break;
             default:
-                if (ConfigManagerCore.challengeMobDropsAndSpawning)
+                if (ConfigManagerCore.challengeMobDropsAndSpawning) {
                     this.dropItem(Items.REEDS, 1);
+                }
                 break;
         }
     }
 
     @Override
-    protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, DamageSource source)
-    {
+    protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, DamageSource source) {
         // No loot table
         this.dropFewItems(wasRecentlyHit, lootingModifier);
         this.dropEquipment(wasRecentlyHit, lootingModifier);
     }
 
     @Override
-    protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier)
-    {
+    protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier) {
         super.dropFewItems(wasRecentlyHit, lootingModifier);
 
-        if (wasRecentlyHit && this.rand.nextFloat() < 0.025F + (float) lootingModifier * 0.02F)
-        {
+        if (wasRecentlyHit && this.rand.nextFloat() < 0.025F + (float) lootingModifier * 0.02F) {
             this.addRandomDrop();
         }
     }

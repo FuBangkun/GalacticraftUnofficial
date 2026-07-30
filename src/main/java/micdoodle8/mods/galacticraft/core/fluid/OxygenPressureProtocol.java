@@ -7,26 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.fluid;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockEnchantmentTable;
-import net.minecraft.block.BlockFarmland;
-import net.minecraft.block.BlockGlass;
-import net.minecraft.block.BlockGravel;
-import net.minecraft.block.BlockLeaves;
-import net.minecraft.block.BlockLiquid;
-import net.minecraft.block.BlockPistonBase;
-import net.minecraft.block.BlockSlab;
-import net.minecraft.block.BlockSponge;
-import net.minecraft.block.BlockStainedGlass;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenSealer;
@@ -34,16 +14,23 @@ import micdoodle8.mods.galacticraft.core.util.BlockUtil;
 import micdoodle8.mods.galacticraft.core.util.BlockUtil.MultiBlockStateHolder;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import net.minecraft.block.*;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
-public class OxygenPressureProtocol
-{
+import java.util.ArrayList;
+import java.util.List;
 
+public class OxygenPressureProtocol {
     //public final static Map<Block, ArrayList<Integer>> nonPermeableBlocks = new HashMap<>();
-    public final static List<MultiBlockStateHolder>    newNonPermeableBlockStateList = new ArrayList<>();
-    public final static List<Block>                 nonPermeableBlockList         = new ArrayList<>();
-    static
-    {
-        BlockUtil.getBlockStateHolderList(BlockUtil.getListFromStringArray(ConfigManagerCore.compatibility.sealableIDs)).forEach(mbsh -> newNonPermeableBlockStateList.add(mbsh));
+    public final static List<MultiBlockStateHolder> newNonPermeableBlockStateList = new ArrayList<>();
+    public final static List<Block> nonPermeableBlockList = new ArrayList<>();
+
+    static {
+        newNonPermeableBlockStateList.addAll(BlockUtil.getBlockStateHolderList(BlockUtil.getListFromStringArray(ConfigManagerCore.compatibility.sealableIDs)));
         newNonPermeableBlockStateList.forEach(mbsh -> nonPermeableBlockList.add(mbsh.getBlock()));
         //        for (final String s : ConfigManagerCore.sealableIDs)
         //        {
@@ -80,69 +67,56 @@ public class OxygenPressureProtocol
         //        }
     }
 
-    public static void updateSealerStatus(TileEntityOxygenSealer head)
-    {
-        try
-        {
+    public static void updateSealerStatus(TileEntityOxygenSealer head) {
+        try {
             head.threadSeal = new ThreadFindSeal(head);
-        } catch (IllegalThreadStateException e)
-        {
+        } catch (IllegalThreadStateException _) {
 
         }
     }
 
-    public static void onEdgeBlockUpdated(World world, BlockPos vec)
-    {
-        if (ConfigManagerCore.server.enableSealerEdgeChecks)
-        {
+    public static void onEdgeBlockUpdated(World world, BlockPos vec) {
+        if (ConfigManagerCore.server.enableSealerEdgeChecks) {
             TickHandlerServer.scheduleNewEdgeCheck(GCCoreUtil.getDimensionID(world), vec);
         }
     }
 
     @Deprecated
-    public static boolean canBlockPassAir(World world, Block block, BlockPos pos, EnumFacing side)
-    {
+    public static boolean canBlockPassAir(World world, Block block, BlockPos pos, EnumFacing side) {
         return canBlockPassAir(world, world.getBlockState(pos), pos, side);
     }
 
-    public static boolean canBlockPassAir(World world, IBlockState state, BlockPos pos, EnumFacing side)
-    {
+    public static boolean canBlockPassAir(World world, IBlockState state, BlockPos pos, EnumFacing side) {
         Block block = state.getBlock();
-        if (block == null)
-        {
-            return true;
+        switch (block) {
+            case null -> {
+                return true;
+            }
+            case IPartialSealableBlock iPartialSealableBlock -> {
+                return !iPartialSealableBlock.isSealed(world, pos, side);
+            }
+            // Check leaves first, because their isOpaqueCube() test depends on
+            // graphics settings
+            // (See net.minecraft.block.BlockLeaves.isOpaqueCube()!)
+            case BlockLeaves blockLeaves -> {
+                return true;
+            }
+            default -> {
+            }
         }
 
-        if (block instanceof IPartialSealableBlock)
-        {
-            return !((IPartialSealableBlock) block).isSealed(world, pos, side);
-        }
-
-        // Check leaves first, because their isOpaqueCube() test depends on
-        // graphics settings
-        // (See net.minecraft.block.BlockLeaves.isOpaqueCube()!)
-        if (block instanceof BlockLeaves)
-        {
-            return true;
-        }
-
-        if (block.isOpaqueCube(state))
-        {
+        if (block.isOpaqueCube(state)) {
             return block instanceof BlockGravel || block.getMaterial(state) == Material.CLOTH || block instanceof BlockSponge;
 
         }
 
-        if (block instanceof BlockGlass || block instanceof BlockStainedGlass)
-        {
+        if (block instanceof BlockGlass || block instanceof BlockStainedGlass) {
             return false;
         }
 
-        for (MultiBlockStateHolder mbsh : OxygenPressureProtocol.newNonPermeableBlockStateList)
-        {
-            if (mbsh.getBlock().equals(block))
-            {
-                if (mbsh.getBlockstateList().contains(state))
-                {
+        for (MultiBlockStateHolder mbsh : OxygenPressureProtocol.newNonPermeableBlockStateList) {
+            if (mbsh.getBlock().equals(block)) {
+                if (mbsh.getBlockstateList().contains(state)) {
                     return false;
                 }
             }
@@ -159,22 +133,18 @@ public class OxygenPressureProtocol
 
         // Half slab seals on the top side or the bottom side according to its
         // metadata
-        if (block instanceof BlockSlab)
-        {
+        if (block instanceof BlockSlab) {
             int meta = state.getBlock().getMetaFromState(state);
             return (((side != EnumFacing.DOWN) || ((meta & 8) != 8)) && ((side != EnumFacing.UP) || ((meta & 8) != 0)));
         }
 
-        // Farmland etc only seals on the solid underside
-        if (block instanceof BlockFarmland || block instanceof BlockEnchantmentTable || block instanceof BlockLiquid)
-        {
+        // Farmland etc. only seals on the solid underside
+        if (block instanceof BlockFarmland || block instanceof BlockEnchantmentTable || block instanceof BlockLiquid) {
             return side != EnumFacing.UP;
         }
 
-        if (block instanceof BlockPistonBase)
-        {
-            if (state.getValue(BlockPistonBase.EXTENDED))
-            {
+        if (block instanceof BlockPistonBase) {
+            if (state.getValue(BlockPistonBase.EXTENDED)) {
                 EnumFacing facing = state.getValue(BlockPistonBase.FACING);
                 return side != facing;
             }

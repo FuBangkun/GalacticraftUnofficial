@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.world;
 
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -30,201 +31,201 @@ import java.util.List;
 import java.util.Map.Entry;
 
 public class ChunkLoadingCallback implements LoadingCallback {
-	private static final HashMap<String, HashMap<Integer, HashSet<BlockPos>>> chunkLoaderList = new HashMap<>();
+    private static final HashMap<String, HashMap<Integer, HashSet<BlockPos>>> chunkLoaderList = new HashMap<>();
 
-	private static boolean loaded;
-	private static boolean dirtyData;
+    private static boolean loaded;
+    private static boolean dirtyData;
 
-	public static void addToList(World world, int x, int y, int z, String playerName) {
-		HashMap<Integer, HashSet<BlockPos>> dimensionMap = ChunkLoadingCallback.chunkLoaderList.computeIfAbsent(playerName, k -> new HashMap<>());
+    public static void addToList(World world, int x, int y, int z, String playerName) {
+        HashMap<Integer, HashSet<BlockPos>> dimensionMap = ChunkLoadingCallback.chunkLoaderList.computeIfAbsent(playerName, k -> new HashMap<>());
 
-		HashSet<BlockPos> chunkLoaders = dimensionMap.get(world.provider.getDimension());
+        HashSet<BlockPos> chunkLoaders = dimensionMap.get(world.provider.getDimension());
 
-		if (chunkLoaders == null) {
-			chunkLoaders = new HashSet<>();
-		}
+        if (chunkLoaders == null) {
+            chunkLoaders = new HashSet<>();
+        }
 
-		chunkLoaders.add(new BlockPos(x, y, z));
-		dimensionMap.put(GCCoreUtil.getDimensionID(world), chunkLoaders);
-		ChunkLoadingCallback.chunkLoaderList.put(playerName, dimensionMap);
-		ChunkLoadingCallback.dirtyData = true;
-	}
+        chunkLoaders.add(new BlockPos(x, y, z));
+        dimensionMap.put(GCCoreUtil.getDimensionID(world), chunkLoaders);
+        ChunkLoadingCallback.chunkLoaderList.put(playerName, dimensionMap);
+        ChunkLoadingCallback.dirtyData = true;
+    }
 
-	public static void forceChunk(Ticket ticket, World world, int x, int y, int z, String playerName) {
-		ChunkLoadingCallback.addToList(world, x, y, z, playerName);
-		ChunkPos chunkPos = new ChunkPos(x >> 4, z >> 4);
-		ForgeChunkManager.forceChunk(ticket, chunkPos);
-	}
+    public static void forceChunk(Ticket ticket, World world, int x, int y, int z, String playerName) {
+        ChunkLoadingCallback.addToList(world, x, y, z, playerName);
+        ChunkPos chunkPos = new ChunkPos(x >> 4, z >> 4);
+        ForgeChunkManager.forceChunk(ticket, chunkPos);
+    }
 
-	public static void save() {
-		if (!ChunkLoadingCallback.dirtyData) {
-			return;
-		}
+    public static void save() {
+        if (!ChunkLoadingCallback.dirtyData) {
+            return;
+        }
 
-		File saveDir = ChunkLoadingCallback.getSaveDir();
+        File saveDir = ChunkLoadingCallback.getSaveDir();
 
-		if (saveDir != null) {
-			File saveFile = new File(saveDir, "chunkloaders.dat");
+        if (saveDir != null) {
+            File saveFile = new File(saveDir, "chunkloaders.dat");
 
-			if (!saveFile.exists()) {
-				try {
-					if (!saveFile.createNewFile()) {
-						Galacticraft.logger.error("Could not create chunk loader data file: " + saveFile.getAbsolutePath());
-					}
-				} catch (IOException e) {
-					Galacticraft.logger.error("Could not create chunk loader data file: " + saveFile.getAbsolutePath());
-					e.printStackTrace();
-				}
-			}
+            if (!saveFile.exists()) {
+                try {
+                    if (!saveFile.createNewFile()) {
+                        Galacticraft.LOGGER.error("Could not create chunk loader data file: {}", saveFile.getAbsolutePath());
+                    }
+                } catch (IOException e) {
+                    Galacticraft.LOGGER.error("Could not create chunk loader data file: {}", saveFile.getAbsolutePath());
+                    e.printStackTrace();
+                }
+            }
 
-			FileOutputStream fos = null;
-			try {
-				fos = new FileOutputStream(saveFile);
-			} catch (FileNotFoundException e) {
-				e.printStackTrace();
-			}
-			if (fos != null) {
-				DataOutputStream dataStream = new DataOutputStream(fos);
-				try {
-					dataStream.writeInt(ChunkLoadingCallback.chunkLoaderList.size());
+            FileOutputStream fos = null;
+            try {
+                fos = new FileOutputStream(saveFile);
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+            }
+            if (fos != null) {
+                DataOutputStream dataStream = new DataOutputStream(fos);
+                try {
+                    dataStream.writeInt(ChunkLoadingCallback.chunkLoaderList.size());
 
-					for (Entry<String, HashMap<Integer, HashSet<BlockPos>>> playerEntry : ChunkLoadingCallback.chunkLoaderList.entrySet()) {
-						dataStream.writeUTF(playerEntry.getKey());
-						dataStream.writeInt(playerEntry.getValue().size());
+                    for (Entry<String, HashMap<Integer, HashSet<BlockPos>>> playerEntry : ChunkLoadingCallback.chunkLoaderList.entrySet()) {
+                        dataStream.writeUTF(playerEntry.getKey());
+                        dataStream.writeInt(playerEntry.getValue().size());
 
-						for (Entry<Integer, HashSet<BlockPos>> dimensionEntry : playerEntry.getValue().entrySet()) {
-							dataStream.writeInt(dimensionEntry.getKey());
-							dataStream.writeInt(dimensionEntry.getValue().size());
+                        for (Entry<Integer, HashSet<BlockPos>> dimensionEntry : playerEntry.getValue().entrySet()) {
+                            dataStream.writeInt(dimensionEntry.getKey());
+                            dataStream.writeInt(dimensionEntry.getValue().size());
 
-							for (BlockPos coords : dimensionEntry.getValue()) {
-								dataStream.writeInt(coords.getX());
-								dataStream.writeInt(coords.getY());
-								dataStream.writeInt(coords.getZ());
-							}
-						}
-					}
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-				try {
-					dataStream.close();
-					fos.close();
-				} catch (IOException e) {
-					e.printStackTrace();
-				}
-			}
-		}
-		ChunkLoadingCallback.dirtyData = false;
-	}
+                            for (BlockPos coords : dimensionEntry.getValue()) {
+                                dataStream.writeInt(coords.getX());
+                                dataStream.writeInt(coords.getY());
+                                dataStream.writeInt(coords.getZ());
+                            }
+                        }
+                    }
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                try {
+                    dataStream.close();
+                    fos.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        ChunkLoadingCallback.dirtyData = false;
+    }
 
-	private static File getSaveDir() {
-		if (DimensionManager.getWorld(0) != null) {
-			File saveDir = new File(DimensionManager.getCurrentSaveRootDirectory(), "galacticraft");
+    private static File getSaveDir() {
+        if (DimensionManager.getWorld(0) != null) {
+            File saveDir = new File(DimensionManager.getCurrentSaveRootDirectory(), Reference.MOD_ID);
 
-			if (!saveDir.exists()) {
-				if (!saveDir.mkdirs()) {
-					Galacticraft.logger.error("Could not create chunk loader save data folder: " + saveDir.getAbsolutePath());
-				}
-			}
+            if (!saveDir.exists()) {
+                if (!saveDir.mkdirs()) {
+                    Galacticraft.LOGGER.error("Could not create chunk loader save data folder: {}", saveDir.getAbsolutePath());
+                }
+            }
 
-			return saveDir;
-		}
+            return saveDir;
+        }
 
-		return null;
-	}
+        return null;
+    }
 
-	public static void load() {
-		if (ChunkLoadingCallback.loaded) {
-			return;
-		}
+    public static void load() {
+        if (ChunkLoadingCallback.loaded) {
+            return;
+        }
 
-		DataInputStream dataStream = null;
+        DataInputStream dataStream = null;
 
-		try {
-			File saveDir = ChunkLoadingCallback.getSaveDir();
+        try {
+            File saveDir = ChunkLoadingCallback.getSaveDir();
 
-			if (saveDir != null) {
-				if (!saveDir.exists()) {
-					if (!saveDir.mkdirs()) {
-						Galacticraft.logger.error("Could not create chunk loader save data folder: " + saveDir.getAbsolutePath());
-					}
-				}
+            if (saveDir != null) {
+                if (!saveDir.exists()) {
+                    if (!saveDir.mkdirs()) {
+                        Galacticraft.LOGGER.error("Could not create chunk loader save data folder: {}", saveDir.getAbsolutePath());
+                    }
+                }
 
-				File saveFile = new File(saveDir, "chunkloaders.dat");
+                File saveFile = new File(saveDir, "chunkloaders.dat");
 
-				if (saveFile.exists()) {
-					dataStream = new DataInputStream(Files.newInputStream(saveFile.toPath()));
+                if (saveFile.exists()) {
+                    dataStream = new DataInputStream(Files.newInputStream(saveFile.toPath()));
 
-					int playerCount = dataStream.readInt();
+                    int playerCount = dataStream.readInt();
 
-					for (int l = 0; l < playerCount; l++) {
-						String ownerName = dataStream.readUTF();
+                    for (int l = 0; l < playerCount; l++) {
+                        String ownerName = dataStream.readUTF();
 
-						int mapSize = dataStream.readInt();
-						HashMap<Integer, HashSet<BlockPos>> dimensionMap = new HashMap<>();
+                        int mapSize = dataStream.readInt();
+                        HashMap<Integer, HashSet<BlockPos>> dimensionMap = new HashMap<>();
 
-						for (int i = 0; i < mapSize; i++) {
-							int dimensionID = dataStream.readInt();
-							HashSet<BlockPos> coords = new HashSet<>();
-							dimensionMap.put(dimensionID, coords);
-							int coordSetSize = dataStream.readInt();
+                        for (int i = 0; i < mapSize; i++) {
+                            int dimensionID = dataStream.readInt();
+                            HashSet<BlockPos> coords = new HashSet<>();
+                            dimensionMap.put(dimensionID, coords);
+                            int coordSetSize = dataStream.readInt();
 
-							for (int j = 0; j < coordSetSize; j++) {
-								coords.add(new BlockPos(dataStream.readInt(), dataStream.readInt(), dataStream.readInt()));
-							}
-						}
+                            for (int j = 0; j < coordSetSize; j++) {
+                                coords.add(new BlockPos(dataStream.readInt(), dataStream.readInt(), dataStream.readInt()));
+                            }
+                        }
 
-						ChunkLoadingCallback.chunkLoaderList.put(ownerName, dimensionMap);
-					}
+                        ChunkLoadingCallback.chunkLoaderList.put(ownerName, dimensionMap);
+                    }
 
-					dataStream.close();
-				}
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
+                    dataStream.close();
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
 
-			if (dataStream != null) {
-				try {
-					dataStream.close();
-				} catch (IOException e1) {
-					e1.printStackTrace();
-				}
-			}
-		}
+            if (dataStream != null) {
+                try {
+                    dataStream.close();
+                } catch (IOException e1) {
+                    e1.printStackTrace();
+                }
+            }
+        }
 
-		ChunkLoadingCallback.loaded = true;
-		ChunkLoadingCallback.dirtyData = false;
-	}
+        ChunkLoadingCallback.loaded = true;
+        ChunkLoadingCallback.dirtyData = false;
+    }
 
-	public static void onPlayerLogin(EntityPlayer player) {
-		for (Entry<String, HashMap<Integer, HashSet<BlockPos>>> playerEntry : ChunkLoadingCallback.chunkLoaderList.entrySet()) {
-			if (PlayerUtil.getName(player).equals(playerEntry.getKey())) {
-				for (Entry<Integer, HashSet<BlockPos>> dimensionEntry : playerEntry.getValue().entrySet()) {
-					int dimID = dimensionEntry.getKey();
+    public static void onPlayerLogin(EntityPlayer player) {
+        for (Entry<String, HashMap<Integer, HashSet<BlockPos>>> playerEntry : ChunkLoadingCallback.chunkLoaderList.entrySet()) {
+            if (PlayerUtil.getName(player).equals(playerEntry.getKey())) {
+                for (Entry<Integer, HashSet<BlockPos>> dimensionEntry : playerEntry.getValue().entrySet()) {
+                    int dimID = dimensionEntry.getKey();
 
-					if (ConfigManagerCore.chunkloading.loadOnLogin) {
-						player.world.getMinecraftServer().getWorld(dimID);
-					}
-				}
-			}
-		}
-	}
+                    if (ConfigManagerCore.chunkloading.loadOnLogin) {
+                        player.world.getMinecraftServer().getWorld(dimID);
+                    }
+                }
+            }
+        }
+    }
 
-	@Override
-	public void ticketsLoaded(List<Ticket> tickets, World world) {
-		for (Ticket ticket : tickets) {
-			NBTTagCompound nbt = ticket.getModData();
+    @Override
+    public void ticketsLoaded(List<Ticket> tickets, World world) {
+        for (Ticket ticket : tickets) {
+            NBTTagCompound nbt = ticket.getModData();
 
-			if (nbt != null) {
-				int tileX = nbt.getInteger("ChunkLoaderTileX");
-				int tileY = nbt.getInteger("ChunkLoaderTileY");
-				int tileZ = nbt.getInteger("ChunkLoaderTileZ");
-				TileEntity tile = world.getTileEntity(new BlockPos(tileX, tileY, tileZ));
+            if (nbt != null) {
+                int tileX = nbt.getInteger("ChunkLoaderTileX");
+                int tileY = nbt.getInteger("ChunkLoaderTileY");
+                int tileZ = nbt.getInteger("ChunkLoaderTileZ");
+                TileEntity tile = world.getTileEntity(new BlockPos(tileX, tileY, tileZ));
 
-				if (tile instanceof IChunkLoader) {
-					((IChunkLoader) tile).onTicketLoaded(ticket, false);
-				}
-			}
-		}
-	}
+                if (tile instanceof IChunkLoader) {
+                    ((IChunkLoader) tile).onTicketLoaded(ticket, false);
+                }
+            }
+        }
+    }
 }

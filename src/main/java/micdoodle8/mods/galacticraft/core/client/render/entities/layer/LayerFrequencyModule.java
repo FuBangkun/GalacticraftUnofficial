@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.core.client.render.entities.layer;
 
 import com.google.common.base.Function;
 import com.google.common.collect.ImmutableList;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.model.ModelPlayerGC;
@@ -32,50 +33,39 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-public class LayerFrequencyModule implements LayerRenderer<AbstractClientPlayer>
-{
-
+public class LayerFrequencyModule implements LayerRenderer<AbstractClientPlayer> {
     private final RenderPlayer playerRenderer;
     private OBJModel.OBJBakedModel moduleModel;
     private OBJModel.OBJBakedModel radarModel;
 
-    public LayerFrequencyModule(RenderPlayer playerRendererIn)
-    {
+    public LayerFrequencyModule(RenderPlayer playerRendererIn) {
         this.playerRenderer = playerRendererIn;
     }
 
-    private void updateModels()
-    {
-        if (this.moduleModel == null)
-        {
-            try
-            {
-                IModel model = OBJLoaderGC.instance.loadModel(new ResourceLocation(Constants.ASSET_PREFIX, "frequency_module.obj"));
+    private void updateModels() {
+        if (this.moduleModel == null) {
+            try {
+                IModel model = OBJLoaderGC.instance.loadModel(new ResourceLocation(Reference.MOD_ID, "frequency_module.obj"));
                 Function<ResourceLocation, TextureAtlasSprite> spriteFunction = location -> Minecraft.getMinecraft().getTextureMapBlocks().getAtlasSprite(location.toString());
                 this.moduleModel = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("Main"), false), DefaultVertexFormats.ITEM, spriteFunction);
                 this.radarModel = (OBJModel.OBJBakedModel) model.bake(new OBJModel.OBJState(ImmutableList.of("Radar"), false), DefaultVertexFormats.ITEM, spriteFunction);
-            } catch (Exception e)
-            {
+            } catch (Exception e) {
                 throw new RuntimeException(e);
             }
         }
     }
 
     @Override
-    public void doRenderLayer(AbstractClientPlayer player, float f5, float f6, float partialTicks, float f8, float f2, float f7, float scale)
-    {
-        if (!player.isInvisible())
-        {
+    public void doRenderLayer(AbstractClientPlayer player, float f5, float f6, float partialTicks, float f8, float f2, float f7, float scale) {
+        if (!player.isInvisible()) {
             PlayerGearData gearData = Galacticraft.proxy.getGearData(player);
 
-            if (gearData != null)
-            {
+            if (gearData != null) {
                 boolean wearingModule = gearData.getFrequencyModule() != GCPlayerHandler.GEAR_NOT_PRESENT;
                 boolean wearingHelmet = gearData.getMask() != GCPlayerHandler.GEAR_NOT_PRESENT;
                 FMLClientHandler.instance().getClient().renderEngine.bindTexture(ModelPlayerGC.playerTexture);
 
-                if (wearingModule)
-                {
+                if (wearingModule) {
                     this.updateModels();
                     GlStateManager.enableRescaleNormal();
                     GlStateManager.pushMatrix();
@@ -83,15 +73,13 @@ public class LayerFrequencyModule implements LayerRenderer<AbstractClientPlayer>
 
                     GlStateManager.rotate(180, 1, 0, 0);
                     GlStateManager.pushMatrix();
-                    GlStateManager.rotate((float) (this.playerRenderer.getMainModel().bipedHeadwear.rotateAngleY * -Constants.RADIANS_TO_DEGREES), 0, 1, 0);
-                    GlStateManager.rotate((float) (this.playerRenderer.getMainModel().bipedHeadwear.rotateAngleX * Constants.RADIANS_TO_DEGREES), 1, 0, 0);
+                    GlStateManager.rotate(this.playerRenderer.getMainModel().bipedHeadwear.rotateAngleY * -Constants.RADIANS_TO_DEGREES, 0, 1, 0);
+                    GlStateManager.rotate(this.playerRenderer.getMainModel().bipedHeadwear.rotateAngleX * Constants.RADIANS_TO_DEGREES, 1, 0, 0);
                     GlStateManager.scale(0.3F, 0.3F, 0.3F);
 
-                    if (wearingHelmet)
-                    {
+                    if (wearingHelmet) {
                         GlStateManager.translate(-1.1F, player.isSneaking() ? 0.35F : 1.2F, 0);
-                    } else
-                    {
+                    } else {
                         GlStateManager.translate(-0.9F, player.isSneaking() ? 0.1F : 0.9F, 0);
                     }
 
@@ -109,8 +97,7 @@ public class LayerFrequencyModule implements LayerRenderer<AbstractClientPlayer>
     }
 
     @Override
-    public boolean shouldCombineTextures()
-    {
+    public boolean shouldCombineTextures() {
         return true;
     }
 }

@@ -7,66 +7,53 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import net.minecraft.nbt.NBTTagCompound;
-
-import net.minecraftforge.fml.common.Optional.Interface;
-
+import buildcraft.api.mj.IMjReceiver;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseUniversalConductor;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
-
-import buildcraft.api.mj.IMjReceiver;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.fml.common.Optional.Interface;
 
 @Interface(iface = "buildcraft.api.mj.IMjReceiver", modid = CompatibilityManager.modBCraftEnergy)
-public class TileEntityAluminumWire extends TileBaseUniversalConductor implements IMjReceiver
-{
-
+public class TileEntityAluminumWire extends TileBaseUniversalConductor implements IMjReceiver {
     public int tier;
 
-    public TileEntityAluminumWire()
-    {
+    public TileEntityAluminumWire() {
         this(1);
     }
 
-    public TileEntityAluminumWire(int theTier)
-    {
+    public TileEntityAluminumWire(int theTier) {
         this.tier = theTier;
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound nbt)
-    {
+    public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
         this.tier = nbt.getInteger("tier");
         // For legacy worlds (e.g. converted from 1.6.4)
-        if (this.tier == 0)
-        {
+        if (this.tier == 0) {
             this.tier = 1;
         }
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound nbt)
-    {
+    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
         super.writeToNBT(nbt);
         nbt.setInteger("tier", this.tier);
         return nbt;
     }
 
     @Override
-    public NBTTagCompound getUpdateTag()
-    {
+    public NBTTagCompound getUpdateTag() {
         return this.writeToNBT(new NBTTagCompound());
     }
 
     @Override
-    public int getTierGC()
-    {
+    public int getTierGC() {
         return this.tier;
     }
 
     @Override
-    public long getPowerRequested()
-    {
+    public long getPowerRequested() {
         // TODO Auto-generated method stub
         return super.getPowerRequested();
     }

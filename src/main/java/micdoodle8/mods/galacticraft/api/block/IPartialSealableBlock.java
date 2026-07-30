@@ -12,5 +12,5 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public interface IPartialSealableBlock {
-	boolean isSealed(World world, BlockPos pos, EnumFacing direction);
+    boolean isSealed(World world, BlockPos pos, EnumFacing direction);
 }

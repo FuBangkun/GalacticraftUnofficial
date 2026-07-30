@@ -7,12 +7,11 @@
 
 package micdoodle8.mods.galacticraft.planets;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityList;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
@@ -22,63 +21,84 @@ import net.minecraftforge.fml.common.registry.EntityRegistry;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.List;
 
 public interface IPlanetsModule {
-	void preInit(FMLPreInitializationEvent event);
+    void preInit(FMLPreInitializationEvent event);
 
-	void init(FMLInitializationEvent event);
+    void init(FMLInitializationEvent event);
 
-	void postInit(FMLPostInitializationEvent event);
+    void postInit(FMLPostInitializationEvent event);
 
-	void serverInit(FMLServerStartedEvent event);
+    // 设为 default 空实现，子类按需实现，不用写空方法
+    default void serverInit(FMLServerStartedEvent event) {}
 
-	void serverStarting(FMLServerStartingEvent event);
+    default void serverStarting(FMLServerStartingEvent event) {}
 
-	void getGuiIDs(List<Integer> idList);
+    default void getGuiIDs(List<Integer> idList) {}
 
-	Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z);
+    default Object getGuiElement(Side side, int ID, EntityPlayer player, World world, int x, int y, int z) {
+        return null;
+    }
 
-	default void register(Class<? extends TileEntity> tileEntityClass, String key) {
-		GameRegistry.registerTileEntity(tileEntityClass, new ResourceLocation(Constants.MOD_ID_PLANETS, key));
-	}
+    default void register(Class<? extends TileEntity> tileEntityClass, String key) {
+        GameRegistry.registerTileEntity(tileEntityClass, new ResourceLocation(Reference.MOD_ID, key));
+    }
 
-	default void registerGalacticraftNonMobEntity(Class<? extends Entity> var0, String var1, int trackingDistance, int updateFreq, boolean sendVel) {
-		ResourceLocation registryName = new ResourceLocation(Constants.MOD_ID_PLANETS, var1);
-		EntityRegistry.registerModEntity(registryName, var0, var1, GCCoreUtil.nextInternalID(), Galacticraft.instance, trackingDistance, updateFreq, sendVel);
-	}
+    default void registerGalacticraftNonMobEntity(Class<? extends Entity> entityClass, String name, int trackingDistance, int updateFreq, boolean sendVel) {
+        var registryName = new ResourceLocation(Reference.MOD_ID, name);
+        EntityRegistry.registerModEntity(registryName, entityClass, name, GCCoreUtil.nextInternalID(), Galacticraft.instance, trackingDistance, updateFreq, sendVel);
+    }
 
-	default void registerGalacticraftCreature(Class<? extends Entity> clazz, String name, int back, int fore) {
-		registerGalacticraftNonMobEntity(clazz, name, 80, 3, true);
-		int nextEggID = GCCoreUtil.getNextValidID();
-		if (nextEggID < 65536) {
-			ResourceLocation resourcelocation = new ResourceLocation(Constants.MOD_ID_PLANETS, name);
-			EntityList.ENTITY_EGGS.put(resourcelocation, new EntityList.EntityEggInfo(resourcelocation, back, fore));
-		}
-	}
+    default void registerMicroBlock(Block block, int meta, String name) {
+        MicroBlockHelper.register(block, meta, name);
+    }
 
-	default void registerMicroBlock(Block block, int meta, String name) {
-		try {
-			Class<?> clazz = Class.forName("codechicken.microblock.MicroMaterialRegistry");
-			Method registerMethod = null;
-			for (Method m : clazz.getMethods()) {
-				if ("registerMaterial".equals(m.getName())) {
-					registerMethod = m;
-					break;
-				}
-			}
-			Class<?> clazzbm = Class.forName("codechicken.microblock.BlockMicroMaterial");
-			registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(block, meta), name);
-		} catch (Exception ignored) {
-		}
-	}
+    default IPlanetsBlocks getPlanetsBlocks() {
+        return null;
+    }
 
-	default IPlanetsBlocks getPlanetsBlocks() {
-		return null;
-	}
+    default IPlanetsItems getPlanetsItems() {
+        return null;
+    }
 
-	default IPlanetsItems getPlanetsItems() {
-		return null;
-	}
+    /**
+     * 内部静态类：缓存 ChickenChunks Microblock 反射对象，避免重复查找 Method
+     */
+    class MicroBlockHelper {
+        private static Method REGISTER_METHOD;
+        private static Constructor<?> CONSTRUCTOR;
+        private static boolean INITIALIZED = false;
+
+        private static void initReflection() {
+            if (INITIALIZED) {
+                return;
+            }
+            INITIALIZED = true;
+            try {
+                Class<?> clazz = Class.forName("codechicken.microblock.MicroMaterialRegistry");
+                for (Method m : clazz.getMethods()) {
+                    if ("registerMaterial".equals(m.getName())) {
+                        REGISTER_METHOD = m;
+                        break;
+                    }
+                }
+                Class<?> clazzbm = Class.forName("codechicken.microblock.BlockMicroMaterial");
+                CONSTRUCTOR = clazzbm.getConstructor(Block.class, int.class);
+            } catch (Exception ignored) {
+            }
+        }
+
+        static void register(Block block, int meta, String name) {
+            initReflection();
+            if (REGISTER_METHOD != null && CONSTRUCTOR != null) {
+                try {
+                    REGISTER_METHOD.invoke(null, CONSTRUCTOR.newInstance(block, meta), name);
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
 }

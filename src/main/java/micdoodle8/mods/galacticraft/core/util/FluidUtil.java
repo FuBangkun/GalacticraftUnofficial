@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.core.GCFluids;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
@@ -30,7 +31,6 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
 
-import jakarta.annotation.Nonnull;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
@@ -619,7 +619,7 @@ public class FluidUtil {
         BlockPos pos = new BlockPos(i, j, k);
         Block block = entity.world.getBlockState(pos).getBlock();
 
-        if (block != null && block instanceof IFluidBlock && ((IFluidBlock) block).getFluid() != null && ((IFluidBlock) block).getFluid().getName().equals(fluid.getName())) {
+        if (block instanceof IFluidBlock && ((IFluidBlock) block).getFluid() != null && ((IFluidBlock) block).getFluid().getName().equals(fluid.getName())) {
             double filled = ((IFluidBlock) block).getFilledPercentage(entity.world, pos);
             if (filled < 0) {
                 filled *= -1;

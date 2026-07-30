@@ -30,348 +30,348 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.*;
 
 public class GalacticraftRegistry {
-	private static final Map<Class<? extends WorldProvider>, ITeleportType> teleportTypeMap = new HashMap<>();
-	private static final List<SpaceStationType> spaceStations = new ArrayList<>();
-	private static final List<INasaWorkbenchRecipe> rocketBenchT1Recipes = new ArrayList<>();
-	private static final List<INasaWorkbenchRecipe> buggyBenchRecipes = new ArrayList<>();
-	private static final List<INasaWorkbenchRecipe> rocketBenchT2Recipes = new ArrayList<>();
-	private static final List<INasaWorkbenchRecipe> cargoRocketRecipes = new ArrayList<>();
-	private static final List<INasaWorkbenchRecipe> rocketBenchT3Recipes = new ArrayList<>();
-	private static final List<INasaWorkbenchRecipe> astroMinerRecipes = new ArrayList<>();
-	private static final Map<Class<? extends WorldProvider>, ResourceLocation> rocketGuiMap = new HashMap<>();
-	private static final List<Integer> dimensionTypeIDs = new ArrayList<>();
-	private static final List<IGameScreen> gameScreens = new ArrayList<>();
-	@Getter
-	private static int maxScreenTypes;
-	private static final Map<Integer, List<Object>> gearMap = new HashMap<>();
-	private static final Map<Integer, List<EnumExtendedInventorySlot>> gearSlotMap = new HashMap<>();
+    private static final Map<Class<? extends WorldProvider>, ITeleportType> teleportTypeMap = new HashMap<>();
+    private static final List<SpaceStationType> spaceStations = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> rocketBenchT1Recipes = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> buggyBenchRecipes = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> rocketBenchT2Recipes = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> cargoRocketRecipes = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> rocketBenchT3Recipes = new ArrayList<>();
+    private static final List<INasaWorkbenchRecipe> astroMinerRecipes = new ArrayList<>();
+    private static final Map<Class<? extends WorldProvider>, ResourceLocation> rocketGuiMap = new HashMap<>();
+    private static final List<Integer> dimensionTypeIDs = new ArrayList<>();
+    private static final List<IGameScreen> gameScreens = new ArrayList<>();
+    private static final Map<Integer, List<Object>> gearMap = new HashMap<>();
+    private static final Map<Integer, List<EnumExtendedInventorySlot>> gearSlotMap = new HashMap<>();
+    @Getter
+    private static int maxScreenTypes;
 
-	/**
-	 * Register a new Teleport type for the world provider passed
-	 *
-	 * @param clazz the world provider class that you wish to customize
-	 *              teleportation for
-	 * @param type  an ITeleportType-implemented class that will be used for the
-	 *              provided world type
-	 */
-	public static void registerTeleportType(Class<? extends WorldProvider> clazz, ITeleportType type) {
-		if (!GalacticraftRegistry.teleportTypeMap.containsKey(clazz)) {
-			GalacticraftRegistry.teleportTypeMap.put(clazz, type);
-		}
-	}
+    /**
+     * Register a new Teleport type for the world provider passed
+     *
+     * @param clazz the world provider class that you wish to customize
+     *              teleportation for
+     * @param type  an ITeleportType-implemented class that will be used for the
+     *              provided world type
+     */
+    public static void registerTeleportType(Class<? extends WorldProvider> clazz, ITeleportType type) {
+        if (!GalacticraftRegistry.teleportTypeMap.containsKey(clazz)) {
+            GalacticraftRegistry.teleportTypeMap.put(clazz, type);
+        }
+    }
 
-	/**
-	 * Link a world provider to a gui texture. This texture will be shown on the
-	 * left-side of the screen while the player is in the rocket.
-	 *
-	 * @param clazz     The World Provider class
-	 * @param rocketGui Resource Location for the gui texture
-	 */
-	public static void registerRocketGui(Class<? extends WorldProvider> clazz, ResourceLocation rocketGui) {
-		if (!GalacticraftRegistry.rocketGuiMap.containsKey(clazz)) {
-			GalacticraftRegistry.rocketGuiMap.put(clazz, rocketGui);
-		}
-	}
+    /**
+     * Link a world provider to a gui texture. This texture will be shown on the
+     * left-side of the screen while the player is in the rocket.
+     *
+     * @param clazz     The World Provider class
+     * @param rocketGui Resource Location for the gui texture
+     */
+    public static void registerRocketGui(Class<? extends WorldProvider> clazz, ResourceLocation rocketGui) {
+        if (!GalacticraftRegistry.rocketGuiMap.containsKey(clazz)) {
+            GalacticraftRegistry.rocketGuiMap.put(clazz, rocketGui);
+        }
+    }
 
-	public static void addT1RocketRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.rocketBenchT1Recipes.add(recipe);
-	}
+    public static void addT1RocketRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.rocketBenchT1Recipes.add(recipe);
+    }
 
-	public static void addT2RocketRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.rocketBenchT2Recipes.add(recipe);
-	}
+    public static void addT2RocketRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.rocketBenchT2Recipes.add(recipe);
+    }
 
-	public static void addT3RocketRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.rocketBenchT3Recipes.add(recipe);
-	}
+    public static void addT3RocketRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.rocketBenchT3Recipes.add(recipe);
+    }
 
-	public static void addCargoRocketRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.cargoRocketRecipes.add(recipe);
-	}
+    public static void addCargoRocketRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.cargoRocketRecipes.add(recipe);
+    }
 
-	public static void addMoonBuggyRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.buggyBenchRecipes.add(recipe);
-	}
+    public static void addMoonBuggyRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.buggyBenchRecipes.add(recipe);
+    }
 
-	public static void addAstroMinerRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.astroMinerRecipes.add(recipe);
-	}
+    public static void addAstroMinerRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.astroMinerRecipes.add(recipe);
+    }
 
-	public static void removeT1RocketRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.rocketBenchT1Recipes.remove(recipe);
-	}
+    public static void removeT1RocketRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.rocketBenchT1Recipes.remove(recipe);
+    }
 
-	public static void removeT2RocketRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.rocketBenchT2Recipes.remove(recipe);
-	}
+    public static void removeT2RocketRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.rocketBenchT2Recipes.remove(recipe);
+    }
 
-	public static void removeT3RocketRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.rocketBenchT3Recipes.remove(recipe);
-	}
+    public static void removeT3RocketRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.rocketBenchT3Recipes.remove(recipe);
+    }
 
-	public static void removeCargoRocketRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.cargoRocketRecipes.remove(recipe);
-	}
+    public static void removeCargoRocketRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.cargoRocketRecipes.remove(recipe);
+    }
 
-	public static void removeMoonBuggyRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.buggyBenchRecipes.remove(recipe);
-	}
+    public static void removeMoonBuggyRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.buggyBenchRecipes.remove(recipe);
+    }
 
-	public static void removeAstroMinerRecipe(INasaWorkbenchRecipe recipe) {
-		GalacticraftRegistry.astroMinerRecipes.remove(recipe);
-	}
+    public static void removeAstroMinerRecipe(INasaWorkbenchRecipe recipe) {
+        GalacticraftRegistry.astroMinerRecipes.remove(recipe);
+    }
 
-	public static void removeAllT1RocketRecipes() {
-		GalacticraftRegistry.rocketBenchT1Recipes.clear();
-	}
+    public static void removeAllT1RocketRecipes() {
+        GalacticraftRegistry.rocketBenchT1Recipes.clear();
+    }
 
-	public static void removeAllT2RocketRecipes() {
-		GalacticraftRegistry.rocketBenchT2Recipes.clear();
-	}
+    public static void removeAllT2RocketRecipes() {
+        GalacticraftRegistry.rocketBenchT2Recipes.clear();
+    }
 
-	public static void removeAllT3RocketRecipes() {
-		GalacticraftRegistry.rocketBenchT3Recipes.clear();
-	}
+    public static void removeAllT3RocketRecipes() {
+        GalacticraftRegistry.rocketBenchT3Recipes.clear();
+    }
 
-	public static void removeAllCargoRocketRecipes() {
-		GalacticraftRegistry.cargoRocketRecipes.clear();
-	}
+    public static void removeAllCargoRocketRecipes() {
+        GalacticraftRegistry.cargoRocketRecipes.clear();
+    }
 
-	public static void removeAllMoonBuggyRecipes() {
-		GalacticraftRegistry.buggyBenchRecipes.clear();
-	}
+    public static void removeAllMoonBuggyRecipes() {
+        GalacticraftRegistry.buggyBenchRecipes.clear();
+    }
 
-	public static void removeAllAstroMinerRecipes() {
-		GalacticraftRegistry.astroMinerRecipes.clear();
-	}
+    public static void removeAllAstroMinerRecipes() {
+        GalacticraftRegistry.astroMinerRecipes.clear();
+    }
 
-	public static ITeleportType getTeleportTypeForDimension(Class<? extends WorldProvider> clazz) {
-		if (!IGalacticraftWorldProvider.class.isAssignableFrom(clazz)) {
-			clazz = WorldProviderSurface.class;
-		}
-		return GalacticraftRegistry.teleportTypeMap.get(clazz);
-	}
+    public static ITeleportType getTeleportTypeForDimension(Class<? extends WorldProvider> clazz) {
+        if (!IGalacticraftWorldProvider.class.isAssignableFrom(clazz)) {
+            clazz = WorldProviderSurface.class;
+        }
+        return GalacticraftRegistry.teleportTypeMap.get(clazz);
+    }
 
-	public static void registerSpaceStation(SpaceStationType type) {
-		for (SpaceStationType type1 : GalacticraftRegistry.spaceStations) {
-			if (type1.getWorldToOrbitID() == type.getWorldToOrbitID()) {
-				throw new RuntimeException("Two space station types registered with the same home planet ID: " + type.getWorldToOrbitID());
-			}
-		}
+    public static void registerSpaceStation(SpaceStationType type) {
+        for (SpaceStationType type1 : GalacticraftRegistry.spaceStations) {
+            if (type1.getWorldToOrbitID() == type.getWorldToOrbitID()) {
+                throw new RuntimeException("Two space station types registered with the same home planet ID: " + type.getWorldToOrbitID());
+            }
+        }
 
-		GalacticraftRegistry.spaceStations.add(type);
-	}
+        GalacticraftRegistry.spaceStations.add(type);
+    }
 
-	public static void replaceSpaceStationRecipe(int spaceStationID, HashMap<Object, Integer> obj) {
-		for (SpaceStationType type1 : GalacticraftRegistry.spaceStations) {
-			if (type1.getSpaceStationID() == spaceStationID) {
-				type1.setRecipeForSpaceStation(new SpaceStationRecipe(obj));
-			}
-		}
-	}
+    public static void replaceSpaceStationRecipe(int spaceStationID, HashMap<Object, Integer> obj) {
+        for (SpaceStationType type1 : GalacticraftRegistry.spaceStations) {
+            if (type1.getSpaceStationID() == spaceStationID) {
+                type1.setRecipeForSpaceStation(new SpaceStationRecipe(obj));
+            }
+        }
+    }
 
-	public static List<SpaceStationType> getSpaceStationData() {
-		return GalacticraftRegistry.spaceStations;
-	}
+    public static List<SpaceStationType> getSpaceStationData() {
+        return GalacticraftRegistry.spaceStations;
+    }
 
-	public static List<INasaWorkbenchRecipe> getRocketT1Recipes() {
-		return GalacticraftRegistry.rocketBenchT1Recipes;
-	}
+    public static List<INasaWorkbenchRecipe> getRocketT1Recipes() {
+        return GalacticraftRegistry.rocketBenchT1Recipes;
+    }
 
-	public static List<INasaWorkbenchRecipe> getRocketT2Recipes() {
-		return GalacticraftRegistry.rocketBenchT2Recipes;
-	}
+    public static List<INasaWorkbenchRecipe> getRocketT2Recipes() {
+        return GalacticraftRegistry.rocketBenchT2Recipes;
+    }
 
-	public static List<INasaWorkbenchRecipe> getRocketT3Recipes() {
-		return GalacticraftRegistry.rocketBenchT3Recipes;
-	}
+    public static List<INasaWorkbenchRecipe> getRocketT3Recipes() {
+        return GalacticraftRegistry.rocketBenchT3Recipes;
+    }
 
-	public static List<INasaWorkbenchRecipe> getCargoRocketRecipes() {
-		return GalacticraftRegistry.cargoRocketRecipes;
-	}
+    public static List<INasaWorkbenchRecipe> getCargoRocketRecipes() {
+        return GalacticraftRegistry.cargoRocketRecipes;
+    }
 
-	public static List<INasaWorkbenchRecipe> getBuggyBenchRecipes() {
-		return GalacticraftRegistry.buggyBenchRecipes;
-	}
+    public static List<INasaWorkbenchRecipe> getBuggyBenchRecipes() {
+        return GalacticraftRegistry.buggyBenchRecipes;
+    }
 
-	public static List<INasaWorkbenchRecipe> getAstroMinerRecipes() {
-		return GalacticraftRegistry.astroMinerRecipes;
-	}
+    public static List<INasaWorkbenchRecipe> getAstroMinerRecipes() {
+        return GalacticraftRegistry.astroMinerRecipes;
+    }
 
-	@SideOnly(Side.CLIENT)
-	public static ResourceLocation getResouceLocationForDimension(Class<? extends WorldProvider> clazz) {
-		if (!IGalacticraftWorldProvider.class.isAssignableFrom(clazz)) {
-			clazz = WorldProviderSurface.class;
-		}
-		return GalacticraftRegistry.rocketGuiMap.get(clazz);
-	}
+    @SideOnly(Side.CLIENT)
+    public static ResourceLocation getResouceLocationForDimension(Class<? extends WorldProvider> clazz) {
+        if (!IGalacticraftWorldProvider.class.isAssignableFrom(clazz)) {
+            clazz = WorldProviderSurface.class;
+        }
+        return GalacticraftRegistry.rocketGuiMap.get(clazz);
+    }
 
-	/***
-	 * Register a Galacticraft dimension
-	 */
-	public static DimensionType registerDimension(String name, String suffix, int id, Class<? extends WorldProvider> provider, boolean keepLoaded) throws IllegalArgumentException {
-		for (DimensionType other : DimensionType.values()) {
-			if (other.getId() == id) {
-				if (!GalacticraftRegistry.dimensionTypeIDs.contains(id)) {
-					GalacticraftRegistry.dimensionTypeIDs.add(id);
-					Collections.sort(GalacticraftRegistry.dimensionTypeIDs);
-				}
-				return null;
-			}
-		}
+    /***
+     * Register a Galacticraft dimension
+     */
+    public static DimensionType registerDimension(String name, String suffix, int id, Class<? extends WorldProvider> provider, boolean keepLoaded) throws IllegalArgumentException {
+        for (DimensionType other : DimensionType.values()) {
+            if (other.getId() == id) {
+                if (!GalacticraftRegistry.dimensionTypeIDs.contains(id)) {
+                    GalacticraftRegistry.dimensionTypeIDs.add(id);
+                    Collections.sort(GalacticraftRegistry.dimensionTypeIDs);
+                }
+                return null;
+            }
+        }
 
-		GalacticraftRegistry.dimensionTypeIDs.add(id);
-		Collections.sort(GalacticraftRegistry.dimensionTypeIDs);
+        GalacticraftRegistry.dimensionTypeIDs.add(id);
+        Collections.sort(GalacticraftRegistry.dimensionTypeIDs);
 
-		return DimensionType.register(name, suffix, id, provider, keepLoaded);
-	}
+        return DimensionType.register(name, suffix, id, provider, keepLoaded);
+    }
 
-	public static int getDimensionTypeID(int index) {
-		// Not the best solution but is better than the very unuseful IndexOutOfBoundsException message
-		try {
-			return GalacticraftRegistry.dimensionTypeIDs.get(index);
-		} catch (IndexOutOfBoundsException e) {
-			Galacticraft.logger.error("Attempted to get index[%d] while 'dimensionTypeIDs' size was %d", index, GalacticraftRegistry.dimensionTypeIDs.size());
-			return 0;
-		}
-	}
+    public static int getDimensionTypeID(int index) {
+        // Not the best solution but is better than the very unuseful IndexOutOfBoundsException message
+        try {
+            return GalacticraftRegistry.dimensionTypeIDs.get(index);
+        } catch (IndexOutOfBoundsException e) {
+            Galacticraft.LOGGER.error("Attempted to get index[%d] while 'dimensionTypeIDs' size was %d", index, GalacticraftRegistry.dimensionTypeIDs.size());
+            return 0;
+        }
+    }
 
-	public static boolean isDimensionTypeIDRegistered(int typeId) {
-		return GalacticraftRegistry.dimensionTypeIDs.contains(typeId);
-	}
+    public static boolean isDimensionTypeIDRegistered(int typeId) {
+        return GalacticraftRegistry.dimensionTypeIDs.contains(typeId);
+    }
 
-	/**
-	 * Register an IGameScreen so the Display Screen can access it
-	 *
-	 * @param screen The IGameScreen to be registered
-	 * @return The type ID assigned to this screen type
-	 */
-	public static int registerScreen(IGameScreen screen) {
-		GalacticraftRegistry.gameScreens.add(screen);
-		maxScreenTypes++;
-		screen.setFrameSize(0.098F);
-		return maxScreenTypes - 1;
-	}
+    /**
+     * Register an IGameScreen so the Display Screen can access it
+     *
+     * @param screen The IGameScreen to be registered
+     * @return The type ID assigned to this screen type
+     */
+    public static int registerScreen(IGameScreen screen) {
+        GalacticraftRegistry.gameScreens.add(screen);
+        maxScreenTypes++;
+        screen.setFrameSize(0.098F);
+        return maxScreenTypes - 1;
+    }
 
-	public static void registerScreensServer(int maxTypes) {
-		maxScreenTypes = maxTypes;
-	}
+    public static void registerScreensServer(int maxTypes) {
+        maxScreenTypes = maxTypes;
+    }
 
-	public static IGameScreen getGameScreen(int type) {
-		return GalacticraftRegistry.gameScreens.get(type);
-	}
+    public static IGameScreen getGameScreen(int type) {
+        return GalacticraftRegistry.gameScreens.get(type);
+    }
 
-	/**
-	 * Adds a custom item for 'extended inventory' slots
-	 * <p>
-	 * Gear IDs must be unique, and should be configurable for user convenience
-	 * <p>
-	 * Please do not use values less than 100, to avoid conflicts with future
-	 * Galacticraft additions
-	 *
-	 * @param gearID Unique ID for this gear item, please use values greater
-	 *               than 100
-	 * @param type   Slot this item can be placed in
-	 * @param item   Item to register, not metadata-sensitive
-	 */
-	public static void registerGear(int gearID, EnumExtendedInventorySlot type, Item item) {
-		addGearObject(gearID, type, item);
-	}
+    /**
+     * Adds a custom item for 'extended inventory' slots
+     * <p>
+     * Gear IDs must be unique, and should be configurable for user convenience
+     * <p>
+     * Please do not use values less than 100, to avoid conflicts with future
+     * Galacticraft additions
+     *
+     * @param gearID Unique ID for this gear item, please use values greater
+     *               than 100
+     * @param type   Slot this item can be placed in
+     * @param item   Item to register, not metadata-sensitive
+     */
+    public static void registerGear(int gearID, EnumExtendedInventorySlot type, Item item) {
+        addGearObject(gearID, type, item);
+    }
 
-	/**
-	 * Adds a custom item for 'extended inventory' slots
-	 * <p>
-	 * Gear IDs must be unique, and should be configurable for user convenience
-	 * <p>
-	 * Please do not use values less than 100, to avoid conflicts with future
-	 * Galacticraft additions
-	 *
-	 * @param gearID    Unique ID for this gear item, please use values greater
-	 *                  than 100
-	 * @param type      Slot this item can be placed in
-	 * @param itemStack ItemStack to register, metadata-sensitive
-	 */
-	public static void registerGear(int gearID, EnumExtendedInventorySlot type, ItemStack itemStack) {
-		addGearObject(gearID, type, itemStack);
-	}
+    /**
+     * Adds a custom item for 'extended inventory' slots
+     * <p>
+     * Gear IDs must be unique, and should be configurable for user convenience
+     * <p>
+     * Please do not use values less than 100, to avoid conflicts with future
+     * Galacticraft additions
+     *
+     * @param gearID    Unique ID for this gear item, please use values greater
+     *                  than 100
+     * @param type      Slot this item can be placed in
+     * @param itemStack ItemStack to register, metadata-sensitive
+     */
+    public static void registerGear(int gearID, EnumExtendedInventorySlot type, ItemStack itemStack) {
+        addGearObject(gearID, type, itemStack);
+    }
 
-	private static void addGearObject(int gearID, EnumExtendedInventorySlot type, Object obj) {
-		if (GalacticraftRegistry.gearMap.containsKey(gearID)) {
-			if (!GalacticraftRegistry.gearMap.get(gearID).contains(obj)) {
-				GalacticraftRegistry.gearMap.get(gearID).add(obj);
-			}
-		} else {
-			List<Object> gear = Lists.newArrayList();
-			gear.add(obj);
-			GalacticraftRegistry.gearMap.put(gearID, gear);
-		}
+    private static void addGearObject(int gearID, EnumExtendedInventorySlot type, Object obj) {
+        if (GalacticraftRegistry.gearMap.containsKey(gearID)) {
+            if (!GalacticraftRegistry.gearMap.get(gearID).contains(obj)) {
+                GalacticraftRegistry.gearMap.get(gearID).add(obj);
+            }
+        } else {
+            List<Object> gear = Lists.newArrayList();
+            gear.add(obj);
+            GalacticraftRegistry.gearMap.put(gearID, gear);
+        }
 
-		if (GalacticraftRegistry.gearSlotMap.containsKey(gearID)) {
-			if (!GalacticraftRegistry.gearSlotMap.get(gearID).contains(type)) {
-				GalacticraftRegistry.gearSlotMap.get(gearID).add(type);
-			}
-		} else {
-			List<EnumExtendedInventorySlot> gearType = Lists.newArrayList();
-			gearType.add(type);
-			GalacticraftRegistry.gearSlotMap.put(gearID, gearType);
-		}
-	}
+        if (GalacticraftRegistry.gearSlotMap.containsKey(gearID)) {
+            if (!GalacticraftRegistry.gearSlotMap.get(gearID).contains(type)) {
+                GalacticraftRegistry.gearSlotMap.get(gearID).add(type);
+            }
+        } else {
+            List<EnumExtendedInventorySlot> gearType = Lists.newArrayList();
+            gearType.add(type);
+            GalacticraftRegistry.gearSlotMap.put(gearID, gearType);
+        }
+    }
 
-	public static List<ItemStack> listAllGearForSlot(EnumExtendedInventorySlot slotType) {
-		List<ItemStack> result = new LinkedList<>();
-		for (Map.Entry<Integer, List<Object>> entry : GalacticraftRegistry.gearMap.entrySet()) {
-			List<EnumExtendedInventorySlot> slotType1 = getSlotType(entry.getKey());
-			if (slotType1.contains(slotType)) {
-				List<Object> objectList = entry.getValue();
-				for (Object o : objectList) {
-					if (o instanceof ItemStack) {
-						result.add((ItemStack) o);
-					} else if (o instanceof Item) {
-						result.add(new ItemStack((Item) o));
-					}
-				}
-			}
-		}
-		return result;
-	}
+    public static List<ItemStack> listAllGearForSlot(EnumExtendedInventorySlot slotType) {
+        List<ItemStack> result = new LinkedList<>();
+        for (Map.Entry<Integer, List<Object>> entry : GalacticraftRegistry.gearMap.entrySet()) {
+            List<EnumExtendedInventorySlot> slotType1 = getSlotType(entry.getKey());
+            if (slotType1.contains(slotType)) {
+                List<Object> objectList = entry.getValue();
+                for (Object o : objectList) {
+                    if (o instanceof ItemStack) {
+                        result.add((ItemStack) o);
+                    } else if (o instanceof Item) {
+                        result.add(new ItemStack((Item) o));
+                    }
+                }
+            }
+        }
+        return result;
+    }
 
-	public static int findMatchingGearID(ItemStack stack, EnumExtendedInventorySlot slotType) {
-		for (Map.Entry<Integer, List<Object>> entry : GalacticraftRegistry.gearMap.entrySet()) {
-			List<EnumExtendedInventorySlot> slotType1 = getSlotType(entry.getKey());
-			List<Object> objectList = entry.getValue();
+    public static int findMatchingGearID(ItemStack stack, EnumExtendedInventorySlot slotType) {
+        for (Map.Entry<Integer, List<Object>> entry : GalacticraftRegistry.gearMap.entrySet()) {
+            List<EnumExtendedInventorySlot> slotType1 = getSlotType(entry.getKey());
+            List<Object> objectList = entry.getValue();
 
-			if (!slotType1.contains(slotType)) {
-				continue;
-			}
+            if (!slotType1.contains(slotType)) {
+                continue;
+            }
 
-			for (Object o : objectList) {
-				if (o instanceof Item) {
-					if (stack.getItem() == o) {
-						return entry.getKey();
-					}
-				} else if (o instanceof ItemStack) {
-					if (stack.getItem() == ((ItemStack) o).getItem() && stack.getItemDamage() == ((ItemStack) o).getItemDamage()) {
-						return entry.getKey();
-					}
-				}
-			}
-		}
+            for (Object o : objectList) {
+                if (o instanceof Item) {
+                    if (stack.getItem() == o) {
+                        return entry.getKey();
+                    }
+                } else if (o instanceof ItemStack) {
+                    if (stack.getItem() == ((ItemStack) o).getItem() && stack.getItemDamage() == ((ItemStack) o).getItemDamage()) {
+                        return entry.getKey();
+                    }
+                }
+            }
+        }
 
-		return -1;
-	}
+        return -1;
+    }
 
-	public static List<EnumExtendedInventorySlot> getSlotType(int gearID) {
-		return GalacticraftRegistry.gearSlotMap.get(gearID);
-	}
+    public static List<EnumExtendedInventorySlot> getSlotType(int gearID) {
+        return GalacticraftRegistry.gearSlotMap.get(gearID);
+    }
 
-	/**
-	 * Grating will now register fluids automatically if they extend BlockFluidBase
-	 */
-	@Deprecated
-	public static void registerGratingFluid(Block fluidBlock) {
-	}
+    /**
+     * Grating will now register fluids automatically if they extend BlockFluidBase
+     */
+    @Deprecated
+    public static void registerGratingFluid(Block fluidBlock) {
+    }
 
-	public SpaceStationType getTypeFromPlanetID(int planetID) {
-		return GalacticraftRegistry.spaceStations.get(planetID);
-	}
+    public SpaceStationType getTypeFromPlanetID(int planetID) {
+        return GalacticraftRegistry.spaceStations.get(planetID);
+    }
 }

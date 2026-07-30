@@ -7,25 +7,22 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-
-public class ItemBuggyMaterial extends Item implements ISortableItem, GCRarity
-{
+public class ItemBuggyMaterial extends Item implements ISortableItem, GCRarity {
 
     public static final String[] names =
-    {"wheel", // 0
-            "seat", // 1
-            "storage"}; // 2
+            {"wheel", // 0
+                    "seat", // 1
+                    "storage"}; // 2
 
-    public ItemBuggyMaterial(String assetName)
-    {
+    public ItemBuggyMaterial(String assetName) {
         super();
         this.setMaxStackSize(1);
         this.setMaxDamage(0);
@@ -34,38 +31,31 @@ public class ItemBuggyMaterial extends Item implements ISortableItem, GCRarity
     }
 
     @Override
-    public CreativeTabs getCreativeTab()
-    {
+    public CreativeTabs getCreativeTab() {
         return Galacticraft.galacticraftItemsTab;
     }
 
     @Override
-    public String getTranslationKey(ItemStack itemStack)
-    {
+    public String getTranslationKey(ItemStack itemStack) {
         return this.getTranslationKey() + "." + ItemBuggyMaterial.names[itemStack.getItemDamage()];
     }
 
     @Override
-    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
-        {
-            for (int i = 0; i < ItemBuggyMaterial.names.length; i++)
-            {
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+            for (int i = 0; i < ItemBuggyMaterial.names.length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
     }
 
     @Override
-    public int getMetadata(int par1)
-    {
+    public int getMetadata(int par1) {
         return par1;
     }
 
     @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
+    public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.GENERAL;
     }
 }

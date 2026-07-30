@@ -1,5 +1,7 @@
 {
-    "variants": {
-        "normal": { "model": "galacticraft:detector_model" }
+  "variants": {
+    "normal": {
+      "model": "galacticraft:detector_model"
     }
+  }
 }

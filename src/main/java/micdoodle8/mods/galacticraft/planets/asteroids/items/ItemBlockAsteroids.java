@@ -15,26 +15,26 @@ import net.minecraft.item.ItemStack;
 
 public class ItemBlockAsteroids extends ItemBlock implements GCRarity {
 
-	public ItemBlockAsteroids(Block block) {
-		super(block);
-		this.setMaxDamage(0);
-		this.setHasSubtypes(true);
-	}
+    public ItemBlockAsteroids(Block block) {
+        super(block);
+        this.setMaxDamage(0);
+        this.setHasSubtypes(true);
+    }
 
-	@Override
-	public int getMetadata(int meta) {
-		return meta;
-	}
+    @Override
+    public int getMetadata(int meta) {
+        return meta;
+    }
 
-	@Override
-	public String getTranslationKey(ItemStack itemstack) {
-		String name = BlockBasicAsteroids.EnumBlockBasic.values()[itemstack.getItemDamage()].getName();
+    @Override
+    public String getTranslationKey(ItemStack itemstack) {
+        String name = BlockBasicAsteroids.EnumBlockBasic.values()[itemstack.getItemDamage()].getName();
 
-		return this.getBlock().getTranslationKey() + "." + name;
-	}
+        return this.getBlock().getTranslationKey() + "." + name;
+    }
 
-	@Override
-	public String getTranslationKey() {
-		return this.getBlock().getTranslationKey() + ".0";
-	}
+    @Override
+    public String getTranslationKey() {
+        return this.getBlock().getTranslationKey() + ".0";
+    }
 }

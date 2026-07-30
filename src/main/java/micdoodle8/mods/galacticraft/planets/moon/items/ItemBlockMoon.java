@@ -7,61 +7,60 @@
 
 package micdoodle8.mods.galacticraft.planets.moon.items;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import jakarta.annotation.Nonnull;
-
 public class ItemBlockMoon extends ItemBlockDesc implements GCRarity {
-	public ItemBlockMoon(Block block) {
-		super(block);
-		this.setMaxDamage(0);
-		this.setHasSubtypes(true);
-	}
+    public ItemBlockMoon(Block block) {
+        super(block);
+        this.setMaxDamage(0);
+        this.setHasSubtypes(true);
+    }
 
-	@Override
-	public int getMetadata(int meta) {
-		return meta;
-	}
+    @Override
+    public int getMetadata(int meta) {
+        return meta;
+    }
 
-	@Override
-	@Nonnull
-	public String getTranslationKey(ItemStack itemstack) {
-		String name;
+    @Override
+    @Nonnull
+    public String getTranslationKey(ItemStack itemstack) {
+        String name;
 
-		switch (itemstack.getItemDamage()) {
-			case 0: {
-				name = "coppermoon";
-				break;
-			}
-			case 1: {
-				name = "tinmoon";
-				break;
-			}
-			case 2: {
-				name = "moon_dirt_moon";
-				break;
-			}
-			case 3: {
-				name = "moon_stone";
-				break;
-			}
-			case 4: {
-				name = "moon_turf";
-				break;
-			}
-			default:
-				name = "null";
-		}
+        switch (itemstack.getItemDamage()) {
+            case 0: {
+                name = "coppermoon";
+                break;
+            }
+            case 1: {
+                name = "tinmoon";
+                break;
+            }
+            case 2: {
+                name = "moon_dirt_moon";
+                break;
+            }
+            case 3: {
+                name = "moon_stone";
+                break;
+            }
+            case 4: {
+                name = "moon_turf";
+                break;
+            }
+            default:
+                name = "null";
+        }
 
-		return this.getBlock().getTranslationKey() + "." + name;
-	}
+        return this.getBlock().getTranslationKey() + "." + name;
+    }
 
-	@Override
-	@Nonnull
-	public String getTranslationKey() {
-		return this.getBlock().getTranslationKey() + ".0";
-	}
+    @Override
+    @Nonnull
+    public String getTranslationKey() {
+        return this.getBlock().getTranslationKey() + ".0";
+    }
 }

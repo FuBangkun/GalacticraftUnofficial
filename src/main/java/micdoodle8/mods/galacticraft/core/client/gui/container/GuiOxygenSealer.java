@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
@@ -35,15 +35,14 @@ import java.util.List;
 
 public class GuiOxygenSealer extends GuiContainerGC {
 
-    private static final ResourceLocation sealerTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/oxygen_sealer.png");
+    private static final ResourceLocation sealerTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/oxygen_sealer.png");
 
     private final TileEntityOxygenSealer sealer;
-    private GuiButton buttonDisable;
-
     private final GuiElementInfoRegion oxygenInfoRegion =
             new GuiElementInfoRegion((this.width - this.xSize) / 2 + 112, (this.height - this.ySize) / 2 + 24, 56, 9, new ArrayList<>(), this.width, this.height, this);
     private final GuiElementInfoRegion electricInfoRegion =
             new GuiElementInfoRegion((this.width - this.xSize) / 2 + 112, (this.height - this.ySize) / 2 + 37, 56, 9, new ArrayList<>(), this.width, this.height, this);
+    private GuiButton buttonDisable;
 
     public GuiOxygenSealer(InventoryPlayer par1InventoryPlayer, TileEntityOxygenSealer par2TileEntityAirDistributor) {
         super(new ContainerOxygenSealer(par1InventoryPlayer, par2TileEntityAirDistributor));

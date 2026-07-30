@@ -22,29 +22,29 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class SchematicMoonBuggy extends SchematicPage {
-	@Override
-	public int getPageID() {
-		return ConfigManagerMoon.schematic.idSchematicMoonBuggy;
-	}
+    @Override
+    public int getPageID() {
+        return ConfigManagerMoon.schematic.idSchematicMoonBuggy;
+    }
 
-	@Override
-	public int getGuiID() {
-		return GuiIdsCore.NASA_WORKBENCH_BUGGY;
-	}
+    @Override
+    public int getGuiID() {
+        return GuiIdsCore.NASA_WORKBENCH_BUGGY;
+    }
 
-	@Override
-	public ItemStack getRequiredItem() {
-		return new ItemStack(GCItems.schematic, 1, 0);
-	}
+    @Override
+    public ItemStack getRequiredItem() {
+        return new ItemStack(GCItems.schematic, 1, 0);
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public GuiScreen getResultScreen(EntityPlayer player, BlockPos pos) {
-		return new GuiSchematicBuggy(player.inventory, pos);
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public GuiScreen getResultScreen(EntityPlayer player, BlockPos pos) {
+        return new GuiSchematicBuggy(player.inventory, pos);
+    }
 
-	@Override
-	public Container getResultContainer(EntityPlayer player, BlockPos pos) {
-		return new ContainerBuggyBench(player.inventory, pos, player);
-	}
+    @Override
+    public Container getResultContainer(EntityPlayer player, BlockPos pos) {
+        return new ContainerBuggyBench(player.inventory, pos, player);
+    }
 }

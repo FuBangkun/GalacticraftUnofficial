@@ -18,25 +18,25 @@ import net.minecraft.world.chunk.ChunkPrimer;
 import java.util.Random;
 
 public class BiomeMars extends BiomeGenBaseGC {
-	public static final Biome marsFlat = new BiomeGenFlatMars(BiomeData.builder().biomeName("Mars Flat").baseHeight(2.5F).heightVariation(0.4F).build());
+    public static final Biome marsFlat = new BiomeGenFlatMars(BiomeData.builder().biomeName("Mars Flat").baseHeight(2.5F).heightVariation(0.4F).build());
 
-	public static final IBlockState BLOCK_TOP = MarsBlocks.marsBlock.getStateFromMeta(5);
-	public static final IBlockState BLOCK_FILL = MarsBlocks.marsBlock.getStateFromMeta(6);
-	public static final IBlockState BLOCK_LOWER = MarsBlocks.marsBlock.getStateFromMeta(8);
+    public static final IBlockState BLOCK_TOP = MarsBlocks.marsBlock.getStateFromMeta(5);
+    public static final IBlockState BLOCK_FILL = MarsBlocks.marsBlock.getStateFromMeta(6);
+    public static final IBlockState BLOCK_LOWER = MarsBlocks.marsBlock.getStateFromMeta(8);
 
-	BiomeMars(BiomeData properties) {
-		super(properties, true);
-	}
+    BiomeMars(BiomeData properties) {
+        super(properties, true);
+    }
 
-	@Override
-	public float getSpawningChance() {
-		return 0.01F;
-	}
+    @Override
+    public float getSpawningChance() {
+        return 0.01F;
+    }
 
-	@Override
-	public void genTerrainBlocks(World worldIn, Random rand, ChunkPrimer chunkPrimerIn, int x, int z, double noiseVal) {
-		this.fillerBlock = BLOCK_LOWER;
-		this.topBlock = BLOCK_TOP;
-		super.genTerrainBlocks(worldIn, rand, chunkPrimerIn, x, z, noiseVal);
-	}
+    @Override
+    public void genTerrainBlocks(World worldIn, Random rand, ChunkPrimer chunkPrimerIn, int x, int z, double noiseVal) {
+        this.fillerBlock = BLOCK_LOWER;
+        this.topBlock = BLOCK_TOP;
+        super.genTerrainBlocks(worldIn, rand, chunkPrimerIn, x, z, noiseVal);
+    }
 }

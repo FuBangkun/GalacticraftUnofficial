@@ -10,8 +10,8 @@ package micdoodle8.mods.galacticraft.core.util;
 import net.minecraft.world.World;
 
 public class DelayTimer {
-    private long lastMark = Long.MIN_VALUE;
     private final long internalDelay;
+    private long lastMark = Long.MIN_VALUE;
 
     public DelayTimer(long delay) {
         internalDelay = delay;

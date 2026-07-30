@@ -7,54 +7,44 @@
 
 package micdoodle8.mods.galacticraft.core.client.render.tile;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityDish;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
-public class TileEntityDishRenderer extends TileEntitySpecialRenderer<TileEntityDish>
-{
+public class TileEntityDishRenderer extends TileEntitySpecialRenderer<TileEntityDish> {
 
-    private static final ResourceLocation textureSupport = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/telesupport.png");
-    private static final ResourceLocation textureFork = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/telefork.png");
-    private static final ResourceLocation textureDish = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/teledish.png");
+    private static final ResourceLocation textureSupport = new ResourceLocation(Reference.MOD_ID, "textures/model/telesupport.png");
+    private static final ResourceLocation textureFork = new ResourceLocation(Reference.MOD_ID, "textures/model/telefork.png");
+    private static final ResourceLocation textureDish = new ResourceLocation(Reference.MOD_ID, "textures/model/teledish.png");
     private static IBakedModel modelSupport;
     private static IBakedModel modelFork;
     private static IBakedModel modelDish;
-    private TextureManager renderEngine = FMLClientHandler.instance().getClient().renderEngine;
+    private final TextureManager renderEngine = FMLClientHandler.instance().getClient().renderEngine;
 
-    private void updateModels()
-    {
-        if (modelDish == null)
-        {
-            try
-            {
-                modelDish = ClientUtil.modelFromOBJ(new ResourceLocation(Constants.ASSET_PREFIX, "teledish.obj"));
-                modelFork = ClientUtil.modelFromOBJ(new ResourceLocation(Constants.ASSET_PREFIX, "telefork.obj"));
-                modelSupport = ClientUtil.modelFromOBJ(new ResourceLocation(Constants.ASSET_PREFIX, "telesupport.obj"));
-            } catch (Exception e)
-            {
+    private void updateModels() {
+        if (modelDish == null) {
+            try {
+                modelDish = ClientUtil.modelFromOBJ(new ResourceLocation(Reference.MOD_ID, "teledish.obj"));
+                modelFork = ClientUtil.modelFromOBJ(new ResourceLocation(Reference.MOD_ID, "telefork.obj"));
+                modelSupport = ClientUtil.modelFromOBJ(new ResourceLocation(Reference.MOD_ID, "telesupport.obj"));
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
     }
 
     @Override
-    public void render(TileEntityDish tile, double par2, double par4, double par6, float partialTickTime, int par9, float alpha)
-    {
+    public void render(TileEntityDish tile, double par2, double par4, double par6, float partialTickTime, int par9, float alpha) {
         this.updateModels();
-        TileEntityDish dish = (TileEntityDish) tile;
-        float hour = dish.rotation(partialTickTime) % 360F;
-        float declination = dish.elevation(partialTickTime) % 360F;
-
-        final EntityPlayer player = FMLClientHandler.instance().getClient().player;
+        float hour = tile.rotation(partialTickTime) % 360F;
+        float declination = tile.elevation(partialTickTime) % 360F;
 
         GL11.glPushMatrix();
         GL11.glEnable(GL12.GL_RESCALE_NORMAL);

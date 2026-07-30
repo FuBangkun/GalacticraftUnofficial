@@ -17,18 +17,18 @@ import net.minecraft.item.ItemHoe;
 
 public class ItemHoeAsteroids extends ItemHoe implements ISortableItem, GCRarity {
 
-	public ItemHoeAsteroids(String assetName) {
-		super(AsteroidsItems.TOOL_TITANIUM);
-		this.setTranslationKey(assetName);
-	}
+    public ItemHoeAsteroids(String assetName) {
+        super(AsteroidsItems.TOOL_TITANIUM);
+        this.setTranslationKey(assetName);
+    }
 
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.TOOLS;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.TOOLS;
+    }
 }

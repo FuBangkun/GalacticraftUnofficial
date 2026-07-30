@@ -9,9 +9,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ModelBiped.class)
-public class ModelBipedMixin {
-	@Inject(method = "setRotationAngles", at = @At("TAIL"))
-	private void onSetRotationAnglesTail(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, Entity entityIn, CallbackInfo ci) {
-		ModelBipedGC.setRotationAngles((ModelBiped) (Object) this, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor, entityIn);
-	}
+public abstract class ModelBipedMixin {
+    @Inject(method = "setRotationAngles", at = @At("TAIL"))
+    private void gc$setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scaleFactor, Entity entityIn, CallbackInfo ci) {
+        ModelBipedGC.setRotationAngles((ModelBiped) (Object) this, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scaleFactor, entityIn);
+    }
 }

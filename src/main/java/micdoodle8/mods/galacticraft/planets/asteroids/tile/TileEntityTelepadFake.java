@@ -7,9 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.tile;
 
-import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
-import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlock;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -25,205 +23,193 @@ import java.util.ArrayList;
 
 public class TileEntityTelepadFake extends TileBaseElectricBlock {
 
-	// The the position of the main block
-	@NetworkedField(targetSide = Side.CLIENT)
-	public BlockPos mainBlockPosition;
-	private WeakReference<TileEntityShortRangeTelepad> mainTelepad = null;
-	@NetworkedField(targetSide = Side.CLIENT)
-	private boolean canConnect = false;
+    // The position of the main block
+    @NetworkedField(targetSide = Side.CLIENT)
+    public BlockPos mainBlockPosition;
+    private WeakReference<TileEntityShortRangeTelepad> mainTelepad = null;
+    @NetworkedField(targetSide = Side.CLIENT)
+    private boolean canConnect = false;
 
-	public TileEntityTelepadFake() {
-		super("tile.telepadfake.name");
-	}
+    public TileEntityTelepadFake() {
+        super("tile.telepadfake.name");
+    }
 
-	@Override
-	public int[] getSlotsForFace(EnumFacing side) {
-		return new int[0];
-	}
+    @Override
+    public int[] getSlotsForFace(EnumFacing side) {
+        return new int[0];
+    }
 
-	@Override
-	protected boolean handleInventory() {
-		return false;
-	}
+    @Override
+    protected boolean handleInventory() {
+        return false;
+    }
 
-	public void setMainBlock(BlockPos mainBlock) {
-		this.setMainBlockInternal(mainBlock);
+    public void setMainBlock(BlockPos mainBlock) {
+        this.setMainBlockInternal(mainBlock);
 
-		if (!this.world.isRemote) {
-			IBlockState state = this.world.getBlockState(this.getPos());
-			this.world.notifyBlockUpdate(this.getPos(), state, state, 3);
-		}
-	}
+        if (!this.world.isRemote) {
+            IBlockState state = this.world.getBlockState(this.getPos());
+            this.world.notifyBlockUpdate(this.getPos(), state, state, 3);
+        }
+    }
 
-	private void setMainBlockInternal(BlockPos mainBlock) {
-		this.mainBlockPosition = mainBlock;
-		this.updateConnectable();
-	}
+    private void setMainBlockInternal(BlockPos mainBlock) {
+        this.mainBlockPosition = mainBlock;
+        this.updateConnectable();
+    }
 
-	public void onBlockRemoval() {
-		TileEntityShortRangeTelepad telepad = this.getBaseTelepad();
+    public void onBlockRemoval() {
+        TileEntityShortRangeTelepad telepad = this.getBaseTelepad();
 
-		if (telepad != null) {
-			telepad.onDestroy(this);
-		}
-	}
+        if (telepad != null) {
+            telepad.onDestroy(this);
+        }
+    }
 
-	public boolean onActivated(EntityPlayer par5EntityPlayer) {
-		TileEntityShortRangeTelepad telepad = this.getBaseTelepad();
-		return telepad != null && telepad.onActivated(par5EntityPlayer);
-	}
+    public boolean onActivated(EntityPlayer par5EntityPlayer) {
+        TileEntityShortRangeTelepad telepad = this.getBaseTelepad();
+        return telepad != null && telepad.onActivated(par5EntityPlayer);
+    }
 
-	@Override
-	public void update() {
-		super.update();
+    @Override
+    public void update() {
+        super.update();
 
-		TileEntityShortRangeTelepad telepad = this.getBaseTelepad();
+        TileEntityShortRangeTelepad telepad = this.getBaseTelepad();
 
-		if (telepad != null) {
-			this.storage.setCapacity(telepad.storage.getMaxEnergyStored());
-			this.storage.setMaxExtract(telepad.storage.getMaxExtract());
-			this.storage.setMaxReceive(telepad.storage.getMaxReceive());
-			this.extractEnergyGC(null, telepad.receiveEnergyGC(null, this.getEnergyStoredGC(), false), false);
-		}
-	}
+        if (telepad != null) {
+            this.storage.setCapacity(telepad.storage.getMaxEnergyStored());
+            this.storage.setMaxExtract(telepad.storage.getMaxExtract());
+            this.storage.setMaxReceive(telepad.storage.getMaxReceive());
+            this.extractEnergyGC(null, telepad.receiveEnergyGC(null, this.getEnergyStoredGC(), false), false);
+        }
+    }
 
-	private TileEntityShortRangeTelepad getBaseTelepad() {
-		if (this.mainBlockPosition == null) {
-			return null;
-		}
+    private TileEntityShortRangeTelepad getBaseTelepad() {
+        if (this.mainBlockPosition == null) {
+            return null;
+        }
 
-		if (mainTelepad == null) {
-			TileEntity tileEntity = this.world.getTileEntity(this.mainBlockPosition);
+        if (mainTelepad == null) {
+            TileEntity tileEntity = this.world.getTileEntity(this.mainBlockPosition);
 
-			if (tileEntity != null) {
-				if (tileEntity instanceof TileEntityShortRangeTelepad) {
-					mainTelepad = new WeakReference<TileEntityShortRangeTelepad>(((TileEntityShortRangeTelepad) tileEntity));
-				}
-			}
-		}
+            if (tileEntity != null) {
+                if (tileEntity instanceof TileEntityShortRangeTelepad) {
+                    mainTelepad = new WeakReference<>(((TileEntityShortRangeTelepad) tileEntity));
+                }
+            }
+        }
 
-		if (mainTelepad == null) {
-			this.world.setBlockToAir(this.mainBlockPosition);
-		} else {
-			TileEntityShortRangeTelepad telepad = this.mainTelepad.get();
+        if (mainTelepad == null) {
+            this.world.setBlockToAir(this.mainBlockPosition);
+        } else {
+            TileEntityShortRangeTelepad telepad = this.mainTelepad.get();
 
-			if (telepad != null) {
-				return telepad;
-			} else {
-				this.world.removeTileEntity(this.getPos());
-			}
-		}
+            if (telepad != null) {
+                return telepad;
+            } else {
+                this.world.removeTileEntity(this.getPos());
+            }
+        }
 
-		return null;
-	}
+        return null;
+    }
 
-	@Override
-	public void readFromNBT(NBTTagCompound nbt) {
-		super.readFromNBT(nbt);
-		NBTTagCompound tagCompound = nbt.getCompoundTag("mainBlockPosition");
-		this.setMainBlockInternal(new BlockPos(tagCompound.getInteger("x"), tagCompound.getInteger("y"), tagCompound.getInteger("z")));
-	}
+    @Override
+    public void readFromNBT(NBTTagCompound nbt) {
+        super.readFromNBT(nbt);
+        NBTTagCompound tagCompound = nbt.getCompoundTag("mainBlockPosition");
+        this.setMainBlockInternal(new BlockPos(tagCompound.getInteger("x"), tagCompound.getInteger("y"), tagCompound.getInteger("z")));
+    }
 
-	@Override
-	public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
-		super.writeToNBT(nbt);
+    @Override
+    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
+        super.writeToNBT(nbt);
 
-		if (this.mainBlockPosition != null) {
-			NBTTagCompound tagCompound = new NBTTagCompound();
-			tagCompound.setInteger("x", this.mainBlockPosition.getX());
-			tagCompound.setInteger("y", this.mainBlockPosition.getY());
-			tagCompound.setInteger("z", this.mainBlockPosition.getZ());
-			nbt.setTag("mainBlockPosition", tagCompound);
-		}
+        if (this.mainBlockPosition != null) {
+            NBTTagCompound tagCompound = new NBTTagCompound();
+            tagCompound.setInteger("x", this.mainBlockPosition.getX());
+            tagCompound.setInteger("y", this.mainBlockPosition.getY());
+            tagCompound.setInteger("z", this.mainBlockPosition.getZ());
+            nbt.setTag("mainBlockPosition", tagCompound);
+        }
 
-		return nbt;
-	}
+        return nbt;
+    }
 
-	@Override
-	public double getPacketRange() {
-		return 30.0D;
-	}
+    @Override
+    public double getPacketRange() {
+        return 30.0D;
+    }
 
-	@Override
-	public int getPacketCooldown() {
-		return 50;
-	}
+    @Override
+    public int getPacketCooldown() {
+        return 50;
+    }
 
-	@Override
-	public boolean isNetworkedTile() {
-		return true;
-	}
+    @Override
+    public void getNetworkedData(ArrayList<Object> sendData) {
+        if (this.mainBlockPosition == null) {
+            if (this.world.isRemote || !this.resetMainBlockPosition()) {
+                return;
+            }
+        }
+        super.getNetworkedData(sendData);
+    }
 
-	@Override
-	public void getNetworkedData(ArrayList<Object> sendData) {
-		if (this.mainBlockPosition == null) {
-			if (this.world.isRemote || !this.resetMainBlockPosition()) {
-				return;
-			}
-		}
-		super.getNetworkedData(sendData);
-	}
+    private boolean resetMainBlockPosition() {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                for (int y = -2; y < 1; y += 2) {
+                    final BlockPos vecToCheck = this.getPos().add(x, y, z);
+                    if (this.world.getTileEntity(vecToCheck) instanceof TileEntityShortRangeTelepad) {
+                        this.setMainBlock(vecToCheck);
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
 
-	private boolean resetMainBlockPosition() {
-		for (int x = -1; x <= 1; x++) {
-			for (int z = -1; z <= 1; z++) {
-				for (int y = -2; y < 1; y += 2) {
-					final BlockPos vecToCheck = this.getPos().add(x, y, z);
-					if (this.world.getTileEntity(vecToCheck) instanceof TileEntityShortRangeTelepad) {
-						this.setMainBlock(vecToCheck);
-						return true;
-					}
-				}
-			}
-		}
-		return false;
-	}
+    @Override
+    public boolean shouldUseEnergy() {
+        return false;
+    }
 
-	@Override
-	public boolean shouldUseEnergy() {
-		return false;
-	}
+    @Override
+    public EnumFacing getElectricInputDirection() {
+        if (!this.canConnect) {
+            return null;
+        }
 
-	@Override
-	public EnumFacing getElectricInputDirection() {
-		if (!this.canConnect) {
-			return null;
-		}
+        return EnumFacing.UP;
+    }
 
-		return EnumFacing.UP;
-	}
+    @Override
+    public EnumFacing byIndex() {
+        return EnumFacing.NORTH;
+    }
 
-	@Override
-	public EnumFacing byIndex() {
-		return EnumFacing.NORTH;
-	}
+    @Override
+    public ItemStack getBatteryInSlot() {
+        return ItemStack.EMPTY;
+    }
 
-	@Override
-	public ItemStack getBatteryInSlot() {
-		return ItemStack.EMPTY;
-	}
+    private void updateConnectable() {
+        if (this.mainBlockPosition != null) {
+            if (this.getPos().getX() == mainBlockPosition.getX() && this.getPos().getZ() == mainBlockPosition.getZ()) {
+                if (this.getPos().getY() > mainBlockPosition.getY()) {
+                    // If the block has the same x- and y- coordinates, but is
+                    // above the base block, this is the
+                    // connectable tile
+                    this.canConnect = true;
+                    return;
+                }
+            }
+        }
 
-	private void updateConnectable() {
-		if (this.mainBlockPosition != null) {
-			if (this.getPos().getX() == mainBlockPosition.getX() && this.getPos().getZ() == mainBlockPosition.getZ()) {
-				if (this.getPos().getY() > mainBlockPosition.getY()) {
-					// If the block has the same x- and y- coordinates, but is
-					// above the base block, this is the
-					// connectable tile
-					this.canConnect = true;
-					return;
-				}
-			}
-		}
+        this.canConnect = false;
+    }
 
-		this.canConnect = false;
-	}
-
-	@Override
-	@Deprecated
-	@ForRemoval(deadline = "4.1.0")
-	@ReplaceWith("byIndex()")
-	public EnumFacing getFront() {
-		return this.byIndex();
-	}
 }

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -19,14 +19,12 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import org.lwjgl.opengl.GL11;
 
 public class GuiElementDropdown extends GuiButton {
-
-    protected static final ResourceLocation texture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/gui.png");
-
+    protected static final ResourceLocation texture = new ResourceLocation(Reference.MOD_ID, "textures/gui/gui.png");
+    private final IDropboxCallback parentClass;
     public boolean dropdownClicked;
     public String[] optionStrings;
     public int selectedOption = -1;
     public FontRenderer font;
-    private final IDropboxCallback parentClass;
 
     public GuiElementDropdown(int id, IDropboxCallback parentClass, int x, int y, String... text) {
         super(id, x, y, 15, 15, "");

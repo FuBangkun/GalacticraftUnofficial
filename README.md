@@ -19,7 +19,7 @@ A fork of [Galacticraft Legacy](https://github.com/TeamGalacticraft/Galacticraft
 
 ### Prerequisites
 * Zulu 25 JDK
-* IntelliJ IDEA with Lombok Plugin and [MinecraftDev Fork for RetroFuturaGradle](https://github.com/eigenraven/MinecraftDev/releases).
+* IntelliJ IDEA with Lombok and MinecraftDev Plugin.
 
 >Should you encounter any weird errors concerning missing getter or setter methods, it's probably because your code has not been processed by Project Lombok's processor.
 

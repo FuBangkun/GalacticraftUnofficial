@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -36,62 +37,60 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import jakarta.annotation.Nonnull;
-
 public class BlockCargoLoader extends BlockAdvancedTile implements IShiftDescription, ISortableBlock {
-	public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
-	public static final int METADATA_CARGO_LOADER = 0;
-	public static final int METADATA_CARGO_UNLOADER = 4;
-	private static final PropertyEnum<EnumLoaderType> TYPE = PropertyEnum.create("type", EnumLoaderType.class);
+    public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
+    public static final int METADATA_CARGO_LOADER = 0;
+    public static final int METADATA_CARGO_UNLOADER = 4;
+    private static final PropertyEnum<EnumLoaderType> TYPE = PropertyEnum.create("type", EnumLoaderType.class);
 
-	public BlockCargoLoader(String assetName) {
-		super(Material.ROCK);
-		this.setHardness(1.0F);
-		this.setSoundType(SoundType.METAL);
-		this.setTranslationKey(assetName);
-		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
-	}
+    public BlockCargoLoader(String assetName) {
+        super(Material.ROCK);
+        this.setHardness(1.0F);
+        this.setSoundType(SoundType.METAL);
+        this.setTranslationKey(assetName);
+        this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
-		list.add(new ItemStack(this, 1, BlockCargoLoader.METADATA_CARGO_LOADER));
-		list.add(new ItemStack(this, 1, BlockCargoLoader.METADATA_CARGO_UNLOADER));
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
+        list.add(new ItemStack(this, 1, BlockCargoLoader.METADATA_CARGO_LOADER));
+        list.add(new ItemStack(this, 1, BlockCargoLoader.METADATA_CARGO_UNLOADER));
+    }
 
-	@Override
-	public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
-		super.onBlockAdded(worldIn, pos, state);
+    @Override
+    public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
+        super.onBlockAdded(worldIn, pos, state);
 
-		TileEntity tileEntity = worldIn.getTileEntity(pos);
+        TileEntity tileEntity = worldIn.getTileEntity(pos);
 
-		if (tileEntity != null) {
-			if (tileEntity instanceof TileEntityCargoLoader) {
-				((TileEntityCargoLoader) tileEntity).checkForCargoEntity();
-			} else if (tileEntity instanceof TileEntityCargoUnloader) {
-				((TileEntityCargoUnloader) tileEntity).checkForCargoEntity();
-			}
-		}
-	}
+        if (tileEntity != null) {
+            if (tileEntity instanceof TileEntityCargoLoader) {
+                ((TileEntityCargoLoader) tileEntity).checkForCargoEntity();
+            } else if (tileEntity instanceof TileEntityCargoUnloader) {
+                ((TileEntityCargoUnloader) tileEntity).checkForCargoEntity();
+            }
+        }
+    }
 
-	@Override
-	public boolean onMachineActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
-		playerIn.openGui(Galacticraft.instance, -1, worldIn, pos.getX(), pos.getY(), pos.getZ());
-		return true;
-	}
+    @Override
+    public boolean onMachineActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+        playerIn.openGui(Galacticraft.instance, -1, worldIn, pos.getX(), pos.getY(), pos.getZ());
+        return true;
+    }
 
-	@Override
-	public TileEntity createTileEntity(@Nonnull World world, IBlockState state) {
-		if (state.getValue(TYPE) == EnumLoaderType.CARGO_LOADER) {
-			return new TileEntityCargoLoader();
-		} else {
-			return new TileEntityCargoUnloader();
-		}
-	}
+    @Override
+    public TileEntity createTileEntity(@Nonnull World world, IBlockState state) {
+        if (state.getValue(TYPE) == EnumLoaderType.CARGO_LOADER) {
+            return new TileEntityCargoLoader();
+        } else {
+            return new TileEntityCargoUnloader();
+        }
+    }
 
-	@Override
-	public void onBlockPlacedBy(World worldIn, @Nonnull BlockPos pos, IBlockState state, EntityLivingBase placer, @Nonnull ItemStack stack) {
-		final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
+    @Override
+    public void onBlockPlacedBy(World worldIn, @Nonnull BlockPos pos, IBlockState state, EntityLivingBase placer, @Nonnull ItemStack stack) {
+        final int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
 //        int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
 //
 //        if (stack.getItemDamage() >= METADATA_CARGO_UNLOADER)
@@ -103,79 +102,77 @@ public class BlockCargoLoader extends BlockAdvancedTile implements IShiftDescrip
 //            change += METADATA_CARGO_LOADER;
 //        }
 
-		worldIn.setBlockState(pos, state.withProperty(FACING, EnumFacing.byHorizontalIndex(angle).getOpposite()), 3);
-		WorldUtil.markAdjacentPadForUpdate(worldIn, pos);
-	}
+        worldIn.setBlockState(pos, state.withProperty(FACING, EnumFacing.byHorizontalIndex(angle).getOpposite()), 3);
+        WorldUtil.markAdjacentPadForUpdate(worldIn, pos);
+    }
 
-	@Override
-	public void onPlayerDestroy(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
-		super.onPlayerDestroy(worldIn, pos, state);
-		WorldUtil.markAdjacentPadForUpdate(worldIn, pos);
-	}
+    @Override
+    public void onPlayerDestroy(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
+        super.onPlayerDestroy(worldIn, pos, state);
+        WorldUtil.markAdjacentPadForUpdate(worldIn, pos);
+    }
 
-	@Override
-	public int damageDropped(IBlockState state) {
-		return state.getValue(TYPE).getMeta();
-	}
+    @Override
+    public int damageDropped(IBlockState state) {
+        return state.getValue(TYPE).getMeta();
+    }
 
-	@Override
-	public String getShiftDescription(int meta) {
-		switch (meta) {
-			case METADATA_CARGO_LOADER:
-				return GCCoreUtil.translate("tile.cargo_loader.description");
-			case METADATA_CARGO_UNLOADER:
-				return GCCoreUtil.translate("tile.cargo_unloader.description");
-		}
-		return "";
-	}
+    @Override
+    public String getShiftDescription(int meta) {
+        return switch (meta) {
+            case METADATA_CARGO_LOADER -> GCCoreUtil.translate("tile.cargo_loader.description");
+            case METADATA_CARGO_UNLOADER -> GCCoreUtil.translate("tile.cargo_unloader.description");
+            default -> "";
+        };
+    }
 
-	@Override
-	public boolean showDescription(int meta) {
-		return true;
-	}
+    @Override
+    public boolean showDescription(int meta) {
+        return true;
+    }
 
-	@Override
-	@Nonnull
-	public IBlockState getStateFromMeta(int meta) {
-		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-		EnumLoaderType type = meta >= METADATA_CARGO_UNLOADER ? EnumLoaderType.CARGO_UNLOADER : EnumLoaderType.CARGO_LOADER;
+    @Override
+    @Nonnull
+    public IBlockState getStateFromMeta(int meta) {
+        EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
+        EnumLoaderType type = meta >= METADATA_CARGO_UNLOADER ? EnumLoaderType.CARGO_UNLOADER : EnumLoaderType.CARGO_LOADER;
 
-		return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
-	}
+        return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
+    }
 
-	@Override
-	public int getMetaFromState(IBlockState state) {
-		return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMeta();
-	}
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMeta();
+    }
 
-	@Override
-	@Nonnull
-	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, FACING, TYPE);
-	}
+    @Override
+    @Nonnull
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, FACING, TYPE);
+    }
 
-	@Override
-	public EnumSortCategoryBlock getCategory(int meta) {
-		return EnumSortCategoryBlock.MACHINE;
-	}
+    @Override
+    public EnumSortCategoryBlock getCategory(int meta) {
+        return EnumSortCategoryBlock.MACHINE;
+    }
 
-	private enum EnumLoaderType implements IStringSerializable {
+    private enum EnumLoaderType implements IStringSerializable {
 
-		CARGO_LOADER(METADATA_CARGO_LOADER, "cargo_loader"), CARGO_UNLOADER(METADATA_CARGO_UNLOADER, "cargo_unloader");
+        CARGO_LOADER(METADATA_CARGO_LOADER, "cargo_loader"), CARGO_UNLOADER(METADATA_CARGO_UNLOADER, "cargo_unloader");
 
-		@Getter
-		private final int meta;
-		private final String name;
+        @Getter
+        private final int meta;
+        private final String name;
 
-		EnumLoaderType(int meta, String name) {
-			this.meta = meta;
-			this.name = name;
-		}
+        EnumLoaderType(int meta, String name) {
+            this.meta = meta;
+            this.name = name;
+        }
 
-		@Override
-		@Nonnull
-		public String getName() {
-			return this.name;
-		}
-	}
+        @Override
+        @Nonnull
+        public String getName() {
+            return this.name;
+        }
+    }
 }

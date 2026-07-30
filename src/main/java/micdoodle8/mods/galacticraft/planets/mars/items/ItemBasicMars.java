@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.items;
 
+import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
@@ -21,76 +22,70 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import jakarta.annotation.Nullable;
 import java.util.List;
 
 public class ItemBasicMars extends Item implements ISortableItem, GCRarity {
-	public static String[] names = {"raw_desh", "desh_stick", "ingot_desh", "reinforced_plate_t2", "compressed_desh", "fluid_manip"};
+    public static String[] names = {"raw_desh", "desh_stick", "ingot_desh", "reinforced_plate_t2", "compressed_desh", "fluid_manip"};
 
-	public ItemBasicMars(String name) {
-		super();
-		this.setMaxDamage(0);
-		this.setHasSubtypes(true);
-		this.setTranslationKey(name);
-	}
+    public ItemBasicMars(String name) {
+        super();
+        this.setMaxDamage(0);
+        this.setHasSubtypes(true);
+        this.setTranslationKey(name);
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
-		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-			for (int i = 0; i < ItemBasicMars.names.length; i++) {
-				list.add(new ItemStack(this, 1, i));
-			}
-		}
-	}
+    @Override
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+            for (int i = 0; i < ItemBasicMars.names.length; i++) {
+                list.add(new ItemStack(this, 1, i));
+            }
+        }
+    }
 
-	@Override
-	public String getTranslationKey(ItemStack par1ItemStack) {
-		if (names.length > par1ItemStack.getItemDamage()) {
-			return "item." + ItemBasicMars.names[par1ItemStack.getItemDamage()];
-		}
+    @Override
+    public String getTranslationKey(ItemStack par1ItemStack) {
+        if (names.length > par1ItemStack.getItemDamage()) {
+            return "item." + ItemBasicMars.names[par1ItemStack.getItemDamage()];
+        }
 
-		return "unnamed";
-	}
+        return "unnamed";
+    }
 
-	@Override
-	@SideOnly(Side.CLIENT)
-	public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-		if (par1ItemStack != null && par1ItemStack.getItemDamage() == 3) {
-			tooltip.add(GCCoreUtil.translate("item.tier2.desc"));
-		}
-	}
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+        if (par1ItemStack != null && par1ItemStack.getItemDamage() == 3) {
+            tooltip.add(GCCoreUtil.translate("item.tier2.desc"));
+        }
+    }
 
-	@Override
-	public int getMetadata(int par1) {
-		return par1;
-	}
+    @Override
+    public int getMetadata(int par1) {
+        return par1;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		switch (meta) {
-			case 2:
-				return EnumSortCategoryItem.INGOT;
-			case 3:
-			case 4:
-				return EnumSortCategoryItem.PLATE;
-		}
-		return EnumSortCategoryItem.GENERAL;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return switch (meta) {
+            case 2 -> EnumSortCategoryItem.INGOT;
+            case 3, 4 -> EnumSortCategoryItem.PLATE;
+            default -> EnumSortCategoryItem.GENERAL;
+        };
+    }
 
-	@Override
-	public float getSmeltingExperience(ItemStack item) {
-		switch (item.getItemDamage()) {
-			case 3:
-				return 1.5F;
-			case 4:
-				return 1F;
-		}
-		return -1F;
-	}
+    @Override
+    public float getSmeltingExperience(ItemStack item) {
+        return switch (item.getItemDamage()) {
+            case 3 -> 1.5F;
+            case 4 -> 1F;
+            default -> -1F;
+        };
+    }
 }

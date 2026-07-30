@@ -41,251 +41,265 @@ import net.minecraftforge.fml.common.Optional.Method;
 import java.util.EnumSet;
 
 @InterfaceList(value = {
-		@Interface(iface = "ic2.api.energy.tile.IEnergyEmitter", modid = CompatibilityManager.modidIC2),
-		@Interface(iface = "ic2.api.energy.tile.IEnergySource", modid = CompatibilityManager.modidIC2),
-		@Interface(iface = "mekanism.api.energy.IStrictEnergyStorage", modid = CompatibilityManager.modidMekanism)
+        @Interface(iface = "ic2.api.energy.tile.IEnergyEmitter", modid = CompatibilityManager.modidIC2),
+        @Interface(iface = "ic2.api.energy.tile.IEnergySource", modid = CompatibilityManager.modidIC2),
+        @Interface(iface = "mekanism.api.energy.IStrictEnergyStorage", modid = CompatibilityManager.modidMekanism)
 })
 public abstract class TileBaseUniversalElectricalSource extends TileBaseUniversalElectrical implements IEnergyEmitter, IEnergySource, IStrictEnergyStorage {
-	public TileBaseUniversalElectricalSource(String tileName) {
-		super(tileName);
-	}
+    public TileBaseUniversalElectricalSource(String tileName) {
+        super(tileName);
+    }
 
-	/*
-	 * The main function to output energy each tick from a source. The source
-	 * will attempt to produce into its outputDirections whatever energy it has
-	 * available, and will reduce its stored energy by the amount which is in
-	 * fact used. Max output = this.storage.maxExtract.
-	 * @return The amount of energy that was used.
-	 */
-	public float produce() {
-		this.storage.maxExtractRemaining = this.storage.maxExtract;
-		float produced = this.extractEnergyGC(null, this.produce(false), false);
-		this.storage.maxExtractRemaining -= (int) produced;
-		if (this.storage.maxExtractRemaining < 0) {
-			this.storage.maxExtractRemaining = 0;
-		}
-		return produced;
-	}
+    /*
+     * The main function to output energy each tick from a source. The source
+     * will attempt to produce into its outputDirections whatever energy it has
+     * available, and will reduce its stored energy by the amount which is in
+     * fact used. Max output = this.storage.maxExtract.
+     * @return The amount of energy that was used.
+     */
+    public float produce() {
+        this.storage.maxExtractRemaining = this.storage.maxExtract;
+        float produced = this.extractEnergyGC(null, this.produce(false), false);
+        this.storage.maxExtractRemaining -= (int) produced;
+        if (this.storage.maxExtractRemaining < 0) {
+            this.storage.maxExtractRemaining = 0;
+        }
+        return produced;
+    }
 
-	/*
-	 * Function to produce energy each tick into the outputs of a source. If
-	 * simulate is true, no energy is in fact transferred. Note: even if
-	 * simulate is false this does NOT reduce the source's own energy storage by
-	 * the amount produced, that needs to be done elsewhere See this.produce()
-	 * for an example.
-	 */
-	public float produce(boolean simulate) {
-		float amountProduced = 0;
+    /*
+     * Function to produce energy each tick into the outputs of a source. If
+     * simulate is true, no energy is in fact transferred. Note: even if
+     * simulate is false this does NOT reduce the source's own energy storage by
+     * the amount produced, that needs to be done elsewhere See this.produce()
+     * for an example.
+     */
+    public float produce(boolean simulate) {
+        float amountProduced = 0;
 
-		if (!this.world.isRemote) {
-			EnumSet<EnumFacing> outputDirections = this.getElectricalOutputDirections();
+        if (!this.world.isRemote) {
+            EnumSet<EnumFacing> outputDirections = this.getElectricalOutputDirections();
 
-			BlockVec3 thisVec = new BlockVec3(this);
-			for (EnumFacing direction : outputDirections) {
-				TileEntity tileAdj = thisVec.getTileEntityOnSide(this.world, direction);
+            BlockVec3 thisVec = new BlockVec3(this);
+            for (EnumFacing direction : outputDirections) {
+                TileEntity tileAdj = thisVec.getTileEntityOnSide(this.world, direction);
 
-				if (tileAdj != null) {
-					float toSend = this.extractEnergyGC(null, Math.min(this.getEnergyStoredGC() - amountProduced, this.getEnergyStoredGC() / outputDirections.size()), true);
-					if (toSend <= 0) {
-						continue;
-					}
+                if (tileAdj != null) {
+                    float toSend = this.extractEnergyGC(null, Math.min(this.getEnergyStoredGC() - amountProduced, this.getEnergyStoredGC() / outputDirections.size()), true);
+                    if (toSend <= 0) {
+                        continue;
+                    }
 
-					if (tileAdj instanceof TileBaseConductor && ((TileBaseConductor) tileAdj).canConnect(direction.getOpposite(), NetworkType.POWER)) {
-						IElectricityNetwork network = ((IConductor) tileAdj).getNetwork();
-						if (network != null) {
-							amountProduced += (toSend - network.produce(toSend, !simulate, this.tierGC, this));
-						}
-					} else if (tileAdj instanceof TileBaseUniversalElectrical) {
-						amountProduced += ((TileBaseUniversalElectrical) tileAdj).receiveElectricity(direction.getOpposite(), toSend, this.tierGC, !simulate);
-					} else {
-						amountProduced += EnergyUtil.otherModsEnergyTransfer(tileAdj, direction.getOpposite(), toSend, simulate);
-					}
-				}
-			}
-		}
+                    if (tileAdj instanceof TileBaseConductor && ((TileBaseConductor) tileAdj).canConnect(direction.getOpposite(), NetworkType.POWER)) {
+                        IElectricityNetwork network = ((IConductor) tileAdj).getNetwork();
+                        if (network != null) {
+                            amountProduced += (toSend - network.produce(toSend, !simulate, this.tierGC, this));
+                        }
+                    } else if (tileAdj instanceof TileBaseUniversalElectrical) {
+                        amountProduced += ((TileBaseUniversalElectrical) tileAdj).receiveElectricity(direction.getOpposite(), toSend, this.tierGC, !simulate);
+                    } else {
+                        amountProduced += EnergyUtil.otherModsEnergyTransfer(tileAdj, direction.getOpposite(), toSend, simulate);
+                    }
+                }
+            }
+        }
 
-		return amountProduced;
-	}
+        return amountProduced;
+    }
 
-	/**
-	 * Recharges electric item.
-	 */
-	public void recharge(ItemStack itemStack) {
-		if (itemStack != null && itemStack.getCount() == 1) {
-			Item item = itemStack.getItem();
-			float maxExtractSave = this.storage.getMaxExtract();
-			if (this.tierGC > 1) {
-				this.storage.setMaxExtract((int) (maxExtractSave * 2.5F));
-			}
-			int energyToCharge = this.storage.extractEnergy(this.storage.getMaxExtract(), true);
+    /**
+     * Recharges electric item.
+     */
+    public void recharge(ItemStack itemStack) {
+        if (itemStack != null && itemStack.getCount() == 1) {
+            Item item = itemStack.getItem();
+            float maxExtractSave = this.storage.getMaxExtract();
+            if (this.tierGC > 1) {
+                this.storage.setMaxExtract((int) (maxExtractSave * 2.5F));
+            }
+            int energyToCharge = this.storage.extractEnergy(this.storage.getMaxExtract(), true);
 
-			if (item instanceof IItemElectric) {
-				this.storage.extractEnergyGC(ElectricItemHelper.chargeItem(itemStack, energyToCharge), false);
-			} else if (EnergyConfigHandler.isMekanismLoaded() && item instanceof IEnergizedItem && ((IEnergizedItem) item).canReceive(itemStack)) {
-				this.storage.extractEnergyGC((float) EnergizedItemManager.charge(itemStack, energyToCharge * EnergyConfigHandler.TO_MEKANISM_RATIO) / EnergyConfigHandler.TO_MEKANISM_RATIO, false);
-			} else if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
-				if (item instanceof ISpecialElectricItem) {
-					ISpecialElectricItem specialElectricItem = (ISpecialElectricItem) item;
-					IElectricItemManager manager = specialElectricItem.getManager(itemStack);
-					double result = manager.charge(itemStack, energyToCharge * EnergyConfigHandler.TO_IC2_RATIO, this.tierGC + 1, false, false);
-					float energy = (float) result / EnergyConfigHandler.TO_IC2_RATIO;
-					this.storage.extractEnergyGC(energy, false);
-				} else if (item instanceof IElectricItem) {
-					double result = ElectricItem.manager.charge(itemStack, energyToCharge * EnergyConfigHandler.TO_IC2_RATIO, this.tierGC + 1, false, false);
-					float energy = (float) result / EnergyConfigHandler.TO_IC2_RATIO;
-					this.storage.extractEnergyGC(energy, false);
-				}
-			}
-			if (this.tierGC > 1) {
-				this.storage.setMaxExtract((int) maxExtractSave);
-			}
-		}
-	}
+            if (item instanceof IItemElectric) {
+                this.storage.extractEnergyGC(ElectricItemHelper.chargeItem(itemStack, energyToCharge), false);
+            } else if (EnergyConfigHandler.isMekanismLoaded() && item instanceof IEnergizedItem && ((IEnergizedItem) item).canReceive(itemStack)) {
+                this.storage.extractEnergyGC((float) EnergizedItemManager.charge(itemStack, energyToCharge * EnergyConfigHandler.TO_MEKANISM_RATIO) / EnergyConfigHandler.TO_MEKANISM_RATIO, false);
+            } else if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
+                if (item instanceof ISpecialElectricItem specialElectricItem) {
+                    IElectricItemManager manager = specialElectricItem.getManager(itemStack);
+                    double result = manager.charge(itemStack, energyToCharge * EnergyConfigHandler.TO_IC2_RATIO, this.tierGC + 1, false, false);
+                    float energy = (float) result / EnergyConfigHandler.TO_IC2_RATIO;
+                    this.storage.extractEnergyGC(energy, false);
+                } else if (item instanceof IElectricItem) {
+                    double result = ElectricItem.manager.charge(itemStack, energyToCharge * EnergyConfigHandler.TO_IC2_RATIO, this.tierGC + 1, false, false);
+                    float energy = (float) result / EnergyConfigHandler.TO_IC2_RATIO;
+                    this.storage.extractEnergyGC(energy, false);
+                }
+            }
+            if (this.tierGC > 1) {
+                this.storage.setMaxExtract((int) maxExtractSave);
+            }
+        }
+    }
 
-	@Override
-	@Method(modid = CompatibilityManager.modidIC2)
-	public boolean emitsEnergyTo(IEnergyAcceptor receiver, EnumFacing direction) {
-		if (this.tileEntityInvalid) {
-			return false;
-		}
+    @Override
+    @Method(modid = CompatibilityManager.modidIC2)
+    public boolean emitsEnergyTo(IEnergyAcceptor receiver, EnumFacing direction) {
+        if (this.tileEntityInvalid) {
+            return false;
+        }
 
-		//Don't add connection to IC2 grid if it's a Galacticraft tile
-		if (receiver instanceof IElectrical || receiver instanceof IConductor || receiver == null) {
-			return false;
-		}
+        //Don't add connection to IC2 grid if it's a Galacticraft tile
+        if (receiver instanceof IElectrical || receiver instanceof IConductor || receiver == null) {
+            return false;
+        }
 
-		return this.getElectricalOutputDirections().contains(direction);
-	}
+        return this.getElectricalOutputDirections().contains(direction);
+    }
 
-	@Override
-	@Method(modid = CompatibilityManager.modidIC2)
-	public double getOfferedEnergy() {
-		if (EnergyConfigHandler.compatibility.disableIC2Output) {
-			return 0.0;
-		}
+    @Override
+    @Method(modid = CompatibilityManager.modidIC2)
+    public double getOfferedEnergy() {
+        if (EnergyConfigHandler.compatibility.disableIC2Output) {
+            return 0.0;
+        }
 
-		return this.getProvide(null) * EnergyConfigHandler.TO_IC2_RATIO;
-	}
+        return this.getProvide(null) * EnergyConfigHandler.TO_IC2_RATIO;
+    }
 
-	@Override
-	@Method(modid = CompatibilityManager.modidIC2)
-	public void drawEnergy(double amount) {
-		if (EnergyConfigHandler.compatibility.disableIC2Output) {
-			return;
-		}
+    @Override
+    @Method(modid = CompatibilityManager.modidIC2)
+    public void drawEnergy(double amount) {
+        if (EnergyConfigHandler.compatibility.disableIC2Output) {
+            return;
+        }
 
-		this.storage.extractEnergyGC((float) amount / EnergyConfigHandler.TO_IC2_RATIO, false);
-	}
+        this.storage.extractEnergyGC((float) amount / EnergyConfigHandler.TO_IC2_RATIO, false);
+    }
 
-	@Override
-	@Method(modid = CompatibilityManager.modidIC2)
-	public int getSourceTier() {
-		return this.tierGC + 1;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidIC2)
+    public int getSourceTier() {
+        return this.tierGC + 1;
+    }
 
-	@Override
-	@Method(modid = CompatibilityManager.modidMekanism)
-	public double pullEnergy(EnumFacing side, double amount, boolean simulate) {
-		if (this.canOutputEnergy(side)) {
-			float amountGC = (float) amount / EnergyConfigHandler.TO_MEKANISM_RATIO;
-			return this.storage.extractEnergyGC(amountGC, simulate) * EnergyConfigHandler.TO_MEKANISM_RATIO;
-		}
-		return 0D;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidMekanism)
+    public double pullEnergy(EnumFacing side, double amount, boolean simulate) {
+        if (this.canOutputEnergy(side)) {
+            float amountGC = (float) amount / EnergyConfigHandler.TO_MEKANISM_RATIO;
+            return this.storage.extractEnergyGC(amountGC, simulate) * EnergyConfigHandler.TO_MEKANISM_RATIO;
+        }
+        return 0D;
+    }
 
-	@Override
-	@Method(modid = CompatibilityManager.modidMekanism)
-	public double getEnergy() {
-		return this.storage.getEnergyStoredGC() * EnergyConfigHandler.TO_MEKANISM_RATIO;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidMekanism)
+    public double getEnergy() {
+        return this.storage.getEnergyStoredGC() * EnergyConfigHandler.TO_MEKANISM_RATIO;
+    }
 
-	@Override
-	@Method(modid = CompatibilityManager.modidMekanism)
-	public void setEnergy(double energy) {
-		this.storage.setEnergyStored(Math.round((float) energy / EnergyConfigHandler.TO_MEKANISM_RATIO));
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidMekanism)
+    public void setEnergy(double energy) {
+        this.storage.setEnergyStored(Math.round((float) energy / EnergyConfigHandler.TO_MEKANISM_RATIO));
+    }
 
-	@Override
-	@Method(modid = CompatibilityManager.modidMekanism)
-	public double getMaxEnergy() {
-		return this.storage.getCapacityGC() * EnergyConfigHandler.TO_MEKANISM_RATIO;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidMekanism)
+    public double getMaxEnergy() {
+        return this.storage.getCapacityGC() * EnergyConfigHandler.TO_MEKANISM_RATIO;
+    }
 
-	@Override
-	public boolean hasCapability(Capability<?> cap, EnumFacing side) {
-		if (cap == CapabilityEnergy.ENERGY && this.canOutputEnergy(side)) {
-			return true;
-		}
-		if (cap == EnergyUtil.mekCableOutput || cap == EnergyUtil.mekEnergyStorage) {
-			return this.canOutputEnergy(side);
-		}
-		if (EnergyConfigHandler.isBuildcraftLoaded() && cap == MjAPI.CAP_CONNECTOR && this.canOutputEnergy(side)) {
-			return true;
-		}
-		return super.hasCapability(cap, side);
-	}
+    @Override
+    public boolean hasCapability(Capability<?> cap, EnumFacing side) {
+        if (cap == CapabilityEnergy.ENERGY && this.canOutputEnergy(side)) {
+            return true;
+        }
+        if (cap == EnergyUtil.mekCableOutput || cap == EnergyUtil.mekEnergyStorage) {
+            return this.canOutputEnergy(side);
+        }
+        if (EnergyConfigHandler.isBuildcraftLoaded() && cap == MjAPI.CAP_CONNECTOR && this.canOutputEnergy(side)) {
+            return true;
+        }
+        return super.hasCapability(cap, side);
+    }
 
-	@Override
-	public <T> T getCapability(Capability<T> cap, EnumFacing side) {
-		if (cap == CapabilityEnergy.ENERGY && this.getElectricalOutputDirections().contains(side)) {
-			return CapabilityEnergy.ENERGY.cast(new net.minecraftforge.energy.IEnergyStorage() {
-				@Override
-				public int receiveEnergy(int maxReceive, boolean simulate) { return 0; }
-				@Override
-				public int extractEnergy(int maxExtract, boolean simulate) {
-					return storage.extractEnergy(maxExtract, simulate);
-				}
-				@Override
-				public int getEnergyStored() { return storage.getEnergyStored(); }
-				@Override
-				public int getMaxEnergyStored() { return storage.getMaxEnergyStored(); }
-				@Override
-				public boolean canExtract() { return true; }
-				@Override
-				public boolean canReceive() { return false; }
-			});
-		}
-		if (cap != null && (cap == EnergyUtil.mekCableOutput || cap == EnergyUtil.mekEnergyStorage)) {
-			return (T) this;
-		}
-		if (EnergyConfigHandler.isBuildcraftLoaded() && cap == MjAPI.CAP_CONNECTOR && this.canOutputEnergy(side)) {
-			return (T) this;
-		}
-		return super.getCapability(cap, side);
-	}
+    @Override
+    public <T> T getCapability(Capability<T> cap, EnumFacing side) {
+        if (cap == CapabilityEnergy.ENERGY && this.getElectricalOutputDirections().contains(side)) {
+            return CapabilityEnergy.ENERGY.cast(new net.minecraftforge.energy.IEnergyStorage() {
+                @Override
+                public int receiveEnergy(int maxReceive, boolean simulate) {
+                    return 0;
+                }
 
-	@Override
-	public float getProvide(EnumFacing direction) {
-		if (direction == null && EnergyConfigHandler.isIndustrialCraft2Loaded()) {
-			TileEntity tile = new BlockVec3(this).getTileEntityOnSide(this.world, this.getElectricOutputDirection());
-			if (tile instanceof IConductor) {
-				// No power provide to IC2 mod if it's a Galacticraft wire on
-				// the output. Galacticraft network will provide the power.
-				return 0.0F;
-			}
-			return this.storage.extractEnergyGC(Float.MAX_VALUE, true);
-		}
+                @Override
+                public int extractEnergy(int maxExtract, boolean simulate) {
+                    return storage.extractEnergy(maxExtract, simulate);
+                }
 
-		if (this.getElectricalOutputDirections().contains(direction)) {
-			return this.storage.extractEnergyGC(Float.MAX_VALUE, true);
-		}
+                @Override
+                public int getEnergyStored() {
+                    return storage.getEnergyStored();
+                }
 
-		return 0F;
-	}
+                @Override
+                public int getMaxEnergyStored() {
+                    return storage.getMaxEnergyStored();
+                }
 
-	public EnumFacing getElectricOutputDirection() {
-		return null;
-	}
+                @Override
+                public boolean canExtract() {
+                    return true;
+                }
 
-	public int extractEnergy(EnumFacing from, int maxExtract, boolean simulate) {
-		if (EnergyConfigHandler.compatibility.disableRFOutput) {
-			return 0;
-		}
+                @Override
+                public boolean canReceive() {
+                    return false;
+                }
+            });
+        }
+        if (cap != null && (cap == EnergyUtil.mekCableOutput || cap == EnergyUtil.mekEnergyStorage)) {
+            return (T) this;
+        }
+        if (EnergyConfigHandler.isBuildcraftLoaded() && cap == MjAPI.CAP_CONNECTOR && this.canOutputEnergy(side)) {
+            return (T) this;
+        }
+        return super.getCapability(cap, side);
+    }
 
-		if (!this.getElectricalOutputDirections().contains(from)) {
-			return 0;
-		}
+    @Override
+    public float getProvide(EnumFacing direction) {
+        if (direction == null && EnergyConfigHandler.isIndustrialCraft2Loaded()) {
+            TileEntity tile = new BlockVec3(this).getTileEntityOnSide(this.world, this.getElectricOutputDirection());
+            if (tile instanceof IConductor) {
+                // No power provide to IC2 mod if it's a Galacticraft wire on
+                // the output. Galacticraft network will provide the power.
+                return 0.0F;
+            }
+            return this.storage.extractEnergyGC(Float.MAX_VALUE, true);
+        }
 
-		return this.storage.extractEnergy(maxExtract, !simulate);
-	}
+        if (this.getElectricalOutputDirections().contains(direction)) {
+            return this.storage.extractEnergyGC(Float.MAX_VALUE, true);
+        }
+
+        return 0F;
+    }
+
+    public EnumFacing getElectricOutputDirection() {
+        return null;
+    }
+
+    public int extractEnergy(EnumFacing from, int maxExtract, boolean simulate) {
+        if (EnergyConfigHandler.compatibility.disableRFOutput) {
+            return 0;
+        }
+
+        if (!this.getElectricalOutputDirections().contains(from)) {
+            return 0;
+        }
+
+        return this.storage.extractEnergy(maxExtract, !simulate);
+    }
 }

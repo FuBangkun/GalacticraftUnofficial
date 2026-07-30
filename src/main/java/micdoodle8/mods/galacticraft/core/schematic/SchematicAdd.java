@@ -21,30 +21,30 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class SchematicAdd extends SchematicPage {
-	@Override
-	public int getPageID() {
-		return ConfigManagerCore.schematic.idSchematicAddSchematic;
-	}
+    @Override
+    public int getPageID() {
+        return ConfigManagerCore.schematic.idSchematicAddSchematic;
+    }
 
-	@Override
-	public int getGuiID() {
-		return GuiIdsCore.NASA_WORKBENCH_NEW_SCHEMATIC;
-	}
+    @Override
+    public int getGuiID() {
+        return GuiIdsCore.NASA_WORKBENCH_NEW_SCHEMATIC;
+    }
 
-	@Override
-	public ItemStack getRequiredItem() {
-		return null; // This null is OK, it's used only as a flag by
-		// SchematicRegistry calling code
-	}
+    @Override
+    public ItemStack getRequiredItem() {
+        return null; // This null is OK, it's used only as a flag by
+        // SchematicRegistry calling code
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public GuiScreen getResultScreen(EntityPlayer player, BlockPos pos) {
-		return new GuiSchematicInput(player.inventory, pos);
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public GuiScreen getResultScreen(EntityPlayer player, BlockPos pos) {
+        return new GuiSchematicInput(player.inventory, pos);
+    }
 
-	@Override
-	public Container getResultContainer(EntityPlayer player, BlockPos pos) {
-		return new ContainerSchematic(player.inventory, pos);
-	}
+    @Override
+    public Container getResultContainer(EntityPlayer player, BlockPos pos) {
+        return new ContainerSchematic(player.inventory, pos);
+    }
 }

@@ -7,9 +7,9 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicResultPage;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
-import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerBuggyBench;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.gui.GuiButton;
@@ -21,7 +21,7 @@ import org.lwjgl.opengl.GL11;
 
 public class GuiSchematicBuggy extends GuiPositionedContainer implements ISchematicResultPage {
 
-    private static final ResourceLocation buggyBenchTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/buggybench.png");
+    private static final ResourceLocation buggyBenchTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/buggybench.png");
 
     private int pageIndex;
 

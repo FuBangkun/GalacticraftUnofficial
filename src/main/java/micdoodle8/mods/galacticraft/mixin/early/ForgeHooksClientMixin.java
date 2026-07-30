@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = ForgeHooksClient.class, remap = false)
 public abstract class ForgeHooksClientMixin {
-	@Inject(method = "orientBedCamera", at = @At("HEAD"))
-	private static void onOrientBedCameraHead(IBlockAccess world, BlockPos pos, IBlockState state, Entity entity, CallbackInfo ci) {
-		MinecraftForge.EVENT_BUS.post(new EventHandlerGC.OrientCameraEvent());
-	}
+    @Inject(method = "orientBedCamera", at = @At("HEAD"))
+    private static void gc$orientBedCamera(IBlockAccess world, BlockPos pos, IBlockState state, Entity entity, CallbackInfo ci) {
+        MinecraftForge.EVENT_BUS.post(new EventHandlerGC.OrientCameraEvent());
+    }
 }

@@ -9,8 +9,8 @@ package micdoodle8.mods.galacticraft.core.util;
 
 import com.google.common.base.Function;
 import com.google.common.collect.ImmutableList;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
-import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.model.OBJLoaderGC;
@@ -62,12 +62,6 @@ import java.util.List;
 @ForRemoval(deadline = "4.1.0")
 @SideOnly(Side.CLIENT)
 public class ClientUtil {
-    @Deprecated
-    @ReplaceWith("getClientTimeTotal()")
-    public static long getMilliseconds() {
-        return getClientTimeTotal();
-    }
-
     public static long getClientTimeTotal() {
         return (long) (Minecraft.getMinecraft().world.getTotalWorldTime() * 66.666666666666);
     }
@@ -81,20 +75,20 @@ public class ClientUtil {
         ModelBakery.registerItemVariants(itemBlockVariants, variants0);
     }
 
-    public static void registerBlockJson(String texturePrefix, Block block) {
-        registerBlockJson(texturePrefix, block, 0, block.getTranslationKey().substring(5));
+    public static void registerBlockJson(Block block) {
+        registerBlockJson(block, 0, block.getTranslationKey().substring(5));
     }
 
-    public static void registerBlockJson(String texturePrefix, Block block, int meta, String name) {
-        FMLClientHandler.instance().getClient().getRenderItem().getItemModelMesher().register(Item.getItemFromBlock(block), meta, new ModelResourceLocation(texturePrefix + name, "inventory"));
+    public static void registerBlockJson(Block block, int meta, String name) {
+        FMLClientHandler.instance().getClient().getRenderItem().getItemModelMesher().register(Item.getItemFromBlock(block), meta, new ModelResourceLocation(new ResourceLocation(Reference.MOD_ID, name), "inventory"));
     }
 
-    public static void registerItemJson(String texturePrefix, Item item) {
-        registerItemJson(texturePrefix, item, 0, item.getTranslationKey().substring(5));
+    public static void registerItemJson(Item item) {
+        registerItemJson(item, 0, item.getTranslationKey().substring(5));
     }
 
-    public static void registerItemJson(String texturePrefix, Item item, int meta, String name) {
-        FMLClientHandler.instance().getClient().getRenderItem().getItemModelMesher().register(item, meta, new ModelResourceLocation(texturePrefix + name, "inventory"));
+    public static void registerItemJson(Item item, int meta, String name) {
+        FMLClientHandler.instance().getClient().getRenderItem().getItemModelMesher().register(item, meta, new ModelResourceLocation(new ResourceLocation(Reference.MOD_ID, name), "inventory"));
     }
 
     public static ScaledResolution getScaledRes(Minecraft minecraft, int width, int height) {
@@ -158,7 +152,7 @@ public class ClientUtil {
                     try {
                         newModel = clazz.getConstructor(IBakedModel.class).newInstance(newModel);
                     } catch (Exception e) {
-                        Galacticraft.logger.error("ItemModel constructor problem for " + modelResourceLocation);
+                        Galacticraft.LOGGER.error("ItemModel constructor problem for {}", modelResourceLocation);
                         e.printStackTrace();
                     }
                 }

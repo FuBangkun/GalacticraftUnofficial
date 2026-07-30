@@ -10,17 +10,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(World.class)
 public abstract class WorldMixin {
-	@Inject(method = "getRainStrength", at = @At("HEAD"), cancellable = true)
-	private void getRainStrengthMixin(float delta, CallbackInfoReturnable<Float> cir) {
-		World world = (World) (Object) this;
+    @Inject(method = "getRainStrength", at = @At("HEAD"), cancellable = true)
+    private void gc$getRainStrength(float delta, CallbackInfoReturnable<Float> cir) {
+        var world = (World) (Object) this;
 
-		if (world.isRemote) {
-			if (world.provider.getSkyRenderer() instanceof SkyProviderEarth) {
-				cir.setReturnValue(0.0F);
-				return;
-			}
-		}
+        if (world.isRemote) {
+            if (world.provider.getSkyRenderer() instanceof SkyProviderEarth) {
+                cir.setReturnValue(0.0F);
+                return;
+            }
+        }
 
-		cir.setReturnValue(world.prevRainingStrength + (world.rainingStrength - world.prevRainingStrength) * delta);
-	}
+        cir.setReturnValue(world.prevRainingStrength + (world.rainingStrength - world.prevRainingStrength) * delta);
+    }
 }

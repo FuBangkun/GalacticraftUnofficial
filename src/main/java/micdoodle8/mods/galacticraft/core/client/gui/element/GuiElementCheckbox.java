@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -19,9 +19,7 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
 public class GuiElementCheckbox extends GuiButton {
-
-    protected static final ResourceLocation texture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/gui.png");
-    public Boolean isSelected;
+    protected static final ResourceLocation texture = new ResourceLocation(Reference.MOD_ID, "textures/gui/gui.png");
     private final ICheckBoxCallback parentGui;
     private final int textColor;
     private final int texWidth;
@@ -29,6 +27,7 @@ public class GuiElementCheckbox extends GuiButton {
     private final int texX;
     private final int texY;
     private final boolean shiftOnHover;
+    public Boolean isSelected;
 
     public GuiElementCheckbox(int id, ICheckBoxCallback parentGui, int x, int y, String text) {
         this(id, parentGui, x, y, text, 4210752);

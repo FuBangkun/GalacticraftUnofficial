@@ -12,12 +12,12 @@ import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.BiomeDictionary;
 
 public class BiomeGenFlatMars extends BiomeMars {
-	public BiomeGenFlatMars(BiomeData properties) {
-		super(properties);
-	}
+    public BiomeGenFlatMars(BiomeData properties) {
+        super(properties);
+    }
 
-	@Override
-	public void registerTypes(Biome b) {
-		BiomeDictionary.addTypes(b, BiomeDictionary.Type.COLD, BiomeDictionary.Type.DRY, BiomeDictionary.Type.DEAD, BiomeDictionary.Type.SANDY);
-	}
+    @Override
+    public void registerTypes(Biome b) {
+        BiomeDictionary.addTypes(b, BiomeDictionary.Type.COLD, BiomeDictionary.Type.DRY, BiomeDictionary.Type.DEAD, BiomeDictionary.Type.SANDY);
+    }
 }

@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GuiElementGradientList extends Gui {
-
     public static final int BUTTON_HEIGHT = 20;
     public int width;
     public int height;
@@ -29,6 +28,7 @@ public class GuiElementGradientList extends Gui {
     private boolean sliderGrabbed;
     private boolean sliderEnabled;
     private int selectedIndex = -1;
+
     public GuiElementGradientList(int xPos, int yPos, int width, int height) {
         this.xPosition = xPos;
         this.yPosition = yPos;

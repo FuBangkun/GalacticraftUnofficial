@@ -1,8 +1,19 @@
 {
-    "variants": {
-        "facing=north": { "model": "galacticraft:refinery_model" },
-        "facing=east":  { "model": "galacticraft:refinery_model", "y": 90 },
-        "facing=west":  { "model": "galacticraft:refinery_model", "y": 270 },
-        "facing=south": { "model": "galacticraft:refinery_model", "y": 180 }
+  "variants": {
+    "facing=north": {
+      "model": "galacticraft:refinery_model"
+    },
+    "facing=east": {
+      "model": "galacticraft:refinery_model",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "galacticraft:refinery_model",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "galacticraft:refinery_model",
+      "y": 180
     }
+  }
 }

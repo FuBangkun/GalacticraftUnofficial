@@ -19,7 +19,7 @@ import net.minecraft.world.World;
  * randomly, and should override @updateTick() also to carry out oxygen checks.
  */
 public interface IOxygenReliantBlock {
-	void onOxygenRemoved(World world, BlockPos pos, IBlockState currentState);
+    void onOxygenRemoved(World world, BlockPos pos, IBlockState currentState);
 
-	void onOxygenAdded(World world, BlockPos pos, IBlockState currentState);
+    void onOxygenAdded(World world, BlockPos pos, IBlockState currentState);
 }

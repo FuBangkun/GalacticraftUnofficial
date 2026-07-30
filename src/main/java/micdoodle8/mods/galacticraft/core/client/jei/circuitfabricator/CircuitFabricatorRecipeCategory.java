@@ -7,23 +7,21 @@
 
 package micdoodle8.mods.galacticraft.core.client.jei.circuitfabricator;
 
+import jakarta.annotation.Nonnull;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.*;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.recipe.IRecipeCategory;
 import mezz.jei.api.recipe.IRecipeWrapper;
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 
-import jakarta.annotation.Nonnull;
-
 public class CircuitFabricatorRecipeCategory implements IRecipeCategory {
 
-    private static final ResourceLocation circuitFabTex = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/circuit_fabricator.png");
+    private static final ResourceLocation circuitFabTex = new ResourceLocation(Reference.MOD_ID, "textures/gui/circuit_fabricator.png");
 
     @Nonnull
     private final IDrawable background;
@@ -78,6 +76,6 @@ public class CircuitFabricatorRecipeCategory implements IRecipeCategory {
 
     @Override
     public String getModName() {
-        return Galacticraft.NAME;
+        return Reference.MOD_NAME;
     }
 }

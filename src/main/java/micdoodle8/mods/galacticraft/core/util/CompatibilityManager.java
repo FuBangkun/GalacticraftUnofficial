@@ -6,6 +6,7 @@
  */
 package micdoodle8.mods.galacticraft.core.util;
 
+import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockEnclosed;
@@ -25,7 +26,6 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.oredict.OreDictionary;
 
-import jakarta.annotation.Nullable;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -88,13 +88,13 @@ public class CompatibilityManager {
             CompatibilityManager.modGTLoaded = true;
         }
         if (CompatibilityManager.modMekLoaded) {
-            Galacticraft.logger.info("Activating Mekanism compatibility.");
+            Galacticraft.LOGGER.info("Activating Mekanism compatibility.");
         }
         if (CompatibilityManager.modTELoaded) {
-            Galacticraft.logger.info("Activating ThermalExpansion compatibility features.");
+            Galacticraft.LOGGER.info("Activating ThermalExpansion compatibility features.");
         }
         if (CompatibilityManager.isTConstructLoaded) {
-            Galacticraft.logger.info("Activating Tinker's Construct compatibility features.");
+            Galacticraft.LOGGER.info("Activating Tinker's Construct compatibility features.");
         }
         if (CompatibilityManager.modIc2Loaded) {
             if (tryClass("ic2.api.classic.addon.IC2Plugin") != null) {
@@ -140,7 +140,7 @@ public class CompatibilityManager {
                         }
                     }
                 }
-                Galacticraft.logger.info("Activating IndustrialCraft2 compatibility features.");
+                Galacticraft.LOGGER.info("Activating IndustrialCraft2 compatibility features.");
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -157,7 +157,7 @@ public class CompatibilityManager {
             if (CompatibilityManager.classBCTransportPipeTile == null) {
                 CompatibilityManager.modBCraftTransportLoaded = false;
             } else {
-                Galacticraft.logger.info("Activating BuildCraft Transport (Pipes) compatibility features.");
+                Galacticraft.LOGGER.info("Activating BuildCraft Transport (Pipes) compatibility features.");
             }
         }
         if (CompatibilityManager.modBOPLoaded) {
@@ -165,26 +165,26 @@ public class CompatibilityManager {
                 classBOPWorldType = Class.forName("biomesoplenty.common.world.WorldTypeBOP");
                 classBOPws = Class.forName("biomesoplenty.common.world.BOPWorldSettings");
                 classBOPwcm = Class.forName("biomesoplenty.common.world.BiomeProviderBOP");
-                Galacticraft.logger.info("Activating Biomes O'Plenty compatibility feature.");
+                Galacticraft.LOGGER.info("Activating Biomes O'Plenty compatibility feature.");
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
         if (Loader.isModLoaded("aetherii")) {
             CompatibilityManager.modAetherIILoaded = true;
-            Galacticraft.logger.info("Activating AetherII compatibility feature.");
+            Galacticraft.LOGGER.info("Activating AetherII compatibility feature.");
         }
         if (Loader.isModLoaded("appliedenergistics2")) {
             CompatibilityManager.modAppEngLoaded = true;
-            Galacticraft.logger.info("Activating AppliedEnergistics2 compatibility features.");
+            Galacticraft.LOGGER.info("Activating AppliedEnergistics2 compatibility features.");
         }
         if (Loader.isModLoaded("pneumaticcraft")) {
             CompatibilityManager.modPneumaticCraftLoaded = true;
-            Galacticraft.logger.info("Activating PneumaticCraft compatibility features.");
+            Galacticraft.LOGGER.info("Activating PneumaticCraft compatibility features.");
         }
         if (Loader.isModLoaded("waila")) {
             CompatibilityManager.wailaLoaded = true;
-            Galacticraft.logger.info("Activating WAILA compatibility features.");
+            Galacticraft.LOGGER.info("Activating WAILA compatibility features.");
         }
         if (Loader.isModLoaded("sponge")) {
             try {
@@ -350,9 +350,9 @@ public class CompatibilityManager {
                 registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MoonBlocks.blockMoon, 2), "tile.moonBlock.moondirt");
                 registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MoonBlocks.blockMoon, 3), "tile.moonBlock.moonstone");
                 registerMethod.invoke(null, clazzbm.getConstructor(Block.class, int.class).newInstance(MoonBlocks.blockMoon, 4), "tile.moonBlock.moongrass");
-                Galacticraft.logger.info("Activating CodeChicken Microblocks compatibility.");
+                Galacticraft.LOGGER.info("Activating CodeChicken Microblocks compatibility.");
             }
-        } catch (Exception e) {
+        } catch (Exception _) {
         }
     }
 

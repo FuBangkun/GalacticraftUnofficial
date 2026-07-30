@@ -7,8 +7,13 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.Random;
-
+import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
+import micdoodle8.mods.galacticraft.core.inventory.IInventorySettable;
+import micdoodle8.mods.galacticraft.core.inventory.PersistantInventoryCrafting;
+import micdoodle8.mods.galacticraft.core.network.PacketDynamicInventory;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
@@ -22,68 +27,52 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-
 import net.minecraftforge.fml.relauncher.Side;
 
-import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
-import micdoodle8.mods.galacticraft.core.inventory.IInventorySettable;
-import micdoodle8.mods.galacticraft.core.inventory.PersistantInventoryCrafting;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamicInventory;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
+import java.util.Random;
 
-public class TileEntityCrafting extends TileEntity implements IInventoryDefaults, ISidedInventory, IInventorySettable
-{
-
+public class TileEntityCrafting extends TileEntity implements IInventoryDefaults, ISidedInventory, IInventorySettable {
     private static final int SIZEINVENTORY = 9;
     public PersistantInventoryCrafting craftMatrix = new PersistantInventoryCrafting();
     public NonNullList<ItemStack> memory = NonNullList.withSize(SIZEINVENTORY, ItemStack.EMPTY);
     private ItemStack hiddenOutputBuffer = ItemStack.EMPTY; // Used for
-                                                            // Buildcraft pipes
-                                                            // and other
-                                                            // inventory-slot
-                                                            // setters which do
-                                                            // not fully clear
-                                                            // the results slot
-                                                            // - see
-                                                            // setInventorySlotContents()
+    // Buildcraft pipes
+    // and other
+    // inventory-slot
+    // setters which do
+    // not fully clear
+    // the results slot
+    // - see
+    // setInventorySlotContents()
     private Boolean overriddenStatus;
     private ItemStack memoryResult;
 
-    public TileEntityCrafting()
-    {
+    public TileEntityCrafting() {
     }
 
     @Override
-    public void onLoad()
-    {
-        if (this.world.isRemote)
-        {
+    public void onLoad() {
+        if (this.world.isRemote) {
             // Request size + contents information from server
             Galacticraft.packetPipeline.sendToServer(new PacketDynamicInventory(this));
         }
     }
 
     @Override
-    public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newSate)
-    {
+    public boolean shouldRefresh(World world, BlockPos pos, IBlockState oldState, IBlockState newSate) {
         return oldState.getBlock() != newSate.getBlock();
     }
 
-    public void updateMemory(ItemStack craftingResult)
-    {
-        if (CraftingManager.findMatchingResult(this.craftMatrix, this.getWorld()) == ItemStack.EMPTY)
+    public void updateMemory(ItemStack craftingResult) {
+        if (CraftingManager.findMatchingResult(this.craftMatrix, this.getWorld()) == ItemStack.EMPTY) {
             return;
+        }
         this.setMemoryHeld(craftingResult);
-        for (int i = 0; i < SIZEINVENTORY; i++)
-        {
+        for (int i = 0; i < SIZEINVENTORY; i++) {
             ItemStack stack = this.craftMatrix.getStackInSlot(i);
-            if (stack.isEmpty())
-            {
+            if (stack.isEmpty()) {
                 this.memory.set(i, ItemStack.EMPTY);
-            } else
-            {
+            } else {
                 ItemStack stack2 = stack.copy();
                 stack2.setCount(1);
                 this.memory.set(i, stack2.copy());
@@ -91,70 +80,64 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         }
     }
 
-    public ItemStack getMemory(int i)
-    {
+    public ItemStack getMemory(int i) {
         return this.memory.get(i);
     }
 
     @Override
-    public int getSizeInventory()
-    {
+    public int getSizeInventory() {
         return SIZEINVENTORY;
     }
 
     @Override
-    public ItemStack getStackInSlot(int par1)
-    {
-        if (par1 < SIZEINVENTORY)
+    public void setSizeInventory(int size) {
+        // Intentionally no operation
+    }
+
+    @Override
+    public ItemStack getStackInSlot(int par1) {
+        if (par1 < SIZEINVENTORY) {
             return this.craftMatrix.getStackInSlot(par1);
+        }
 
         // Results slot
         // First, try to clear the hidden output buffer before generating new
         // results items
-        if (!this.hiddenOutputBuffer.isEmpty())
-        {
+        if (!this.hiddenOutputBuffer.isEmpty()) {
             return this.hiddenOutputBuffer;
         }
 
         // Crafting Manager can produce concurrent modification exception in
         // single player
         // if a server-side tick (e.g. from a Hopper) calls this while
-        // client-side is still initialising recipes
-        try
-        {
+        // client-side is still initializing recipes
+        try {
             return CraftingManager.findMatchingResult(this.craftMatrix, this.getWorld());
-        } catch (Exception ignore)
-        {
+        } catch (Exception ignore) {
         }
         return ItemStack.EMPTY;
     }
 
     @Override
-    public ItemStack decrStackSize(int par1, int par2)
-    {
-        if (par1 >= 0 && par1 < SIZEINVENTORY)
-        {
+    public ItemStack decrStackSize(int par1, int par2) {
+        if (par1 >= 0 && par1 < SIZEINVENTORY) {
             ItemStack result = this.craftMatrix.decrStackSize(par1, par2);
             this.markDirty();
             this.updateOverriddenStatus();
             return result;
-        } else if (par1 == SIZEINVENTORY)
-        {
-            if (!this.hiddenOutputBuffer.isEmpty())
-            {
+        } else if (par1 == SIZEINVENTORY) {
+            if (!this.hiddenOutputBuffer.isEmpty()) {
                 return this.hiddenOutputBuffer.splitStack(par2);
             }
-            if (this.stillMatchesRecipe())
-            {
+            if (this.stillMatchesRecipe()) {
                 ItemStack craftingResult = CraftingManager.findMatchingResult(this.craftMatrix, this.getWorld());
-                if (!craftingResult.isEmpty())
-                {
+                if (!craftingResult.isEmpty()) {
                     this.pullOneResultStack();
                     this.markDirty();
                     this.updateOverriddenStatus();
                     ItemStack result = craftingResult.splitStack(par2);
                     this.hiddenOutputBuffer = craftingResult; // save any
-                                                              // balance
+                    // balance
                     return result;
                 }
             }
@@ -162,28 +145,22 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         return ItemStack.EMPTY;
     }
 
-    private void pullOneResultStack()
-    {
+    private void pullOneResultStack() {
 //        Thread.dumpStack();
         NonNullList<ItemStack> aitemstack = CraftingManager.getRemainingItems(this.craftMatrix, this.world);
 
-        for (int i = 0; i < aitemstack.size(); ++i)
-        {
+        for (int i = 0; i < aitemstack.size(); ++i) {
             ItemStack itemstack = this.craftMatrix.getStackInSlot(i);
             ItemStack itemstack1 = aitemstack.get(i);
 
-            if (!itemstack.isEmpty())
-            {
+            if (!itemstack.isEmpty()) {
                 this.craftMatrix.decrStackSize(i, 1);
             }
 
-            if (!itemstack1.isEmpty())
-            {
-                if (this.craftMatrix.getStackInSlot(i).isEmpty())
-                {
+            if (!itemstack1.isEmpty()) {
+                if (this.craftMatrix.getStackInSlot(i).isEmpty()) {
                     this.craftMatrix.setInventorySlotContents(i, itemstack1);
-                } else
-                {
+                } else {
                     // TODO - things like buckets which can't go back into this
                     // - drop?
                 }
@@ -191,18 +168,16 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         }
     }
 
-    protected boolean stillMatchesRecipe()
-    {
+    protected boolean stillMatchesRecipe() {
         int emptyCount = 0;
-        for (int i = 0; i < SIZEINVENTORY; i++)
-        {
+        for (int i = 0; i < SIZEINVENTORY; i++) {
             ItemStack stack = this.craftMatrix.getStackInSlot(i);
             ItemStack targetOther = this.memory.get(i);
-            if (targetOther.isEmpty() && stack.isEmpty())
+            if (targetOther.isEmpty() && stack.isEmpty()) {
                 continue;
+            }
 
-            if (targetOther.isEmpty() || stack.isEmpty() || !sameItem(targetOther, stack))
-            {
+            if (targetOther.isEmpty() || stack.isEmpty() || !sameItem(targetOther, stack)) {
                 return false;
             }
         }
@@ -210,12 +185,9 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
     }
 
     @Override
-    public boolean isEmpty()
-    {
-        for (ItemStack itemstack : this.memory)
-        {
-            if (!itemstack.isEmpty())
-            {
+    public boolean isEmpty() {
+        for (ItemStack itemstack : this.memory) {
+            if (!itemstack.isEmpty()) {
                 return false;
             }
         }
@@ -224,32 +196,24 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
     }
 
     @Override
-    public ItemStack removeStackFromSlot(int par1)
-    {
-        if (par1 >= 0)
-        {
+    public ItemStack removeStackFromSlot(int par1) {
+        if (par1 >= 0) {
             this.markDirty();
             this.updateOverriddenStatus();
             return this.craftMatrix.removeStackFromSlot(par1);
-        } else
-        {
+        } else {
             return ItemStack.EMPTY;
         }
     }
 
     @Override
-    public void setInventorySlotContents(int par1, ItemStack stack)
-    {
-        if (par1 >= 0 && par1 < SIZEINVENTORY)
-        {
+    public void setInventorySlotContents(int par1, ItemStack stack) {
+        if (par1 >= 0 && par1 < SIZEINVENTORY) {
             this.craftMatrix.setInventorySlotContents(par1, stack);
-        } else if (par1 == SIZEINVENTORY)
-        {
-            if (stack.isEmpty())
-            {
-                if (this.hiddenOutputBuffer.isEmpty())
-                {
-                    // Standard behaviour: hiddenOutputBuffer not in use
+        } else if (par1 == SIZEINVENTORY) {
+            if (stack.isEmpty()) {
+                if (this.hiddenOutputBuffer.isEmpty()) {
+                    // Standard behavior: hiddenOutputBuffer not in use
                     this.craftOutput();
                 }
             } else
@@ -257,15 +221,15 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
             // the results slot, but instead set it to partial contents
             {
                 if (!stack.isItemEqual(this.hiddenOutputBuffer)) // also true if
-                                                                 // hiddenOutputBuffer
-                                                                 // is empty,
-                                                                 // e.g. craft 9
-                                                                 // new items
-                                                                 // and pipe
-                                                                 // takes 4,
-                                                                 // setting
-                                                                 // output stack
-                                                                 // to 5 items
+                // hiddenOutputBuffer
+                // is empty,
+                // e.g. craft 9
+                // new items
+                // and pipe
+                // takes 4,
+                // setting
+                // output stack
+                // to 5 items
                 {
                     this.dropHiddenOutputBuffer(this.world, this.pos);
                     this.craftOutput();
@@ -277,52 +241,42 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         this.updateOverriddenStatus();
     }
 
-    private void craftOutput()
-    {
-        if (this.stillMatchesRecipe())
-        {
+    private void craftOutput() {
+        if (this.stillMatchesRecipe()) {
             ItemStack craftingResult = CraftingManager.findMatchingResult(this.craftMatrix, this.getWorld());
-            if (!craftingResult.isEmpty())
-            {
+            if (!craftingResult.isEmpty()) {
                 this.pullOneResultStack();
             }
         }
     }
 
     @Override
-    public String getName()
-    {
+    public String getName() {
         return GCCoreUtil.translate("container.magneticcrafting.name");
     }
 
     @Override
-    public boolean hasCustomName()
-    {
+    public boolean hasCustomName() {
         return true;
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound nbt)
-    {
+    public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
-        if (GCCoreUtil.getEffectiveSide() == Side.SERVER)
-        {
+        if (GCCoreUtil.getEffectiveSide() == Side.SERVER) {
             this.craftMatrix.clear();
-            for (int i = 0; i < SIZEINVENTORY; ++i)
+            for (int i = 0; i < SIZEINVENTORY; ++i) {
                 this.memory.set(i, ItemStack.EMPTY);
+            }
             NBTTagList contents = nbt.getTagList("Items", 10);
-            if (contents != null && contents.tagCount() > 0)
-            {
-                for (int i = 0; i < contents.tagCount(); ++i)
-                {
+            if (contents != null && contents.tagCount() > 0) {
+                for (int i = 0; i < contents.tagCount(); ++i) {
                     NBTTagCompound var4 = contents.getCompoundTagAt(i);
                     int slot = var4.getByte("Slot") & 255;
 
-                    if (slot < SIZEINVENTORY)
-                    {
+                    if (slot < SIZEINVENTORY) {
                         this.craftMatrix.setInventorySlotContents(slot, new ItemStack(var4));
-                    } else if (slot < 18)
-                    {
+                    } else if (slot < 18) {
                         this.memory.set(slot - SIZEINVENTORY, new ItemStack(var4));
                     }
                 }
@@ -335,24 +289,19 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound nbt)
-    {
+    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
         super.writeToNBT(nbt);
         NBTTagList var2 = new NBTTagList();
-        for (int i = 0; i < SIZEINVENTORY; ++i)
-        {
-            if (!this.craftMatrix.getStackInSlot(i).isEmpty())
-            {
+        for (int i = 0; i < SIZEINVENTORY; ++i) {
+            if (!this.craftMatrix.getStackInSlot(i).isEmpty()) {
                 NBTTagCompound var4 = new NBTTagCompound();
                 var4.setByte("Slot", (byte) (i));
                 this.craftMatrix.getStackInSlot(i).writeToNBT(var4);
                 var2.appendTag(var4);
             }
         }
-        for (int i = 0; i < SIZEINVENTORY; ++i)
-        {
-            if (!this.memory.get(i).isEmpty())
-            {
+        for (int i = 0; i < SIZEINVENTORY; ++i) {
+            if (!this.memory.get(i).isEmpty()) {
                 NBTTagCompound var4 = new NBTTagCompound();
                 var4.setByte("Slot", (byte) (i + SIZEINVENTORY));
                 this.memory.get(i).writeToNBT(var4);
@@ -368,83 +317,76 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
     }
 
     @Override
-    public int getInventoryStackLimit()
-    {
+    public int getInventoryStackLimit() {
         return 64;
     }
 
     @Override
-    public boolean isUsableByPlayer(EntityPlayer player)
-    {
+    public boolean isUsableByPlayer(EntityPlayer player) {
         return this.world.getTileEntity(this.getPos()) == this && player.getDistanceSq(this.getPos().getX() + 0.5D, this.getPos().getY() + 0.5D, this.getPos().getZ() + 0.5D) <= 64.0D;
     }
 
     @Override
-    public boolean isItemValidForSlot(int par1, ItemStack par2ItemStack)
-    {
+    public boolean isItemValidForSlot(int par1, ItemStack par2ItemStack) {
         return true;
     }
 
     @Override
-    public void invalidate()
-    {
+    public void invalidate() {
         super.invalidate();
         this.updateContainingBlockInfo();
     }
 
     @Override
-    public int[] getSlotsForFace(EnumFacing side)
-    {
+    public int[] getSlotsForFace(EnumFacing side) {
         return new int[]
-        {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+                {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
     }
 
     @Override
-    public boolean canInsertItem(int index, ItemStack stack, EnumFacing direction)
-    {
-        if (index >= SIZEINVENTORY || stack.isEmpty())
+    public boolean canInsertItem(int index, ItemStack stack, EnumFacing direction) {
+        if (index >= SIZEINVENTORY || stack.isEmpty()) {
             return false;
+        }
         boolean override = this.overriddenMemory();
         ItemStack target = override ? this.craftMatrix.getStackInSlot(index) : this.memory.get(index);
 
-        if (!target.isEmpty() && sameItem(target, stack))
-        {
+        if (!target.isEmpty() && sameItem(target, stack)) {
             ItemStack is3 = this.getStackInSlot(index);
-            if (is3.isEmpty())
+            if (is3.isEmpty()) {
                 return true;
+            }
             int currentSize = is3.getCount();
 
             // If any other slot matching this item has a smaller stacksize,
             // return false (and hopefully that slot will be filled instead)
-            for (int i = 0; i < SIZEINVENTORY; i++)
-            {
-                if (i == index)
+            for (int i = 0; i < SIZEINVENTORY; i++) {
+                if (i == index) {
                     continue;
+                }
                 ItemStack targetOther = override ? this.craftMatrix.getStackInSlot(i) : this.memory.get(i);
 
                 // It's another memory slot matching this item, and may be a
                 // more suitable recipient if the stack count is lower
-                if (!targetOther.isEmpty() && sameItem(targetOther, stack))
-                {
+                if (!targetOther.isEmpty() && sameItem(targetOther, stack)) {
                     ItemStack itemstack2;
-                    if (override)
-                    {
+                    if (override) {
                         itemstack2 = targetOther; // Performance shortcut as we
-                                                  // already know that
-                                                  // targetOther is not empty
-                    } else
-                    {
+                        // already know that
+                        // targetOther is not empty
+                    } else {
                         itemstack2 = this.craftMatrix.getStackInSlot(i);
-                        if (itemstack2.isEmpty())
+                        if (itemstack2.isEmpty()) {
                             return false; // A totally empty slot in the recipe
-                                          // needs this item
+                        }
+                        // needs this item
                     }
 
-                    if (override || sameItem(stack, itemstack2))
-                    {
-                        if (itemstack2.getCount() < currentSize)
+                    if (override || sameItem(stack, itemstack2)) {
+                        if (itemstack2.getCount() < currentSize) {
                             return false; // A less well-filled slot in the
-                                          // recipe needs this item
+                        }
+                        // recipe needs this item
                     }
                 }
             }
@@ -455,41 +397,34 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
     }
 
     @Override
-    public boolean canExtractItem(int index, ItemStack stack, EnumFacing direction)
-    {
+    public boolean canExtractItem(int index, ItemStack stack, EnumFacing direction) {
         return index == SIZEINVENTORY && (!this.hiddenOutputBuffer.isEmpty() || this.stillMatchesRecipe());
     }
 
     /**
      * Does not include a null check, do a null check first
      */
-    private boolean sameItem(ItemStack target, ItemStack stack)
-    {
+    private boolean sameItem(ItemStack target, ItemStack stack) {
         return target.getItem() == stack.getItem() && (!stack.getHasSubtypes() || stack.getMetadata() == target.getMetadata()) && RecipeUtil.areItemStackTagsEqual(stack, target);
     }
 
-    public boolean overrideMemory(ItemStack itemstack1, NonNullList<ItemStack> memory2)
-    {
+    public boolean overrideMemory(ItemStack itemstack1, NonNullList<ItemStack> memory2) {
         boolean allEmpty = true;
-        for (int i = 0; i < 9; i++)
-        {
-            if (!this.craftMatrix.getStackInSlot(i).isEmpty())
-            {
+        for (int i = 0; i < 9; i++) {
+            if (!this.craftMatrix.getStackInSlot(i).isEmpty()) {
                 allEmpty = false;
                 break;
             }
         }
-        if (allEmpty)
+        if (allEmpty) {
             return false;
-        if (!CraftingManager.findMatchingResult(this.craftMatrix, this.getWorld()).isEmpty())
-        {
+        }
+        if (!CraftingManager.findMatchingResult(this.craftMatrix, this.getWorld()).isEmpty()) {
             // Valid recipe on the table. Does it fuzzy match this tile's memory
             // (empty slots which should have recipe components are OK)
             boolean fuzzyMatch = true;
-            for (int i = 0; i < 9; i++)
-            {
-                if (!this.craftMatrix.getStackInSlot(i).isEmpty() && !matchingStacks(this.craftMatrix.getStackInSlot(i), this.getMemory(i)))
-                {
+            for (int i = 0; i < 9; i++) {
+                if (!this.craftMatrix.getStackInSlot(i).isEmpty() && !matchingStacks(this.craftMatrix.getStackInSlot(i), this.getMemory(i))) {
                     fuzzyMatch = false;
                     break;
                 }
@@ -497,14 +432,10 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
 
             // If it's a valid recipe and CAN'T match the memory, then override
             // the remembered recipe
-            if (!fuzzyMatch)
-            {
-                for (int i = 0; i < 9; i++)
-                {
-                    if (matchingStacks(itemstack1, this.craftMatrix.getStackInSlot(i)))
-                    {
-                        for (int j = 0; j < 9; j++)
-                        {
+            if (!fuzzyMatch) {
+                for (int i = 0; i < 9; i++) {
+                    if (matchingStacks(itemstack1, this.craftMatrix.getStackInSlot(i))) {
+                        for (int j = 0; j < 9; j++) {
                             memory2.set(j, this.craftMatrix.getStackInSlot(j).copy());
                         }
                         return true;
@@ -515,18 +446,15 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         return false;
     }
 
-    public boolean overriddenMemory()
-    {
-        if (this.overriddenStatus != null)
+    public boolean overriddenMemory() {
+        if (this.overriddenStatus != null) {
             return this.overriddenStatus;
-        if (!CraftingManager.findMatchingResult(this.craftMatrix, this.getWorld()).isEmpty())
-        {
+        }
+        if (!CraftingManager.findMatchingResult(this.craftMatrix, this.getWorld()).isEmpty()) {
             // Valid recipe on the table. Does it fuzzy match this tile's memory
             // (empty slots which should have recipe components are OK)
-            for (int i = 0; i < 9; i++)
-            {
-                if (!this.craftMatrix.getStackInSlot(i).isEmpty() && !matchingStacks(this.craftMatrix.getStackInSlot(i), this.getMemory(i)))
-                {
+            for (int i = 0; i < 9; i++) {
+                if (!this.craftMatrix.getStackInSlot(i).isEmpty() && !matchingStacks(this.craftMatrix.getStackInSlot(i), this.getMemory(i))) {
                     this.overriddenStatus = true;
                     return true;
                 }
@@ -536,31 +464,26 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         return false;
     }
 
-    private void updateOverriddenStatus()
-    {
+    private void updateOverriddenStatus() {
         this.overriddenStatus = null;
     }
 
-    private boolean matchingStacks(ItemStack stack, ItemStack target)
-    {
+    private boolean matchingStacks(ItemStack stack, ItemStack target) {
         return !target.isEmpty() && target.getItem() == stack.getItem() && (!stack.getHasSubtypes() || stack.getMetadata() == target.getMetadata()) && RecipeUtil.areItemStackTagsEqual(stack, target)
-            && target.isStackable() && target.getCount() < target.getMaxStackSize();
+                && target.isStackable() && target.getCount() < target.getMaxStackSize();
     }
 
-    public void dropHiddenOutputBuffer(World worldIn, BlockPos pos)
-    {
+    public void dropHiddenOutputBuffer(World worldIn, BlockPos pos) {
         ItemStack var7 = this.hiddenOutputBuffer;
 
-        if (var7 != null && !var7.isEmpty())
-        {
+        if (var7 != null && !var7.isEmpty()) {
             Random syncRandom = GCCoreUtil.getRandom(pos);
 
             float var8 = syncRandom.nextFloat() * 0.8F + 0.1F;
             float var9 = syncRandom.nextFloat() * 0.8F + 0.1F;
             float var10 = syncRandom.nextFloat() * 0.8F + 0.1F;
 
-            while (!var7.isEmpty())
-            {
+            while (!var7.isEmpty()) {
                 EntityItem var12 = new EntityItem(worldIn, pos.getX() + var8, pos.getY() + var9, pos.getZ() + var10, var7.splitStack(syncRandom.nextInt(21) + 10));
                 float var13 = 0.05F;
                 var12.motionX = (float) syncRandom.nextGaussian() * var13;
@@ -571,41 +494,31 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         }
     }
 
-    public void setMemoryHeld(ItemStack stack)
-    {
-        this.memoryResult = stack.copy();
-    }
-
-    public ItemStack getMemoryHeld()
-    {
+    public ItemStack getMemoryHeld() {
         return this.memoryResult == null ? ItemStack.EMPTY : this.memoryResult;
     }
 
-    private void updateMemoryItem()
-    {
+    public void setMemoryHeld(ItemStack stack) {
+        this.memoryResult = stack.copy();
+    }
+
+    private void updateMemoryItem() {
         PersistantInventoryCrafting memCopy = new PersistantInventoryCrafting();
-        for (int i = 0; i < SIZEINVENTORY; i++)
-        {
+        for (int i = 0; i < SIZEINVENTORY; i++) {
             memCopy.setInventorySlotContents(i, this.getMemory(i));
         }
         ItemStack stack = CraftingManager.findMatchingResult(memCopy, this.getWorld());
-        if (!stack.isEmpty())
+        if (!stack.isEmpty()) {
             this.setMemoryHeld(stack);
+        }
     }
 
-    public void setStacksClientSide(ItemStack[] stacks)
-    {
-        for (int i = 0; i < SIZEINVENTORY; i++)
-        {
+    public void setStacksClientSide(ItemStack[] stacks) {
+        for (int i = 0; i < SIZEINVENTORY; i++) {
             this.setInventorySlotContents(i, stacks[i]);
         }
-        if (stacks.length > SIZEINVENTORY)
+        if (stacks.length > SIZEINVENTORY) {
             this.setMemoryHeld(stacks[SIZEINVENTORY]);
-    }
-
-    @Override
-    public void setSizeInventory(int size)
-    {
-        // Intentionally no operation
+        }
     }
 }

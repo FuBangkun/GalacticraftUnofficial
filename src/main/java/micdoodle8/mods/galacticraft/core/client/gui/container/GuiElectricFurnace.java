@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerElectricFurnace;
@@ -26,8 +26,8 @@ import java.util.List;
 @SideOnly(Side.CLIENT)
 public class GuiElectricFurnace extends GuiContainerGC {
 
-    private static final ResourceLocation electricFurnaceTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/electric_furnace.png");
-    private static final ResourceLocation arcFurnaceTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/electric_arc_furnace.png");
+    private static final ResourceLocation electricFurnaceTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/electric_furnace.png");
+    private static final ResourceLocation arcFurnaceTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/electric_arc_furnace.png");
     private final GuiElementInfoRegion electricInfoRegion = new GuiElementInfoRegion(0, 0, 56, 9, null, 0, 0, this);
 
     private final TileEntityElectricFurnace tileEntity;

@@ -21,68 +21,57 @@ import java.util.Set;
 
 public class NetworkFinderSolar {
 
-	public World worldObj;
-	public BlockVec3 start;
-	public List<ITransmitter> found = new LinkedList<>();
-	private final BlockVec3 toIgnore;
-	private final Set<BlockVec3> iterated = new HashSet<>();
+    private final BlockVec3 toIgnore;
+    private final Set<BlockVec3> iterated = new HashSet<>();
+    public World worldObj;
+    public BlockVec3 start;
+    public List<ITransmitter> found = new LinkedList<>();
 
-	public NetworkFinderSolar(World world, BlockVec3 location, BlockVec3 ignore) {
-		worldObj = world;
-		start = location;
+    public NetworkFinderSolar(World world, BlockVec3 location, BlockVec3 ignore) {
+        worldObj = world;
+        start = location;
 
-		toIgnore = ignore;
-	}
+        toIgnore = ignore;
+    }
 
-	private void loopAll(int x, int y, int z, int dirIn) {
-		BlockVec3 obj = null;
-		for (int dir = 0; dir < 6; dir++) {
-			if (dir == dirIn) {
-				continue;
-			}
-			switch (dir) {
-				case 0:
-					obj = new BlockVec3(x, y - 1, z);
-					break;
-				case 1:
-					obj = new BlockVec3(x, y + 1, z);
-					break;
-				case 2:
-					obj = new BlockVec3(x, y, z - 1);
-					break;
-				case 3:
-					obj = new BlockVec3(x, y, z + 1);
-					break;
-				case 4:
-					obj = new BlockVec3(x - 1, y, z);
-					break;
-				case 5:
-					obj = new BlockVec3(x + 1, y, z);
-					break;
-			}
+    private void loopAll(int x, int y, int z, int dirIn) {
+        BlockVec3 obj = null;
+        for (int dir = 0; dir < 6; dir++) {
+            if (dir == dirIn) {
+                continue;
+            }
+            obj = switch (dir) {
+                case 0 -> new BlockVec3(x, y - 1, z);
+                case 1 -> new BlockVec3(x, y + 1, z);
+                case 2 -> new BlockVec3(x, y, z - 1);
+                case 3 -> new BlockVec3(x, y, z + 1);
+                case 4 -> new BlockVec3(x - 1, y, z);
+                case 5 -> new BlockVec3(x + 1, y, z);
+                default -> obj;
+            };
 
-			if (!iterated.contains(obj)) {
-				iterated.add(obj);
+            if (!iterated.contains(obj)) {
+                iterated.add(obj);
 
-				TileEntity tileEntity = worldObj.getTileEntity(new BlockPos(obj.x, obj.y, obj.z));
+                TileEntity tileEntity = worldObj.getTileEntity(new BlockPos(obj.x, obj.y, obj.z));
 
-				if (tileEntity instanceof ITransmitter && ((ITransmitter) tileEntity).getNetworkType() == NetworkType.SOLAR_MODULE) {
-					found.add((ITransmitter) tileEntity);
-					loopAll(obj.x, obj.y, obj.z, dir ^ 1);
-				}
-			}
-		}
-	}
+                if (tileEntity instanceof ITransmitter && ((ITransmitter) tileEntity).getNetworkType() == NetworkType.SOLAR_MODULE) {
+                    found.add((ITransmitter) tileEntity);
+                    loopAll(obj.x, obj.y, obj.z, dir ^ 1);
+                }
+            }
+        }
+    }
 
-	public List<ITransmitter> exploreNetwork() {
-		TileEntity tile = start.getTileEntity(worldObj);
-		if (tile instanceof ITransmitter && ((ITransmitter) tile).getNetworkType() == NetworkType.SOLAR_MODULE) {
-			iterated.add(start);
-			iterated.add(toIgnore);
-			found.add((ITransmitter) tile);
-			loopAll(start.x, start.y, start.z, 6);
-		}
+    public List<ITransmitter> exploreNetwork() {
+        TileEntity tile = start.getTileEntity(worldObj);
+        if (tile instanceof ITransmitter && ((ITransmitter) tile).getNetworkType() == NetworkType.SOLAR_MODULE) {
+            iterated.add(start);
+            iterated.add(toIgnore);
+            found.add((ITransmitter) tile);
+            loopAll(start.x, start.y, start.z, 6);
+        }
 
-		return found;
-	}
+        return found;
+    }
 }

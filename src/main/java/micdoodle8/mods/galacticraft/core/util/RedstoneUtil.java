@@ -56,8 +56,7 @@ public class RedstoneUtil {
         if (!w.isBlockLoaded(pos, false)) {
             return 0;
         }
-        IBlockState bs = w.getBlockState(pos);
-        return bs.getBlock().getStrongPower(bs, w, pos, side);
+        return getStrongPower(w, pos, side);
     }
 
     /**

@@ -7,58 +7,33 @@
 
 package micdoodle8.mods.galacticraft.core.recipe;
 
+import com.google.gson.JsonObject;
 import jakarta.annotation.Nonnull;
-
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.util.JsonUtils;
-
-import net.minecraftforge.common.crafting.IIngredientFactory;
-import net.minecraftforge.common.crafting.JsonContext;
-
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import micdoodle8.mods.galacticraft.planets.venus.VenusItems;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.Ingredient;
+import net.minecraft.util.JsonUtils;
+import net.minecraftforge.common.crafting.IIngredientFactory;
+import net.minecraftforge.common.crafting.JsonContext;
 
-import com.google.gson.JsonObject;
-
-public class IngredientAdvancedMetal implements IIngredientFactory
-{
-
+@SuppressWarnings("unused")
+public class IngredientAdvancedMetal implements IIngredientFactory {
     @Nonnull
     @Override
-    public Ingredient parse(JsonContext context, JsonObject json)
-    {
+    public Ingredient parse(JsonContext context, JsonObject json) {
         String metal = JsonUtils.getString(json, "metal");
-        if (metal.equals("meteoric_iron_ingot"))
-        {
-            return Ingredient.fromStacks(new ItemStack(GCItems.itemBasicMoon, 1, 0));
-        }
-        if (metal.equals("meteoric_iron_plate"))
-        {
-            return Ingredient.fromStacks(new ItemStack(GCItems.itemBasicMoon, 1, 1));
-        }
-        if (metal.equals("desh_ingot"))
-        {
-            return Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 2));
-        }
-        if (metal.equals("desh_plate"))
-        {
-            return Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 4));
-        }
-        if (metal.equals("titanium_ingot"))
-        {
-            return Ingredient.fromStacks(new ItemStack(AsteroidsItems.basicItem, 1, 0));
-        }
-        if (metal.equals("titanium_plate"))
-        {
-            return Ingredient.fromStacks(new ItemStack(AsteroidsItems.basicItem, 1, 6));
-        }
-        if (metal.equals("lead_ingot"))
-        {
-            return Ingredient.fromStacks(new ItemStack(VenusItems.basicItem, 1, 1));
-        }
-        return Ingredient.fromItem(GCItems.infiniteBattery);
+        return switch (metal) {
+            case "meteoric_iron_ingot" -> Ingredient.fromStacks(new ItemStack(GCItems.itemBasicMoon, 1, 0));
+            case "meteoric_iron_plate" -> Ingredient.fromStacks(new ItemStack(GCItems.itemBasicMoon, 1, 1));
+            case "desh_ingot" -> Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 2));
+            case "desh_plate" -> Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 4));
+            case "titanium_ingot" -> Ingredient.fromStacks(new ItemStack(AsteroidsItems.basicItem, 1, 0));
+            case "titanium_plate" -> Ingredient.fromStacks(new ItemStack(AsteroidsItems.basicItem, 1, 6));
+            case "lead_ingot" -> Ingredient.fromStacks(new ItemStack(VenusItems.basicItem, 1, 1));
+            default -> Ingredient.fromItem(GCItems.infiniteBattery);
+        };
     }
 }

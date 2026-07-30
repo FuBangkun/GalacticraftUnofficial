@@ -11,19 +11,19 @@ package micdoodle8.mods.galacticraft.api.tile;
  * Currently only used internally when enable/disable buttons are clicked.
  */
 public interface IDisableableMachine {
-	/**
-	 * Sets the machine to disabled or enabled.
-	 *
-	 * @param index    the index
-	 * @param disabled whether the machine should be set to the enabled or disabled state
-	 */
-	void setDisabled(int index, boolean disabled);
+    /**
+     * Sets the machine to disabled or enabled.
+     *
+     * @param index    the index
+     * @param disabled whether the machine should be set to the enabled or disabled state
+     */
+    void setDisabled(int index, boolean disabled);
 
-	/**
-	 * Get the current state of the machine (enabled/disabled).
-	 *
-	 * @param index the index
-	 * @return the current state of the machine (enabled/disabled)
-	 */
-	boolean getDisabled(int index);
+    /**
+     * Get the current state of the machine (enabled/disabled).
+     *
+     * @param index the index
+     * @return the current state of the machine (enabled/disabled)
+     */
+    boolean getDisabled(int index);
 }

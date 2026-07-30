@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -31,126 +32,124 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import jakarta.annotation.Nonnull;
-
 public class BlockEmergencyBox extends BlockAdvancedTile implements IShiftDescription, ISortableBlock, IPartialSealableBlock {
 
-	public static final PropertyBool KIT = PropertyBool.create("kit");
+    public static final PropertyBool KIT = PropertyBool.create("kit");
 
-	public BlockEmergencyBox(String assetName) {
-		super(Material.IRON);
-		this.setHardness(4.0F);
-		this.setResistance(70F);
-		this.setSoundType(SoundType.METAL);
-		this.setLightLevel(1.0F);
-		this.setTranslationKey(assetName);
-		this.setDefaultState(this.blockState.getBaseState().withProperty(KIT, false));
-		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
-	}
+    public BlockEmergencyBox(String assetName) {
+        super(Material.IRON);
+        this.setHardness(4.0F);
+        this.setResistance(70F);
+        this.setSoundType(SoundType.METAL);
+        this.setLightLevel(1.0F);
+        this.setTranslationKey(assetName);
+        this.setDefaultState(this.blockState.getBaseState().withProperty(KIT, false));
+        this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
+    }
 
-	@Override
-	@Nonnull
-	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, KIT);
-	}
+    @Override
+    @Nonnull
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, KIT);
+    }
 
-	@Override
-	@Nonnull
-	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(KIT, meta % 2 == 1);
-	}
+    @Override
+    @Nonnull
+    public IBlockState getStateFromMeta(int meta) {
+        return this.getDefaultState().withProperty(KIT, meta % 2 == 1);
+    }
 
-	@Override
-	public int getMetaFromState(IBlockState state) {
-		return (state.getValue(KIT) ? 1 : 0);
-	}
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return (state.getValue(KIT) ? 1 : 0);
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
-		list.add(new ItemStack(this, 1, 0));
-		list.add(new ItemStack(this, 1, 1));
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
+        list.add(new ItemStack(this, 1, 0));
+        list.add(new ItemStack(this, 1, 1));
+    }
 
-	@Override
-	public int damageDropped(@Nonnull IBlockState state) {
-		return getMetaFromState(state);
-	}
+    @Override
+    public int damageDropped(@Nonnull IBlockState state) {
+        return getMetaFromState(state);
+    }
 
-	@Override
-	@Nonnull
-	public ItemStack getPickBlock(@Nonnull IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
-		return new ItemStack(this, 1, this.getMetaFromState(state));
-	}
+    @Override
+    @Nonnull
+    public ItemStack getPickBlock(@Nonnull IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
+        return new ItemStack(this, 1, this.getMetaFromState(state));
+    }
 
-	@Override
-	@SideOnly(Side.CLIENT)
-	@Nonnull
-	public BlockRenderLayer getRenderLayer() {
-		return BlockRenderLayer.CUTOUT;
-	}
+    @Override
+    @SideOnly(Side.CLIENT)
+    @Nonnull
+    public BlockRenderLayer getRenderLayer() {
+        return BlockRenderLayer.CUTOUT;
+    }
 
-	@Override
-	@Nonnull
-	public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
-		return EnumBlockRenderType.MODEL;
-	}
+    @Override
+    @Nonnull
+    public EnumBlockRenderType getRenderType(@Nonnull IBlockState state) {
+        return EnumBlockRenderType.MODEL;
+    }
 
-	@Override
-	public boolean isOpaqueCube(@Nonnull IBlockState state) {
-		return false;
-	}
+    @Override
+    public boolean isOpaqueCube(@Nonnull IBlockState state) {
+        return false;
+    }
 
-	@Override
-	public boolean isFullCube(@Nonnull IBlockState state) {
-		return false;
-	}
+    @Override
+    public boolean isFullCube(@Nonnull IBlockState state) {
+        return false;
+    }
 
-	@Override
-	@Nonnull
-	public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
-		return (face == EnumFacing.UP || face == EnumFacing.DOWN) ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
-	}
+    @Override
+    @Nonnull
+    public BlockFaceShape getBlockFaceShape(@Nonnull IBlockAccess worldIn, @Nonnull IBlockState state, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+        return (face == EnumFacing.UP || face == EnumFacing.DOWN) ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED;
+    }
 
-	@Override
-	public TileEntity createNewTileEntity(World world, int meta) {
-		return new TileEntityEmergencyBox();
-	}
+    @Override
+    public TileEntity createNewTileEntity(World world, int meta) {
+        return new TileEntityEmergencyBox();
+    }
 
-	@Override
-	public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
-		TileEntity tile = world.getTileEntity(pos);
-		if (tile instanceof TileEntityEmergencyBox) {
-			if (!world.isRemote) {
-				((TileEntityEmergencyBox) tile).click(player, side, state.getValue(KIT));
-			}
-			return true;
-		}
-		return false;
-	}
+    @Override
+    public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
+        TileEntity tile = world.getTileEntity(pos);
+        if (tile instanceof TileEntityEmergencyBox) {
+            if (!world.isRemote) {
+                ((TileEntityEmergencyBox) tile).click(player, side, state.getValue(KIT));
+            }
+            return true;
+        }
+        return false;
+    }
 
-	@Override
-	public String getShiftDescription(int meta) {
-		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-	}
+    @Override
+    public String getShiftDescription(int meta) {
+        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+    }
 
-	@Override
-	public boolean showDescription(int meta) {
-		return true;
-	}
+    @Override
+    public boolean showDescription(int meta) {
+        return true;
+    }
 
-	@Override
-	public EnumSortCategoryBlock getCategory(int meta) {
-		return EnumSortCategoryBlock.GENERAL;
-	}
+    @Override
+    public EnumSortCategoryBlock getCategory(int meta) {
+        return EnumSortCategoryBlock.GENERAL;
+    }
 
-	@Override
-	public boolean isSealed(World world, BlockPos pos, EnumFacing direction) {
-		return direction.ordinal() < 2;
-	}
+    @Override
+    public boolean isSealed(World world, BlockPos pos, EnumFacing direction) {
+        return direction.ordinal() < 2;
+    }
 
-	@Override
-	public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing direction) {
-		return direction.ordinal() < 2;
-	}
+    @Override
+    public boolean isSideSolid(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing direction) {
+        return direction.ordinal() < 2;
+    }
 }

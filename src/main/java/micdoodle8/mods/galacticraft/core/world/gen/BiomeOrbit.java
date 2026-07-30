@@ -16,25 +16,25 @@ import net.minecraftforge.common.BiomeDictionary;
 
 public class BiomeOrbit extends BiomeGenBaseGC {
 
-	public static final Biome space = new BiomeOrbit(BiomeData.builder().biomeName("Space").build());
+    public static final Biome space = new BiomeOrbit(BiomeData.builder().biomeName("Space").build());
 
-	private BiomeOrbit(BiomeData properties) {
-		super(properties, true);
-		this.spawnableMonsterList.clear();
-		this.spawnableWaterCreatureList.clear();
-		this.spawnableCreatureList.clear();
-		this.spawnableCaveCreatureList.clear();
-		this.spawnableMonsterList.add(new SpawnListEntry(EntityEvolvedZombie.class, 10, 4, 4));
-		this.spawnableMonsterList.add(new SpawnListEntry(EntityEvolvedSpider.class, 10, 4, 4));
-	}
+    private BiomeOrbit(BiomeData properties) {
+        super(properties, true);
+        this.spawnableMonsterList.clear();
+        this.spawnableWaterCreatureList.clear();
+        this.spawnableCreatureList.clear();
+        this.spawnableCaveCreatureList.clear();
+        this.spawnableMonsterList.add(new SpawnListEntry(EntityEvolvedZombie.class, 10, 4, 4));
+        this.spawnableMonsterList.add(new SpawnListEntry(EntityEvolvedSpider.class, 10, 4, 4));
+    }
 
-	@Override
-	public void registerTypes(Biome b) {
-		BiomeDictionary.addTypes(b, BiomeDictionary.Type.DRY, BiomeDictionary.Type.DEAD, BiomeDictionary.Type.SPARSE, BiomeDictionary.Type.SPOOKY);
-	}
+    @Override
+    public void registerTypes(Biome b) {
+        BiomeDictionary.addTypes(b, BiomeDictionary.Type.DRY, BiomeDictionary.Type.DEAD, BiomeDictionary.Type.SPARSE, BiomeDictionary.Type.SPOOKY);
+    }
 
-	@Override
-	public float getSpawningChance() {
-		return 0.01F;
-	}
+    @Override
+    public float getSpawningChance() {
+        return 0.01F;
+    }
 }

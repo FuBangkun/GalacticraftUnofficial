@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.client.gui;
 
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
@@ -16,7 +17,6 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
-import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.ContainerMethaneSynthesizer;
 import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityMethaneSynthesizer;
 import net.minecraft.client.gui.GuiButton;
@@ -35,217 +35,213 @@ import java.util.List;
 @SideOnly(Side.CLIENT)
 public class GuiMethaneSynthesizer extends GuiContainerGC {
 
-	private static final ResourceLocation refineryTexture = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/methane_synthesizer.png");
+    private static final ResourceLocation refineryTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/methane_synthesizer.png");
 
-	private static final ResourceLocation gasTextures = new ResourceLocation(GalacticraftPlanets.ASSET_PREFIX, "textures/gui/gases_methane_oxygen_nitrogen.png");
+    private static final ResourceLocation gasTextures = new ResourceLocation(Reference.MOD_ID, "textures/gui/gases_methane_oxygen_nitrogen.png");
 
-	private final TileEntityMethaneSynthesizer tileEntity;
+    private final TileEntityMethaneSynthesizer tileEntity;
+    private final GuiElementInfoRegion fuelTankRegion =
+            new GuiElementInfoRegion((this.width - this.xSize) / 2 + 153, (this.height - this.ySize) / 2 + 28, 16, 38, new ArrayList<>(), this.width, this.height, this);
+    private final GuiElementInfoRegion gasTankRegion =
+            new GuiElementInfoRegion((this.width - this.xSize) / 2 + 7, (this.height - this.ySize) / 2 + 28, 16, 38, new ArrayList<>(), this.width, this.height, this);
+    private final GuiElementInfoRegion gasTank2Region =
+            new GuiElementInfoRegion((this.width - this.xSize) / 2 + 7, (this.height - this.ySize) / 2 + 28, 16, 20, new ArrayList<>(), this.width, this.height, this);
+    private final GuiElementInfoRegion electricInfoRegion =
+            new GuiElementInfoRegion((this.width - this.xSize) / 2 + 62, (this.height - this.ySize) / 2 + 16, 56, 9, new ArrayList<>(), this.width, this.height, this);
+    private GuiButton buttonDisable;
 
-	private GuiButton buttonDisable;
+    public GuiMethaneSynthesizer(InventoryPlayer par1InventoryPlayer, TileEntityMethaneSynthesizer tileEntity) {
+        super(new ContainerMethaneSynthesizer(par1InventoryPlayer, tileEntity, FMLClientHandler.instance().getClient().player));
+        this.tileEntity = tileEntity;
+        this.ySize = 168;
+    }
 
-	private final GuiElementInfoRegion fuelTankRegion =
-			new GuiElementInfoRegion((this.width - this.xSize) / 2 + 153, (this.height - this.ySize) / 2 + 28, 16, 38, new ArrayList<String>(), this.width, this.height, this);
-	private final GuiElementInfoRegion gasTankRegion =
-			new GuiElementInfoRegion((this.width - this.xSize) / 2 + 7, (this.height - this.ySize) / 2 + 28, 16, 38, new ArrayList<String>(), this.width, this.height, this);
-	private final GuiElementInfoRegion gasTank2Region =
-			new GuiElementInfoRegion((this.width - this.xSize) / 2 + 7, (this.height - this.ySize) / 2 + 28, 16, 20, new ArrayList<String>(), this.width, this.height, this);
-	private final GuiElementInfoRegion electricInfoRegion =
-			new GuiElementInfoRegion((this.width - this.xSize) / 2 + 62, (this.height - this.ySize) / 2 + 16, 56, 9, new ArrayList<String>(), this.width, this.height, this);
+    @Override
+    public void initGui() {
+        super.initGui();
 
-	public GuiMethaneSynthesizer(InventoryPlayer par1InventoryPlayer, TileEntityMethaneSynthesizer tileEntity) {
-		super(new ContainerMethaneSynthesizer(par1InventoryPlayer, tileEntity, FMLClientHandler.instance().getClient().player));
-		this.tileEntity = tileEntity;
-		this.ySize = 168;
-	}
+        int edgeLeft = (this.width - this.xSize) / 2;
+        int edgeTop = (this.height - this.ySize) / 2;
 
-	@Override
-	public void initGui() {
-		super.initGui();
+        this.gasTankRegion.xPosition = edgeLeft + 7;
+        this.gasTankRegion.yPosition = edgeTop + 28;
+        this.gasTankRegion.parentWidth = this.width;
+        this.gasTankRegion.parentHeight = this.height;
+        this.infoRegions.add(this.gasTankRegion);
 
-		int edgeLeft = (this.width - this.xSize) / 2;
-		int edgeTop = (this.height - this.ySize) / 2;
+        this.gasTank2Region.xPosition = edgeLeft + 28;
+        this.gasTank2Region.yPosition = edgeTop + 28;
+        this.gasTank2Region.parentWidth = this.width;
+        this.gasTank2Region.parentHeight = this.height;
+        this.infoRegions.add(this.gasTank2Region);
 
-		this.gasTankRegion.xPosition = edgeLeft + 7;
-		this.gasTankRegion.yPosition = edgeTop + 28;
-		this.gasTankRegion.parentWidth = this.width;
-		this.gasTankRegion.parentHeight = this.height;
-		this.infoRegions.add(this.gasTankRegion);
+        List<String> batterySlotDesc = new ArrayList<>();
+        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        this.infoRegions.add(new GuiElementInfoRegion(edgeLeft + 53, edgeTop + 53, 18, 18, batterySlotDesc, this.width, this.height, this));
+        List<String> carbonSlotDesc = new ArrayList<>();
+        carbonSlotDesc.add(GCCoreUtil.translate("gui.carbon_slot.desc.0"));
+        this.infoRegions.add(new GuiElementInfoRegion(edgeLeft + 27, edgeTop + 53, 18, 18, carbonSlotDesc, this.width, this.height, this));
 
-		this.gasTank2Region.xPosition = edgeLeft + 28;
-		this.gasTank2Region.yPosition = edgeTop + 28;
-		this.gasTank2Region.parentWidth = this.width;
-		this.gasTank2Region.parentHeight = this.height;
-		this.infoRegions.add(this.gasTank2Region);
+        this.fuelTankRegion.xPosition = edgeLeft + 153;
+        this.fuelTankRegion.yPosition = edgeTop + 28;
+        this.fuelTankRegion.parentWidth = this.width;
+        this.fuelTankRegion.parentHeight = this.height;
+        this.infoRegions.add(this.fuelTankRegion);
 
-		List<String> batterySlotDesc = new ArrayList<String>();
-		batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-		batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
-		this.infoRegions.add(new GuiElementInfoRegion(edgeLeft + 53, edgeTop + 53, 18, 18, batterySlotDesc, this.width, this.height, this));
-		List<String> carbonSlotDesc = new ArrayList<String>();
-		carbonSlotDesc.add(GCCoreUtil.translate("gui.carbon_slot.desc.0"));
-		this.infoRegions.add(new GuiElementInfoRegion(edgeLeft + 27, edgeTop + 53, 18, 18, carbonSlotDesc, this.width, this.height, this));
+        List<String> fuelSlotDesc = new ArrayList<>();
+        fuelSlotDesc.add(GCCoreUtil.translate("gui.fuel_output.desc.0"));
+        fuelSlotDesc.add(GCCoreUtil.translate("gui.fuel_output.desc.1"));
+        fuelSlotDesc.add(GCCoreUtil.translate("gui.methane_output.desc.2"));
+        this.infoRegions.add(new GuiElementInfoRegion(edgeLeft + 152, edgeTop + 6, 18, 18, fuelSlotDesc, this.width, this.height, this));
 
-		this.fuelTankRegion.xPosition = edgeLeft + 153;
-		this.fuelTankRegion.yPosition = edgeTop + 28;
-		this.fuelTankRegion.parentWidth = this.width;
-		this.fuelTankRegion.parentHeight = this.height;
-		this.infoRegions.add(this.fuelTankRegion);
+        fuelSlotDesc = new ArrayList<>();
+        fuelSlotDesc.addAll(GCCoreUtil.translateWithSplit("gui.hydrogen_input.desc.0"));
+        fuelSlotDesc.addAll(GCCoreUtil.translateWithSplit("gui.hydrogen_input.desc.1"));
+        fuelSlotDesc.add("(" + GCCoreUtil.translate("gui.message.with_atmosphere0.name"));
+        fuelSlotDesc.add(GCCoreUtil.lowerCaseNoun("fluid.hydrogen"));
+        fuelSlotDesc.add(GCCoreUtil.translate("gui.message.with_atmosphere1.name") + ")");
+        this.infoRegions.add(new GuiElementInfoRegion(edgeLeft + 6, edgeTop + 6, 18, 18, fuelSlotDesc, this.width, this.height, this));
 
-		List<String> fuelSlotDesc = new ArrayList<String>();
-		fuelSlotDesc.add(GCCoreUtil.translate("gui.fuel_output.desc.0"));
-		fuelSlotDesc.add(GCCoreUtil.translate("gui.fuel_output.desc.1"));
-		fuelSlotDesc.add(GCCoreUtil.translate("gui.methane_output.desc.2"));
-		this.infoRegions.add(new GuiElementInfoRegion(edgeLeft + 152, edgeTop + 6, 18, 18, fuelSlotDesc, this.width, this.height, this));
+        fuelSlotDesc = new ArrayList<>();
+        fuelSlotDesc.add(GCCoreUtil.translate("item.atmospheric_valve.name"));
+        fuelSlotDesc.add("(" + GCCoreUtil.translate("gui.message.with_atmosphere0.name"));
+        fuelSlotDesc.add(GCCoreUtil.lowerCaseNoun("gas.carbondioxide.name"));
+        fuelSlotDesc.add(GCCoreUtil.translate("gui.message.with_atmosphere1.name") + ")");
+        this.infoRegions.add(new GuiElementInfoRegion(edgeLeft + 27, edgeTop + 6, 18, 18, fuelSlotDesc, this.width, this.height, this));
 
-		fuelSlotDesc = new ArrayList<String>();
-		fuelSlotDesc.addAll(GCCoreUtil.translateWithSplit("gui.hydrogen_input.desc.0"));
-		fuelSlotDesc.addAll(GCCoreUtil.translateWithSplit("gui.hydrogen_input.desc.1"));
-		fuelSlotDesc.add("(" + GCCoreUtil.translate("gui.message.with_atmosphere0.name"));
-		fuelSlotDesc.add(GCCoreUtil.lowerCaseNoun("fluid.hydrogen"));
-		fuelSlotDesc.add(GCCoreUtil.translate("gui.message.with_atmosphere1.name") + ")");
-		this.infoRegions.add(new GuiElementInfoRegion(edgeLeft + 6, edgeTop + 6, 18, 18, fuelSlotDesc, this.width, this.height, this));
+        this.electricInfoRegion.xPosition = edgeLeft + 66;
+        this.electricInfoRegion.yPosition = edgeTop + 16;
+        this.electricInfoRegion.parentWidth = this.width;
+        this.electricInfoRegion.parentHeight = this.height;
+        this.infoRegions.add(this.electricInfoRegion);
 
-		fuelSlotDesc = new ArrayList<String>();
-		fuelSlotDesc.add(GCCoreUtil.translate("item.atmospheric_valve.name"));
-		fuelSlotDesc.add("(" + GCCoreUtil.translate("gui.message.with_atmosphere0.name"));
-		fuelSlotDesc.add(GCCoreUtil.lowerCaseNoun("gas.carbondioxide.name"));
-		fuelSlotDesc.add(GCCoreUtil.translate("gui.message.with_atmosphere1.name") + ")");
-		this.infoRegions.add(new GuiElementInfoRegion(edgeLeft + 27, edgeTop + 6, 18, 18, fuelSlotDesc, this.width, this.height, this));
+        this.addToolTips();
 
-		this.electricInfoRegion.xPosition = edgeLeft + 66;
-		this.electricInfoRegion.yPosition = edgeTop + 16;
-		this.electricInfoRegion.parentWidth = this.width;
-		this.electricInfoRegion.parentHeight = this.height;
-		this.infoRegions.add(this.electricInfoRegion);
+        this.buttonList.add(this.buttonDisable = new GuiButton(0, this.width / 2 - 28, this.height / 2 - 56, 76, 20, GCCoreUtil.translate("gui.button.liquefy.name")));
+    }
 
-		this.addToolTips();
+    @Override
+    protected void actionPerformed(GuiButton par1GuiButton) {
+        if (par1GuiButton.id == 0) {
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.tileEntity.getWorld()), new Object[]
+                    {this.tileEntity.getPos(), 0}));
+        }
+    }
 
-		this.buttonList.add(this.buttonDisable = new GuiButton(0, this.width / 2 - 28, this.height / 2 - 56, 76, 20, GCCoreUtil.translate("gui.button.liquefy.name")));
-	}
+    @Override
+    protected void drawGuiContainerForegroundLayer(int par1, int par2) {
+        this.fontRenderer.drawString(this.tileEntity.getName(), 47, 5, 4210752);
+        String displayText;
+        int yOffset = -18;
 
-	@Override
-	protected void actionPerformed(GuiButton par1GuiButton) {
-		switch (par1GuiButton.id) {
-			case 0:
-				Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.tileEntity.getWorld()), new Object[]
-						{this.tileEntity.getPos(), 0}));
-				break;
-		}
-	}
+        if (RedstoneUtil.isBlockReceivingRedstone(this.tileEntity.getWorld(), this.tileEntity.getPos())) {
+            displayText = EnumColor.RED + GCCoreUtil.translate("gui.status.off.name");
+        } else if (!this.tileEntity.hasEnoughEnergyToRun) {
+            displayText = EnumColor.RED + GCCoreUtil.translate("gui.message.low_energy.name");
+        } else if ((this.tileEntity.processTicks > -8 || this.tileEntity.canProcess())) {
+            displayText = EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.status.processing.name");
+        } else if (this.tileEntity.gasTank.getFluid() == null || this.tileEntity.gasTank.getFluidAmount() == 0) {
+            displayText = EnumColor.RED + GCCoreUtil.translate("gui.status.nogas.name");
+        } else if (this.tileEntity.gasTank.getFluidAmount() > 0 && this.tileEntity.disabled) {
+            displayText = EnumColor.ORANGE + GCCoreUtil.translate("gui.status.ready.name");
+        } else if (this.tileEntity.liquidTank.getFluidAmount() == this.tileEntity.liquidTank.getCapacity()) {
+            displayText = EnumColor.RED + GCCoreUtil.translate("gui.status.tankfull.name");
+        } else {
+            displayText = EnumColor.RED + GCCoreUtil.translate("gui.status.needs_carbon.name");
+        }
 
-	@Override
-	protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-		this.fontRenderer.drawString(this.tileEntity.getName(), 47, 5, 4210752);
-		String displayText = "";
-		int yOffset = -18;
+        this.buttonDisable.enabled = this.tileEntity.disableCooldown == 0;
+        this.buttonDisable.displayString = this.tileEntity.processTicks <= -8 ? GCCoreUtil.translate("gui.button.liquefy.name") : GCCoreUtil.translate("gui.button.liquefy_stop.name");
+        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.status.name") + ":", 72, 45 + 23 + yOffset, 4210752);
+        this.fontRenderer.drawString(displayText, 75, 45 + 33 + yOffset, 4210752);
+        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 118 + 2 + 23, 4210752);
+    }
 
-		if (RedstoneUtil.isBlockReceivingRedstone(this.tileEntity.getWorld(), this.tileEntity.getPos())) {
-			displayText = EnumColor.RED + GCCoreUtil.translate("gui.status.off.name");
-		} else if (!this.tileEntity.hasEnoughEnergyToRun) {
-			displayText = EnumColor.RED + GCCoreUtil.translate("gui.message.low_energy.name");
-		} else if ((this.tileEntity.processTicks > -8 || this.tileEntity.canProcess())) {
-			displayText = EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.status.processing.name");
-		} else if (this.tileEntity.gasTank.getFluid() == null || this.tileEntity.gasTank.getFluidAmount() == 0) {
-			displayText = EnumColor.RED + GCCoreUtil.translate("gui.status.nogas.name");
-		} else if (this.tileEntity.gasTank.getFluidAmount() > 0 && this.tileEntity.disabled) {
-			displayText = EnumColor.ORANGE + GCCoreUtil.translate("gui.status.ready.name");
-		} else if (this.tileEntity.liquidTank.getFluidAmount() == this.tileEntity.liquidTank.getCapacity()) {
-			displayText = EnumColor.RED + GCCoreUtil.translate("gui.status.tankfull.name");
-		} else {
-			displayText = EnumColor.RED + GCCoreUtil.translate("gui.status.needs_carbon.name");
-		}
+    @Override
+    protected void drawGuiContainerBackgroundLayer(float par1, int par2, int par3) {
+        this.mc.renderEngine.bindTexture(GuiMethaneSynthesizer.refineryTexture);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-		this.buttonDisable.enabled = this.tileEntity.disableCooldown == 0;
-		this.buttonDisable.displayString = this.tileEntity.processTicks <= -8 ? GCCoreUtil.translate("gui.button.liquefy.name") : GCCoreUtil.translate("gui.button.liquefy_stop.name");
-		this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.status.name") + ":", 72, 45 + 23 + yOffset, 4210752);
-		this.fontRenderer.drawString(displayText, 75, 45 + 33 + yOffset, 4210752);
-		this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 118 + 2 + 23, 4210752);
-	}
+        int edgeLeft = (this.width - this.xSize) / 2;
+        int edgeTop = (this.height - this.ySize) / 2;
+        this.drawTexturedModalRect(edgeLeft, edgeTop, 0, 0, this.xSize, this.ySize);
 
-	@Override
-	protected void drawGuiContainerBackgroundLayer(float par1, int par2, int par3) {
-		this.mc.renderEngine.bindTexture(GuiMethaneSynthesizer.refineryTexture);
-		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.mc.renderEngine.bindTexture(GuiMethaneSynthesizer.gasTextures);
+        int displayInt = this.tileEntity.getScaledGasLevel(38);
+        this.drawTexturedModalRect(edgeLeft + 7, edgeTop + 17 + 49 - displayInt, 1 + 17, 38 - displayInt, 16, displayInt);
+        displayInt = this.tileEntity.getScaledGasLevel2(20);
+        this.drawTexturedModalRect(edgeLeft + 28, edgeTop + 48 - displayInt, 1 + 2 * 17, 38 - displayInt, 16, displayInt);
+        displayInt = this.tileEntity.getScaledFuelLevel(38);
+        this.drawTexturedModalRect(edgeLeft + 153, edgeTop + 17 + 49 - displayInt, 1 + 2 * 17, 38 - displayInt, 16, displayInt);
 
-		int edgeLeft = (this.width - this.xSize) / 2;
-		int edgeTop = (this.height - this.ySize) / 2;
-		this.drawTexturedModalRect(edgeLeft, edgeTop, 0, 0, this.xSize, this.ySize);
+        this.addToolTips();
 
-		this.mc.renderEngine.bindTexture(GuiMethaneSynthesizer.gasTextures);
-		int displayInt = this.tileEntity.getScaledGasLevel(38);
-		this.drawTexturedModalRect(edgeLeft + 7, edgeTop + 17 + 49 - displayInt, 1 + 17, 38 - displayInt, 16, displayInt);
-		displayInt = this.tileEntity.getScaledGasLevel2(20);
-		this.drawTexturedModalRect(edgeLeft + 28, edgeTop + 48 - displayInt, 1 + 2 * 17, 38 - displayInt, 16, displayInt);
-		displayInt = this.tileEntity.getScaledFuelLevel(38);
-		this.drawTexturedModalRect(edgeLeft + 153, edgeTop + 17 + 49 - displayInt, 1 + 2 * 17, 38 - displayInt, 16, displayInt);
+        this.mc.renderEngine.bindTexture(GuiMethaneSynthesizer.refineryTexture);
 
-		this.addToolTips();
+        if (this.tileEntity.getEnergyStoredGC() > 0) {
+            this.drawTexturedModalRect(edgeLeft + 52, edgeTop + 16, 208, 0, 11, 10);
+        }
 
-		this.mc.renderEngine.bindTexture(GuiMethaneSynthesizer.refineryTexture);
+        this.drawTexturedModalRect(edgeLeft + 66, edgeTop + 17, 176, 38, Math.min(this.tileEntity.getScaledElecticalLevel(54), 54), 7);
+    }
 
-		if (this.tileEntity.getEnergyStoredGC() > 0) {
-			this.drawTexturedModalRect(edgeLeft + 52, edgeTop + 16, 208, 0, 11, 10);
-		}
+    private void addToolTips() {
+        List<String> gasTankDesc = new ArrayList<>();
+        gasTankDesc.add(GCCoreUtil.translate("gui.gas_tank.desc.0"));
+        FluidStack gasTankContents = this.tileEntity.gasTank != null ? this.tileEntity.gasTank.getFluid() : null;
+        if (gasTankContents != null) {
+            String gasname = FluidRegistry.getFluid("hydrogen").getTranslationKey();
+            if (gasname == null || "fluid.hydrogen".equals(gasname)) {
+                gasname = GCCoreUtil.translate(gasTankContents.getFluid().getTranslationKey());
+            }
+            gasTankDesc.add("(" + gasname + ")");
+        } else {
+            gasTankDesc.add(" ");
+        }
+        int gasLevel = gasTankContents != null ? gasTankContents.amount : 0;
+        int gasCapacity = this.tileEntity.gasTank != null ? this.tileEntity.gasTank.getCapacity() : 0;
+        gasTankDesc.add(EnumColor.YELLOW + " " + gasLevel + " / " + gasCapacity);
+        this.gasTankRegion.tooltipStrings = gasTankDesc;
 
-		this.drawTexturedModalRect(edgeLeft + 66, edgeTop + 17, 176, 38, Math.min(this.tileEntity.getScaledElecticalLevel(54), 54), 7);
-	}
+        gasTankDesc = new ArrayList<>();
+        gasTankDesc.add(GCCoreUtil.translate("gas.carbondioxide.name"));
+        gasTankDesc.add(GCCoreUtil.translate("gui.gas_tank.desc.0"));
+        gasTankContents = this.tileEntity.gasTank2 != null ? this.tileEntity.gasTank2.getFluid() : null;
+        if (gasTankContents != null) {
+            String gasname = FluidRegistry.getFluid("carbondioxide").getTranslationKey();
+            if (gasname == null || "fluid.carbondioxide".equals(gasname)) {
+                gasname = GCCoreUtil.translate(gasTankContents.getFluid().getTranslationKey());
+            }
+            gasTankDesc.add("(" + gasname + ")");
+        } else {
+            gasTankDesc.add(" ");
+        }
+        gasLevel = gasTankContents != null ? gasTankContents.amount : 0;
+        gasCapacity = this.tileEntity.gasTank2 != null ? this.tileEntity.gasTank2.getCapacity() : 0;
+        gasTankDesc.add(EnumColor.YELLOW + " " + gasLevel + " / " + gasCapacity);
+        this.gasTank2Region.tooltipStrings = gasTankDesc;
 
-	private void addToolTips() {
-		List<String> gasTankDesc = new ArrayList<String>();
-		gasTankDesc.add(GCCoreUtil.translate("gui.gas_tank.desc.0"));
-		FluidStack gasTankContents = this.tileEntity.gasTank != null ? this.tileEntity.gasTank.getFluid() : null;
-		if (gasTankContents != null) {
-			String gasname = FluidRegistry.getFluid("hydrogen").getUnlocalizedName();
-			if (gasname == null || gasname.equals("fluid.hydrogen")) {
-				gasname = GCCoreUtil.translate(gasTankContents.getFluid().getUnlocalizedName());
-			}
-			gasTankDesc.add("(" + gasname + ")");
-		} else {
-			gasTankDesc.add(" ");
-		}
-		int gasLevel = gasTankContents != null ? gasTankContents.amount : 0;
-		int gasCapacity = this.tileEntity.gasTank != null ? this.tileEntity.gasTank.getCapacity() : 0;
-		gasTankDesc.add(EnumColor.YELLOW + " " + gasLevel + " / " + gasCapacity);
-		this.gasTankRegion.tooltipStrings = gasTankDesc;
+        List<String> fuelTankDesc = new ArrayList<>();
+        fuelTankDesc.add(GCCoreUtil.translate("gui.gas_tank.desc.0"));
+        gasTankContents = this.tileEntity.liquidTank != null ? this.tileEntity.liquidTank.getFluid() : null;
+        if (gasTankContents != null) {
+            String gasname = FluidRegistry.getFluid("methane").getTranslationKey();
+            if (gasname == null || "fluid.methane".equals(gasname)) {
+                gasname = GCCoreUtil.translate(gasTankContents.getFluid().getTranslationKey());
+            }
+            fuelTankDesc.add("(" + gasname + ")");
+        } else {
+            fuelTankDesc.add(" ");
+        }
+        int fuelLevel = gasTankContents != null ? gasTankContents.amount : 0;
+        int fuelCapacity = this.tileEntity.liquidTank != null ? this.tileEntity.liquidTank.getCapacity() : 0;
+        fuelTankDesc.add(EnumColor.YELLOW + " " + fuelLevel + " / " + fuelCapacity);
+        this.fuelTankRegion.tooltipStrings = fuelTankDesc;
 
-		gasTankDesc = new ArrayList<String>();
-		gasTankDesc.add(GCCoreUtil.translate("gas.carbondioxide.name"));
-		gasTankDesc.add(GCCoreUtil.translate("gui.gas_tank.desc.0"));
-		gasTankContents = this.tileEntity.gasTank2 != null ? this.tileEntity.gasTank2.getFluid() : null;
-		if (gasTankContents != null) {
-			String gasname = FluidRegistry.getFluid("carbondioxide").getUnlocalizedName();
-			if (gasname == null || gasname.equals("fluid.carbondioxide")) {
-				gasname = GCCoreUtil.translate(gasTankContents.getFluid().getUnlocalizedName());
-			}
-			gasTankDesc.add("(" + gasname + ")");
-		} else {
-			gasTankDesc.add(" ");
-		}
-		gasLevel = gasTankContents != null ? gasTankContents.amount : 0;
-		gasCapacity = this.tileEntity.gasTank2 != null ? this.tileEntity.gasTank2.getCapacity() : 0;
-		gasTankDesc.add(EnumColor.YELLOW + " " + gasLevel + " / " + gasCapacity);
-		this.gasTank2Region.tooltipStrings = gasTankDesc;
-
-		List<String> fuelTankDesc = new ArrayList<String>();
-		fuelTankDesc.add(GCCoreUtil.translate("gui.gas_tank.desc.0"));
-		gasTankContents = this.tileEntity.liquidTank != null ? this.tileEntity.liquidTank.getFluid() : null;
-		if (gasTankContents != null) {
-			String gasname = FluidRegistry.getFluid("methane").getUnlocalizedName();
-			if (gasname == null || gasname.equals("fluid.methane")) {
-				gasname = GCCoreUtil.translate(gasTankContents.getFluid().getUnlocalizedName());
-			}
-			fuelTankDesc.add("(" + gasname + ")");
-		} else {
-			fuelTankDesc.add(" ");
-		}
-		int fuelLevel = gasTankContents != null ? gasTankContents.amount : 0;
-		int fuelCapacity = this.tileEntity.liquidTank != null ? this.tileEntity.liquidTank.getCapacity() : 0;
-		fuelTankDesc.add(EnumColor.YELLOW + " " + fuelLevel + " / " + fuelCapacity);
-		this.fuelTankRegion.tooltipStrings = fuelTankDesc;
-
-		List<String> electricityDesc = new ArrayList<String>();
-		electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
-		EnergyDisplayHelper.getEnergyDisplayTooltip(this.tileEntity.getEnergyStoredGC(), this.tileEntity.getMaxEnergyStoredGC(), electricityDesc);
-		this.electricInfoRegion.tooltipStrings = electricityDesc;
-	}
+        List<String> electricityDesc = new ArrayList<>();
+        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
+        EnergyDisplayHelper.getEnergyDisplayTooltip(this.tileEntity.getEnergyStoredGC(), this.tileEntity.getMaxEnergyStoredGC(), electricityDesc);
+        this.electricInfoRegion.tooltipStrings = electricityDesc;
+    }
 }

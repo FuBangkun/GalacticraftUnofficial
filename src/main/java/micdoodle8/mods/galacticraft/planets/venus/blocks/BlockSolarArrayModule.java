@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.blocks;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkConnection;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
@@ -28,68 +29,66 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
-import jakarta.annotation.Nonnull;
-
 public class BlockSolarArrayModule extends BlockAdvanced implements IShiftDescription, IPartialSealableBlock, ISortableBlock, ITileEntityProvider {
-	protected static final AxisAlignedBB AABB = new AxisAlignedBB(0.0, 0.375, 0.0, 1.0, 0.625, 1.0);
+    protected static final AxisAlignedBB AABB = new AxisAlignedBB(0.0, 0.375, 0.0, 1.0, 0.625, 1.0);
 
-	public BlockSolarArrayModule(String assetName) {
-		super(Material.IRON);
-		this.setHardness(2.5F);
-		this.setSoundType(SoundType.METAL);
-		this.setTranslationKey(assetName);
-		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
-	}
+    public BlockSolarArrayModule(String assetName) {
+        super(Material.IRON);
+        this.setHardness(2.5F);
+        this.setSoundType(SoundType.METAL);
+        this.setTranslationKey(assetName);
+        this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
+    }
 
-	@Override
-	@Nonnull
-	public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
-		return AABB;
-	}
+    @Override
+    @Nonnull
+    public AxisAlignedBB getBoundingBox(@Nonnull IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
+        return AABB;
+    }
 
-	@Override
-	public void neighborChanged(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Block blockIn, @Nonnull BlockPos fromPos) {
-		super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
+    @Override
+    public void neighborChanged(@Nonnull IBlockState state, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Block blockIn, @Nonnull BlockPos fromPos) {
+        super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
 
-		TileEntity tile = worldIn.getTileEntity(pos);
+        TileEntity tile = worldIn.getTileEntity(pos);
 
-		if (tile instanceof INetworkConnection) {
-			((INetworkConnection) tile).refresh();
-		}
-	}
+        if (tile instanceof INetworkConnection) {
+            ((INetworkConnection) tile).refresh();
+        }
+    }
 
-	@Override
-	public TileEntity createNewTileEntity(@Nonnull World worldIn, int meta) {
-		return new TileEntitySolarArrayModule();
-	}
+    @Override
+    public TileEntity createNewTileEntity(@Nonnull World worldIn, int meta) {
+        return new TileEntitySolarArrayModule();
+    }
 
-	@Override
-	public String getShiftDescription(int meta) {
-		return GCCoreUtil.translate(this.getTranslationKey() + ".description");
-	}
+    @Override
+    public String getShiftDescription(int meta) {
+        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+    }
 
-	@Override
-	public boolean showDescription(int meta) {
-		return true;
-	}
+    @Override
+    public boolean showDescription(int meta) {
+        return true;
+    }
 
-	@Override
-	public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction) {
-		return direction.getAxis() == EnumFacing.Axis.Y;
-	}
+    @Override
+    public boolean isSealed(World worldIn, BlockPos pos, EnumFacing direction) {
+        return direction.getAxis() == EnumFacing.Axis.Y;
+    }
 
-	@Override
-	public EnumSortCategoryBlock getCategory(int meta) {
-		return EnumSortCategoryBlock.MACHINE;
-	}
+    @Override
+    public EnumSortCategoryBlock getCategory(int meta) {
+        return EnumSortCategoryBlock.MACHINE;
+    }
 
-	@Override
-	public boolean isOpaqueCube(@Nonnull IBlockState state) {
-		return false;
-	}
+    @Override
+    public boolean isOpaqueCube(@Nonnull IBlockState state) {
+        return false;
+    }
 
-	@Override
-	public boolean isFullCube(@Nonnull IBlockState state) {
-		return false;
-	}
+    @Override
+    public boolean isFullCube(@Nonnull IBlockState state) {
+        return false;
+    }
 }

@@ -7,10 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
-import java.util.List;
-
 import jakarta.annotation.Nullable;
-
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
+import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.entities.EntityMeteorChunk;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -19,32 +21,19 @@ import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.EnumActionResult;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.NonNullList;
-import net.minecraft.util.SoundCategory;
+import net.minecraft.util.*;
 import net.minecraft.world.World;
-
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.entities.EntityMeteorChunk;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import java.util.List;
 
-public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity
-{
-
-    public static final String[] names =
-    {"meteor_chunk", "meteor_chunk_hot"};
+public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity {
+    public static final String[] names = {"meteor_chunk", "meteor_chunk_hot"};
 
     public static final int METEOR_BURN_TIME = 45 * 20;
 
-    public ItemMeteorChunk(String assetName)
-    {
+    public ItemMeteorChunk(String assetName) {
         super();
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
@@ -54,31 +43,24 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity
     }
 
     @Override
-    public CreativeTabs getCreativeTab()
-    {
+    public CreativeTabs getCreativeTab() {
         return Galacticraft.galacticraftItemsTab;
     }
 
     @Override
-    public void onUpdate(ItemStack itemstack, World world, Entity entity, int par4, boolean par5)
-    {
-        if (itemstack.getItemDamage() == 1 && !world.isRemote)
-        {
-            if (itemstack.hasTagCompound())
-            {
+    public void onUpdate(ItemStack itemstack, World world, Entity entity, int par4, boolean par5) {
+        if (itemstack.getItemDamage() == 1 && !world.isRemote) {
+            if (itemstack.hasTagCompound()) {
                 float meteorBurnTime = itemstack.getTagCompound().getFloat("MeteorBurnTimeF");
 
-                if (meteorBurnTime >= 0.5F)
-                {
+                if (meteorBurnTime >= 0.5F) {
                     meteorBurnTime -= 0.5F;
                     itemstack.getTagCompound().setFloat("MeteorBurnTimeF", meteorBurnTime);
-                } else
-                {
+                } else {
                     itemstack.setItemDamage(0);
                     itemstack.setTagCompound(null);
                 }
-            } else
-            {
+            } else {
                 itemstack.setTagCompound(new NBTTagCompound());
                 itemstack.getTagCompound().setFloat("MeteorBurnTimeF", ItemMeteorChunk.METEOR_BURN_TIME);
             }
@@ -86,14 +68,11 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity
     }
 
     @Override
-    public void onCreated(ItemStack itemstack, World world, EntityPlayer entityPlayer)
-    {
+    public void onCreated(ItemStack itemstack, World world, EntityPlayer entityPlayer) {
         super.onCreated(itemstack, world, entityPlayer);
 
-        if (itemstack.getItemDamage() == 1)
-        {
-            if (!itemstack.hasTagCompound())
-            {
+        if (itemstack.getItemDamage() == 1) {
+            if (!itemstack.hasTagCompound()) {
                 itemstack.setTagCompound(new NBTTagCompound());
             }
 
@@ -103,10 +82,8 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity
 
     @SideOnly(Side.CLIENT)
     @Override
-    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list)
-    {
-        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH)
-        {
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
             list.add(new ItemStack(this, 1, 0));
             list.add(new ItemStack(this, 1, 1));
         }
@@ -114,18 +91,14 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity
 
     @SideOnly(Side.CLIENT)
     @Override
-    public void addInformation(ItemStack itemstack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn)
-    {
-        if (itemstack.getItemDamage() > 0)
-        {
-            float burnTime = 0.0F;
+    public void addInformation(ItemStack itemstack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+        if (itemstack.getItemDamage() > 0) {
+            float burnTime;
 
-            if (itemstack.hasTagCompound())
-            {
+            if (itemstack.hasTagCompound()) {
                 float meteorBurnTime = itemstack.getTagCompound().getFloat("MeteorBurnTimeF");
                 burnTime = Math.round(meteorBurnTime / 10.0F) / 2.0F;
-            } else
-            {
+            } else {
                 burnTime = 45.0F;
             }
 
@@ -134,29 +107,24 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity
     }
 
     @Override
-    public String getTranslationKey(ItemStack itemStack)
-    {
+    public String getTranslationKey(ItemStack itemStack) {
         return "item." + ItemMeteorChunk.names[itemStack.getItemDamage()];
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand)
-    {
+    public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
         ItemStack itemStack = player.getHeldItem(hand);
 
-        if (!player.capabilities.isCreativeMode)
-        {
+        if (!player.capabilities.isCreativeMode) {
             itemStack.shrink(1);
         }
 
         world.playSound(null, player.posX, player.posY, player.posZ, SoundEvents.ENTITY_ARROW_SHOOT, SoundCategory.NEUTRAL, 1.0F, 0.0001F / (Item.itemRand.nextFloat() * 0.1F));
 
-        if (!world.isRemote)
-        {
+        if (!world.isRemote) {
             EntityMeteorChunk meteor = new EntityMeteorChunk(world, player, 1.0F);
 
-            if (itemStack.getItemDamage() > 0)
-            {
+            if (itemStack.getItemDamage() > 0) {
                 meteor.setFire(20);
                 meteor.isHot = true;
             }
@@ -170,8 +138,7 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity
     }
 
     @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
+    public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.GENERAL;
     }
 }

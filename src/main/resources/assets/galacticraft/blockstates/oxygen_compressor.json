@@ -1,12 +1,34 @@
 {
-    "variants": {
-        "facing=north,type=compressor": { "model": "galacticraft:compressor_model" },
-        "facing=east,type=compressor":  { "model": "galacticraft:compressor_model", "y": 90 },
-        "facing=west,type=compressor":  { "model": "galacticraft:compressor_model", "y": 270 },
-        "facing=south,type=compressor": { "model": "galacticraft:compressor_model", "y": 180 },
-        "facing=north,type=decompressor": { "model": "galacticraft:decompressor_model" },
-        "facing=east,type=decompressor":  { "model": "galacticraft:decompressor_model", "y": 90 },
-        "facing=west,type=decompressor":  { "model": "galacticraft:decompressor_model", "y": 270 },
-        "facing=south,type=decompressor": { "model": "galacticraft:decompressor_model", "y": 180 }
+  "variants": {
+    "facing=north,type=compressor": {
+      "model": "galacticraft:compressor_model"
+    },
+    "facing=east,type=compressor": {
+      "model": "galacticraft:compressor_model",
+      "y": 90
+    },
+    "facing=west,type=compressor": {
+      "model": "galacticraft:compressor_model",
+      "y": 270
+    },
+    "facing=south,type=compressor": {
+      "model": "galacticraft:compressor_model",
+      "y": 180
+    },
+    "facing=north,type=decompressor": {
+      "model": "galacticraft:decompressor_model"
+    },
+    "facing=east,type=decompressor": {
+      "model": "galacticraft:decompressor_model",
+      "y": 90
+    },
+    "facing=west,type=decompressor": {
+      "model": "galacticraft:decompressor_model",
+      "y": 270
+    },
+    "facing=south,type=decompressor": {
+      "model": "galacticraft:decompressor_model",
+      "y": 180
     }
+  }
 }

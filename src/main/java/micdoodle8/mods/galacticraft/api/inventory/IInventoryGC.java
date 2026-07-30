@@ -17,16 +17,16 @@ import net.minecraft.inventory.IInventory;
  * (All normal IInventory methods will work)
  */
 public interface IInventoryGC extends IInventory {
-	/**
-	 * Drop only the Galacticraft items from the player's inventory.
-	 */
-	void dropExtendedItems(EntityPlayer player);
+    /**
+     * Drop only the Galacticraft items from the player's inventory.
+     */
+    void dropExtendedItems(EntityPlayer player);
 
-	/**
-	 * Make the implementing inventory a copy of the specified extended
-	 * inventory.
-	 *
-	 * @param par1InventoryPlayer The inventory to copy
-	 */
-	void copyInventory(IInventoryGC par1InventoryPlayer);
+    /**
+     * Make the implementing inventory a copy of the specified extended
+     * inventory.
+     *
+     * @param par1InventoryPlayer The inventory to copy
+     */
+    void copyInventory(IInventoryGC par1InventoryPlayer);
 }

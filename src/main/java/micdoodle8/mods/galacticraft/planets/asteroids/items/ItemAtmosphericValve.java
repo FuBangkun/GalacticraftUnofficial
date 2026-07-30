@@ -18,21 +18,21 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemAtmosphericValve extends Item implements ISortableItem, GCRarity {
 
-	public ItemAtmosphericValve(String assetName) {
-		super();
-		this.setMaxDamage(0);
-		this.setTranslationKey(assetName);
-		this.setMaxStackSize(64);
-	}
+    public ItemAtmosphericValve(String assetName) {
+        super();
+        this.setMaxDamage(0);
+        this.setTranslationKey(assetName);
+        this.setMaxStackSize(64);
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.GENERAL;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.GENERAL;
+    }
 }

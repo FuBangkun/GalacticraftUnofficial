@@ -7,8 +7,11 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.List;
-
+import micdoodle8.mods.galacticraft.annotations.NetworkedField;
+import micdoodle8.mods.galacticraft.api.vector.Vector3;
+import micdoodle8.mods.galacticraft.core.GCBlocks;
+import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
+import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -17,139 +20,110 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-
 import net.minecraftforge.fml.relauncher.Side;
 
-import micdoodle8.mods.galacticraft.annotations.NetworkedField;
+import java.util.List;
 
-import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
-import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-
-public class TileEntityAirLockController extends TileEntityAirLock
-{
-
-    @NetworkedField(targetSide = Side.CLIENT) public boolean redstoneActivation;
-    @NetworkedField(targetSide = Side.CLIENT) public boolean playerDistanceActivation = true;
-    @NetworkedField(targetSide = Side.CLIENT) public int playerDistanceSelection;
-    @NetworkedField(targetSide = Side.CLIENT) public boolean playerNameMatches;
-    @NetworkedField(targetSide = Side.CLIENT) public String playerToOpenFor = "";
-    @NetworkedField(targetSide = Side.CLIENT) public boolean invertSelection;
-    @NetworkedField(targetSide = Side.CLIENT) public boolean horizontalModeEnabled;
+public class TileEntityAirLockController extends TileEntityAirLock {
+    @NetworkedField(targetSide = Side.CLIENT)
+    public boolean redstoneActivation;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public boolean playerDistanceActivation = true;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public int playerDistanceSelection;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public boolean playerNameMatches;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public String playerToOpenFor = "";
+    @NetworkedField(targetSide = Side.CLIENT)
+    public boolean invertSelection;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public boolean horizontalModeEnabled;
     public boolean lastHorizontalModeEnabled;
-    @NetworkedField(targetSide = Side.CLIENT) public String ownerName = "";
+    @NetworkedField(targetSide = Side.CLIENT)
+    public String ownerName = "";
 
-    @NetworkedField(targetSide = Side.CLIENT) public boolean active;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public boolean active;
     public boolean lastActive;
     private int otherAirLocks;
     private int lastOtherAirLocks;
     private AirLockProtocol protocol;
     private AirLockProtocol lastProtocol;
 
-    public TileEntityAirLockController()
-    {
+    public TileEntityAirLockController() {
         this.lastProtocol = this.protocol;
     }
 
     @Override
-    public void update()
-    {
+    public void update() {
         super.update();
 
-        if (!this.world.isRemote)
-        {
+        if (!this.world.isRemote) {
             this.active = false;
 
-            if (this.redstoneActivation)
-            {
+            if (this.redstoneActivation) {
                 this.active = this.world.getRedstonePowerFromNeighbors(this.getPos()) > 0;
             }
 
-            if ((this.active || !this.redstoneActivation) && this.playerDistanceActivation)
-            {
-                double distance = 0D;
-
-                switch (this.playerDistanceSelection)
-                {
-                    case 0:
-                        distance = 1.0D;
-                        break;
-                    case 1:
-                        distance = 2.0D;
-                        break;
-                    case 2:
-                        distance = 5.0D;
-                        break;
-                    case 3:
-                        distance = 10.0D;
-                        break;
-                }
+            if ((this.active || !this.redstoneActivation) && this.playerDistanceActivation) {
+                double distance = switch (this.playerDistanceSelection) {
+                    case 0 -> 1.0D;
+                    case 1 -> 2.0D;
+                    case 2 -> 5.0D;
+                    case 3 -> 10.0D;
+                    default -> 0D;
+                };
 
                 Vector3 minPos = new Vector3(this).translate(0.5D - distance);
                 Vector3 maxPos = new Vector3(this).translate(0.5D + distance);
                 AxisAlignedBB matchingRegion = new AxisAlignedBB(minPos.x, minPos.y, minPos.z, maxPos.x, maxPos.y, maxPos.z);
                 List<EntityPlayer> playersWithin = this.world.getEntitiesWithinAABB(EntityPlayer.class, matchingRegion);
 
-                if (this.playerNameMatches)
-                {
+                if (this.playerNameMatches) {
                     boolean foundPlayer = false;
-                    for (EntityPlayer p : playersWithin)
-                    {
-                        if (PlayerUtil.getName(p).equalsIgnoreCase(this.playerToOpenFor))
-                        {
+                    for (EntityPlayer p : playersWithin) {
+                        if (PlayerUtil.getName(p).equalsIgnoreCase(this.playerToOpenFor)) {
                             foundPlayer = true;
                             break;
                         }
                     }
                     this.active = foundPlayer;
-                } else
-                {
+                } else {
                     this.active = !playersWithin.isEmpty();
                 }
             }
 
-            if (!this.invertSelection)
-            {
+            if (!this.invertSelection) {
                 this.active = !this.active;
             }
 
-            if (this.protocol == null)
-            {
+            if (this.protocol == null) {
                 this.protocol = this.lastProtocol = new AirLockProtocol(this);
             }
 
-            if (this.ticks % 5 == 0)
-            {
-                if (this.horizontalModeEnabled != this.lastHorizontalModeEnabled)
-                {
+            if (this.ticks % 5 == 0) {
+                if (this.horizontalModeEnabled != this.lastHorizontalModeEnabled) {
                     this.unsealAirLock();
-                } else if (this.active || this.lastActive)
-                {
+                } else if (this.active || this.lastActive) {
                     this.lastOtherAirLocks = this.otherAirLocks;
                     this.otherAirLocks = this.protocol.calculate(this.horizontalModeEnabled);
 
-                    if (this.active)
-                    {
-                        if (this.otherAirLocks != this.lastOtherAirLocks || !this.lastActive)
-                        {
+                    if (this.active) {
+                        if (this.otherAirLocks != this.lastOtherAirLocks || !this.lastActive) {
                             this.unsealAirLock();
-                            if (this.otherAirLocks >= 0)
-                            {
+                            if (this.otherAirLocks >= 0) {
                                 this.sealAirLock();
                             }
                         }
-                    } else
-                    {
-                        if (this.lastActive)
-                        {
+                    } else {
+                        if (this.lastActive) {
                             this.unsealAirLock();
                         }
                     }
                 }
 
-                if (this.active != this.lastActive)
-                {
+                if (this.active != this.lastActive) {
                     IBlockState state = this.world.getBlockState(this.getPos());
                     this.world.notifyBlockUpdate(this.getPos(), state, state, 3);
                 }
@@ -161,57 +135,41 @@ public class TileEntityAirLockController extends TileEntityAirLock
         }
     }
 
-    private void sealAirLock()
-    {
+    private void sealAirLock() {
         int x = (this.lastProtocol.maxX + this.lastProtocol.minX) / 2;
         int y = (this.lastProtocol.maxY + this.lastProtocol.minY) / 2;
         int z = (this.lastProtocol.maxZ + this.lastProtocol.minZ) / 2;
 
-        if (this.world.getBlockState(new BlockPos(x, y, z)).getBlock() != GCBlocks.airLockSeal)
-        {
+        if (this.world.getBlockState(new BlockPos(x, y, z)).getBlock() != GCBlocks.airLockSeal) {
             this.world.playSound(null, x, y, z, GCSounds.openAirLock, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
 
-        if (this.horizontalModeEnabled)
-        {
-            if (this.protocol.minY == this.protocol.maxY && this.protocol.minX != this.protocol.maxX && this.protocol.minZ != this.protocol.maxZ)
-            {
-                for (x = this.protocol.minX + 1; x <= this.protocol.maxX - 1; x++)
-                {
-                    for (z = this.protocol.minZ + 1; z <= this.protocol.maxZ - 1; z++)
-                    {
+        if (this.horizontalModeEnabled) {
+            if (this.protocol.minY == this.protocol.maxY && this.protocol.minX != this.protocol.maxX && this.protocol.minZ != this.protocol.maxZ) {
+                for (x = this.protocol.minX + 1; x <= this.protocol.maxX - 1; x++) {
+                    for (z = this.protocol.minZ + 1; z <= this.protocol.maxZ - 1; z++) {
                         BlockPos pos = new BlockPos(x, y, z);
-                        if (this.world.getBlockState(pos).getBlock().isAir(this.world.getBlockState(pos), this.world, pos))
-                        {
+                        if (this.world.getBlockState(pos).getBlock().isAir(this.world.getBlockState(pos), this.world, pos)) {
                             this.world.setBlockState(pos, GCBlocks.airLockSeal.getDefaultState(), 3);
                         }
                     }
                 }
             }
-        } else
-        {
-            if (this.protocol.minX != this.protocol.maxX)
-            {
-                for (x = this.protocol.minX + 1; x <= this.protocol.maxX - 1; x++)
-                {
-                    for (y = this.protocol.minY + 1; y <= this.protocol.maxY - 1; y++)
-                    {
+        } else {
+            if (this.protocol.minX != this.protocol.maxX) {
+                for (x = this.protocol.minX + 1; x <= this.protocol.maxX - 1; x++) {
+                    for (y = this.protocol.minY + 1; y <= this.protocol.maxY - 1; y++) {
                         BlockPos pos = new BlockPos(x, y, z);
-                        if (this.world.getBlockState(pos).getBlock().isAir(this.world.getBlockState(pos), this.world, pos))
-                        {
+                        if (this.world.getBlockState(pos).getBlock().isAir(this.world.getBlockState(pos), this.world, pos)) {
                             this.world.setBlockState(pos, GCBlocks.airLockSeal.getDefaultState(), 3);
                         }
                     }
                 }
-            } else if (this.protocol.minZ != this.protocol.maxZ)
-            {
-                for (z = this.protocol.minZ + 1; z <= this.protocol.maxZ - 1; z++)
-                {
-                    for (y = this.protocol.minY + 1; y <= this.protocol.maxY - 1; y++)
-                    {
+            } else if (this.protocol.minZ != this.protocol.maxZ) {
+                for (z = this.protocol.minZ + 1; z <= this.protocol.maxZ - 1; z++) {
+                    for (y = this.protocol.minY + 1; y <= this.protocol.maxY - 1; y++) {
                         BlockPos pos = new BlockPos(x, y, z);
-                        if (this.world.getBlockState(pos).getBlock().isAir(this.world.getBlockState(pos), this.world, pos))
-                        {
+                        if (this.world.getBlockState(pos).getBlock().isAir(this.world.getBlockState(pos), this.world, pos)) {
                             this.world.setBlockState(pos, GCBlocks.airLockSeal.getDefaultState(), 3);
                         }
                     }
@@ -220,10 +178,8 @@ public class TileEntityAirLockController extends TileEntityAirLock
         }
     }
 
-    public void unsealAirLock()
-    {
-        if (this.lastProtocol == null)
-        {
+    public void unsealAirLock() {
+        if (this.lastProtocol == null) {
             return;
         }
 
@@ -234,153 +190,126 @@ public class TileEntityAirLockController extends TileEntityAirLock
         BlockPos pos = new BlockPos(x, y, z);
         IBlockState state = this.world.getBlockState(pos);
 
-        if (state.getMaterial() != Material.AIR)
-        {
+        if (state.getMaterial() != Material.AIR) {
             this.world.playSound(null, x, y, z, GCSounds.closeAirLock, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
 
         boolean sealedSide = false;
         Block b;
-        if (this.lastHorizontalModeEnabled)
-        {
-            if (this.protocol.minY == this.protocol.maxY && this.protocol.minX != this.protocol.maxX && this.protocol.minZ != this.protocol.maxZ)
-            {
+        if (this.lastHorizontalModeEnabled) {
+            if (this.protocol.minY == this.protocol.maxY && this.protocol.minX != this.protocol.maxX && this.protocol.minZ != this.protocol.maxZ) {
                 // First test if there is sealed air to either side
-                for (x = this.protocol.minX + 1; x <= this.protocol.maxX - 1; x++)
-                {
-                    for (z = this.protocol.minZ + 1; z <= this.protocol.maxZ - 1; z++)
-                    {
+                for (x = this.protocol.minX + 1; x <= this.protocol.maxX - 1; x++) {
+                    for (z = this.protocol.minZ + 1; z <= this.protocol.maxZ - 1; z++) {
                         pos = new BlockPos(x, y, z);
                         b = this.world.getBlockState(pos.up()).getBlock();
-                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir)
-                        {
-                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal)
-                            {
+                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir) {
+                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal) {
                                 sealedSide = true;
                                 break;
                             }
                             continue;
                         }
                         b = this.world.getBlockState(pos.down()).getBlock();
-                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir)
-                        {
-                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal)
-                            {
+                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir) {
+                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal) {
                                 sealedSide = true;
                                 break;
                             }
                         }
                     }
-                    if (sealedSide)
+                    if (sealedSide) {
                         break;
+                    }
                 }
                 // Now replace the airlock blocks with either air, or sealed air
-                for (x = this.protocol.minX + 1; x <= this.protocol.maxX - 1; x++)
-                {
-                    for (z = this.protocol.minZ + 1; z <= this.protocol.maxZ - 1; z++)
-                    {
+                for (x = this.protocol.minX + 1; x <= this.protocol.maxX - 1; x++) {
+                    for (z = this.protocol.minZ + 1; z <= this.protocol.maxZ - 1; z++) {
                         pos = new BlockPos(x, y, z);
-                        if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal)
-                        {
-                            if (sealedSide)
+                        if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal) {
+                            if (sealedSide) {
                                 this.world.setBlockState(pos, GCBlocks.breatheableAir.getDefaultState(), 3);
-                            else
+                            } else {
                                 this.world.setBlockToAir(pos);
+                            }
                         }
                     }
                 }
             }
-        } else
-        {
-            if (this.lastProtocol.minX != this.lastProtocol.maxX)
-            {
+        } else {
+            if (this.lastProtocol.minX != this.lastProtocol.maxX) {
                 // First test if there is sealed air to either side
-                for (x = this.lastProtocol.minX + 1; x <= this.lastProtocol.maxX - 1; x++)
-                {
-                    for (y = this.lastProtocol.minY + 1; y <= this.lastProtocol.maxY - 1; y++)
-                    {
+                for (x = this.lastProtocol.minX + 1; x <= this.lastProtocol.maxX - 1; x++) {
+                    for (y = this.lastProtocol.minY + 1; y <= this.lastProtocol.maxY - 1; y++) {
                         pos = new BlockPos(x, y, z);
                         b = this.world.getBlockState(pos.north()).getBlock();
-                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir)
-                        {
-                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal)
-                            {
+                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir) {
+                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal) {
                                 sealedSide = true;
                                 break;
                             }
                             continue;
                         }
                         b = this.world.getBlockState(pos.south()).getBlock();
-                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir)
-                        {
-                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal)
-                            {
+                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir) {
+                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal) {
                                 sealedSide = true;
                                 break;
                             }
                         }
                     }
-                    if (sealedSide)
+                    if (sealedSide) {
                         break;
+                    }
                 }
                 // Now replace the airlock blocks with either air, or sealed air
-                for (x = this.lastProtocol.minX + 1; x <= this.lastProtocol.maxX - 1; x++)
-                {
-                    for (y = this.lastProtocol.minY + 1; y <= this.lastProtocol.maxY - 1; y++)
-                    {
+                for (x = this.lastProtocol.minX + 1; x <= this.lastProtocol.maxX - 1; x++) {
+                    for (y = this.lastProtocol.minY + 1; y <= this.lastProtocol.maxY - 1; y++) {
                         pos = new BlockPos(x, y, z);
-                        if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal)
-                        {
-                            if (sealedSide)
+                        if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal) {
+                            if (sealedSide) {
                                 this.world.setBlockState(pos, GCBlocks.breatheableAir.getDefaultState(), 3);
-                            else
+                            } else {
                                 this.world.setBlockToAir(pos);
+                            }
                         }
                     }
                 }
-            } else if (this.lastProtocol.minZ != this.lastProtocol.maxZ)
-            {
+            } else if (this.lastProtocol.minZ != this.lastProtocol.maxZ) {
                 // First test if there is sealed air to either side
-                for (z = this.lastProtocol.minZ + 1; z <= this.lastProtocol.maxZ - 1; z++)
-                {
-                    for (y = this.lastProtocol.minY + 1; y <= this.lastProtocol.maxY - 1; y++)
-                    {
+                for (z = this.lastProtocol.minZ + 1; z <= this.lastProtocol.maxZ - 1; z++) {
+                    for (y = this.lastProtocol.minY + 1; y <= this.lastProtocol.maxY - 1; y++) {
                         pos = new BlockPos(x, y, z);
                         b = this.world.getBlockState(pos.west()).getBlock();
-                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir)
-                        {
-                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal)
-                            {
+                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir) {
+                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal) {
                                 sealedSide = true;
                                 break;
                             }
                             continue;
                         }
                         b = this.world.getBlockState(pos.east()).getBlock();
-                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir)
-                        {
-                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal)
-                            {
+                        if (b == GCBlocks.breatheableAir || b == GCBlocks.brightBreatheableAir) {
+                            if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal) {
                                 sealedSide = true;
                                 break;
                             }
                         }
                     }
-                    if (sealedSide)
+                    if (sealedSide) {
                         break;
+                    }
                 }
                 // Now replace the airlock blocks with either air, or sealed air
-                for (z = this.lastProtocol.minZ + 1; z <= this.lastProtocol.maxZ - 1; z++)
-                {
-                    for (y = this.lastProtocol.minY + 1; y <= this.lastProtocol.maxY - 1; y++)
-                    {
+                for (z = this.lastProtocol.minZ + 1; z <= this.lastProtocol.maxZ - 1; z++) {
+                    for (y = this.lastProtocol.minY + 1; y <= this.lastProtocol.maxY - 1; y++) {
                         pos = new BlockPos(x, y, z);
-                        if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal)
-                        {
-                            if (sealedSide)
+                        if (this.world.getBlockState(pos).getBlock() == GCBlocks.airLockSeal) {
+                            if (sealedSide) {
                                 this.world.setBlockState(pos, GCBlocks.breatheableAir.getDefaultState(), 3);
-                            else
+                            } else {
                                 this.world.setBlockToAir(pos);
+                            }
                         }
                     }
                 }
@@ -389,8 +318,7 @@ public class TileEntityAirLockController extends TileEntityAirLock
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound nbt)
-    {
+    public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
         this.ownerName = nbt.getString("OwnerName");
         this.redstoneActivation = nbt.getBoolean("RedstoneActivation");
@@ -405,8 +333,7 @@ public class TileEntityAirLockController extends TileEntityAirLock
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound nbt)
-    {
+    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
         super.writeToNBT(nbt);
         nbt.setString("OwnerName", this.ownerName);
         nbt.setBoolean("RedstoneActivation", this.redstoneActivation);
@@ -422,26 +349,22 @@ public class TileEntityAirLockController extends TileEntityAirLock
     }
 
     @Override
-    public NBTTagCompound getUpdateTag()
-    {
+    public NBTTagCompound getUpdateTag() {
         return this.writeToNBT(new NBTTagCompound());
     }
 
     @Override
-    public double getPacketRange()
-    {
+    public double getPacketRange() {
         return 20.0D;
     }
 
     @Override
-    public int getPacketCooldown()
-    {
+    public int getPacketCooldown() {
         return 3;
     }
 
     @Override
-    public boolean isNetworkedTile()
-    {
+    public boolean isNetworkedTile() {
         return true;
     }
 }

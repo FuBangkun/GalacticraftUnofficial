@@ -7,13 +7,13 @@
 
 package micdoodle8.mods.galacticraft.core.client.jei.ingotcompressor;
 
+import jakarta.annotation.Nonnull;
 import mezz.jei.api.IGuiHelper;
 import mezz.jei.api.gui.*;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.recipe.IRecipeCategory;
 import mezz.jei.api.recipe.IRecipeWrapper;
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.jei.GalacticraftJEI;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
@@ -22,13 +22,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 
-import jakarta.annotation.Nonnull;
 import java.util.List;
 
 public class IngotCompressorRecipeCategory implements IRecipeCategory {
 
-    private static final ResourceLocation compressorTex = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/ingot_compressor.png");
-    private static final ResourceLocation compressorTexBlank = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/ingot_compressor_blank.png");
+    private static final ResourceLocation compressorTex = new ResourceLocation(Reference.MOD_ID, "textures/gui/ingot_compressor.png");
+    private static final ResourceLocation compressorTexBlank = new ResourceLocation(Reference.MOD_ID, "textures/gui/ingot_compressor_blank.png");
 
     @Nonnull
     private final IDrawable background;
@@ -108,6 +107,6 @@ public class IngotCompressorRecipeCategory implements IRecipeCategory {
 
     @Override
     public String getModName() {
-        return Galacticraft.NAME;
+        return Reference.MOD_NAME;
     }
 }

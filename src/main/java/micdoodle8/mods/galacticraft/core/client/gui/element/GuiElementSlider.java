@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import net.minecraft.client.Minecraft;
@@ -24,10 +25,10 @@ import org.lwjgl.opengl.GL11;
 import java.util.Collections;
 
 public class GuiElementSlider extends GuiButton {
-
     private final boolean isVertical;
     private final Vector3 firstColor;
     private final Vector3 lastColor;
+    @Getter
     private int sliderPos;
 
     public GuiElementSlider(int id, int x, int y, int width, int height, boolean vertical, Vector3 firstColor, Vector3 lastColor) {
@@ -143,10 +144,6 @@ public class GuiElementSlider extends GuiButton {
             int y = height - Mouse.getY() * height / mc.displayHeight - 1;
             net.minecraftforge.fml.client.config.GuiUtils.drawHoveringText(Collections.singletonList(this.displayString), x, y, width, height, -1, font);
         }
-    }
-
-    public int getSliderPos() {
-        return this.sliderPos;
     }
 
     public void setSliderPos(float pos) {

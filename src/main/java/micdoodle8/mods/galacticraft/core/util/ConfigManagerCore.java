@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.util;
 
 import com.google.common.primitives.Ints;
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
 import micdoodle8.mods.galacticraft.core.recipe.RecipeManagerGC;
@@ -24,7 +24,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-@Config(modid = Constants.MOD_ID_CORE, name = "galacticraft/core")
+@Config(modid = Reference.MOD_ID, name = "galacticraft/core")
 public class ConfigManagerCore {
     @Config.Ignore
     public static boolean challengeRecipes;
@@ -113,7 +113,7 @@ public class ConfigManagerCore {
             dimensions.staticLoadDimensions[dimensions.staticLoadDimensions.length - 1] = newID;
             Arrays.sort(dimensions.staticLoadDimensions);
 
-            ConfigManager.sync(Constants.MOD_ID_CORE, Config.Type.INSTANCE);
+            ConfigManager.sync(Reference.MOD_ID, Config.Type.INSTANCE);
         }
         return !found;
     }
@@ -136,7 +136,7 @@ public class ConfigManagerCore {
             }
             Arrays.sort(dimensions.staticLoadDimensions);
 
-            ConfigManager.sync(Constants.MOD_ID_CORE, Config.Type.INSTANCE);
+            ConfigManager.sync(Reference.MOD_ID, Config.Type.INSTANCE);
         }
         return foundCount > 0;
     }
@@ -298,7 +298,7 @@ public class ConfigManagerCore {
             case "KEY_0":
                 return Keyboard.KEY_0;
         }
-        Galacticraft.logger.error("Failed to parse keyboard key: " + key + "... Use values A-Z or 0-9");
+        Galacticraft.LOGGER.error("Failed to parse keyboard key: {}... Use values A-Z or 0-9", key);
         return 0;
     }
 

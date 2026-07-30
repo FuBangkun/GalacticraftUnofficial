@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.client.render.tile;
 
 import com.google.common.collect.ImmutableList;
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.entities.IBubbleProvider;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
@@ -22,41 +22,32 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
 @Deprecated
-public class TileEntityBubbleProviderRenderer<E extends TileEntity & IBubbleProvider> extends TileEntitySpecialRenderer<E>
-{
-
+public class TileEntityBubbleProviderRenderer<E extends TileEntity & IBubbleProvider> extends TileEntitySpecialRenderer<E> {
     private static IBakedModel sphere;
 
     private final float colorRed;
     private final float colorGreen;
     private final float colorBlue;
 
-    public TileEntityBubbleProviderRenderer(float colorRed, float colorGreen, float colorBlue)
-    {
+    public TileEntityBubbleProviderRenderer(float colorRed, float colorGreen, float colorBlue) {
         this.colorRed = colorRed;
         this.colorGreen = colorGreen;
         this.colorBlue = colorBlue;
     }
 
-    private static void updateModels()
-    {
-        if (sphere == null)
-        {
-            try
-            {
-                sphere = ClientUtil.modelFromOBJ(new ResourceLocation(Constants.ASSET_PREFIX, "sphere.obj"), ImmutableList.of("Sphere"));
-            } catch (Exception e)
-            {
+    private static void updateModels() {
+        if (sphere == null) {
+            try {
+                sphere = ClientUtil.modelFromOBJ(new ResourceLocation(Reference.MOD_ID, "sphere.obj"), ImmutableList.of("Sphere"));
+            } catch (Exception e) {
                 throw new RuntimeException(e);
             }
         }
     }
 
     @Override
-    public void render(E provider, double x, double y, double z, float partialTicks, int destroyStage, float alpha)
-    {
-        if (!provider.getBubbleVisible())
-        {
+    public void render(E provider, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
+        if (!provider.getBubbleVisible()) {
             return;
         }
 

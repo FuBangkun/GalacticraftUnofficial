@@ -23,27 +23,27 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemSwordMars extends ItemSword implements ISortableItem, GCRarity {
 
-	public ItemSwordMars(ToolMaterial par2EnumToolMaterial) {
-		super(par2EnumToolMaterial);
-	}
+    public ItemSwordMars(ToolMaterial par2EnumToolMaterial) {
+        super(par2EnumToolMaterial);
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.TOOLS;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.TOOLS;
+    }
 
-	@Override
-	public boolean onBlockDestroyed(ItemStack stack, World worldIn, IBlockState state, BlockPos pos, EntityLivingBase entityLiving) {
-		if (state.getBlockHardness(worldIn, pos) > 0.2001F) {
-			stack.damageItem(2, entityLiving);
-		}
+    @Override
+    public boolean onBlockDestroyed(ItemStack stack, World worldIn, IBlockState state, BlockPos pos, EntityLivingBase entityLiving) {
+        if (state.getBlockHardness(worldIn, pos) > 0.2001F) {
+            stack.damageItem(2, entityLiving);
+        }
 
-		return true;
-	}
+        return true;
+    }
 }

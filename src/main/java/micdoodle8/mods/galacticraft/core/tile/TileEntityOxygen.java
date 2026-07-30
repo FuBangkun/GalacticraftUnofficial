@@ -7,24 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.EnumSet;
-
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
-
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidTankInfo;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
-import net.minecraftforge.fml.common.Optional.Interface;
-import net.minecraftforge.fml.common.Optional.InterfaceList;
-import net.minecraftforge.fml.common.Optional.Method;
-import net.minecraftforge.fml.relauncher.Side;
-
+import mekanism.api.gas.Gas;
+import mekanism.api.gas.GasStack;
+import mekanism.api.gas.IGasHandler;
+import mekanism.api.gas.ITubeConnection;
+import mekanism.common.capabilities.Capabilities;
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
-
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IOxygenReceiver;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IOxygenStorage;
@@ -37,60 +25,62 @@ import micdoodle8.mods.galacticraft.core.fluid.NetworkHelper;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.wrappers.FluidHandlerWrapper;
 import micdoodle8.mods.galacticraft.core.wrappers.IFluidHandlerWrapper;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidTankInfo;
+import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
+import net.minecraftforge.fml.common.Optional.Interface;
+import net.minecraftforge.fml.common.Optional.InterfaceList;
+import net.minecraftforge.fml.common.Optional.Method;
+import net.minecraftforge.fml.relauncher.Side;
 
-import mekanism.api.gas.Gas;
-import mekanism.api.gas.GasStack;
-import mekanism.api.gas.IGasHandler;
-import mekanism.api.gas.ITubeConnection;
-import mekanism.common.capabilities.Capabilities;
+import java.util.EnumSet;
 
 @InterfaceList({
-    @Interface(iface = "mekanism.api.gas.IGasHandler", modid = CompatibilityManager.modidMekanism), 
-    @Interface(iface = "mekanism.api.gas.ITubeConnection", modid = CompatibilityManager.modidMekanism)
+        @Interface(iface = "mekanism.api.gas.IGasHandler", modid = CompatibilityManager.modidMekanism),
+        @Interface(iface = "mekanism.api.gas.ITubeConnection", modid = CompatibilityManager.modidMekanism)
 })
-public abstract class TileEntityOxygen extends TileBaseElectricBlock implements IOxygenReceiver, IOxygenStorage, IFluidHandlerWrapper, IGasHandler, ITubeConnection
-{
+public abstract class TileEntityOxygen extends TileBaseElectricBlock implements IOxygenReceiver, IOxygenStorage, IFluidHandlerWrapper, IGasHandler, ITubeConnection {
 
-    public int         oxygenPerTick;
+    public static int timeSinceOxygenRequest;
+    public int oxygenPerTick;
     @NetworkedField(targetSide = Side.CLIENT)
     public FluidTankGC tank;
-    public float       lastStoredOxygen;
-    public static int  timeSinceOxygenRequest;
+    public float lastStoredOxygen;
 
-    public TileEntityOxygen(String tileName, int maxOxygen, int oxygenPerTick)
-    {
+    public TileEntityOxygen(String tileName, int maxOxygen, int oxygenPerTick) {
         super(tileName);
         this.tank = new FluidTankGC(maxOxygen, this);
         this.oxygenPerTick = oxygenPerTick;
     }
 
     @Override
-    public boolean hasCapability(Capability<?> capability, EnumFacing facing)
-    {
-        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
+    public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
+        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
             return true;
+        }
 
-        if (CompatibilityManager.isMekanismLoaded())
-        {
-            if (capability == Capabilities.GAS_HANDLER_CAPABILITY)
+        if (CompatibilityManager.isMekanismLoaded()) {
+            if (capability == Capabilities.GAS_HANDLER_CAPABILITY) {
                 return true;
+            }
         }
 
         return super.hasCapability(capability, facing);
     }
 
     @Override
-    public <T> T getCapability(Capability<T> capability, EnumFacing facing)
-    {
-        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY)
-        {
+    public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
+        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
             return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY.cast(new FluidHandlerWrapper(this, facing));
         }
 
-        if (CompatibilityManager.isMekanismLoaded())
-        {
-            if (capability == Capabilities.GAS_HANDLER_CAPABILITY)
-            {
+        if (CompatibilityManager.isMekanismLoaded()) {
+            if (capability == Capabilities.GAS_HANDLER_CAPABILITY) {
                 return Capabilities.GAS_HANDLER_CAPABILITY.cast(this);
             }
         }
@@ -98,34 +88,27 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
         return super.getCapability(capability, facing);
     }
 
-    public int getScaledOxygenLevel(int scale)
-    {
-        return (int) Math.floor(this.getOxygenStored() * scale / (this.getMaxOxygenStored() - this.oxygenPerTick));
+    public int getScaledOxygenLevel(int scale) {
+        return (int) (double) (this.getOxygenStored() * scale / (this.getMaxOxygenStored() - this.oxygenPerTick));
     }
 
     public abstract boolean shouldUseOxygen();
 
-    public int getCappedScaledOxygenLevel(int scale)
-    {
+    public int getCappedScaledOxygenLevel(int scale) {
         return (int) Math.max(Math.min(Math.floor((double) this.tank.getFluidAmount() / (double) this.tank.getCapacity() * scale), scale), 0);
     }
 
     @Override
-    public void update()
-    {
+    public void update() {
         super.update();
 
-        if (!this.world.isRemote)
-        {
-            if (TileEntityOxygen.timeSinceOxygenRequest > 0)
-            {
+        if (!this.world.isRemote) {
+            if (TileEntityOxygen.timeSinceOxygenRequest > 0) {
                 TileEntityOxygen.timeSinceOxygenRequest--;
             }
 
-            if (this.shouldUseOxygen())
-            {
-                if (this.tank.getFluid() != null)
-                {
+            if (this.shouldUseOxygen()) {
+                if (this.tank.getFluid() != null) {
                     FluidStack fluid = this.tank.getFluid().copy();
                     fluid.amount = Math.max(fluid.amount - this.oxygenPerTick, 0);
                     this.tank.setFluid(fluid);
@@ -137,76 +120,62 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound nbt)
-    {
+    public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
 
-        if (nbt.hasKey("storedOxygen"))
-        {
+        if (nbt.hasKey("storedOxygen")) {
             this.tank.setFluid(new FluidStack(GCFluids.fluidOxygenGas, nbt.getInteger("storedOxygen")));
-        } else if (nbt.hasKey("storedOxygenF"))
-        {
+        } else if (nbt.hasKey("storedOxygenF")) {
             int oxygen = (int) nbt.getFloat("storedOxygenF");
             oxygen = Math.min(this.tank.getCapacity(), oxygen);
             this.tank.setFluid(new FluidStack(GCFluids.fluidOxygenGas, oxygen));
-        } else
-        {
+        } else {
             this.tank.readFromNBT(nbt);
         }
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound nbt)
-    {
+    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
         super.writeToNBT(nbt);
         this.tank.writeToNBT(nbt);
         return nbt;
     }
 
     @Override
-    public NBTTagCompound getUpdateTag()
-    {
+    public NBTTagCompound getUpdateTag() {
         return this.writeToNBT(new NBTTagCompound());
     }
 
     @Override
-    public void setOxygenStored(int oxygen)
-    {
-        this.tank.setFluid(new FluidStack(GCFluids.fluidOxygenGas, Math.max(Math.min(oxygen, this.getMaxOxygenStored()), 0)));
-    }
-
-    @Override
-    public int getOxygenStored()
-    {
+    public int getOxygenStored() {
         return this.tank.getFluidAmount();
     }
 
     @Override
-    public int getMaxOxygenStored()
-    {
+    public void setOxygenStored(int oxygen) {
+        this.tank.setFluid(new FluidStack(GCFluids.fluidOxygenGas, Math.max(Math.min(oxygen, this.getMaxOxygenStored()), 0)));
+    }
+
+    @Override
+    public int getMaxOxygenStored() {
         return this.tank.getCapacity();
     }
 
-    public EnumSet<EnumFacing> getOxygenInputDirections()
-    {
+    public EnumSet<EnumFacing> getOxygenInputDirections() {
         return EnumSet.allOf(EnumFacing.class);
     }
 
-    public EnumSet<EnumFacing> getOxygenOutputDirections()
-    {
+    public EnumSet<EnumFacing> getOxygenOutputDirections() {
         return EnumSet.noneOf(EnumFacing.class);
     }
 
     @Override
-    public boolean canConnect(EnumFacing direction, NetworkType type)
-    {
-        if (direction == null)
-        {
+    public boolean canConnect(EnumFacing direction, NetworkType type) {
+        if (direction == null) {
             return false;
         }
 
-        if (type == NetworkType.FLUID)
-        {
+        if (type == NetworkType.FLUID) {
             return this.getOxygenInputDirections().contains(direction) || this.getOxygenOutputDirections().contains(direction);
         }
         if (type == NetworkType.POWER)
@@ -219,12 +188,9 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
     }
 
     @Override
-    public int receiveOxygen(EnumFacing from, int receive, boolean doReceive)
-    {
-        if (this.getOxygenInputDirections().contains(from))
-        {
-            if (!doReceive)
-            {
+    public int receiveOxygen(EnumFacing from, int receive, boolean doReceive) {
+        if (this.getOxygenInputDirections().contains(from)) {
+            if (!doReceive) {
                 return this.getOxygenRequest(from);
             }
 
@@ -234,15 +200,12 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
         return 0;
     }
 
-    public int receiveOxygen(int receive, boolean doReceive)
-    {
-        if (receive > 0)
-        {
+    public int receiveOxygen(int receive, boolean doReceive) {
+        if (receive > 0) {
             int prevOxygenStored = this.getOxygenStored();
-            int newStoredOxygen  = Math.min(prevOxygenStored + receive, this.getMaxOxygenStored());
+            int newStoredOxygen = Math.min(prevOxygenStored + receive, this.getMaxOxygenStored());
 
-            if (doReceive)
-            {
+            if (doReceive) {
                 TileEntityOxygen.timeSinceOxygenRequest = 20;
                 this.setOxygenStored(newStoredOxygen);
             }
@@ -254,24 +217,19 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
     }
 
     @Override
-    public int provideOxygen(EnumFacing from, int request, boolean doProvide)
-    {
-        if (this.getOxygenOutputDirections().contains(from))
-        {
+    public int provideOxygen(EnumFacing from, int request, boolean doProvide) {
+        if (this.getOxygenOutputDirections().contains(from)) {
             return this.drawOxygen(request, doProvide);
         }
 
         return 0;
     }
 
-    public int drawOxygen(int request, boolean doProvide)
-    {
-        if (request > 0)
-        {
+    public int drawOxygen(int request, boolean doProvide) {
+        if (request > 0) {
             int requestedOxygen = Math.min(request, this.getOxygenStored());
 
-            if (doProvide)
-            {
+            if (doProvide) {
                 this.setOxygenStored(this.getOxygenStored() - requestedOxygen);
             }
 
@@ -281,46 +239,36 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
         return 0;
     }
 
-    public void produceOxygen()
-    {
-        if (!this.world.isRemote)
-        {
-            for (EnumFacing direction : this.getOxygenOutputDirections())
-            {
-                if (direction != null)
-                {
+    public void produceOxygen() {
+        if (!this.world.isRemote) {
+            for (EnumFacing direction : this.getOxygenOutputDirections()) {
+                if (direction != null) {
                     this.produceOxygen(direction);
                 }
             }
         }
     }
 
-    public boolean produceOxygen(EnumFacing outputDirection)
-    {
+    public boolean produceOxygen(EnumFacing outputDirection) {
         int provide = this.getOxygenProvide(outputDirection);
 
-        if (provide > 0)
-        {
-            TileEntity   outputTile    = new BlockVec3(this).getTileEntityOnSide(this.world, outputDirection);
+        if (provide > 0) {
+            TileEntity outputTile = new BlockVec3(this).getTileEntityOnSide(this.world, outputDirection);
             FluidNetwork outputNetwork = NetworkHelper.getFluidNetworkFromTile(outputTile, outputDirection);
 
-            if (outputNetwork != null)
-            {
+            if (outputNetwork != null) {
                 int gasRequested = outputNetwork.getRequest();
 
-                if (gasRequested > 0)
-                {
+                if (gasRequested > 0) {
                     int usedGas = outputNetwork.emitToBuffer(new FluidStack(GCFluids.fluidOxygenGas, Math.min(gasRequested, provide)), true);
 
                     this.drawOxygen(usedGas, true);
                     return true;
                 }
-            } else if (outputTile instanceof IOxygenReceiver)
-            {
+            } else if (outputTile instanceof IOxygenReceiver) {
                 float requestedOxygen = ((IOxygenReceiver) outputTile).getOxygenRequest(outputDirection.getOpposite());
 
-                if (requestedOxygen > 0)
-                {
+                if (requestedOxygen > 0) {
                     int acceptedOxygen = ((IOxygenReceiver) outputTile).receiveOxygen(outputDirection.getOpposite(), provide, true);
                     this.drawOxygen(acceptedOxygen, true);
                     return true;
@@ -349,20 +297,16 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
     }
 
     @Override
-    public int getOxygenRequest(EnumFacing direction)
-    {
-        if (this.shouldPullOxygen())
-        {
+    public int getOxygenRequest(EnumFacing direction) {
+        if (this.shouldPullOxygen()) {
             return Math.min(this.oxygenPerTick * 2, this.getMaxOxygenStored() - this.getOxygenStored());
-        } else
-        {
+        } else {
             return 0;
         }
     }
 
     @Override
-    public boolean shouldPullOxygen()
-    {
+    public boolean shouldPullOxygen() {
         return this.getOxygenStored() < this.getMaxOxygenStored();
     }
 
@@ -372,70 +316,58 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
      * generate infinite oxygen.
      */
     @Override
-    public int getOxygenProvide(EnumFacing direction)
-    {
+    public int getOxygenProvide(EnumFacing direction) {
         return 0;
     }
 
     @Override
     @Method(modid = CompatibilityManager.modidMekanism)
-    public int receiveGas(EnumFacing side, GasStack stack, boolean doTransfer)
-    {
-        if (!stack.getGas().getName().equals("oxygen"))
-        {
+    public int receiveGas(EnumFacing side, GasStack stack, boolean doTransfer) {
+        if (!"oxygen".equals(stack.getGas().getName())) {
             return 0;
         }
-        return (int) Math.floor(this.receiveOxygen(stack.amount, doTransfer));
+        return (int) (double) this.receiveOxygen(stack.amount, doTransfer);
     }
 
     @Method(modid = CompatibilityManager.modidMekanism)
-    public int receiveGas(EnumFacing side, GasStack stack)
-    {
+    public int receiveGas(EnumFacing side, GasStack stack) {
         return this.receiveGas(side, stack, true);
     }
 
     @Override
     @Method(modid = CompatibilityManager.modidMekanism)
-    public GasStack drawGas(EnumFacing side, int amount, boolean doTransfer)
-    {
-        return new GasStack((Gas) EnergyConfigHandler.gasOxygen, (int) Math.floor(this.drawOxygen(amount, doTransfer)));
+    public GasStack drawGas(EnumFacing side, int amount, boolean doTransfer) {
+        return new GasStack((Gas) EnergyConfigHandler.gasOxygen, (int) (double) this.drawOxygen(amount, doTransfer));
     }
 
     @Method(modid = CompatibilityManager.modidMekanism)
-    public GasStack drawGas(EnumFacing side, int amount)
-    {
+    public GasStack drawGas(EnumFacing side, int amount) {
         return this.drawGas(side, amount, true);
     }
 
     @Override
     @Method(modid = CompatibilityManager.modidMekanism)
-    public boolean canReceiveGas(EnumFacing side, Gas type)
-    {
-        return type.getName().equals("oxygen") && this.getOxygenInputDirections().contains(side);
+    public boolean canReceiveGas(EnumFacing side, Gas type) {
+        return "oxygen".equals(type.getName()) && this.getOxygenInputDirections().contains(side);
     }
 
     @Override
     @Method(modid = CompatibilityManager.modidMekanism)
-    public boolean canDrawGas(EnumFacing side, Gas type)
-    {
-        return type.getName().equals("oxygen") && this.getOxygenOutputDirections().contains(side);
+    public boolean canDrawGas(EnumFacing side, Gas type) {
+        return "oxygen".equals(type.getName()) && this.getOxygenOutputDirections().contains(side);
     }
 
     @Deprecated
     @Override
     @Method(modid = CompatibilityManager.modidMekanism)
-    public boolean canTubeConnect(EnumFacing side)
-    {
+    public boolean canTubeConnect(EnumFacing side) {
         return this.canConnect(side, NetworkType.FLUID);
     }
 
     @Override
-    public int fill(EnumFacing from, FluidStack resource, boolean doFill)
-    {
-        if (this.getOxygenInputDirections().contains(from) && resource != null)
-        {
-            if (!doFill)
-            {
+    public int fill(EnumFacing from, FluidStack resource, boolean doFill) {
+        if (this.getOxygenInputDirections().contains(from) && resource != null) {
+            if (!doFill) {
                 return this.getOxygenRequest(from);
             }
 
@@ -446,16 +378,13 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
     }
 
     @Override
-    public FluidStack drain(EnumFacing from, FluidStack resource, boolean doDrain)
-    {
+    public FluidStack drain(EnumFacing from, FluidStack resource, boolean doDrain) {
         return resource == null ? null : drain(from, resource.amount, doDrain);
     }
 
     @Override
-    public FluidStack drain(EnumFacing from, int maxDrain, boolean doDrain)
-    {
-        if (this.getOxygenOutputDirections().contains(from))
-        {
+    public FluidStack drain(EnumFacing from, int maxDrain, boolean doDrain) {
+        if (this.getOxygenOutputDirections().contains(from)) {
             return new FluidStack(GCFluids.fluidOxygenGas, this.drawOxygen(maxDrain, doDrain));
         }
 
@@ -463,25 +392,21 @@ public abstract class TileEntityOxygen extends TileBaseElectricBlock implements 
     }
 
     @Override
-    public boolean canFill(EnumFacing from, Fluid fluid)
-    {
-        return this.getOxygenInputDirections().contains(from) && (fluid == null || fluid.getName().equals("oxygen"));
+    public boolean canFill(EnumFacing from, Fluid fluid) {
+        return this.getOxygenInputDirections().contains(from) && (fluid == null || "oxygen".equals(fluid.getName()));
     }
 
     @Override
-    public boolean canDrain(EnumFacing from, Fluid fluid)
-    {
-        return this.getOxygenOutputDirections().contains(from) && (fluid == null || fluid.getName().equals("oxygen"));
+    public boolean canDrain(EnumFacing from, Fluid fluid) {
+        return this.getOxygenOutputDirections().contains(from) && (fluid == null || "oxygen".equals(fluid.getName()));
     }
 
     @Override
-    public FluidTankInfo[] getTankInfo(EnumFacing from)
-    {
-        if (canConnect(from, NetworkType.FLUID))
-        {
-            return new FluidTankInfo[] {this.tank.getInfo()};
+    public FluidTankInfo[] getTankInfo(EnumFacing from) {
+        if (canConnect(from, NetworkType.FLUID)) {
+            return new FluidTankInfo[]{this.tank.getInfo()};
         }
 
-        return new FluidTankInfo[] {};
+        return new FluidTankInfo[]{};
     }
 }

@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import org.lwjgl.opengl.GL11;
 
 public class GuiElementGradientButton extends GuiButton {
-
     public GuiElementGradientButton(int id, int x, int y, int width, int height, String buttonText) {
         super(id, x, y, width, height, buttonText);
     }

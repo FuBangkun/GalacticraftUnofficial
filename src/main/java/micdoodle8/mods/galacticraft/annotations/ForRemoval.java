@@ -23,10 +23,10 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 @Retention(RUNTIME)
 @Target({TYPE, FIELD, METHOD, CONSTRUCTOR})
 public @interface ForRemoval {
-	/**
-	 * Version which will most likely remove this feature.
-	 *
-	 * @return The deadline version or N/A if this isn't known yet
-	 */
-	String deadline() default "N/A";
+    /**
+     * Version which will most likely remove this feature.
+     *
+     * @return The deadline version or N/A if this isn't known yet
+     */
+    String deadline() default "N/A";
 }

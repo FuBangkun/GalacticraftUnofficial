@@ -7,9 +7,9 @@
 
 package micdoodle8.mods.galacticraft.core.client.screen;
 
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.client.IGameScreen;
 import micdoodle8.mods.galacticraft.api.client.IScreenManager;
-import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.render.RenderPlanet;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
@@ -84,10 +84,10 @@ public class GameScreenBasic implements IGameScreen {
                     float centreX = scaleX / 2;
                     float centreY = scaleY / 2;
                     GlStateManager.translate(centreX, centreY, 0F);
-                    RenderPlanet.renderPlanet(ClientProxyCore.earthTextureWide.getGlTextureId(), Math.min(scaleX, scaleY) - 0.2F, ticks, 45F);
+                    RenderPlanet.renderPlanet(ClientProxyCore.earthTextureWide.getGlTextureId(), Math.min(scaleX, scaleY) - 0.2F, 45F);
                     GlStateManager.popMatrix();
                 } else {
-                    this.renderEngine.bindTexture(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png"));
+                    this.renderEngine.bindTexture(new ResourceLocation(Reference.MOD_ID, "textures/gui/celestialbodies/earth.png"));
                     if (!ClientProxyCore.earthTextureRequestSent) {
                         Galacticraft.packetPipeline.sendToServer(
                                 new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]

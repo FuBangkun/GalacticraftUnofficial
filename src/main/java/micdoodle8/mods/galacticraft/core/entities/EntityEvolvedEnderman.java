@@ -7,43 +7,35 @@
 
 package micdoodle8.mods.galacticraft.core.entities;
 
+import micdoodle8.mods.galacticraft.api.entity.IEntityBreathable;
+import micdoodle8.mods.galacticraft.core.GCItems;
 import net.minecraft.entity.monster.EntityEnderman;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.api.entity.IEntityBreathable;
-import micdoodle8.mods.galacticraft.core.GCItems;
+public class EntityEvolvedEnderman extends EntityEnderman implements IEntityBreathable {
 
-public class EntityEvolvedEnderman extends EntityEnderman implements IEntityBreathable
-{
-
-    public EntityEvolvedEnderman(World world)
-    {
+    public EntityEvolvedEnderman(World world) {
         super(world);
     }
 
     @Override
-    public boolean canBreath()
-    {
+    public boolean canBreath() {
         return true;
     }
 
     @Override
-    protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, DamageSource source)
-    {
+    protected void dropLoot(boolean wasRecentlyHit, int lootingModifier, DamageSource source) {
         super.dropLoot(wasRecentlyHit, lootingModifier, source);
-        if (wasRecentlyHit && this.rand.nextFloat() < 0.025F + (float) lootingModifier * 0.015F)
-        {
+        if (wasRecentlyHit && this.rand.nextFloat() < 0.025F + (float) lootingModifier * 0.015F) {
             this.addRandomDrop();
         }
     }
 
-    protected void addRandomDrop()
-    {
-        switch (this.rand.nextInt(10))
-        {
+    protected void addRandomDrop() {
+        switch (this.rand.nextInt(11)) {
             case 0:
             case 1:
             case 2:

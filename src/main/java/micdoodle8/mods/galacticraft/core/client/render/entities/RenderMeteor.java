@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.render.entities;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.model.ModelMeteor;
 import micdoodle8.mods.galacticraft.core.entities.EntityMeteor;
 import net.minecraft.client.renderer.entity.Render;
@@ -18,29 +18,24 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 @SideOnly(Side.CLIENT)
-public class RenderMeteor extends Render<EntityMeteor>
-{
-
-    private static final ResourceLocation meteorTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/meteor.png");
+public class RenderMeteor extends Render<EntityMeteor> {
+    private static final ResourceLocation meteorTexture = new ResourceLocation(Reference.MOD_ID, "textures/model/meteor.png");
 
     private final ModelMeteor modelMeteor;
 
-    public RenderMeteor(RenderManager manager)
-    {
+    public RenderMeteor(RenderManager manager) {
         super(manager);
         this.shadowSize = 1F;
         this.modelMeteor = new ModelMeteor();
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityMeteor par1Entity)
-    {
+    protected ResourceLocation getEntityTexture(EntityMeteor par1Entity) {
         return RenderMeteor.meteorTexture;
     }
 
     @Override
-    public void doRender(EntityMeteor meteor, double par2, double par4, double par6, float par8, float par9)
-    {
+    public void doRender(EntityMeteor meteor, double par2, double par4, double par6, float par8, float par9) {
         GL11.glPushMatrix();
         GL11.glTranslatef((float) par2, (float) par4, (float) par6);
         GL11.glRotatef(par8, 0.0F, 1.0F, 0.0F);

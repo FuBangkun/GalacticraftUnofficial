@@ -13,10 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ParticleManager.class)
 public abstract class ParticleManagerMixin {
-	@Inject(method = "renderParticles", at = @At("HEAD"))
-	private void onRenderParticlesHead(Entity entityIn, float partialTicks, CallbackInfo ci) {
-		FootprintRenderer.renderFootprints(ClientProxyCore.mc.player, partialTicks);
-		MinecraftForge.EVENT_BUS.post(new ClientProxyCore.EventSpecialRender(partialTicks));
-		BubbleRenderer.renderBubbles(ClientProxyCore.mc.player, partialTicks);
-	}
+    @Inject(method = "renderParticles", at = @At("HEAD"))
+    private void gc$renderParticles(Entity entityIn, float partialTicks, CallbackInfo ci) {
+        FootprintRenderer.renderFootprints(ClientProxyCore.mc.player, partialTicks);
+        MinecraftForge.EVENT_BUS.post(new ClientProxyCore.EventSpecialRender(partialTicks));
+        BubbleRenderer.renderBubbles(ClientProxyCore.mc.player, partialTicks);
+    }
 }

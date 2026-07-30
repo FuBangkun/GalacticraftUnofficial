@@ -22,84 +22,84 @@ import net.minecraft.world.WorldServer;
 import java.util.Random;
 
 public class TeleportTypeMoon implements ITeleportType {
-	@Override
-	public boolean useParachute() {
-		return ConfigManagerCore.general.disableLander;
-	}
+    @Override
+    public boolean useParachute() {
+        return ConfigManagerCore.general.disableLander;
+    }
 
-	@Override
-	public Vector3 getPlayerSpawnLocation(WorldServer world, EntityPlayerMP player) {
-		if (player != null) {
-			GCPlayerStats stats = GCPlayerStats.get(player);
-			double x = stats.getCoordsTeleportedFromX();
-			double z = stats.getCoordsTeleportedFromZ();
-			int limit = ConfigManagerCore.server.otherPlanetWorldBorders - 2;
-			if (limit > 20) {
-				if (x > limit) {
-					z *= limit / x;
-					x = limit;
-				} else if (x < -limit) {
-					z *= -limit / x;
-					x = -limit;
-				}
-				if (z > limit) {
-					x *= limit / z;
-					z = limit;
-				} else if (z < -limit) {
-					x *= -limit / z;
-					z = -limit;
-				}
-			}
-			return new Vector3(x, ConfigManagerCore.general.disableLander ? 250.0 : 900.0, z);
-		}
+    @Override
+    public Vector3 getPlayerSpawnLocation(WorldServer world, EntityPlayerMP player) {
+        if (player != null) {
+            GCPlayerStats stats = GCPlayerStats.get(player);
+            double x = stats.getCoordsTeleportedFromX();
+            double z = stats.getCoordsTeleportedFromZ();
+            int limit = ConfigManagerCore.server.otherPlanetWorldBorders - 2;
+            if (limit > 20) {
+                if (x > limit) {
+                    z *= limit / x;
+                    x = limit;
+                } else if (x < -limit) {
+                    z *= -limit / x;
+                    x = -limit;
+                }
+                if (z > limit) {
+                    x *= limit / z;
+                    z = limit;
+                } else if (z < -limit) {
+                    x *= -limit / z;
+                    z = -limit;
+                }
+            }
+            return new Vector3(x, ConfigManagerCore.general.disableLander ? 250.0 : 900.0, z);
+        }
 
-		return null;
-	}
+        return null;
+    }
 
-	@Override
-	public Vector3 getEntitySpawnLocation(WorldServer world, Entity entity) {
-		return new Vector3(entity.posX, ConfigManagerCore.general.disableLander ? 250.0 : 900.0, entity.posZ);
-	}
+    @Override
+    public Vector3 getEntitySpawnLocation(WorldServer world, Entity entity) {
+        return new Vector3(entity.posX, ConfigManagerCore.general.disableLander ? 250.0 : 900.0, entity.posZ);
+    }
 
-	@Override
-	public Vector3 getParaChestSpawnLocation(WorldServer world, EntityPlayerMP player, Random rand) {
-		if (ConfigManagerCore.general.disableLander) {
-			final double x = (rand.nextDouble() * 2 - 1.0D) * 4.0D;
-			final double z = (rand.nextDouble() * 2 - 1.0D) * 4.0D;
-			return new Vector3(player.posX + x, 220.0D, player.posZ + z);
-		}
+    @Override
+    public Vector3 getParaChestSpawnLocation(WorldServer world, EntityPlayerMP player, Random rand) {
+        if (ConfigManagerCore.general.disableLander) {
+            final double x = (rand.nextDouble() * 2 - 1.0D) * 4.0D;
+            final double z = (rand.nextDouble() * 2 - 1.0D) * 4.0D;
+            return new Vector3(player.posX + x, 220.0D, player.posZ + z);
+        }
 
-		return null;
-	}
+        return null;
+    }
 
-	@Override
-	public void onSpaceDimensionChanged(World newWorld, EntityPlayerMP player, boolean ridingAutoRocket) {
-		GCPlayerStats stats = GCPlayerStats.get(player);
-		if (!ridingAutoRocket && !ConfigManagerCore.general.disableLander && stats.getTeleportCooldown() <= 0) {
-			if (player.capabilities.isFlying) {
-				player.capabilities.isFlying = false;
-			}
+    @Override
+    public void onSpaceDimensionChanged(World newWorld, EntityPlayerMP player, boolean ridingAutoRocket) {
+        GCPlayerStats stats = GCPlayerStats.get(player);
+        if (!ridingAutoRocket && !ConfigManagerCore.general.disableLander && stats.getTeleportCooldown() <= 0) {
+            if (player.capabilities.isFlying) {
+                player.capabilities.isFlying = false;
+            }
 
-			EntityLander lander = new EntityLander(player);
-			lander.setPosition(player.posX, player.posY, player.posZ);
+            EntityLander lander = new EntityLander(player);
+            lander.setPosition(player.posX, player.posY, player.posZ);
 
-			if (!newWorld.isRemote) {
-				boolean previous = CompatibilityManager.forceLoadChunks((WorldServer) newWorld);
-				lander.forceSpawn = true;
-				newWorld.spawnEntity(lander);
-				lander.setWorld(newWorld);
-				newWorld.updateEntityWithOptionalForce(lander, true);
-				player.startRiding(lander);
-				CompatibilityManager.forceLoadChunksEnd((WorldServer) newWorld, previous);
-				Galacticraft.logger.debug("Entering lander at : " + player.posX + "," + player.posZ + " lander spawn at: " + lander.posX + "," + lander.posZ);
-			}
+            if (!newWorld.isRemote) {
+                boolean previous = CompatibilityManager.forceLoadChunks((WorldServer) newWorld);
+                lander.forceSpawn = true;
+                newWorld.spawnEntity(lander);
+                lander.setWorld(newWorld);
+                newWorld.updateEntityWithOptionalForce(lander, true);
+                player.startRiding(lander);
+                CompatibilityManager.forceLoadChunksEnd((WorldServer) newWorld, previous);
+                Galacticraft.LOGGER.debug("Entering lander at : {},{} lander spawn at: {},{}", player.posX, player.posZ, lander.posX, lander.posZ);
+            }
 
-			stats.setTeleportCooldown(10);
-		}
-	}
+            stats.setTeleportCooldown(10);
+        }
+    }
 
-	@Override
-	public void setupAdventureSpawn(EntityPlayerMP player) {
-		// TODO Auto-generated method stub
-	}
+    @Override
+    public void setupAdventureSpawn(EntityPlayerMP player) {
+        // TODO Auto-generated method stub
+    }
 }

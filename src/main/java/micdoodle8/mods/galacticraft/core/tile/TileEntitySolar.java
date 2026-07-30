@@ -7,30 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.LinkedList;
-import java.util.List;
-
-import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.ISidedInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.NonNullList;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-
-import net.minecraftforge.fml.client.FMLClientHandler;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
-
 import micdoodle8.mods.galacticraft.api.tile.IDisableableMachine;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
@@ -47,41 +24,57 @@ import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseUniversalElectricalSource;
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.WorldProviderVenus;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.ISidedInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+import net.minecraftforge.fml.client.FMLClientHandler;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class TileEntitySolar extends TileBaseUniversalElectricalSource implements IMultiBlock, IDisableableMachine, IInventoryDefaults, ISidedInventory, IConnector
-{
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.LinkedList;
+import java.util.List;
 
-    @NetworkedField(targetSide = Side.CLIENT)
-    public int              solarStrength      = 0;
-    public float            targetAngle;
-    public float            currentAngle;
-    @NetworkedField(targetSide = Side.CLIENT)
-    public boolean          disabled           = false;
-    @NetworkedField(targetSide = Side.CLIENT)
-    public int              disableCooldown    = 0;
+public class TileEntitySolar extends TileBaseUniversalElectricalSource implements IMultiBlock, IDisableableMachine, IInventoryDefaults, ISidedInventory, IConnector {
+
     public static final int MAX_GENERATE_WATTS = 200;
     @NetworkedField(targetSide = Side.CLIENT)
-    public int              generateWatts      = 0;
+    public int solarStrength = 0;
+    public float targetAngle;
+    public float currentAngle;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public boolean disabled = false;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public int disableCooldown = 0;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public int generateWatts = 0;
 
-    private boolean         initialised        = false;
-    private boolean         initialisedMulti   = false;
-    private AxisAlignedBB   renderAABB;
+    private boolean initialised;
+    private boolean initialisedMulti = false;
+    private AxisAlignedBB renderAABB;
 
-    public TileEntitySolar()
-    {
+    public TileEntitySolar() {
         this(1);
     }
 
     /*
      * @param tier: 1 = Basic Solar 2 = Advanced Solar
      */
-    public TileEntitySolar(int tier)
-    {
+    public TileEntitySolar(int tier) {
         super(tier == 1 ? "container.solarbasic.name" : "container.solaradvanced.name");
         this.storage.setMaxExtract(TileEntitySolar.MAX_GENERATE_WATTS);
         this.storage.setMaxReceive(TileEntitySolar.MAX_GENERATE_WATTS);
-        if (tier == 2)
-        {
+        if (tier == 2) {
             this.storage.setCapacity(30000);
         }
         this.setTierGC(tier);
@@ -90,100 +83,79 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     }
 
     @Override
-    public void update()
-    {
-        if (!this.initialised)
-        {
+    public void update() {
+        if (!this.initialised) {
             int metadata = this.getBlockMetadata();
-            if (metadata >= BlockSolar.ADVANCED_METADATA)
-            {
+            if (metadata >= BlockSolar.ADVANCED_METADATA) {
                 this.storage.setCapacity(30000);
                 this.setTierGC(2);
             }
             this.initialised = true;
         }
 
-        if (!this.initialisedMulti)
-        {
+        if (!this.initialisedMulti) {
             this.initialisedMulti = this.initialiseMultiTiles(this.getPos(), this.world);
         }
 
-        if (!this.world.isRemote)
-        {
+        if (!this.world.isRemote) {
             this.receiveEnergyGC(null, this.generateWatts, false);
         }
 
         super.update();
 
-        if (!this.world.isRemote)
-        {
-            this.recharge(this.getInventory().get(0));
+        if (!this.world.isRemote) {
+            this.recharge(this.getInventory().getFirst());
 
-            if (this.disableCooldown > 0)
-            {
+            if (this.disableCooldown > 0) {
                 this.disableCooldown--;
             }
 
-            if (!this.getDisabled(0) && this.ticks % 20 == 0)
-            {
+            if (!this.getDisabled(0) && this.ticks % 20 == 0) {
                 this.solarStrength = 0;
 
-                if (this.world.isDaytime() && (this.world.provider instanceof IGalacticraftWorldProvider || !this.world.isRaining() && !this.world.isThundering()))
-                {
+                if (this.world.isDaytime() && (this.world.provider instanceof IGalacticraftWorldProvider || !this.world.isRaining() && !this.world.isThundering())) {
                     double distance = 100.0D;
                     double sinA = -Math.sin((this.currentAngle - 77.5D) / Constants.RADIANS_TO_DEGREES_D);
                     double cosA = Math.abs(Math.cos((this.currentAngle - 77.5D) / Constants.RADIANS_TO_DEGREES_D));
 
-                    for (int x = -1; x <= 1; x++)
-                    {
-                        for (int z = -1; z <= 1; z++)
-                        {
-                            if (this.tierGC == 1)
-                            {
-                                if (this.world.canBlockSeeSky(this.getPos().add(x, 2, z)))
-                                {
+                    for (int x = -1; x <= 1; x++) {
+                        for (int z = -1; z <= 1; z++) {
+                            if (this.tierGC == 1) {
+                                if (this.world.canBlockSeeSky(this.getPos().add(x, 2, z))) {
                                     boolean valid = true;
 
-                                    for (int y = this.getPos().getY() + 3; y < 256; y++)
-                                    {
+                                    for (int y = this.getPos().getY() + 3; y < 256; y++) {
                                         IBlockState state = this.world.getBlockState(new BlockPos(this.getPos().getX() + x, y, this.getPos().getZ() + z));
 
-                                        if (state.getBlock().isOpaqueCube(state))
-                                        {
+                                        if (state.getBlock().isOpaqueCube(state)) {
                                             valid = false;
                                             break;
                                         }
                                     }
 
-                                    if (valid)
-                                    {
+                                    if (valid) {
                                         this.solarStrength++;
                                     }
                                 }
-                            } else
-                            {
+                            } else {
                                 boolean valid = true;
 
                                 BlockVec3 blockVec = new BlockVec3(this).translate(x, 3, z);
-                                for (double d = 0.0D; d < distance; d++)
-                                {
+                                for (double d = 0.0D; d < distance; d++) {
                                     BlockVec3 blockAt = blockVec.clone().translate((int) (d * sinA), (int) (d * cosA), 0);
                                     IBlockState state = blockAt.getBlockState(this.world);
 
-                                    if (state == null)
-                                    {
+                                    if (state == null) {
                                         break;
                                     }
 
-                                    if (state.getBlock().isOpaqueCube(state))
-                                    {
+                                    if (state.getBlock().isOpaqueCube(state)) {
                                         valid = false;
                                         break;
                                     }
                                 }
 
-                                if (valid)
-                                {
+                                if (valid) {
                                     this.solarStrength++;
                                 }
                             }
@@ -195,37 +167,31 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
 
         float angle = this.world.getCelestialAngle(1.0F) - 0.7845194F < 0 ? 1.0F - 0.7845194F : -0.7845194F;
         float celestialAngle = (this.world.getCelestialAngle(1.0F) + angle) * 360.0F;
-        if (!(this.world.provider instanceof WorldProviderSpaceStation))
+        if (!(this.world.provider instanceof WorldProviderSpaceStation)) {
             celestialAngle += 12.5F;
-        if (this.world.provider instanceof WorldProviderVenus)
+        }
+        if (this.world.provider instanceof WorldProviderVenus) {
             celestialAngle = 180F - celestialAngle;
+        }
         celestialAngle %= 360;
         boolean isDaytime = this.world.isDaytime() && (celestialAngle < 180.5F || celestialAngle > 359.5F) || this.world.provider instanceof WorldProviderSpaceStation;
 
-        if (this.tierGC == 1)
-        {
-            if (!isDaytime || this.world.isRaining() || this.world.isThundering())
-            {
+        if (this.tierGC == 1) {
+            if (!isDaytime || this.world.isRaining() || this.world.isThundering()) {
                 this.targetAngle = 77.5F + 180.0F;
-            } else
-            {
+            } else {
                 this.targetAngle = 77.5F;
             }
-        } else
-        {
-            if (!isDaytime || this.world.isRaining() || this.world.isThundering())
-            {
+        } else {
+            if (!isDaytime || this.world.isRaining() || this.world.isThundering()) {
                 this.targetAngle = 77.5F + 180F;
-            } else if (celestialAngle > 27.5F && celestialAngle < 152.5F)
-            {
+            } else if (celestialAngle > 27.5F && celestialAngle < 152.5F) {
                 float difference = this.targetAngle - celestialAngle + 12.5F;
 
                 this.targetAngle -= difference / 20.0F;
-            } else if (celestialAngle <= 27.5F || celestialAngle > 270F)
-            {
+            } else if (celestialAngle <= 27.5F || celestialAngle > 270F) {
                 this.targetAngle = 15F;
-            } else if (celestialAngle >= 152.5F)
-            {
+            } else if (celestialAngle >= 152.5F) {
                 this.targetAngle = 140F;
             }
         }
@@ -234,14 +200,11 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
 
         this.currentAngle += difference / 20.0F;
 
-        if (!this.world.isRemote)
-        {
+        if (!this.world.isRemote) {
             int generated = this.getGenerate();
-            if (generated > 0)
-            {
-                this.generateWatts = Math.min(Math.max(generated, 0), TileEntitySolar.MAX_GENERATE_WATTS);
-            } else
-            {
+            if (generated > 0) {
+                this.generateWatts = Math.clamp(generated, 0, TileEntitySolar.MAX_GENERATE_WATTS);
+            } else {
                 this.generateWatts = 0;
             }
         }
@@ -249,44 +212,41 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
         this.produce();
     }
 
-    protected boolean initialiseMultiTiles(BlockPos pos, World world)
-    {
+    protected boolean initialiseMultiTiles(BlockPos pos, World world) {
         // Client can create its own fake blocks and tiles - no need for
         // networking in 1.8+
-        if (world.isRemote)
+        if (world.isRemote) {
             this.onCreate(world, pos);
+        }
 
         List<BlockPos> positions = new ArrayList<>();
         this.getPositions(pos, positions);
         boolean result = true;
-        for (BlockPos vecToAdd : positions)
-        {
+        for (BlockPos vecToAdd : positions) {
             TileEntity tile = world.getTileEntity(vecToAdd);
-            if (tile instanceof TileEntityMulti)
-            {
+            if (tile instanceof TileEntityMulti) {
                 ((TileEntityMulti) tile).mainBlockPosition = pos;
-            } else
-            {
+            } else {
                 result = false;
             }
         }
         return result;
     }
 
-    public int getGenerate()
-    {
-        if (this.getDisabled(0))
-        {
+    public int getGenerate() {
+        if (this.getDisabled(0)) {
             return 0;
         }
 
         float angle = this.world.getCelestialAngle(1.0F) - 0.784690560F < 0 ? 1.0F - 0.784690560F : -0.784690560F;
         float celestialAngle = (this.world.getCelestialAngle(1.0F) + angle) * 360.0F;
-        if (!(this.world.provider instanceof WorldProviderSpaceStation))
+        if (!(this.world.provider instanceof WorldProviderSpaceStation)) {
             celestialAngle += 12.5F;
+        }
 
-        if (this.world.provider instanceof WorldProviderVenus)
+        if (this.world.provider instanceof WorldProviderVenus) {
             celestialAngle = 180F - celestialAngle;
+        }
         celestialAngle %= 360F;
 
         float difference = (180.0F - Math.abs((this.currentAngle + 12.5F) % 180F - celestialAngle)) / 180.0F;
@@ -294,13 +254,10 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
         return MathHelper.floor(0.01F * difference * difference * (this.solarStrength * (Math.abs(difference) * 500.0F)) * this.getSolarBoost());
     }
 
-    public float getSolarBoost()
-    {
+    public float getSolarBoost() {
         float result = (float) (this.world.provider instanceof ISolarLevel ? ((ISolarLevel) this.world.provider).getSolarEnergyMultiplier() : 1.0F);
-        if (this.world.provider instanceof WorldProviderVenus)
-        {
-            if (this.pos.getY() > 90)
-            {
+        if (this.world.provider instanceof WorldProviderVenus) {
+            if (this.pos.getY() > 90) {
                 // Small improvement on Venus at higher altitudes
                 result += (this.pos.getY() - 90) / 1000F;
             }
@@ -309,73 +266,59 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     }
 
     @Override
-    public boolean onActivated(EntityPlayer entityPlayer)
-    {
+    public boolean onActivated(EntityPlayer entityPlayer) {
         return false;
     }
 
     @Override
-    public void onCreate(World world, BlockPos placedPosition)
-    {
+    public void onCreate(World world, BlockPos placedPosition) {
         List<BlockPos> positions = new LinkedList<>();
         this.getPositions(placedPosition, positions);
-        if (positions.size() > 0)
-        {
-            ((BlockMulti) GCBlocks.fakeBlock).makeFakeBlock(world, positions.get(0), placedPosition, EnumBlockMultiType.SOLAR_PANEL_0.getMeta());
-            positions.remove(0);
+        if (!positions.isEmpty()) {
+            ((BlockMulti) GCBlocks.fakeBlock).makeFakeBlock(world, positions.getFirst(), placedPosition, EnumBlockMultiType.SOLAR_PANEL_0.getMeta());
+            positions.removeFirst();
         }
         ((BlockMulti) GCBlocks.fakeBlock).makeFakeBlock(world, positions, placedPosition, this.getMultiType());
     }
 
     @Override
-    public BlockMulti.EnumBlockMultiType getMultiType()
-    {
+    public BlockMulti.EnumBlockMultiType getMultiType() {
         return (this.getTierGC() == 1) ? EnumBlockMultiType.SOLAR_PANEL_1 : EnumBlockMultiType.SOLAR_PANEL_0;
     }
 
     @Override
-    public void getPositions(BlockPos placedPosition, List<BlockPos> positions)
-    {
+    public void getPositions(BlockPos placedPosition, List<BlockPos> positions) {
         int buildHeight = this.world.getHeight() - 1;
         int y = placedPosition.getY() + 1;
-        if (y > buildHeight)
-        {
+        if (y > buildHeight) {
             return;
         }
         positions.add(new BlockPos(placedPosition.getX(), y, placedPosition.getZ()));
 
         y++;
-        if (y > buildHeight)
-        {
+        if (y > buildHeight) {
             return;
         }
-        for (int x = -1; x < 2; x++)
-        {
-            for (int z = -1; z < 2; z++)
-            {
+        for (int x = -1; x < 2; x++) {
+            for (int z = -1; z < 2; z++) {
                 positions.add(new BlockPos(placedPosition.getX() + x, y, placedPosition.getZ() + z));
             }
         }
     }
 
     @Override
-    public void onDestroy(TileEntity callingBlock)
-    {
+    public void onDestroy(TileEntity callingBlock) {
         final BlockPos thisBlock = getPos();
         List<BlockPos> positions = new ArrayList<>();
         this.getPositions(thisBlock, positions);
 
-        for (BlockPos pos : positions)
-        {
+        for (BlockPos pos : positions) {
             IBlockState stateAt = this.world.getBlockState(pos);
 
-            if (stateAt.getBlock() == GCBlocks.fakeBlock)
-            {
+            if (stateAt.getBlock() == GCBlocks.fakeBlock) {
                 EnumBlockMultiType type = stateAt.getValue(BlockMulti.MULTI_TYPE);
-                if ((type == EnumBlockMultiType.SOLAR_PANEL_0 || type == EnumBlockMultiType.SOLAR_PANEL_1))
-                {
-                    if (this.world.isRemote && this.world.rand.nextDouble() < 0.1D)
-                    {
+                if ((type == EnumBlockMultiType.SOLAR_PANEL_0 || type == EnumBlockMultiType.SOLAR_PANEL_1)) {
+                    if (this.world.isRemote && this.world.rand.nextDouble() < 0.1D) {
                         FMLClientHandler.instance().getClient().effectRenderer.addBlockDestroyEffects(pos, GCBlocks.solarPanel.getDefaultState());
                     }
 
@@ -388,8 +331,7 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound nbt)
-    {
+    public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
         this.storage.setCapacity(Math.round(nbt.getFloat("maxEnergy")));
         this.currentAngle = nbt.getFloat("currentAngle");
@@ -401,8 +343,7 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound nbt)
-    {
+    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
         super.writeToNBT(nbt);
         nbt.setFloat("maxEnergy", this.getMaxEnergyStoredGC());
         nbt.setFloat("currentAngle", this.currentAngle);
@@ -418,39 +359,32 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
      */
 
     @Override
-    public EnumSet<EnumFacing> getElectricalInputDirections()
-    {
+    public EnumSet<EnumFacing> getElectricalInputDirections() {
         return EnumSet.noneOf(EnumFacing.class);
     }
 
-    public EnumFacing byIndex()
-    {
+    public EnumFacing byIndex() {
         IBlockState state = this.world.getBlockState(getPos());
-        if (state.getBlock() instanceof BlockSolar)
-        {
+        if (state.getBlock() instanceof BlockSolar) {
             return state.getValue(BlockSolar.FACING);
         }
         return EnumFacing.NORTH;
     }
 
     @Override
-    public EnumSet<EnumFacing> getElectricalOutputDirections()
-    {
+    public EnumSet<EnumFacing> getElectricalOutputDirections() {
         return EnumSet.of(byIndex());
     }
 
     @Override
-    public EnumFacing getElectricOutputDirection()
-    {
+    public EnumFacing getElectricOutputDirection() {
         return this.byIndex();
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public AxisAlignedBB getRenderBoundingBox()
-    {
-        if (this.renderAABB == null)
-        {
+    public AxisAlignedBB getRenderBoundingBox() {
+        if (this.renderAABB == null) {
             this.renderAABB = new AxisAlignedBB(getPos().getX() - 1, getPos().getY(), getPos().getZ() - 1, getPos().getX() + 2, getPos().getY() + 4, getPos().getZ() + 2);
         }
         return this.renderAABB;
@@ -458,59 +392,49 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
 
     @Override
     @SideOnly(Side.CLIENT)
-    public double getMaxRenderDistanceSquared()
-    {
+    public double getMaxRenderDistanceSquared() {
         return Constants.RENDERDISTANCE_LONG;
     }
 
     @Override
-    public boolean hasCustomName()
-    {
+    public boolean hasCustomName() {
         return true;
     }
 
     @Override
-    public void setDisabled(int index, boolean disabled)
-    {
-        if (this.disableCooldown == 0)
-        {
+    public void setDisabled(int index, boolean disabled) {
+        if (this.disableCooldown == 0) {
             this.disabled = disabled;
             this.disableCooldown = 20;
         }
     }
 
     @Override
-    public boolean getDisabled(int index)
-    {
+    public boolean getDisabled(int index) {
         return this.disabled;
     }
 
-    public int getScaledElecticalLevel(int i)
-    {
+    public int getScaledElecticalLevel(int i) {
         return (int) Math.floor(this.getEnergyStoredGC() * i / this.getMaxEnergyStoredGC());
     }
 
     @Override
-    public int getInventoryStackLimit()
-    {
+    public int getInventoryStackLimit() {
         return 1;
     }
 
     @Override
-    public int[] getSlotsForFace(EnumFacing side)
-    {
-        return new int[] {0};
+    public int[] getSlotsForFace(EnumFacing side) {
+        return new int[]{0};
     }
 
     @Override
-    public boolean canExtractItem(int slotID, ItemStack itemstack, EnumFacing side)
-    {
+    public boolean canExtractItem(int slotID, ItemStack itemstack, EnumFacing side) {
         return slotID == 0;
     }
 
     @Override
-    public boolean isItemValidForSlot(int slotID, ItemStack itemstack)
-    {
+    public boolean isItemValidForSlot(int slotID, ItemStack itemstack) {
         return slotID == 0 && ItemElectricBase.isElectricItem(itemstack.getItem());
     }
 
@@ -540,10 +464,8 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
     //    }
 
     @Override
-    public boolean canConnect(EnumFacing direction, NetworkType type)
-    {
-        if (direction == null || type != NetworkType.POWER)
-        {
+    public boolean canConnect(EnumFacing direction, NetworkType type) {
+        if (direction == null || type != NetworkType.POWER) {
             return false;
         }
 

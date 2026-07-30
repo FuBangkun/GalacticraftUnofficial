@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.inventory;
 
+import micdoodle8.mods.galacticraft.api.item.IPaintable;
+import micdoodle8.mods.galacticraft.core.tile.TileEntityPainter;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -15,35 +17,27 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.IPaintable;
-import micdoodle8.mods.galacticraft.core.tile.TileEntityPainter;
+public class ContainerPainter extends Container {
 
-public class ContainerPainter extends Container
-{
+    private final TileEntityPainter tileEntity;
 
-    private TileEntityPainter tileEntity;
-
-    public ContainerPainter(InventoryPlayer par1InventoryPlayer, TileEntityPainter tileEntity2)
-    {
+    public ContainerPainter(InventoryPlayer par1InventoryPlayer, TileEntityPainter tileEntity2) {
         this.tileEntity = tileEntity2;
 
         // To be painted
         this.addSlotToContainer(new Slot(tileEntity2, 0, 40, 25));
         // TODO: slots which can only accept one item
 
-        // For dyes and other colour giving items
+        // For dyes and other color giving items
         this.addSlotToContainer(new Slot(tileEntity2, 1, 122, 25));
 
         int i;
-        for (i = 0; i < 3; ++i)
-        {
-            for (int j = 0; j < 9; ++j)
-            {
+        for (i = 0; i < 3; ++i) {
+            for (int j = 0; j < 9; ++j) {
                 this.addSlotToContainer(new Slot(par1InventoryPlayer, j + i * 9 + 9, 8 + j * 18, 104 + i * 18));
             }
         }
-        for (i = 0; i < 9; ++i)
-        {
+        for (i = 0; i < 9; ++i) {
             this.addSlotToContainer(new Slot(par1InventoryPlayer, i, 8 + i * 18, 162));
         }
 
@@ -51,72 +45,57 @@ public class ContainerPainter extends Container
     }
 
     @Override
-    public void onContainerClosed(EntityPlayer entityplayer)
-    {
+    public void onContainerClosed(EntityPlayer entityplayer) {
         super.onContainerClosed(entityplayer);
         this.tileEntity.playersUsing.remove(entityplayer);
     }
 
     @Override
-    public boolean canInteractWith(EntityPlayer entityPlayer)
-    {
+    public boolean canInteractWith(EntityPlayer entityPlayer) {
         return this.tileEntity.isUsableByPlayer(entityPlayer);
     }
 
     /**
-     * Called to transfer a stack from one inventory to the other eg. when shift
+     * Called to transfer a stack from one inventory to the other e.g. when shift
      * clicking.
      */
     @Override
-    public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int index)
-    {
+    public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int index) {
         ItemStack stackOrig = ItemStack.EMPTY;
-        Slot slot = (Slot) this.inventorySlots.get(index);
+        Slot slot = this.inventorySlots.get(index);
         final int b = this.inventorySlots.size();
 
-        if (slot != null && slot.getHasStack())
-        {
+        if (slot != null && slot.getHasStack()) {
             ItemStack stack = slot.getStack();
             stackOrig = stack.copy();
 
-            if (index < 2)
-            {
-                if (!this.mergeItemStack(stack, b - 36, b, true))
-                {
+            if (index < 2) {
+                if (!this.mergeItemStack(stack, b - 36, b, true)) {
                     return ItemStack.EMPTY;
                 }
                 slot.onSlotChange(stack, stackOrig);
-            } else if (index != 1 && index != 0)
-            {
+            } else if (index != 1 && index != 0) {
                 Item item = stack.getItem();
-                if (item instanceof IPaintable || (item instanceof ItemBlock && ((ItemBlock) item).getBlock() instanceof IPaintable))
-                {
-                    if (!this.mergeOneItem(stack, 1, 2, false))
-                    {
+                if (item instanceof IPaintable || (item instanceof ItemBlock && ((ItemBlock) item).getBlock() instanceof IPaintable)) {
+                    if (!this.mergeOneItem(stack, 1, 2, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (index < b - 9)
-                {
-                    if (!this.mergeItemStack(stack, b - 9, b, false))
-                    {
+                } else if (index < b - 9) {
+                    if (!this.mergeItemStack(stack, b - 9, b, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (!this.mergeItemStack(stack, b - 36, b - 9, false))
-                {
+                } else if (!this.mergeItemStack(stack, b - 36, b - 9, false)) {
                     return ItemStack.EMPTY;
                 }
             }
 
-            if (stack.getCount() == 0)
-            {
+            if (stack.getCount() == 0) {
                 slot.putStack(ItemStack.EMPTY);
-            } else
-            {
+            } else {
                 slot.onSlotChanged();
             }
 
-            if (stack.getCount() == stackOrig.getCount())
-            {
+            if (stack.getCount() == stackOrig.getCount()) {
                 return ItemStack.EMPTY;
             }
 
@@ -126,21 +105,17 @@ public class ContainerPainter extends Container
         return stackOrig;
     }
 
-    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3, boolean par4)
-    {
+    protected boolean mergeOneItem(ItemStack par1ItemStack, int par2, int par3, boolean par4) {
         boolean flag1 = false;
-        if (par1ItemStack.getCount() > 0)
-        {
+        if (par1ItemStack.getCount() > 0) {
             Slot slot;
             ItemStack slotStack;
 
-            for (int k = par2; k < par3; k++)
-            {
-                slot = (Slot) this.inventorySlots.get(k);
+            for (int k = par2; k < par3; k++) {
+                slot = this.inventorySlots.get(k);
                 slotStack = slot.getStack();
 
-                if (slotStack.isEmpty())
-                {
+                if (slotStack.isEmpty()) {
                     ItemStack stackOneItem = par1ItemStack.copy();
                     stackOneItem.setCount(1);
                     par1ItemStack.shrink(1);

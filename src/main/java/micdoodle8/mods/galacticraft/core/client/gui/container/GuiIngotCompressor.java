@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerIngotCompressor;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityIngotCompressor;
@@ -25,7 +25,7 @@ import java.util.List;
 @SideOnly(Side.CLIENT)
 public class GuiIngotCompressor extends GuiContainerGC {
 
-    private static final ResourceLocation electricFurnaceTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/ingot_compressor.png");
+    private static final ResourceLocation electricFurnaceTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/ingot_compressor.png");
     private final GuiElementInfoRegion processInfoRegion = new GuiElementInfoRegion(0, 0, 52, 25, null, 0, 0, this);
 
     private final TileEntityIngotCompressor tileEntity;

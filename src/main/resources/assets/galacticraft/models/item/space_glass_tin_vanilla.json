@@ -1,13 +1,25 @@
 {
-    "parent": "galacticraft:block/glass/spaceglass_ns_inventory",
-    "textures": {
-           "0": "galacticraft:blocks/space_glass_vanilla_inventory"
-    },
-    "display": {
-        "thirdperson": {
-            "rotation": [ 10, -45, 170 ],
-            "translation": [ 0, 1.5, -2.75 ],
-            "scale": [ 0.375, 0.375, 0.375 ]
-        }
+  "parent": "galacticraft:block/glass/spaceglass_ns_inventory",
+  "textures": {
+    "0": "galacticraft:blocks/space_glass_vanilla_inventory"
+  },
+  "display": {
+    "thirdperson": {
+      "rotation": [
+        10,
+        -45,
+        170
+      ],
+      "translation": [
+        0,
+        1.5,
+        -2.75
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
     }
+  }
 }

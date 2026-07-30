@@ -1,28 +1,73 @@
 {
-    "forge_marker": 1,
-    "variants": {
-        "inventory": [{ "model": "galacticraft:asteroid_rock_0_model" }],
-        "basictypeasteroids=asteroid_rock_0": [
-            { "model": "galacticraft:asteroid_rock_0_model" },
-            { "model": "galacticraft:asteroid_rock_0_model", "y": 90 },
-            { "model": "galacticraft:asteroid_rock_0_model", "y": 180 },
-            { "model": "galacticraft:asteroid_rock_0_model", "y": 270 }
-        ],
-        "basictypeasteroids=asteroid_rock_1": [
-            { "model": "galacticraft:asteroid_rock_1_model" },
-            { "model": "galacticraft:asteroid_rock_1_model", "y": 90 },
-            { "model": "galacticraft:asteroid_rock_1_model", "y": 180 },
-            { "model": "galacticraft:asteroid_rock_1_model", "y": 270 }
-        ],
-        "basictypeasteroids=asteroid_rock_2": [
-            { "model": "galacticraft:asteroid_rock_2_model" },
-            { "model": "galacticraft:asteroid_rock_2_model", "y": 90 },
-            { "model": "galacticraft:asteroid_rock_2_model", "y": 180 },
-            { "model": "galacticraft:asteroid_rock_2_model", "y": 270 }
-        ],
-        "basictypeasteroids=ore_aluminum_asteroids": { "model": "galacticraft:ore_aluminum_asteroids_model" },
-        "basictypeasteroids=ore_ilmenite_asteroids": { "model": "galacticraft:ore_ilmenite_asteroids_model" },
-        "basictypeasteroids=ore_iron_asteroids": { "model": "galacticraft:ore_iron_asteroids_model" },
-        "basictypeasteroids=titanium_block": { "model": "galacticraft:titanium_block_model" }
+  "forge_marker": 1,
+  "variants": {
+    "inventory": [
+      {
+        "model": "galacticraft:asteroid_rock_0_model"
+      }
+    ],
+    "basictypeasteroids=asteroid_rock_0": [
+      {
+        "model": "galacticraft:asteroid_rock_0_model"
+      },
+      {
+        "model": "galacticraft:asteroid_rock_0_model",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:asteroid_rock_0_model",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:asteroid_rock_0_model",
+        "y": 270
+      }
+    ],
+    "basictypeasteroids=asteroid_rock_1": [
+      {
+        "model": "galacticraft:asteroid_rock_1_model"
+      },
+      {
+        "model": "galacticraft:asteroid_rock_1_model",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:asteroid_rock_1_model",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:asteroid_rock_1_model",
+        "y": 270
+      }
+    ],
+    "basictypeasteroids=asteroid_rock_2": [
+      {
+        "model": "galacticraft:asteroid_rock_2_model"
+      },
+      {
+        "model": "galacticraft:asteroid_rock_2_model",
+        "y": 90
+      },
+      {
+        "model": "galacticraft:asteroid_rock_2_model",
+        "y": 180
+      },
+      {
+        "model": "galacticraft:asteroid_rock_2_model",
+        "y": 270
+      }
+    ],
+    "basictypeasteroids=ore_aluminum_asteroids": {
+      "model": "galacticraft:ore_aluminum_asteroids_model"
+    },
+    "basictypeasteroids=ore_ilmenite_asteroids": {
+      "model": "galacticraft:ore_ilmenite_asteroids_model"
+    },
+    "basictypeasteroids=ore_iron_asteroids": {
+      "model": "galacticraft:ore_iron_asteroids_model"
+    },
+    "basictypeasteroids=titanium_block": {
+      "model": "galacticraft:titanium_block_model"
     }
+  }
 }

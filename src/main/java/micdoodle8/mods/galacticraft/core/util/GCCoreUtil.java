@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
+import lombok.Getter;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.annotations.ForRemoval;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
@@ -55,6 +57,7 @@ import java.util.Random;
 @ForRemoval(deadline = "4.1.0")
 public class GCCoreUtil {
     public static int nextID = 0;
+    @Getter
     private static boolean deobfuscated;
     private static MinecraftServer serverCached;
 
@@ -64,10 +67,6 @@ public class GCCoreUtil {
         } catch (final Exception e) {
             e.printStackTrace();
         }
-    }
-
-    public static boolean isDeobfuscated() {
-        return deobfuscated;
     }
 
     public static void openBuggyInv(EntityPlayerMP player, IInventory buggyInv, int type) {
@@ -99,7 +98,7 @@ public class GCCoreUtil {
         registerGalacticraftNonMobEntity(clazz, name, 80, 3, true);
         int nextEggID = getNextValidID();
         if (nextEggID < 65536) {
-            ResourceLocation resourcelocation = new ResourceLocation(Constants.MOD_ID_CORE, name);
+            ResourceLocation resourcelocation = new ResourceLocation(Reference.MOD_ID, name);
             EntityList.ENTITY_EGGS.put(resourcelocation, new EntityList.EntityEggInfo(resourcelocation, back, fore));
         }
     }
@@ -119,7 +118,7 @@ public class GCCoreUtil {
     }
 
     public static void registerGalacticraftNonMobEntity(Class<? extends Entity> var0, String var1, int trackingDistance, int updateFreq, boolean sendVel) {
-        ResourceLocation registryName = new ResourceLocation(Constants.MOD_ID_CORE, var1);
+        ResourceLocation registryName = new ResourceLocation(Reference.MOD_ID, var1);
         EntityRegistry.registerModEntity(registryName, var0, var1, nextInternalID(), Galacticraft.instance, trackingDistance, updateFreq, sendVel);
     }
 

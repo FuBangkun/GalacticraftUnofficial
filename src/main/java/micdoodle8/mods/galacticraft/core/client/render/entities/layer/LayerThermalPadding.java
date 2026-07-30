@@ -28,35 +28,20 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
-public class LayerThermalPadding extends LayerArmorBase<ModelBiped>
-{
-
+public class LayerThermalPadding extends LayerArmorBase<ModelBiped> {
     private final RenderPlayer renderer;
 
-    public LayerThermalPadding(RenderPlayer playerRendererIn)
-    {
+    public LayerThermalPadding(RenderPlayer playerRendererIn) {
         super(playerRendererIn);
         this.renderer = playerRendererIn;
     }
 
     @Override
-    public boolean shouldCombineTextures()
-    {
-        return false;
-    }
-
-    @Override
-    protected void setModelSlotVisible(ModelBiped model, EntityEquipmentSlot slotIn)
-    {
+    protected void setModelSlotVisible(ModelBiped model, EntityEquipmentSlot slotIn) {
         model.setVisible(false);
 
-        switch (slotIn)
-        {
-            case HEAD:
-                model.bipedRightLeg.showModel = true;
-                model.bipedLeftLeg.showModel = true;
-                break;
-            case CHEST:
+        switch (slotIn) {
+            case HEAD, CHEST:
                 model.bipedRightLeg.showModel = true;
                 model.bipedLeftLeg.showModel = true;
                 break;
@@ -73,17 +58,13 @@ public class LayerThermalPadding extends LayerArmorBase<ModelBiped>
         }
     }
 
-    public ItemStack getItemStackFromSlot(EntityLivingBase living, EntityEquipmentSlot slotIn)
-    {
+    public ItemStack getItemStackFromSlot(EntityLivingBase living, EntityEquipmentSlot slotIn) {
         PlayerGearData gearData = Galacticraft.proxy.getGearData((EntityPlayer) living);
 
-        if (gearData != null)
-        {
+        if (gearData != null) {
             int padding = gearData.getThermalPadding(slotIn.getSlotIndex() - 1);
-            if (padding != GCPlayerHandler.GEAR_NOT_PRESENT)
-            {
-                switch (padding)
-                {
+            if (padding != GCPlayerHandler.GEAR_NOT_PRESENT) {
+                switch (padding) {
                     case Constants.GEAR_ID_THERMAL_PADDING_T1_HELMET:
                     case Constants.GEAR_ID_THERMAL_PADDING_T1_CHESTPLATE:
                     case Constants.GEAR_ID_THERMAL_PADDING_T1_LEGGINGS:
@@ -101,24 +82,21 @@ public class LayerThermalPadding extends LayerArmorBase<ModelBiped>
         }
 
         return null; // This null is OK, it's used only as flag by calling code
-                     // in this same class
+        // in this same class
     }
 
     @Override
-    public void doRenderLayer(EntityLivingBase entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale)
-    {
+    public void doRenderLayer(EntityLivingBase entitylivingbaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
         this.renderArmorLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, EntityEquipmentSlot.CHEST);
         this.renderArmorLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, EntityEquipmentSlot.LEGS);
         this.renderArmorLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, EntityEquipmentSlot.FEET);
         this.renderArmorLayer(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale, EntityEquipmentSlot.HEAD);
     }
 
-    private void renderArmorLayer(EntityLivingBase entityLivingBaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale, EntityEquipmentSlot slotIn)
-    {
+    private void renderArmorLayer(EntityLivingBase entityLivingBaseIn, float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale, EntityEquipmentSlot slotIn) {
         ItemStack itemstack = this.getItemStackFromSlot(entityLivingBaseIn, slotIn);
 
-        if (itemstack != null)
-        {
+        if (itemstack != null) {
             ModelBiped model = this.getModelFromSlot(slotIn);
             model.setModelAttributes(this.renderer.getMainModel());
             model.setLivingAnimations(entityLivingBaseIn, limbSwing, limbSwingAmount, partialTicks);
@@ -136,19 +114,16 @@ public class LayerThermalPadding extends LayerArmorBase<ModelBiped>
             float sTime = (float) Math.sin(time) * 0.5F + 0.5F;
 
             float r = 0.2F * sTime;
-            float g = 1.0F * sTime;
+            float g = sTime;
             float b = 0.2F * sTime;
 
-            if (entityLivingBaseIn.world.provider instanceof IGalacticraftWorldProvider)
-            {
+            if (entityLivingBaseIn.world.provider instanceof IGalacticraftWorldProvider) {
                 float modifier = ((IGalacticraftWorldProvider) entityLivingBaseIn.world.provider).getThermalLevelModifier();
 
-                if (modifier > 0)
-                {
+                if (modifier > 0) {
                     b = g;
                     g = r;
-                } else if (modifier < 0)
-                {
+                } else if (modifier < 0) {
                     r = g;
                     g = b;
                 }
@@ -164,27 +139,25 @@ public class LayerThermalPadding extends LayerArmorBase<ModelBiped>
     }
 
     @Override
-    protected void initArmor()
-    {
+    protected void initArmor() {
         this.modelLeggings = new ModelPlayerGC(0.55F, false); // Head inside
-                                                              // Oxygen Mask
+        // Oxygen Mask
         this.modelArmor = new ModelPlayerGC(0.05F, false); // Chest and limbs
-                                                           // close to skin
+        // close to skin
     }
 
     @Override
-    public ModelBiped getModelFromSlot(EntityEquipmentSlot slotIn)
-    {
+    public ModelBiped getModelFromSlot(EntityEquipmentSlot slotIn) {
         return slotIn == EntityEquipmentSlot.FEET ? this.modelLeggings : this.modelArmor; // FEET
-                                                                                          // is
-                                                                                          // intended
-                                                                                          // here,
-                                                                                          // actually
-                                                                                          // picks
-                                                                                          // up
-                                                                                          // the
-                                                                                          // helmet
-                                                                                          // (yes
-                                                                                          // really)
+        // is
+        // intended
+        // here,
+        // actually
+        // picks
+        // up
+        // the
+        // helmet
+        // (yes
+        // really)
     }
 }

@@ -5,13 +5,13 @@
   "target": "@env(DEFAULT)",
   "client": [
     "EntityMixin",
+    "EntityOtherPlayerMPMixin",
+    "EntityPlayerSPMixin",
     "EntityRendererMixin",
     "GuiSleepMPMixin",
     "ItemRendererMixin",
     "ModelBipedMixin",
-    "NetHandlerPlayClientMixin",
     "ParticleManagerMixin",
-    "PlayerControllerMPMixin",
     "RegionRenderCacheBuilderMixin",
     "RenderChunkMixin",
     "RenderGlobalMixin"
@@ -23,9 +23,9 @@
     "EntityGolemMixin",
     "EntityItemMixin",
     "EntityLivingBaseMixin",
+    "EntityPlayerMPMixin",
     "ForgeHooksClientMixin",
     "IntCacheMixin",
-    "PlayerListMixin",
     "WorldMixin"
   ],
   "server": [],

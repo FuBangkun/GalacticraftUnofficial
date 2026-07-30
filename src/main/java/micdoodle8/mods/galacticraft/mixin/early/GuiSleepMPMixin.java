@@ -9,13 +9,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GuiSleepMP.class)
-public class GuiSleepMPMixin {
-	@Inject(method = "wakeFromSleep", at = @At("HEAD"))
-	private void onWakeFromSleepHead(CallbackInfo ci) {
-		try {
-			MinecraftForge.EVENT_BUS.post(new EventHandlerGC.SleepCancelledEvent());
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
+public abstract class GuiSleepMPMixin {
+    @Inject(method = "wakeFromSleep", at = @At("HEAD"))
+    private void gc$wakeFromSleep(CallbackInfo ci) {
+        try {
+            MinecraftForge.EVENT_BUS.post(new EventHandlerGC.SleepCancelledEvent());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }

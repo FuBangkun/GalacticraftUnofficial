@@ -1,5 +1,6 @@
 package micdoodle8.mods.galacticraft.core.util;
 
+import jakarta.annotation.Nullable;
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.vector.BlockTuple;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
@@ -12,7 +13,6 @@ import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.oredict.OreDictionary;
 
-import jakarta.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -63,7 +63,7 @@ public class BlockUtil {
     public static BlockTuple getBlockTupleFromString(String string) {
         Block oldFormat = parseBlockFromOldConfigFormat(string);
         if (oldFormat != null) {
-            Galacticraft.logger.debug("oldFormat: " + string);
+            Galacticraft.LOGGER.debug("oldFormat: {}", string);
             return new BlockTuple(oldFormat, parseMetaFromOldConfigFormat(string));
         }
 
@@ -82,7 +82,7 @@ public class BlockUtil {
         if (lastColon > 0) {
             try {
                 meta = Integer.parseInt(string.substring(lastColon + 1));
-            } catch (NumberFormatException ex) {
+            } catch (NumberFormatException _) {
             }
         }
         return meta;
@@ -93,7 +93,7 @@ public class BlockUtil {
     }
 
     private static void addToBlockStackList(Resloc resloc, NonNullList<ItemStack> nnl) {
-        Galacticraft.logger.debug("Attempting to locate Block with ResourceLocation: " + resloc.toString() + " | Input: " + resloc.rawInput);
+        Galacticraft.LOGGER.debug("Attempting to locate Block with ResourceLocation: {} | Input: {}", resloc.toString(), resloc.rawInput);
         Block block = Block.REGISTRY.getObject(resloc);
         if (resloc.isBlock(block)) {
             ItemStack i = resloc.toItemStack(block);
@@ -103,7 +103,7 @@ public class BlockUtil {
                 nnl.add(i);
             }
         } else {
-            Galacticraft.logger.error("No block with ResourceLocation (" + resloc.rawInput + ") could be located. Skipping");
+            Galacticraft.LOGGER.error("No block with ResourceLocation ({}) could be located. Skipping", resloc.rawInput);
         }
     }
 
@@ -131,6 +131,7 @@ public class BlockUtil {
     public static class Resloc extends ResourceLocation {
 
         private String rawInput;
+        @Getter
         private int meta;
 
         public Resloc(String resourceName) {
@@ -166,10 +167,6 @@ public class BlockUtil {
             } catch (NumberFormatException e) {
                 return 0;
             }
-        }
-
-        public int getMeta() {
-            return this.meta;
         }
 
         public boolean isWildcard() {

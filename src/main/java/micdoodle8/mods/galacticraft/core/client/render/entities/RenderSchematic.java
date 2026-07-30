@@ -25,23 +25,18 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-public class RenderSchematic extends Render<EntityHangingSchematic>
-{
-
-    public RenderSchematic(RenderManager manager)
-    {
+public class RenderSchematic extends Render<EntityHangingSchematic> {
+    public RenderSchematic(RenderManager manager) {
         super(manager);
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityHangingSchematic entity)
-    {
+    protected ResourceLocation getEntityTexture(EntityHangingSchematic entity) {
         return SchematicRegistry.getSchematicTexture(entity.schematic);
     }
 
     @Override
-    public void doRender(EntityHangingSchematic entity, double x, double y, double z, float entityYaw, float partialTicks)
-    {
+    public void doRender(EntityHangingSchematic entity, double x, double y, double z, float entityYaw, float partialTicks) {
         GlStateManager.pushMatrix();
         GlStateManager.translate(x, y, z);
         GlStateManager.rotate(180.0F - entityYaw, 0.0F, 1.0F, 0.0F);
@@ -55,8 +50,7 @@ public class RenderSchematic extends Render<EntityHangingSchematic>
         super.doRender(entity, x, y, z, entityYaw, partialTicks);
     }
 
-    private void renderPainting(EntityHangingSchematic painting, int width, int height)
-    {
+    private void renderPainting(EntityHangingSchematic painting, int width, int height) {
         float f = (float) (-width) / 2.0F;
         float f1 = (float) (-height) / 2.0F;
         float f2 = 0.5F;
@@ -73,10 +67,8 @@ public class RenderSchematic extends Render<EntityHangingSchematic>
         float f13 = 0.0F;
         float f14 = 0.0625F;
 
-        for (int i = 0; i < width / 16; ++i)
-        {
-            for (int j = 0; j < height / 16; ++j)
-            {
+        for (int i = 0; i < width / 16; ++i) {
+            for (int j = 0; j < height / 16; ++j) {
                 double a = f + (float) ((i + 1) * 16);
                 double b = f + (float) (i * 16);
                 double c = f1 + (float) ((j + 1) * 16);
@@ -118,31 +110,26 @@ public class RenderSchematic extends Render<EntityHangingSchematic>
         }
     }
 
-    private void setLightmap(EntityHanging painting, double p_77008_2_, double p_77008_3_)
-    {
+    private void setLightmap(EntityHanging painting, double p_77008_2_, double p_77008_3_) {
         int i = MathHelper.floor(painting.posX);
-        int j = MathHelper.floor(painting.posY + (double) (p_77008_3_ / 16.0F));
+        int j = MathHelper.floor(painting.posY + (p_77008_3_ / 16.0F));
         int k = MathHelper.floor(painting.posZ);
         EnumFacing enumfacing = painting.facingDirection;
 
-        if (enumfacing == EnumFacing.NORTH)
-        {
-            i = MathHelper.floor(painting.posX + (double) (p_77008_2_ / 16.0F));
+        if (enumfacing == EnumFacing.NORTH) {
+            i = MathHelper.floor(painting.posX + (p_77008_2_ / 16.0F));
         }
 
-        if (enumfacing == EnumFacing.WEST)
-        {
-            k = MathHelper.floor(painting.posZ - (double) (p_77008_2_ / 16.0F));
+        if (enumfacing == EnumFacing.WEST) {
+            k = MathHelper.floor(painting.posZ - (p_77008_2_ / 16.0F));
         }
 
-        if (enumfacing == EnumFacing.SOUTH)
-        {
-            i = MathHelper.floor(painting.posX - (double) (p_77008_2_ / 16.0F));
+        if (enumfacing == EnumFacing.SOUTH) {
+            i = MathHelper.floor(painting.posX - (p_77008_2_ / 16.0F));
         }
 
-        if (enumfacing == EnumFacing.EAST)
-        {
-            k = MathHelper.floor(painting.posZ + (double) (p_77008_2_ / 16.0F));
+        if (enumfacing == EnumFacing.EAST) {
+            k = MathHelper.floor(painting.posZ + (p_77008_2_ / 16.0F));
         }
 
         int l = this.renderManager.world.getCombinedLight(new BlockPos(i, j, k), 0);

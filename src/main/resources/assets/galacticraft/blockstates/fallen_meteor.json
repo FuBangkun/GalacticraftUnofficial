@@ -1,5 +1,7 @@
 {
-    "variants": {
-        "normal": { "model": "galacticraft:fallen_meteor_model" }
+  "variants": {
+    "normal": {
+      "model": "galacticraft:fallen_meteor_model"
     }
+  }
 }

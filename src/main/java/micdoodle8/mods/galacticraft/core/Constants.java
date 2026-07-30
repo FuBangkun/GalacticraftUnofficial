@@ -7,18 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core;
 
-public class Constants {
-    public static final String MOD_ID_CORE = "galacticraft";
-    public static final String MOD_ID_PLANETS = "galacticraft";
-    public static final String MOD_NAME_SIMPLE = "Galacticraft";
-
+public final class Constants {
     public static final int EARTH_SKYPROVIDER_STARTHEIGHT = 200;
     public static final int EARTH_CLOUD_HEIGHT = 130;
 
     public static final float LOX_GAS_RATIO = 5F / 54;
 
-    public static final String ASSET_PREFIX = "galacticraft";
-    public static final String TEXTURE_PREFIX = ASSET_PREFIX + ":";
     public static final String GCDATAFOLDER = "../galacticraft/";
 
     public static final int GEAR_ID_OXYGEN_MASK = 0;

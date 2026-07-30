@@ -1,25 +1,52 @@
 {
-    "parent": "block/cube_all",
-    "elements": [
-        {   "from": [ 0, 6, 0 ],
-            "to": [ 16, 10, 16 ],
-            "faces": {
-                "down":  { "texture": "#down", "cullface": "down" },
-                "up":    { "texture": "#up", "cullface": "up" },
-                "north": { "texture": "#north", "cullface": "north" },
-                "south": { "texture": "#south", "cullface": "south" },
-                "west":  { "texture": "#west", "cullface": "west" },
-                "east":  { "texture": "#east", "cullface": "east" }
-            }
+  "parent": "block/cube_all",
+  "elements": [
+    {
+      "from": [
+        0,
+        6,
+        0
+      ],
+      "to": [
+        16,
+        10,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#down",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#up",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#north",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#south",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "cullface": "west"
+        },
+        "east": {
+          "texture": "#east",
+          "cullface": "east"
         }
-    ],
-    "textures": {
-        "particle": "galacticraft:blocks/solar_top",
-        "down": "galacticraft:blocks/solar_top",
-        "up": "galacticraft:blocks/solar_top",
-        "north": "galacticraft:blocks/solar_side",
-        "east": "galacticraft:blocks/solar_side",
-        "south": "galacticraft:blocks/solar_side",
-        "west": "galacticraft:blocks/solar_side"
+      }
     }
+  ],
+  "textures": {
+    "particle": "galacticraft:blocks/solar_top",
+    "down": "galacticraft:blocks/solar_top",
+    "up": "galacticraft:blocks/solar_top",
+    "north": "galacticraft:blocks/solar_side",
+    "east": "galacticraft:blocks/solar_side",
+    "south": "galacticraft:blocks/solar_side",
+    "west": "galacticraft:blocks/solar_side"
+  }
 }

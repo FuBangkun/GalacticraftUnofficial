@@ -7,9 +7,11 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
-import java.util.Set;
-
+import com.google.common.collect.Sets;
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
+import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -18,21 +20,14 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemTool;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
+import java.util.Set;
 
-import com.google.common.collect.Sets;
+public class ItemAxeGC extends ItemTool implements ISortableItem, GCRarity {
 
-public class ItemAxeGC extends ItemTool implements ISortableItem, GCRarity
-{
+    private static final Set<Block> EFFECTIVE_ON = Sets.newHashSet(Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN, Blocks.MELON_BLOCK, Blocks.LADDER, Blocks.WOODEN_BUTTON,
+            Blocks.WOODEN_PRESSURE_PLATE);
 
-    private static final Set<Block> EFFECTIVE_ON = Sets.newHashSet(new Block[]
-    {Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN, Blocks.MELON_BLOCK, Blocks.LADDER, Blocks.WOODEN_BUTTON,
-            Blocks.WOODEN_PRESSURE_PLATE});
-
-    public ItemAxeGC(String assetName)
-    {
+    public ItemAxeGC(String assetName) {
         super(GCItems.TOOL_STEEL, EFFECTIVE_ON);
         this.setTranslationKey(assetName);
         this.attackDamage = 6.0F;
@@ -40,20 +35,17 @@ public class ItemAxeGC extends ItemTool implements ISortableItem, GCRarity
     }
 
     @Override
-    public CreativeTabs getCreativeTab()
-    {
+    public CreativeTabs getCreativeTab() {
         return Galacticraft.galacticraftItemsTab;
     }
 
     @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
+    public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.TOOLS;
     }
 
     @Override
-    public float getDestroySpeed(ItemStack stack, IBlockState state)
-    {
+    public float getDestroySpeed(ItemStack stack, IBlockState state) {
         Material material = state.getMaterial();
         return material != Material.WOOD && material != Material.PLANTS && material != Material.VINE ? super.getDestroySpeed(stack, state) : this.efficiency;
     }

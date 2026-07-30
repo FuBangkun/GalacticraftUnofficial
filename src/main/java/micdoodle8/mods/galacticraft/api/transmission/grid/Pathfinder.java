@@ -19,59 +19,59 @@ import java.util.Set;
  * @author Calclavia
  */
 public class Pathfinder {
-	/**
-	 * A ai call back interface used to call back on paths.
-	 */
-	public IPathCallBack callBackCheck;
+    /**
+     * A ai call back interface used to call back on paths.
+     */
+    public IPathCallBack callBackCheck;
 
-	/**
-	 * A list of nodes that the pathfinder already went through.
-	 */
-	public Set<BlockVec3> closedSet;
+    /**
+     * A list of nodes that the pathfinder already went through.
+     */
+    public Set<BlockVec3> closedSet;
 
-	/**
-	 * The resulted path found by the pathfinder. Could be null if no path was
-	 * found.
-	 */
-	public Set<BlockVec3> results;
+    /**
+     * The resulted path found by the pathfinder. Could be null if no path was
+     * found.
+     */
+    public Set<BlockVec3> results;
 
-	public Pathfinder(IPathCallBack callBack) {
-		this.callBackCheck = callBack;
-		this.reset();
-	}
+    public Pathfinder(IPathCallBack callBack) {
+        this.callBackCheck = callBack;
+        this.reset();
+    }
 
-	/**
-	 * @return True on success finding, false on failure.
-	 */
-	public boolean findNodes(BlockVec3 currentNode) {
-		this.closedSet.add(currentNode);
+    /**
+     * @return True on success finding, false on failure.
+     */
+    public boolean findNodes(BlockVec3 currentNode) {
+        this.closedSet.add(currentNode);
 
-		if (this.callBackCheck.onSearch(this, currentNode)) {
-			return false;
-		}
+        if (this.callBackCheck.onSearch(this, currentNode)) {
+            return false;
+        }
 
-		for (BlockVec3 node : this.callBackCheck.getConnectedNodes(this, currentNode)) {
-			if (!this.closedSet.contains(node)) {
-				if (this.findNodes(node)) {
-					return true;
-				}
-			}
-		}
+        for (BlockVec3 node : this.callBackCheck.getConnectedNodes(this, currentNode)) {
+            if (!this.closedSet.contains(node)) {
+                if (this.findNodes(node)) {
+                    return true;
+                }
+            }
+        }
 
-		return false;
-	}
+        return false;
+    }
 
-	/**
-	 * Called to execute the ai operation.
-	 */
-	public Pathfinder init(BlockVec3 startNode) {
-		this.findNodes(startNode);
-		return this;
-	}
+    /**
+     * Called to execute the ai operation.
+     */
+    public Pathfinder init(BlockVec3 startNode) {
+        this.findNodes(startNode);
+        return this;
+    }
 
-	public Pathfinder reset() {
-		this.closedSet = new HashSet<>();
-		this.results = new HashSet<>();
-		return this;
-	}
+    public Pathfinder reset() {
+        this.closedSet = new HashSet<>();
+        this.results = new HashSet<>();
+        return this;
+    }
 }

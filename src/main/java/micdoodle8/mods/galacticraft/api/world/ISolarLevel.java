@@ -16,5 +16,5 @@ package micdoodle8.mods.galacticraft.api.world;
  * worldObj.provider).getSolarEnergyMultiplier();
  */
 public interface ISolarLevel {
-	double getSolarEnergyMultiplier();
+    double getSolarEnergyMultiplier();
 }

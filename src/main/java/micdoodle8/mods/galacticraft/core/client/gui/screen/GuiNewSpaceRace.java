@@ -7,9 +7,9 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.screen;
 
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.vector.Vector2;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.*;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox.ICheckBoxCallback;
@@ -46,11 +46,12 @@ import java.util.*;
 import java.util.Map.Entry;
 
 public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITextBoxCallback {
-
-    protected static final ResourceLocation texture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/gui.png");
+    protected static final ResourceLocation texture = new ResourceLocation(Reference.MOD_ID, "textures/gui/gui.png");
+    private final EntityPlayer thePlayer;
+    private final EntityFlag dummyFlag = new EntityFlag(FMLClientHandler.instance().getClient().world);
+    private final ModelFlag dummyModel = new ModelFlag();
     public Map<String, Integer> recentlyInvited = new HashMap<>();
     private int ticksPassed;
-    private final EntityPlayer thePlayer;
     private GuiElementCheckbox checkboxPaintbrush;
     private GuiElementCheckbox checkboxShowGrid;
     private GuiElementCheckbox checkboxEraser;
@@ -66,37 +67,30 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
     private GuiElementGradientList gradientListAddPlayers;
     private GuiElementGradientList gradientListRemovePlayers;
     private EnumSpaceRaceGui currentState = EnumSpaceRaceGui.MAIN;
-
     private int buttonFlag_width;
     private int buttonFlag_height;
     private int buttonFlag_xPosition;
     private int buttonFlag_yPosition;
     private boolean buttonFlag_hover;
-
     private int buttonTeamColor_width;
     private int buttonTeamColor_height;
     private int buttonTeamColor_xPosition;
     private int buttonTeamColor_yPosition;
     private boolean buttonTeamColor_hover;
-
     private Vector2 flagDesignerScale = new Vector2();
     private float flagDesignerMinX;
     private float flagDesignerMinY;
     private float flagDesignerWidth;
     private float flagDesignerHeight;
-
     private int selectionMinX;
     private int selectionMaxX;
     private int selectionMinY;
     private int selectionMaxY;
-
-    private final EntityFlag dummyFlag = new EntityFlag(FMLClientHandler.instance().getClient().world);
-    private final ModelFlag dummyModel = new ModelFlag();
-
     private SpaceRace spaceRaceData;
     private boolean lastMousePressed = false;
     private boolean isDirty = true;
     private boolean canEdit;
+
     public GuiNewSpaceRace(EntityPlayer player) {
         this.thePlayer = player;
 

@@ -17,18 +17,18 @@ import net.minecraft.item.ItemSpade;
 
 public class ItemSpadeAsteroids extends ItemSpade implements ISortableItem, GCRarity {
 
-	public ItemSpadeAsteroids(String assetName) {
-		super(AsteroidsItems.TOOL_TITANIUM);
-		this.setTranslationKey(assetName);
-	}
+    public ItemSpadeAsteroids(String assetName) {
+        super(AsteroidsItems.TOOL_TITANIUM);
+        this.setTranslationKey(assetName);
+    }
 
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.TOOLS;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.TOOLS;
+    }
 }

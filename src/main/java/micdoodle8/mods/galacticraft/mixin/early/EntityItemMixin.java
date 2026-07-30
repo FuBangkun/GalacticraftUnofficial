@@ -9,14 +9,14 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 @Mixin(EntityItem.class)
 public abstract class EntityItemMixin {
-	@ModifyConstant(method = "onUpdate", constant = @Constant(doubleValue = 0.03999999910593033D))
-	private double modifyItemGravity(double original) {
-		EntityItem item = (EntityItem) (Object) this;
+    @ModifyConstant(method = "onUpdate", constant = @Constant(doubleValue = 0.03999999910593033D))
+    private double gc$onUpdate(double original) {
+        var item = (EntityItem) (Object) this;
 
-		if (item.world.provider instanceof IGalacticraftWorldProvider customProvider) {
+        if (item.world.provider instanceof IGalacticraftWorldProvider customProvider) {
             return Math.max(0.002D, 0.03999999910593033D - (customProvider instanceof IOrbitDimension ? 0.05999999910593033D : customProvider.getGravity()) / 1.75D);
-		}
+        }
 
-		return original;
-	}
+        return original;
+    }
 }

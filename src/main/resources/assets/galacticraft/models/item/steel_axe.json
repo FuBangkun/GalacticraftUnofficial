@@ -1,7 +1,6 @@
 {
-    "parent": "item/handheld",
-    "textures": {
-        "layer0": "galacticraft:items/steel_axe"
-    }
-    }
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "galacticraft:items/steel_axe"
+  }
 }

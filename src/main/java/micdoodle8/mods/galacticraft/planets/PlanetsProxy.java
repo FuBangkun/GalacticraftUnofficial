@@ -18,106 +18,99 @@ import net.minecraftforge.fml.common.network.IGuiHandler;
 import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class PlanetsProxy implements IGuiHandler {
-	public void preInit(FMLPreInitializationEvent event) {
-		for (IPlanetsModule module : GalacticraftPlanets.commonModules) {
-			IPlanetsBlocks blocks = module.getPlanetsBlocks();
-			if (blocks != null) {
-				blocks.initBlocks();
-				blocks.registerBlocks();
-				blocks.setHarvestLevels();
-			}
+    public void preInit(FMLPreInitializationEvent event) {
+        for (var module : GalacticraftPlanets.commonModules) {
+            var blocks = module.getPlanetsBlocks();
+            if (blocks != null) {
+                blocks.initBlocks();
+                blocks.registerBlocks();
+                blocks.setHarvestLevels();
+            }
 
-			IPlanetsItems items = module.getPlanetsItems();
-			if (items != null) {
-				items.initItems();
-				items.registerItems();
-				items.registerHarvestLevels();
-			}
-		}
+            var items = module.getPlanetsItems();
+            if (items != null) {
+                items.initItems();
+                items.registerItems();
+                items.registerHarvestLevels();
+            }
+        }
 
-		for (IPlanetsModule module : GalacticraftPlanets.commonModules) {
-			module.preInit(event);
-		}
-	}
+        GalacticraftPlanets.commonModules.forEach(module -> module.preInit(event));
+    }
 
-	public void registerVariants() {
-	}
+    public void registerVariants() {
+    }
 
-	public void init(FMLInitializationEvent event) {
-		for (IPlanetsModule module : GalacticraftPlanets.commonModules) {
-			module.init(event);
+    public void init(FMLInitializationEvent event) {
+        for (var module : GalacticraftPlanets.commonModules) {
+            module.init(event);
 
-			IPlanetsBlocks blocks = module.getPlanetsBlocks();
-			if (blocks != null) {
-				blocks.oreDictRegistration();
-			}
+            var blocks = module.getPlanetsBlocks();
+            if (blocks != null) {
+                blocks.oreDictRegistration();
+            }
 
-			IPlanetsItems items = module.getPlanetsItems();
-			if (items != null) {
-				items.oreDictRegistrations();
-			}
-		}
-	}
+            var items = module.getPlanetsItems();
+            if (items != null) {
+                items.oreDictRegistrations();
+            }
+        }
+    }
 
-	public void postInit(FMLPostInitializationEvent event) {
-		for (IPlanetsModule module : GalacticraftPlanets.commonModules) {
-			module.postInit(event);
-		}
-	}
+    public void postInit(FMLPostInitializationEvent event) {
+        GalacticraftPlanets.commonModules.forEach(module -> module.postInit(event));
+    }
 
-	public void serverStarting(FMLServerStartingEvent event) {
-		for (IPlanetsModule module : GalacticraftPlanets.commonModules) {
-			module.serverStarting(event);
-		}
-	}
+    public void serverStarting(FMLServerStartingEvent event) {
+        GalacticraftPlanets.commonModules.forEach(module -> module.serverStarting(event));
+    }
 
-	public void serverInit(FMLServerStartedEvent event) {
-		for (IPlanetsModule module : GalacticraftPlanets.commonModules) {
-			module.serverInit(event);
-		}
-	}
+    public void serverInit(FMLServerStartedEvent event) {
+        GalacticraftPlanets.commonModules.forEach(module -> module.serverInit(event));
+    }
 
-	@Override
-	public Object getServerGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
-		for (IPlanetsModule module : GalacticraftPlanets.commonModules) {
-			List<Integer> guiIDs = new ArrayList<>();
-			module.getGuiIDs(guiIDs);
-			if (guiIDs.contains(ID)) {
-				return module.getGuiElement(Side.SERVER, ID, player, world, x, y, z);
-			}
-		}
+    @Override
+    public Object getServerGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
+        var guiIDs = new ArrayList<Integer>();
+        for (var module : GalacticraftPlanets.commonModules) {
+            guiIDs.clear();
+            module.getGuiIDs(guiIDs);
+            if (guiIDs.contains(ID)) {
+                return module.getGuiElement(Side.SERVER, ID, player, world, x, y, z);
+            }
+        }
 
-		return null;
-	}
+        return null;
+    }
 
-	@Override
-	public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
-		for (IPlanetsModuleClient module : GalacticraftPlanets.clientModules) {
-			List<Integer> guiIDs = new ArrayList<>();
-			module.getGuiIDs(guiIDs);
-			if (guiIDs.contains(ID)) {
-				return module.getGuiElement(Side.CLIENT, ID, player, world, x, y, z);
-			}
-		}
+    @Override
+    public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
+        var guiIDs = new ArrayList<Integer>();
+        for (var module : GalacticraftPlanets.clientModules) {
+            guiIDs.clear();
+            module.getGuiIDs(guiIDs);
+            if (guiIDs.contains(ID)) {
+                return module.getGuiElement(Side.CLIENT, ID, player, world, x, y, z);
+            }
+        }
 
-		return null;
-	}
+        return null;
+    }
 
-	public void postRegisterItem(Item item) {
-	}
+    public void postRegisterItem(Item item) {
+    }
 
-	public void unregisterNetwork(SolarModuleNetwork solarNetwork) {
-		if (GCCoreUtil.getEffectiveSide().isServer()) {
-			VenusTickHandlerServer.removeSolarNetwork(solarNetwork);
-		}
-	}
+    public void unregisterNetwork(SolarModuleNetwork solarNetwork) {
+        if (GCCoreUtil.getEffectiveSide().isServer()) {
+            VenusTickHandlerServer.removeSolarNetwork(solarNetwork);
+        }
+    }
 
-	public void registerNetwork(SolarModuleNetwork solarNetwork) {
-		if (GCCoreUtil.getEffectiveSide().isServer()) {
-			VenusTickHandlerServer.addSolarNetwork(solarNetwork);
-		}
-	}
+    public void registerNetwork(SolarModuleNetwork solarNetwork) {
+        if (GCCoreUtil.getEffectiveSide().isServer()) {
+            VenusTickHandlerServer.addSolarNetwork(solarNetwork);
+        }
+    }
 }

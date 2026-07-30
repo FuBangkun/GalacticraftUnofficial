@@ -11,24 +11,17 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.client.render.entities.RenderParaChest;
 import net.minecraft.client.model.ModelChest;
 import net.minecraft.client.model.ModelRenderer;
-import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.FMLClientHandler;
 
-public class ModelParaChest extends ModelChest
-{
-
-    private static final ResourceLocation grayParachuteTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/parachute/gray.png");
-
+public class ModelParaChest extends ModelChest {
     public ModelRenderer[] parachute = new ModelRenderer[3];
     public ModelRenderer[] parachuteStrings = new ModelRenderer[4];
 
-    public ModelParaChest()
-    {
+    public ModelParaChest() {
         this(0.0F);
     }
 
-    public ModelParaChest(float par1)
-    {
+    public ModelParaChest(float par1) {
         super();
 
         this.parachute[0] = new ModelRenderer(this, 0, 0).setTextureSize(256, 256);
@@ -56,8 +49,7 @@ public class ModelParaChest extends ModelChest
     }
 
     @Override
-    public void renderAll()
-    {
+    public void renderAll() {
         this.chestLid.rotateAngleX = (float) Math.PI;
         this.chestBelow.rotateAngleX = (float) Math.PI;
         this.chestKnob.rotateAngleX = (float) Math.PI;
@@ -74,41 +66,39 @@ public class ModelParaChest extends ModelChest
 
         int i;
 
-        for (i = 0; i < this.parachute.length; i++)
-        {
+        for (i = 0; i < this.parachute.length; i++) {
             this.parachute[i].render(0.0625F);
         }
 
-        for (i = 0; i < this.parachuteStrings.length; i++)
-        {
+        for (i = 0; i < this.parachuteStrings.length; i++) {
             this.parachuteStrings[i].render(0.0625F);
         }
 
-        this.parachute[0].rotateAngleY = (float) (0 / Constants.RADIANS_TO_DEGREES);
-        this.parachute[2].rotateAngleY = (float) -(0 / Constants.RADIANS_TO_DEGREES);
-        this.parachuteStrings[0].rotateAngleY = (float) (0 / Constants.RADIANS_TO_DEGREES);
-        this.parachuteStrings[1].rotateAngleY = (float) (0 / Constants.RADIANS_TO_DEGREES);
-        this.parachuteStrings[2].rotateAngleY = (float) -(0 / Constants.RADIANS_TO_DEGREES);
-        this.parachuteStrings[3].rotateAngleY = (float) -(0 / Constants.RADIANS_TO_DEGREES);
+        this.parachute[0].rotateAngleY = 0 / Constants.RADIANS_TO_DEGREES;
+        this.parachute[2].rotateAngleY = -(0 / Constants.RADIANS_TO_DEGREES);
+        this.parachuteStrings[0].rotateAngleY = 0 / Constants.RADIANS_TO_DEGREES;
+        this.parachuteStrings[1].rotateAngleY = 0 / Constants.RADIANS_TO_DEGREES;
+        this.parachuteStrings[2].rotateAngleY = -(0 / Constants.RADIANS_TO_DEGREES);
+        this.parachuteStrings[3].rotateAngleY = -(0 / Constants.RADIANS_TO_DEGREES);
 
         this.parachute[0].setRotationPoint(-5.85F, -11.0F, 2.0F);
         this.parachute[1].setRotationPoint(9F, -7F, 2.0F);
         this.parachute[2].setRotationPoint(-2.15F, 4.0F, 2.0F);
-        this.parachute[0].rotateAngleZ = (float) (210F / Constants.RADIANS_TO_DEGREES);
-        this.parachute[1].rotateAngleZ = (float) (180F / Constants.RADIANS_TO_DEGREES);
-        this.parachute[2].rotateAngleZ = (float) -(210F / Constants.RADIANS_TO_DEGREES);
-        this.parachuteStrings[0].rotateAngleZ = (float) ((155F + 180F) / Constants.RADIANS_TO_DEGREES);
-        this.parachuteStrings[0].rotateAngleX = (float) (23F / Constants.RADIANS_TO_DEGREES);
+        this.parachute[0].rotateAngleZ = 210F / Constants.RADIANS_TO_DEGREES;
+        this.parachute[1].rotateAngleZ = 180F / Constants.RADIANS_TO_DEGREES;
+        this.parachute[2].rotateAngleZ = -(210F / Constants.RADIANS_TO_DEGREES);
+        this.parachuteStrings[0].rotateAngleZ = (155F + 180F) / Constants.RADIANS_TO_DEGREES;
+        this.parachuteStrings[0].rotateAngleX = 23F / Constants.RADIANS_TO_DEGREES;
         this.parachuteStrings[0].setRotationPoint(9.0F, 3.0F, 2.0F);
-        this.parachuteStrings[1].rotateAngleZ = (float) ((155F + 180F) / Constants.RADIANS_TO_DEGREES);
-        this.parachuteStrings[1].rotateAngleX = (float) -(23F / Constants.RADIANS_TO_DEGREES);
+        this.parachuteStrings[1].rotateAngleZ = (155F + 180F) / Constants.RADIANS_TO_DEGREES;
+        this.parachuteStrings[1].rotateAngleX = -(23F / Constants.RADIANS_TO_DEGREES);
         this.parachuteStrings[1].setRotationPoint(9.0F, 3.0F, 2.0F);
 
-        this.parachuteStrings[2].rotateAngleZ = (float) -((155F + 180F) / Constants.RADIANS_TO_DEGREES);
-        this.parachuteStrings[2].rotateAngleX = (float) (23F / Constants.RADIANS_TO_DEGREES);
+        this.parachuteStrings[2].rotateAngleZ = -((155F + 180F) / Constants.RADIANS_TO_DEGREES);
+        this.parachuteStrings[2].rotateAngleX = 23F / Constants.RADIANS_TO_DEGREES;
         this.parachuteStrings[2].setRotationPoint(9.0F, 3.0F, 2.0F);
-        this.parachuteStrings[3].rotateAngleZ = (float) -((155F + 180F) / Constants.RADIANS_TO_DEGREES);
-        this.parachuteStrings[3].rotateAngleX = (float) -(23F / Constants.RADIANS_TO_DEGREES);
+        this.parachuteStrings[3].rotateAngleZ = -((155F + 180F) / Constants.RADIANS_TO_DEGREES);
+        this.parachuteStrings[3].rotateAngleX = -(23F / Constants.RADIANS_TO_DEGREES);
         this.parachuteStrings[3].setRotationPoint(9.0F, 3.0F, 2.0F);
 
         FMLClientHandler.instance().getClient().renderEngine.bindTexture(RenderParaChest.parachestTexture);

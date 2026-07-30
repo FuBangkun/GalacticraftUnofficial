@@ -7,9 +7,15 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.HashSet;
-import java.util.Set;
-
+import micdoodle8.mods.galacticraft.annotations.NetworkedField;
+import micdoodle8.mods.galacticraft.core.GCBlocks;
+import micdoodle8.mods.galacticraft.core.blocks.BlockMachineBase;
+import micdoodle8.mods.galacticraft.core.blocks.BlockMachineTiered;
+import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
+import micdoodle8.mods.galacticraft.core.energy.tile.EnergyStorageTile;
+import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlockWithInventory;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
@@ -20,24 +26,12 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
-
 import net.minecraftforge.fml.relauncher.Side;
 
-import micdoodle8.mods.galacticraft.annotations.NetworkedField;
+import java.util.HashSet;
+import java.util.Set;
 
-import micdoodle8.mods.galacticraft.annotations.ForRemoval;
-import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.blocks.BlockMachineBase;
-import micdoodle8.mods.galacticraft.core.blocks.BlockMachineTiered;
-import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
-import micdoodle8.mods.galacticraft.core.energy.tile.EnergyStorageTile;
-import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlockWithInventory;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
-
-public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventory implements ISidedInventory, IMachineSides
-{
+public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventory implements ISidedInventory, IMachineSides {
     // The electric furnace is 50% faster than a vanilla Furnace
     // but at a cost of some inefficiency:
     // It uses 46800 gJ to smelt 8 ingots quickly
@@ -46,30 +40,26 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
     // The efficiency can be increased using a Tier 2 furnace
 
     public static int PROCESS_TIME_REQUIRED = 130;
+    public final Set<EntityPlayer> playersUsing = new HashSet<>();
+    @NetworkedField(targetSide = Side.CLIENT)
+    public int processTimeRequired = PROCESS_TIME_REQUIRED;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public int processTicks = 0;
+    private boolean initialised;
+    private MachineSidePack[] machineSides;
 
-    @NetworkedField(targetSide = Side.CLIENT) public int processTimeRequired = PROCESS_TIME_REQUIRED;
-
-    @NetworkedField(targetSide = Side.CLIENT) public int processTicks = 0;
-
-    public final Set<EntityPlayer> playersUsing = new HashSet<EntityPlayer>();
-
-    private boolean initialised = false;
-
-    public TileEntityElectricFurnace()
-    {
+    public TileEntityElectricFurnace() {
         this(1);
     }
 
     /*
      * @param tier: 1 = Electric Furnace 2 = Electric Arc Furnace
      */
-    public TileEntityElectricFurnace(int tier)
-    {
+    public TileEntityElectricFurnace(int tier) {
         super(tier == 1 ? "tile.machine.2.name" : "tile.machine.7.name");
         this.initialised = true;
         this.inventory = NonNullList.withSize(4, ItemStack.EMPTY);
-        if (tier == 1)
-        {
+        if (tier == 1) {
             this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 60 : 45);
             return;
         }
@@ -77,8 +67,7 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
         this.setTier2();
     }
 
-    private void setTier2()
-    {
+    private void setTier2() {
         this.storage.setCapacity(25000);
         this.storage.setMaxExtract(ConfigManagerCore.difficulty.hardMode ? 90 : 60);
         this.processTimeRequired = 100;
@@ -86,21 +75,17 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
     }
 
     @Override
-    public void update()
-    {
-        if (!this.initialised)
-        {
+    public void update() {
+        if (!this.initialised) {
             int metadata = this.getBlockMetadata();
             // for version update compatibility
             Block b = this.world.getBlockState(this.getPos()).getBlock();
-            if (b == GCBlocks.machineBase)
-            {
+            if (b == GCBlocks.machineBase) {
                 this.world.setBlockState(this.getPos(),
-                    GCBlocks.machineTiered.getDefaultState()/*
-                                                             * ,s 4
-                                                             */, 2);
-            } else if (metadata >= 8)
-            {
+                        GCBlocks.machineTiered.getDefaultState()/*
+                         * ,s 4
+                         */, 2);
+            } else if (metadata >= 8) {
                 this.setTier2();
             }
             this.initialised = true;
@@ -108,49 +93,37 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
 
         super.update();
 
-        if (!this.world.isRemote)
-        {
-            if (this.canProcess())
-            {
-                if (this.hasEnoughEnergyToRun)
-                {
+        if (!this.world.isRemote) {
+            if (this.canProcess()) {
+                if (this.hasEnoughEnergyToRun) {
                     // 100% extra speed boost for Tier 2 machine if powered by
                     // Tier 2 power
-                    if (this.tierGC >= 2)
-                    {
+                    if (this.tierGC >= 2) {
                         this.processTimeRequired = PROCESS_TIME_REQUIRED / 2 / this.poweredByTierGC;
                     }
 
-                    if (this.processTicks == 0)
-                    {
+                    if (this.processTicks == 0) {
                         this.processTicks = this.processTimeRequired;
-                    } else
-                    {
-                        if (--this.processTicks <= 0)
-                        {
+                    } else {
+                        if (--this.processTicks <= 0) {
                             this.smeltItem();
                             this.processTicks = this.canProcess() ? this.processTimeRequired : 0;
                         }
                     }
-                } else if (this.processTicks > 0 && this.processTicks < this.processTimeRequired)
-                {
+                } else if (this.processTicks > 0 && this.processTicks < this.processTimeRequired) {
                     // Apply a "cooling down" process if the electric furnace
                     // runs out of energy while smelting
-                    if (this.world.rand.nextInt(4) == 0)
-                    {
+                    if (this.world.rand.nextInt(4) == 0) {
                         this.processTicks++;
                     }
                 }
-            } else
-            {
+            } else {
                 this.processTicks = 0;
             }
-        } else
-        {
+        } else {
             // Smoother client side animation before the networked fields get
             // updated
-            if (this.processTicks > 0 && this.processTicks < this.processTimeRequired)
-            {
+            if (this.processTicks > 0 && this.processTicks < this.processTimeRequired) {
                 this.processTicks--;
             }
         }
@@ -159,53 +132,37 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
     /**
      * @return Is this machine able to process its specific task?
      */
-    public boolean canProcess()
-    {
+    public boolean canProcess() {
         ItemStack stack = this.getInventory().get(1);
-        if (stack.isEmpty())
-        {
+        if (stack.isEmpty()) {
             return false;
         }
         ItemStack result = FurnaceRecipes.instance().getSmeltingResult(stack);
-        if (result.isEmpty())
-        {
+        if (result.isEmpty()) {
             int burnable = TileEntityFurnace.getItemBurnTime(stack);
-            if (burnable >= 200 && burnable < 400)
+            if (burnable >= 200 && burnable < 400) {
                 result = new ItemStack(MarsItems.carbonFragments); // this
-                                                                   // includes
-                                                                   // most
-                                                                   // wooden
-                                                                   // tools,
-                                                                   // doors,
-                                                                   // stairs,
-                                                                   // boats etc
-                                                                   // but not
-                                                                   // saplings
-                                                                   // and sticks
-            else
+            } else {
+                // includes most wooden tools, doors, stairs, boats etc. but not saplings and sticks
                 return false;
+            }
         }
 
-        if (this.tierGC == 1)
-        {
-            if (!this.getInventory().get(2).isEmpty())
-            {
+        if (this.tierGC == 1) {
+            if (!this.getInventory().get(2).isEmpty()) {
                 return (this.getInventory().get(2).isItemEqual(result) && this.getInventory().get(2).getCount() < 64);
             }
         }
 
         // Electric Arc Furnace
-        if (this.getInventory().get(2).isEmpty() || this.getInventory().get(3).isEmpty())
-        {
+        if (this.getInventory().get(2).isEmpty() || this.getInventory().get(3).isEmpty()) {
             return true;
         }
         int space = 0;
-        if (this.getInventory().get(2).isItemEqual(result))
-        {
+        if (this.getInventory().get(2).isItemEqual(result)) {
             space = 64 - this.getInventory().get(2).getCount();
         }
-        if (this.getInventory().get(3).isItemEqual(result))
-        {
+        if (this.getInventory().get(3).isItemEqual(result)) {
             space += 64 - this.getInventory().get(3).getCount();
         }
         return space >= 2;
@@ -215,60 +172,49 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
      * Turn one item from the furnace source stack into the appropriate smelted
      * item in the furnace result stack
      */
-    public void smeltItem()
-    {
-        if (this.canProcess())
-        {
+    public void smeltItem() {
+        if (this.canProcess()) {
             ItemStack resultItemStack = FurnaceRecipes.instance().getSmeltingResult(this.getInventory().get(1));
             boolean doubleResult = false;
-            if (this.tierGC > 1)
-            {
+            if (this.tierGC > 1) {
                 String nameSmelted = this.getInventory().get(1).getTranslationKey().toLowerCase();
                 if ((resultItemStack.getTranslationKey().toLowerCase().contains("ingot") || resultItemStack.getItem() == Items.QUARTZ)
-                    && (nameSmelted.contains("ore") || nameSmelted.contains("raw") || nameSmelted.contains("moon") || nameSmelted.contains("mars") || nameSmelted.contains("shard")))
-                {
+                        && (nameSmelted.contains("ore") || nameSmelted.contains("raw") || nameSmelted.contains("moon") || nameSmelted.contains("mars") || nameSmelted.contains("shard"))) {
                     doubleResult = true;
                 }
             }
 
-            if (doubleResult)
-            {
+            if (doubleResult) {
                 int space2 = 0;
-                int space3 = 0;
-                if (this.getInventory().get(2).isEmpty())
-                {
+                int space3;
+                if (this.getInventory().get(2).isEmpty()) {
                     this.getInventory().set(2, resultItemStack.copy());
                     this.getInventory().get(2).grow(resultItemStack.getCount());
                     space2 = 2;
-                } else if (this.getInventory().get(2).isItemEqual(resultItemStack))
-                {
+                } else if (this.getInventory().get(2).isItemEqual(resultItemStack)) {
                     space2 = (64 - this.getInventory().get(2).getCount()) / resultItemStack.getCount();
-                    if (space2 > 2)
+                    if (space2 > 2) {
                         space2 = 2;
+                    }
                     this.getInventory().get(2).grow(resultItemStack.getCount() * space2);
                 }
-                if (space2 < 2)
-                {
-                    if (this.getInventory().get(3).isEmpty())
-                    {
+                if (space2 < 2) {
+                    if (this.getInventory().get(3).isEmpty()) {
                         this.getInventory().set(3, resultItemStack.copy());
-                        if (space2 == 0)
-                        {
+                        if (space2 == 0) {
                             this.getInventory().get(3).grow(resultItemStack.getCount());
                         }
-                    } else if (this.getInventory().get(3).isItemEqual(resultItemStack))
-                    {
+                    } else if (this.getInventory().get(3).isItemEqual(resultItemStack)) {
                         space3 = (64 - this.getInventory().get(3).getCount()) / resultItemStack.getCount();
-                        if (space3 > 2 - space2)
+                        if (space3 > 2 - space2) {
                             space3 = 2 - space2;
+                        }
                         this.getInventory().get(3).grow(resultItemStack.getCount() * space3);
                     }
                 }
-            } else if (this.getInventory().get(2).isEmpty())
-            {
+            } else if (this.getInventory().get(2).isEmpty()) {
                 this.getInventory().set(2, resultItemStack.copy());
-            } else if (this.getInventory().get(2).isItemEqual(resultItemStack))
-            {
+            } else if (this.getInventory().get(2).isItemEqual(resultItemStack)) {
                 this.getInventory().get(2).grow(resultItemStack.getCount());
             }
 
@@ -277,15 +223,12 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
     }
 
     @Override
-    public void readFromNBT(NBTTagCompound nbt)
-    {
+    public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
-        if (this.storage.getEnergyStoredGC() > EnergyStorageTile.STANDARD_CAPACITY)
-        {
+        if (this.storage.getEnergyStoredGC() > EnergyStorageTile.STANDARD_CAPACITY) {
             this.setTier2();
             this.initialised = true;
-        } else
-        {
+        } else {
             this.initialised = false;
         }
         this.processTicks = nbt.getInteger("smeltingTicks");
@@ -293,11 +236,15 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
         this.readMachineSidesFromNBT(nbt); // Needed by IMachineSides
     }
 
+//    @Override
+//    public boolean hasCustomName()
+//    {
+//        return true;
+//    }
+
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound nbt)
-    {
-        if (this.tierGC == 1 && this.storage.getEnergyStoredGC() > EnergyStorageTile.STANDARD_CAPACITY)
-        {
+    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
+        if (this.tierGC == 1 && this.storage.getEnergyStoredGC() > EnergyStorageTile.STANDARD_CAPACITY) {
             this.storage.setEnergyStored(EnergyStorageTile.STANDARD_CAPACITY);
         }
         super.writeToNBT(nbt);
@@ -308,111 +255,82 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
         return nbt;
     }
 
-//    @Override
-//    public boolean hasCustomName()
-//    {
-//        return true;
-//    }
-
     /**
      * Returns true if automation is allowed to insert the given stack (ignoring
      * stack size) into the given slot.
      */
     @Override
-    public boolean isItemValidForSlot(int slotID, ItemStack itemStack)
-    {
-        if (itemStack.isEmpty())
-        {
+    public boolean isItemValidForSlot(int slotID, ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
             return false;
         }
         return slotID == 1 ? !FurnaceRecipes.instance().getSmeltingResult(itemStack).isEmpty() : slotID == 0 && ItemElectricBase.isElectricItem(itemStack.getItem());
     }
 
     @Override
-    public int[] getSlotsForFace(EnumFacing side)
-    {
-        if (this.tierGC == 2)
-        {
+    public int[] getSlotsForFace(EnumFacing side) {
+        if (this.tierGC == 2) {
             return new int[]
-            {0, 1, 2, 3};
+                    {0, 1, 2, 3};
         }
         return new int[]
-        {0, 1, 2};
+                {0, 1, 2};
     }
 
     @Override
-    public boolean canInsertItem(int slotID, ItemStack par2ItemStack, EnumFacing par3)
-    {
+    public boolean canInsertItem(int slotID, ItemStack par2ItemStack, EnumFacing par3) {
         return this.isItemValidForSlot(slotID, par2ItemStack);
     }
 
     @Override
-    public boolean canExtractItem(int slotID, ItemStack par2ItemStack, EnumFacing par3)
-    {
+    public boolean canExtractItem(int slotID, ItemStack par2ItemStack, EnumFacing par3) {
         return slotID == 2 || this.tierGC == 2 && slotID == 3;
     }
 
     @Override
-    public boolean shouldUseEnergy()
-    {
+    public boolean shouldUseEnergy() {
         return this.canProcess();
     }
 
     @Override
-    public boolean hasCustomName()
-    {
+    public boolean hasCustomName() {
         return false;
     }
 
     @Override
-    public EnumFacing byIndex()
-    {
+    public EnumFacing byIndex() {
         return BlockMachineBase.byIndex(this.world.getBlockState(getPos()));
     }
 
     @Override
-    public EnumFacing getElectricInputDirection()
-    {
-        switch (this.getSide(MachineSide.ELECTRIC_IN))
-        {
-            case RIGHT:
-                return byIndex().rotateYCCW();
-            case REAR:
-                return byIndex().getOpposite();
-            case TOP:
-                return EnumFacing.UP;
-            case BOTTOM:
-                return EnumFacing.DOWN;
-            case LEFT:
-            default:
-                return byIndex().rotateY();
-        }
+    public EnumFacing getElectricInputDirection() {
+        return switch (this.getSide(MachineSide.ELECTRIC_IN)) {
+            case RIGHT -> byIndex().rotateYCCW();
+            case REAR -> byIndex().getOpposite();
+            case TOP -> EnumFacing.UP;
+            case BOTTOM -> EnumFacing.DOWN;
+            default -> byIndex().rotateY();
+        };
     }
 
     // ------------------
     // Added these methods and field to implement IMachineSides properly
     // ------------------
     @Override
-    public MachineSide[] listConfigurableSides()
-    {
+    public MachineSide[] listConfigurableSides() {
         return new MachineSide[]
-        {MachineSide.ELECTRIC_IN};
+                {MachineSide.ELECTRIC_IN};
     }
 
     @Override
-    public Face[] listDefaultFaces()
-    {
+    public Face[] listDefaultFaces() {
         return new Face[]
-        {Face.LEFT};
+                {Face.LEFT};
     }
 
-    private MachineSidePack[] machineSides;
-
     @Override
-    public synchronized MachineSidePack[] getAllMachineSides()
-    {
-        if (this.machineSides == null)
-        {
+    public synchronized MachineSidePack[] getAllMachineSides() {
+        if (this.machineSides == null) {
             this.initialiseSides();
         }
 
@@ -420,30 +338,17 @@ public class TileEntityElectricFurnace extends TileBaseElectricBlockWithInventor
     }
 
     @Override
-    public void setupMachineSides(int length)
-    {
+    public void setupMachineSides(int length) {
         this.machineSides = new MachineSidePack[length];
     }
 
     @Override
-    public void onLoad()
-    {
+    public void onLoad() {
         this.clientOnLoad();
     }
 
     @Override
-    public IMachineSidesProperties getConfigurationType()
-    {
+    public IMachineSidesProperties getConfigurationType() {
         return BlockMachineTiered.MACHINESIDES_RENDERTYPE;
-    }
-    // ------------------END OF IMachineSides implementation
-    
-    @Override
-    @Deprecated
-    @ForRemoval(deadline = "4.1.0")
-    @ReplaceWith("byIndex()")
-    public EnumFacing getFront()
-    {
-        return this.byIndex();
     }
 }

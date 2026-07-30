@@ -7,8 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.entities;
 
-import java.util.List;
-
+import lombok.Setter;
+import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.core.GCItems;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -29,65 +31,53 @@ import net.minecraft.network.play.server.SPacketChangeGameState;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntityDamageSourceIndirect;
 import net.minecraft.util.EnumParticleTypes;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.*;
 import net.minecraft.world.World;
-
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GCItems;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import java.util.List;
+import java.util.Objects;
 
-public class EntityMeteorChunk extends Entity implements IProjectile
-{
+public class EntityMeteorChunk extends Entity implements IProjectile {
 
     private static final DataParameter<Boolean> IS_HOT = EntityDataManager.createKey(EntityMeteorChunk.class, DataSerializers.BOOLEAN);
+    private final float randYawInc;
+    private final float randPitchInc;
+    public int canBePickedUp;
+    public Entity shootingEntity;
+    public boolean isHot;
     private int xTile = -1;
     private int yTile = -1;
     private int zTile = -1;
     private Block inTile;
     private int inData;
-
-    public int canBePickedUp;
-    public Entity shootingEntity;
     private int ticksInGround;
     private int ticksInAir;
     private boolean inGround;
-    private float randYawInc;
-    private float randPitchInc;
-
+    @Setter
     private int knockbackStrength;
 
-    public boolean isHot;
-
-    public EntityMeteorChunk(World world)
-    {
+    public EntityMeteorChunk(World world) {
         super(world);
         this.setSize(0.25F, 0.25F);
         this.randPitchInc = rand.nextFloat() * 20 - 10;
         this.randYawInc = rand.nextFloat() * 20 - 10;
     }
 
-    public EntityMeteorChunk(World par1World, EntityLivingBase par2EntityLivingBase, float speed)
-    {
+    public EntityMeteorChunk(World par1World, EntityLivingBase par2EntityLivingBase, float speed) {
         super(par1World);
         this.randPitchInc = rand.nextFloat() * 20 - 10;
         this.randYawInc = rand.nextFloat() * 20 - 10;
         this.shootingEntity = par2EntityLivingBase;
 
-        if (par2EntityLivingBase instanceof EntityPlayer)
-        {
+        if (par2EntityLivingBase instanceof EntityPlayer) {
             this.canBePickedUp = 1;
         }
 
         this.setSize(0.5F, 0.5F);
         this.setLocationAndAngles(par2EntityLivingBase.posX, par2EntityLivingBase.posY + par2EntityLivingBase.getEyeHeight(), par2EntityLivingBase.posZ, par2EntityLivingBase.rotationYaw,
-            par2EntityLivingBase.rotationPitch);
+                par2EntityLivingBase.rotationPitch);
         this.posX -= MathHelper.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES) * 0.16F;
         this.posY -= 0.10000000149011612D;
         this.posZ -= MathHelper.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES) * 0.16F;
@@ -99,8 +89,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile
     }
 
     @Override
-    public void shoot(double headingX, double headingY, double headingZ, float speed, float randMod)
-    {
+    public void shoot(double headingX, double headingY, double headingZ, float speed, float randMod) {
         float f2 = MathHelper.sqrt(headingX * headingX + headingY * headingY + headingZ * headingZ);
         headingX /= f2;
         headingY /= f2;
@@ -122,14 +111,12 @@ public class EntityMeteorChunk extends Entity implements IProjectile
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void setVelocity(double par1, double par3, double par5)
-    {
+    public void setVelocity(double par1, double par3, double par5) {
         this.motionX = par1;
         this.motionY = par3;
         this.motionZ = par5;
 
-        if (this.prevRotationPitch == 0.0F && this.prevRotationYaw == 0.0F)
-        {
+        if (this.prevRotationPitch == 0.0F && this.prevRotationYaw == 0.0F) {
             float f = MathHelper.sqrt(par1 * par1 + par5 * par5);
             this.prevRotationYaw = this.rotationYaw = (float) Math.atan2(par1, par5) * Constants.RADIANS_TO_DEGREES;
             this.prevRotationPitch = this.rotationPitch = (float) Math.atan2(par3, f) * Constants.RADIANS_TO_DEGREES;
@@ -141,24 +128,19 @@ public class EntityMeteorChunk extends Entity implements IProjectile
     }
 
     @Override
-    public void onUpdate()
-    {
+    public void onUpdate() {
         super.onUpdate();
 
-        if (this.ticksExisted > 400)
-        {
-            if (this.isHot)
-            {
+        if (this.ticksExisted > 400) {
+            if (this.isHot) {
                 this.isHot = false;
                 this.setHot(this.isHot);
             }
-        } else if (!this.world.isRemote)
-        {
+        } else if (!this.world.isRemote) {
             this.setHot(this.isHot);
         }
 
-        if (this.prevRotationPitch == 0.0F && this.prevRotationYaw == 0.0F)
-        {
+        if (this.prevRotationPitch == 0.0F && this.prevRotationYaw == 0.0F) {
             float f = MathHelper.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
             this.prevRotationYaw = this.rotationYaw = (float) Math.atan2(this.motionX, this.motionZ) * Constants.RADIANS_TO_DEGREES;
             this.prevRotationPitch = this.rotationPitch = (float) Math.atan2(this.motionY, f) * Constants.RADIANS_TO_DEGREES;
@@ -167,31 +149,25 @@ public class EntityMeteorChunk extends Entity implements IProjectile
         BlockPos pos = new BlockPos(this.xTile, this.yTile, this.zTile);
         IBlockState stateIn = this.world.getBlockState(pos);
 
-        if (!stateIn.getBlock().isAir(this.world.getBlockState(pos), this.world, pos))
-        {
+        if (!stateIn.getBlock().isAir(this.world.getBlockState(pos), this.world, pos)) {
             AxisAlignedBB axisalignedbb = stateIn.getCollisionBoundingBox(this.world, pos);
 
-            if (axisalignedbb != null && axisalignedbb.contains(new Vec3d(this.posX, this.posY, this.posZ)))
-            {
+            if (axisalignedbb != null && axisalignedbb.contains(new Vec3d(this.posX, this.posY, this.posZ))) {
                 this.inGround = true;
             }
         }
 
-        if (this.inGround)
-        {
+        if (this.inGround) {
             Block j = this.world.getBlockState(pos).getBlock();
             int k = j.getMetaFromState(this.world.getBlockState(pos));
 
-            if (j == this.inTile && k == this.inData)
-            {
+            if (j == this.inTile && k == this.inData) {
                 ++this.ticksInGround;
 
-                if (this.ticksInGround == 1200)
-                {
+                if (this.ticksInGround == 1200) {
                     this.setDead();
                 }
-            } else
-            {
+            } else {
                 this.inGround = false;
                 this.motionX *= this.rand.nextFloat() * 0.2F;
                 this.motionY *= this.rand.nextFloat() * 0.2F;
@@ -199,8 +175,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile
                 this.ticksInGround = 0;
                 this.ticksInAir = 0;
             }
-        } else
-        {
+        } else {
             ++this.ticksInAir;
             Vec3d vec3 = new Vec3d(this.posX, this.posY, this.posZ);
             Vec3d vec31 = new Vec3d(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
@@ -208,8 +183,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile
             vec3 = new Vec3d(this.posX, this.posY, this.posZ);
             vec31 = new Vec3d(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
 
-            if (movingobjectposition != null)
-            {
+            if (movingobjectposition != null) {
                 vec31 = new Vec3d(movingobjectposition.hitVec.x, movingobjectposition.hitVec.y, movingobjectposition.hitVec.z);
             }
 
@@ -219,24 +193,19 @@ public class EntityMeteorChunk extends Entity implements IProjectile
             List<Entity> list = this.world.getEntitiesWithinAABBExcludingEntity(this, this.getEntityBoundingBox().expand(this.motionX, this.motionY, this.motionZ).grow(1.0D, 1.0D, 1.0D));
             double d0 = 0.0D;
             int l;
-            float f1;
             final double border = 0.3D;
 
-            for (l = 0; l < list.size(); ++l)
-            {
+            for (l = 0; l < list.size(); ++l) {
                 Entity entity1 = list.get(l);
 
-                if (entity1.canBeCollidedWith() && (entity1 != this.shootingEntity || this.ticksInAir >= 5))
-                {
+                if (entity1.canBeCollidedWith() && (entity1 != this.shootingEntity || this.ticksInAir >= 5)) {
                     AxisAlignedBB axisalignedbb1 = entity1.getEntityBoundingBox().grow(border, border, border);
                     RayTraceResult movingobjectposition1 = axisalignedbb1.calculateIntercept(vec3, vec31);
 
-                    if (movingobjectposition1 != null)
-                    {
+                    if (movingobjectposition1 != null) {
                         double d1 = vec3.distanceTo(movingobjectposition1.hitVec);
 
-                        if (d1 < d0 || d0 == 0.0D)
-                        {
+                        if (d1 < d0 || d0 == 0.0D) {
                             entity = entity1;
                             d0 = d1;
                         }
@@ -244,17 +213,13 @@ public class EntityMeteorChunk extends Entity implements IProjectile
                 }
             }
 
-            if (entity != null)
-            {
+            if (entity != null) {
                 movingobjectposition = new RayTraceResult(entity);
             }
 
-            if (movingobjectposition != null && movingobjectposition.entityHit != null && movingobjectposition.entityHit instanceof EntityPlayer)
-            {
-                EntityPlayer entityplayer = (EntityPlayer) movingobjectposition.entityHit;
+            if (movingobjectposition != null && movingobjectposition.entityHit instanceof EntityPlayer entityplayer) {
 
-                if (entityplayer.capabilities.disableDamage || this.shootingEntity instanceof EntityPlayer && !((EntityPlayer) this.shootingEntity).canAttackPlayer(entityplayer))
-                {
+                if (entityplayer.capabilities.disableDamage || this.shootingEntity instanceof EntityPlayer && !((EntityPlayer) this.shootingEntity).canAttackPlayer(entityplayer)) {
                     movingobjectposition = null;
                 }
             }
@@ -263,69 +228,50 @@ public class EntityMeteorChunk extends Entity implements IProjectile
             float f3;
             double damage = ConfigManagerCore.difficulty.hardMode ? 3.2D : 1.6D;
 
-            if (movingobjectposition != null)
-            {
-                if (movingobjectposition.entityHit != null)
-                {
+            if (movingobjectposition != null) {
+                if (movingobjectposition.entityHit != null) {
                     f2 = MathHelper.sqrt(this.motionX * this.motionX + this.motionY * this.motionY + this.motionZ * this.motionZ);
                     int i1 = MathHelper.ceil(f2 * damage);
 
-                    DamageSource damagesource = null;
+                    DamageSource damagesource;
 
-                    if (this.shootingEntity == null)
-                    {
-                        damagesource = new EntityDamageSourceIndirect("meteor_chunk", this, this).setProjectile();
-                    } else
-                    {
-                        damagesource = new EntityDamageSourceIndirect("meteor_chunk", this, this.shootingEntity).setProjectile();
-                    }
+                    damagesource = new EntityDamageSourceIndirect("meteor_chunk", this, Objects.requireNonNullElse(this.shootingEntity, this)).setProjectile();
 
-                    if (this.isBurning() && !(movingobjectposition.entityHit instanceof EntityEnderman))
-                    {
+                    if (this.isBurning() && !(movingobjectposition.entityHit instanceof EntityEnderman)) {
                         movingobjectposition.entityHit.setFire(2);
                     }
 
-                    if (movingobjectposition.entityHit.attackEntityFrom(damagesource, i1))
-                    {
-                        if (movingobjectposition.entityHit instanceof EntityLivingBase)
-                        {
-                            EntityLivingBase entitylivingbase = (EntityLivingBase) movingobjectposition.entityHit;
+                    if (movingobjectposition.entityHit.attackEntityFrom(damagesource, i1)) {
+                        if (movingobjectposition.entityHit instanceof EntityLivingBase entitylivingbase) {
 
-                            if (!this.world.isRemote)
-                            {
+                            if (!this.world.isRemote) {
                                 entitylivingbase.setArrowCountInEntity(entitylivingbase.getArrowCountInEntity() + 1);
                             }
 
-                            if (this.knockbackStrength > 0)
-                            {
+                            if (this.knockbackStrength > 0) {
                                 f3 = MathHelper.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
 
-                                if (f3 > 0.0F)
-                                {
+                                if (f3 > 0.0F) {
                                     movingobjectposition.entityHit.addVelocity(this.motionX * this.knockbackStrength * 0.6000000238418579D / f3, 0.1D,
-                                        this.motionZ * this.knockbackStrength * 0.6000000238418579D / f3);
+                                            this.motionZ * this.knockbackStrength * 0.6000000238418579D / f3);
                                 }
                             }
 
-                            if (this.shootingEntity != null)
-                            {
+                            if (this.shootingEntity != null) {
                                 EnchantmentHelper.applyThornEnchantments(entitylivingbase, this.shootingEntity);
                                 EnchantmentHelper.applyArthropodEnchantments((EntityLivingBase) this.shootingEntity, entitylivingbase);
                             }
 
                             if (this.shootingEntity != null && movingobjectposition.entityHit != this.shootingEntity && movingobjectposition.entityHit instanceof EntityPlayer
-                                && this.shootingEntity instanceof EntityPlayerMP)
-                            {
+                                    && this.shootingEntity instanceof EntityPlayerMP) {
                                 ((EntityPlayerMP) this.shootingEntity).connection.sendPacket(new SPacketChangeGameState(6, 0.0F));
                             }
                         }
 
-                        if (!(movingobjectposition.entityHit instanceof EntityEnderman))
-                        {
+                        if (!(movingobjectposition.entityHit instanceof EntityEnderman)) {
                             this.setDead();
                         }
-                    } else
-                    {
+                    } else {
                         this.motionX *= -0.10000000149011612D;
                         this.motionY *= -0.10000000149011612D;
                         this.motionZ *= -0.10000000149011612D;
@@ -333,8 +279,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile
                         this.prevRotationYaw += 180.0F;
                         this.ticksInAir = 0;
                     }
-                } else
-                {
+                } else {
                     this.xTile = movingobjectposition.getBlockPos().getX();
                     this.yTile = movingobjectposition.getBlockPos().getY();
                     this.zTile = movingobjectposition.getBlockPos().getZ();
@@ -351,8 +296,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile
                     this.inGround = true;
 
                     IBlockState hitState = this.world.getBlockState(movingobjectposition.getBlockPos());
-                    if (!this.inTile.isAir(hitState, this.world, movingobjectposition.getBlockPos()))
-                    {
+                    if (!this.inTile.isAir(hitState, this.world, movingobjectposition.getBlockPos())) {
                         this.inTile.onEntityCollision(this.world, movingobjectposition.getBlockPos(), hitState, this);
                     }
                 }
@@ -361,24 +305,19 @@ public class EntityMeteorChunk extends Entity implements IProjectile
             this.posX += this.motionX;
             this.posY += this.motionY;
             this.posZ += this.motionZ;
-            f2 = MathHelper.sqrt(this.motionX * this.motionX + this.motionZ * this.motionZ);
 
-            if (!this.onGround)
-            {
+            if (!this.onGround) {
                 this.rotationPitch += this.randPitchInc;
                 this.rotationYaw += this.randYawInc;
             }
 
             float f4 = 0.99F;
-            f1 = 0.05F;
 
-            if (this.isInWater())
-            {
-                for (int j1 = 0; j1 < 4; ++j1)
-                {
+            if (this.isInWater()) {
+                for (int j1 = 0; j1 < 4; ++j1) {
                     f3 = 0.25F;
                     this.world.spawnParticle(EnumParticleTypes.WATER_BUBBLE, this.posX - this.motionX * f3, this.posY - this.motionY * f3, this.posZ - this.motionZ * f3, this.motionX, this.motionY,
-                        this.motionZ);
+                            this.motionZ);
                 }
                 this.isHot = false;
                 f4 = 0.8F;
@@ -394,47 +333,38 @@ public class EntityMeteorChunk extends Entity implements IProjectile
     }
 
     @Override
-    protected void entityInit()
-    {
+    protected void entityInit() {
         this.dataManager.register(IS_HOT, false);
     }
 
-    public boolean isHot()
-    {
+    public boolean isHot() {
         return this.dataManager.get(IS_HOT);
     }
 
-    public void setHot(boolean isHot)
-    {
+    public void setHot(boolean isHot) {
         this.dataManager.set(IS_HOT, isHot);
     }
 
     @Override
-    protected void readEntityFromNBT(NBTTagCompound nbttagcompound)
-    {
+    protected void readEntityFromNBT(NBTTagCompound nbttagcompound) {
 
     }
 
     @Override
-    protected void writeEntityToNBT(NBTTagCompound nbttagcompound)
-    {
+    protected void writeEntityToNBT(NBTTagCompound nbttagcompound) {
 
     }
 
     @Override
-    public void onCollideWithPlayer(EntityPlayer entityPlayer)
-    {
-        if (!this.world.isRemote && this.inGround)
-        {
+    public void onCollideWithPlayer(EntityPlayer entityPlayer) {
+        if (!this.world.isRemote && this.inGround) {
             boolean flag = this.canBePickedUp == 1 || this.canBePickedUp == 2 && entityPlayer.capabilities.isCreativeMode;
 
-            if (this.canBePickedUp == 1 && !entityPlayer.inventory.addItemStackToInventory(new ItemStack(GCItems.meteorChunk, 1, 0)))
-            {
+            if (this.canBePickedUp == 1 && !entityPlayer.inventory.addItemStackToInventory(new ItemStack(GCItems.meteorChunk, 1, 0))) {
                 flag = false;
             }
 
-            if (flag)
-            {
+            if (flag) {
                 this.playSound(SoundEvents.ENTITY_ITEM_PICKUP, 0.2F, ((this.rand.nextFloat() - this.rand.nextFloat()) * 0.7F + 1.0F) * 2.0F);
                 entityPlayer.onItemPickup(this, 1);
                 this.setDead();
@@ -443,22 +373,20 @@ public class EntityMeteorChunk extends Entity implements IProjectile
     }
 
     @Override
-    public boolean canBeAttackedWithItem()
-    {
+    public boolean canBeAttackedWithItem() {
         return false;
     }
 
     @Override
-    public boolean isInRangeToRenderDist(double distance)
-    {
+    public boolean isInRangeToRenderDist(double distance) {
         double d0 = this.getEntityBoundingBox().getAverageEdgeLength();
 
-        if (Double.isNaN(d0))
-        {
+        if (Double.isNaN(d0)) {
             d0 = 1.0D;
         }
 
         d0 = d0 * 64.0D * 10.0;
         return distance < d0 * d0;
     }
+
 }

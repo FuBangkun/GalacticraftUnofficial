@@ -18,18 +18,18 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemSpadeMars extends ItemSpade implements ISortableItem, GCRarity {
 
-	public ItemSpadeMars(ToolMaterial par2EnumToolMaterial) {
-		super(par2EnumToolMaterial);
-	}
+    public ItemSpadeMars(ToolMaterial par2EnumToolMaterial) {
+        super(par2EnumToolMaterial);
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.TOOLS;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.TOOLS;
+    }
 }

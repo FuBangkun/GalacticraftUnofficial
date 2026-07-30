@@ -25,29 +25,29 @@ import java.util.Set;
 
 public class ItemAxeAsteroids extends ItemTool implements ISortableItem, GCRarity {
 
-	private static final Set<Block> EFFECTIVE_ON = Sets.newHashSet(Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN, Blocks.MELON_BLOCK, Blocks.LADDER, Blocks.WOODEN_BUTTON,
-			Blocks.WOODEN_PRESSURE_PLATE);
+    private static final Set<Block> EFFECTIVE_ON = Sets.newHashSet(Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN, Blocks.MELON_BLOCK, Blocks.LADDER, Blocks.WOODEN_BUTTON,
+            Blocks.WOODEN_PRESSURE_PLATE);
 
-	public ItemAxeAsteroids(String assetName) {
-		super(GCItems.TOOL_STEEL, EFFECTIVE_ON);
-		this.setTranslationKey(assetName);
-		this.attackDamage = 6.0F;
-		this.attackSpeed = -3.0F;
-	}
+    public ItemAxeAsteroids(String assetName) {
+        super(GCItems.TOOL_STEEL, EFFECTIVE_ON);
+        this.setTranslationKey(assetName);
+        this.attackDamage = 6.0F;
+        this.attackSpeed = -3.0F;
+    }
 
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.TOOLS;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.TOOLS;
+    }
 
-	@Override
-	public float getDestroySpeed(ItemStack stack, IBlockState state) {
-		Material material = state.getMaterial();
-		return material != Material.WOOD && material != Material.PLANTS && material != Material.VINE ? super.getDestroySpeed(stack, state) : this.efficiency;
-	}
+    @Override
+    public float getDestroySpeed(ItemStack stack, IBlockState state) {
+        Material material = state.getMaterial();
+        return material != Material.WOOD && material != Material.PLANTS && material != Material.VINE ? super.getDestroySpeed(stack, state) : this.efficiency;
+    }
 }

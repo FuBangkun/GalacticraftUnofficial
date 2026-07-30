@@ -1,12 +1,12 @@
 {
-    "parent": "block/cube",
-    "textures": {
-        "particle": "galacticraft:blocks/machine",
-        "down": "galacticraft:blocks/machine",
-        "up": "galacticraft:blocks/machine",
-        "north": "galacticraft:blocks/energy_storage_module_16",
-        "east": "galacticraft:blocks/machine_output",
-        "south": "galacticraft:blocks/energy_storage_module_16",
-        "west": "galacticraft:blocks/machine_input"
-    }
+  "parent": "block/cube",
+  "textures": {
+    "particle": "galacticraft:blocks/machine",
+    "down": "galacticraft:blocks/machine",
+    "up": "galacticraft:blocks/machine",
+    "north": "galacticraft:blocks/energy_storage_module_16",
+    "east": "galacticraft:blocks/machine_output",
+    "south": "galacticraft:blocks/energy_storage_module_16",
+    "west": "galacticraft:blocks/machine_input"
+  }
 }

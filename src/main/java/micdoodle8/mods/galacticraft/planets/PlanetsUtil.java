@@ -1,6 +1,6 @@
 package micdoodle8.mods.galacticraft.planets;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -8,16 +8,21 @@ import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 
-public class PlanetsUtil {
-	public static void registerBlock(Block block, Class<? extends ItemBlock> itemClass) {
-		GCBlocks.register(Constants.MOD_ID_PLANETS, block, itemClass);
-	}
+public final class PlanetsUtil {
+    private PlanetsUtil() {
+    }
 
-	public static void registerItem(Item item) {
-		String name = item.getTranslationKey().substring(5);
-		GCCoreUtil.registerGalacticraftItem(name, item);
-		Galacticraft.itemListTrue.add(item);
-		item.setRegistryName(name);
-		GalacticraftPlanets.getProxy().postRegisterItem(item);
-	}
+    public static void registerBlock(Block block, Class<? extends ItemBlock> itemClass) {
+        GCBlocks.register(Reference.MOD_ID, block, itemClass);
+    }
+
+    public static void registerItem(Item item) {
+        var translationKey = item.getTranslationKey();
+        var name = translationKey.startsWith("item.") ? translationKey.substring(5) : translationKey;
+
+        GCCoreUtil.registerGalacticraftItem(name, item);
+        Galacticraft.itemListTrue.add(item);
+        item.setRegistryName(name);
+        GalacticraftPlanets.getProxy().postRegisterItem(item);
+    }
 }

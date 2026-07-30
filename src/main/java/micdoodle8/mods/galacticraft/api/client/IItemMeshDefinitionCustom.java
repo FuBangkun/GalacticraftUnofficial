@@ -7,22 +7,21 @@
 
 package micdoodle8.mods.galacticraft.api.client;
 
+import jakarta.annotation.Nonnull;
 import net.minecraft.client.renderer.ItemMeshDefinition;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.ItemStack;
 
-import jakarta.annotation.Nonnull;
-
 public interface IItemMeshDefinitionCustom extends ItemMeshDefinition {
-	static ItemMeshDefinition create(IItemMeshDefinitionCustom lambda) {
-		return lambda;
-	}
+    static ItemMeshDefinition create(IItemMeshDefinitionCustom lambda) {
+        return lambda;
+    }
 
-	ModelResourceLocation getLocation(ItemStack stack);
+    ModelResourceLocation getLocation(ItemStack stack);
 
-	@Override
-	@Nonnull
-	default ModelResourceLocation getModelLocation(@Nonnull ItemStack stack) {
-		return getLocation(stack);
-	}
+    @Override
+    @Nonnull
+    default ModelResourceLocation getModelLocation(@Nonnull ItemStack stack) {
+        return getLocation(stack);
+    }
 }

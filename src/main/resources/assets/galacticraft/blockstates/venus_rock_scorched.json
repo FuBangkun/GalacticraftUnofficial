@@ -1,5 +1,7 @@
 {
-    "variants": {
-        "normal": { "model": "galacticraft:venus_rock_scorched" }
+  "variants": {
+    "normal": {
+      "model": "galacticraft:venus_rock_scorched"
     }
+  }
 }

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
@@ -27,13 +27,12 @@ import java.util.List;
 
 public class GuiFuelLoader extends GuiContainerGC {
 
-    private static final ResourceLocation fuelLoaderTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/fuel_loader.png");
+    private static final ResourceLocation fuelLoaderTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/fuel_loader.png");
 
     private final TileEntityFuelLoader fuelLoader;
-
-    private GuiButton buttonLoadFuel;
     private final GuiElementInfoRegion electricInfoRegion =
             new GuiElementInfoRegion((this.width - this.xSize) / 2 + 112, (this.height - this.ySize) / 2 + 65, 56, 9, new ArrayList<>(), this.width, this.height, this);
+    private GuiButton buttonLoadFuel;
 
     public GuiFuelLoader(InventoryPlayer par1InventoryPlayer, TileEntityFuelLoader par2TileEntityAirDistributor) {
         super(new ContainerFuelLoader(par1InventoryPlayer, par2TileEntityAirDistributor));

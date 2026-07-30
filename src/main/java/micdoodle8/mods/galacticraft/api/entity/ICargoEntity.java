@@ -7,31 +7,22 @@
 
 package micdoodle8.mods.galacticraft.api.entity;
 
-import net.minecraft.item.ItemStack;
-
 import jakarta.annotation.Nonnull;
+import net.minecraft.item.ItemStack;
 
 /**
  * Implement into entities that can be loaded with cargo
  */
 public interface ICargoEntity {
-	EnumCargoLoadingState addCargo(ItemStack stack, boolean doAdd);
+    EnumCargoLoadingState addCargo(ItemStack stack, boolean doAdd);
 
-	RemovalResult removeCargo(boolean doRemove);
+    RemovalResult removeCargo(boolean doRemove);
 
-	enum EnumCargoLoadingState {
-		FULL, EMPTY, NOTARGET, NOINVENTORY, SUCCESS
-	}
+    enum EnumCargoLoadingState {
+        FULL, EMPTY, NOTARGET, NOINVENTORY, SUCCESS
+    }
 
-	class RemovalResult {
+    record RemovalResult(EnumCargoLoadingState resultState, @Nonnull ItemStack resultStack) {
 
-		public final EnumCargoLoadingState resultState;
-		@Nonnull
-		public final ItemStack resultStack;
-
-		public RemovalResult(EnumCargoLoadingState resultState, @Nonnull ItemStack resultStack) {
-			this.resultState = resultState;
-			this.resultStack = resultStack;
-		}
-	}
+    }
 }

@@ -7,13 +7,11 @@
 
 package micdoodle8.mods.galacticraft.core.network;
 
-import java.util.ArrayList;
-
 import io.netty.buffer.ByteBuf;
 
-public interface IPacketReceiver
-{
+import java.util.ArrayList;
 
+public interface IPacketReceiver {
     /**
      * Note this can be called during the init constructor of the entity's
      * superclass, if this is a subclass of the IPacketReceiver entity. So make

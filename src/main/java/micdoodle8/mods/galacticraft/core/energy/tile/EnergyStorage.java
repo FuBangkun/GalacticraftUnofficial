@@ -13,13 +13,13 @@ import net.minecraft.nbt.NBTTagCompound;
 
 public class EnergyStorage extends net.minecraftforge.energy.EnergyStorage implements IEnergyStorageGC {
 
-    @Getter
-    protected int maxExtract;
     /**
      * Remaining per-tick extraction budget, used by energy source tiles.
      * Reset at the start of each produce() cycle.
      */
     public int maxExtractRemaining;
+    @Getter
+    protected int maxExtract;
 
     public EnergyStorage(int capacity) {
         this(capacity, 60, 30);
@@ -67,14 +67,6 @@ public class EnergyStorage extends net.minecraftforge.energy.EnergyStorage imple
     }
 
     /**
-     * Sets the maximum energy transfer rate on input.
-     * Call this AFTER setMaxExtract().
-     */
-    public void setMaxReceive(int maxReceive) {
-        this.maxReceive = maxReceive;
-    }
-
-    /**
      * Sets the energy consumption/output rate per tick.
      * Also sets the receive rate to 2.5x the extract rate by default.
      * Call setMaxReceive() after this to override.
@@ -87,6 +79,14 @@ public class EnergyStorage extends net.minecraftforge.energy.EnergyStorage imple
 
     public int getMaxReceive() {
         return this.maxReceive;
+    }
+
+    /**
+     * Sets the maximum energy transfer rate on input.
+     * Call this AFTER setMaxExtract().
+     */
+    public void setMaxReceive(int maxReceive) {
+        this.maxReceive = maxReceive;
     }
 
     @Override
@@ -134,8 +134,7 @@ public class EnergyStorage extends net.minecraftforge.energy.EnergyStorage imple
         if (obj == null) {
             return false;
         }
-        if (obj instanceof EnergyStorage) {
-            EnergyStorage storage = (EnergyStorage) obj;
+        if (obj instanceof EnergyStorage storage) {
             return storage.getEnergyStored() == this.getEnergyStored()
                     && storage.getMaxEnergyStored() == this.getMaxEnergyStored()
                     && storage.getMaxReceive() == this.getMaxReceive()

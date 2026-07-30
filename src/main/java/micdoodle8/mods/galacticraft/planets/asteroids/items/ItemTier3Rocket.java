@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.items;
 
+import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType.EnumRocketType;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.api.item.IHoldableItem;
@@ -38,158 +39,157 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import jakarta.annotation.Nullable;
 import java.util.List;
 
 public class ItemTier3Rocket extends Item implements IHoldableItem, ISortableItem, GCRarity {
 
-	public ItemTier3Rocket(String assetName) {
-		super();
-		this.setMaxDamage(0);
-		this.setHasSubtypes(true);
-		this.setMaxStackSize(1);
-		this.setTranslationKey(assetName);
-	}
+    public ItemTier3Rocket(String assetName) {
+        super();
+        this.setMaxDamage(0);
+        this.setHasSubtypes(true);
+        this.setMaxStackSize(1);
+        this.setTranslationKey(assetName);
+    }
 
-	public static boolean placeRocketOnPad(ItemStack stack, World worldIn, TileEntity tile, float centerX, float centerY, float centerZ) {
-		// Check whether there is already a rocket on the pad
-		if (tile instanceof TileEntityLandingPad) {
-			if (((TileEntityLandingPad) tile).getDockedEntity() != null) {
-				return false;
-			}
-		} else {
-			return false;
-		}
+    public static boolean placeRocketOnPad(ItemStack stack, World worldIn, TileEntity tile, float centerX, float centerY, float centerZ) {
+        // Check whether there is already a rocket on the pad
+        if (tile instanceof TileEntityLandingPad) {
+            if (((TileEntityLandingPad) tile).getDockedEntity() != null) {
+                return false;
+            }
+        } else {
+            return false;
+        }
 
-		EntityTier3Rocket rocket = new EntityTier3Rocket(worldIn, centerX, centerY, centerZ, EnumRocketType.values()[stack.getItemDamage()]);
+        EntityTier3Rocket rocket = new EntityTier3Rocket(worldIn, centerX, centerY, centerZ, EnumRocketType.values()[stack.getItemDamage()]);
 
-		rocket.rotationYaw += 45;
-		rocket.setPosition(rocket.posX, rocket.posY + rocket.getOnPadYOffset(), rocket.posZ);
-		worldIn.spawnEntity(rocket);
+        rocket.rotationYaw += 45;
+        rocket.setPosition(rocket.posX, rocket.posY + rocket.getOnPadYOffset(), rocket.posZ);
+        worldIn.spawnEntity(rocket);
 
-		if (rocket.getType().getPreFueled()) {
-			rocket.fuelTank.fill(new FluidStack(GCFluids.fluidFuel, rocket.getMaxFuel()), true);
-		} else if (stack.hasTagCompound() && stack.getTagCompound().hasKey("RocketFuel")) {
-			rocket.fuelTank.fill(new FluidStack(GCFluids.fluidFuel, stack.getTagCompound().getInteger("RocketFuel")), true);
-		}
+        if (rocket.getType().getPreFueled()) {
+            rocket.fuelTank.fill(new FluidStack(GCFluids.fluidFuel, rocket.getMaxFuel()), true);
+        } else if (stack.hasTagCompound() && stack.getTagCompound().hasKey("RocketFuel")) {
+            rocket.fuelTank.fill(new FluidStack(GCFluids.fluidFuel, stack.getTagCompound().getInteger("RocketFuel")), true);
+        }
 
-		return true;
-	}
+        return true;
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public CreativeTabs getCreativeTab() {
-		return Galacticraft.galacticraftItemsTab;
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public CreativeTabs getCreativeTab() {
+        return Galacticraft.galacticraftItemsTab;
+    }
 
-	@Override
-	public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
-		boolean padFound = false;
-		TileEntity tile = null;
-		ItemStack stack = playerIn.getHeldItem(hand);
+    @Override
+    public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
+        boolean padFound = false;
+        TileEntity tile = null;
+        ItemStack stack = playerIn.getHeldItem(hand);
 
-		if (worldIn.isRemote) {
-			return EnumActionResult.PASS;
-		} else {
-			float centerX = -1;
-			float centerY = -1;
-			float centerZ = -1;
+        if (worldIn.isRemote) {
+            return EnumActionResult.PASS;
+        } else {
+            float centerX = -1;
+            float centerY = -1;
+            float centerZ = -1;
 
-			for (int i = -1; i < 2; i++) {
-				for (int j = -1; j < 2; j++) {
-					BlockPos pos1 = pos.add(i, 0, j);
-					IBlockState state = worldIn.getBlockState(pos1);
-					final Block id = state.getBlock();
-					int meta = id.getMetaFromState(state);
+            for (int i = -1; i < 2; i++) {
+                for (int j = -1; j < 2; j++) {
+                    BlockPos pos1 = pos.add(i, 0, j);
+                    IBlockState state = worldIn.getBlockState(pos1);
+                    final Block id = state.getBlock();
+                    int meta = id.getMetaFromState(state);
 
-					if (id == GCBlocks.landingPadFull && meta == 0) {
-						padFound = true;
-						tile = worldIn.getTileEntity(pos1);
+                    if (id == GCBlocks.landingPadFull && meta == 0) {
+                        padFound = true;
+                        tile = worldIn.getTileEntity(pos1);
 
-						centerX = pos.getX() + i + 0.5F;
-						centerY = pos.getY() + 0.4F;
-						centerZ = pos.getZ() + j + 0.5F;
+                        centerX = pos.getX() + i + 0.5F;
+                        centerY = pos.getY() + 0.4F;
+                        centerZ = pos.getZ() + j + 0.5F;
 
-						break;
-					}
-				}
+                        break;
+                    }
+                }
 
-				if (padFound) {
-					break;
-				}
-			}
+                if (padFound) {
+                    break;
+                }
+            }
 
-			if (padFound) {
-				if (!placeRocketOnPad(stack, worldIn, tile, centerX, centerY, centerZ)) {
-					return EnumActionResult.FAIL;
-				}
+            if (padFound) {
+                if (!placeRocketOnPad(stack, worldIn, tile, centerX, centerY, centerZ)) {
+                    return EnumActionResult.FAIL;
+                }
 
-				if (!playerIn.capabilities.isCreativeMode) {
-					stack.shrink(1);
-				}
-				return EnumActionResult.SUCCESS;
-			} else {
-				return EnumActionResult.PASS;
-			}
-		}
-	}
+                if (!playerIn.capabilities.isCreativeMode) {
+                    stack.shrink(1);
+                }
+                return EnumActionResult.SUCCESS;
+            } else {
+                return EnumActionResult.PASS;
+            }
+        }
+    }
 
-	@Override
-	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
-		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-			for (int i = 0; i < EnumRocketType.values().length; i++) {
-				list.add(new ItemStack(this, 1, i));
-			}
-		}
-	}
+    @Override
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+            for (int i = 0; i < EnumRocketType.values().length; i++) {
+                list.add(new ItemStack(this, 1, i));
+            }
+        }
+    }
 
-	@Override
-	@SideOnly(Side.CLIENT)
-	public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-		EnumRocketType type;
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+        EnumRocketType type;
 
-		if (par1ItemStack.getItemDamage() < 10) {
-			type = EnumRocketType.values()[par1ItemStack.getItemDamage()];
-		} else {
-			type = EnumRocketType.values()[par1ItemStack.getItemDamage() - 10];
-		}
+        if (par1ItemStack.getItemDamage() < 10) {
+            type = EnumRocketType.values()[par1ItemStack.getItemDamage()];
+        } else {
+            type = EnumRocketType.values()[par1ItemStack.getItemDamage() - 10];
+        }
 
-		if (!type.getTooltip().isEmpty()) {
-			tooltip.add(type.getTooltip());
-		}
+        if (!type.getTooltip().isEmpty()) {
+            tooltip.add(type.getTooltip());
+        }
 
-		if (type.getPreFueled()) {
-			tooltip.add(EnumColor.RED + "\u00a7o" + GCCoreUtil.translate("gui.creative_only.desc"));
-		}
+        if (type.getPreFueled()) {
+            tooltip.add(EnumColor.RED + "§o" + GCCoreUtil.translate("gui.creative_only.desc"));
+        }
 
-		if (par1ItemStack.hasTagCompound() && par1ItemStack.getTagCompound().hasKey("RocketFuel")) {
-			EntityTier3Rocket rocket = new EntityTier3Rocket(FMLClientHandler.instance().getWorldClient(), 0, 0, 0, EnumRocketType.values()[par1ItemStack.getItemDamage()]);
-			tooltip.add(GCCoreUtil.translate("gui.message.fuel.name") + ": " + par1ItemStack.getTagCompound().getInteger("RocketFuel") + " / " + rocket.fuelTank.getCapacity());
-		}
-	}
+        if (par1ItemStack.hasTagCompound() && par1ItemStack.getTagCompound().hasKey("RocketFuel")) {
+            EntityTier3Rocket rocket = new EntityTier3Rocket(FMLClientHandler.instance().getWorldClient(), 0, 0, 0, EnumRocketType.values()[par1ItemStack.getItemDamage()]);
+            tooltip.add(GCCoreUtil.translate("gui.message.fuel.name") + ": " + par1ItemStack.getTagCompound().getInteger("RocketFuel") + " / " + rocket.fuelTank.getCapacity());
+        }
+    }
 
-	@Override
-	public String getTranslationKey(ItemStack par1ItemStack) {
-		return super.getTranslationKey(par1ItemStack) + ".t3Rocket";
-	}
+    @Override
+    public String getTranslationKey(ItemStack par1ItemStack) {
+        return super.getTranslationKey(par1ItemStack) + ".t3Rocket";
+    }
 
-	@Override
-	public boolean shouldHoldLeftHandUp(EntityPlayer player) {
-		return true;
-	}
+    @Override
+    public boolean shouldHoldLeftHandUp(EntityPlayer player) {
+        return true;
+    }
 
-	@Override
-	public boolean shouldHoldRightHandUp(EntityPlayer player) {
-		return true;
-	}
+    @Override
+    public boolean shouldHoldRightHandUp(EntityPlayer player) {
+        return true;
+    }
 
-	@Override
-	public boolean shouldCrouch(EntityPlayer player) {
-		return true;
-	}
+    @Override
+    public boolean shouldCrouch(EntityPlayer player) {
+        return true;
+    }
 
-	@Override
-	public EnumSortCategoryItem getCategory(int meta) {
-		return EnumSortCategoryItem.ROCKET;
-	}
+    @Override
+    public EnumSortCategoryItem getCategory(int meta) {
+        return EnumSortCategoryItem.ROCKET;
+    }
 }

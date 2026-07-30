@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.container;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
@@ -26,14 +26,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class GuiCargoLoader extends GuiContainerGC {
-
-    public static final ResourceLocation loaderTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/cargo_loader.png");
+    public static final ResourceLocation loaderTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/cargo_loader.png");
 
     private final TileEntityCargoLoader cargoLoader;
-
-    private GuiButton buttonLoadItems;
     private final GuiElementInfoRegion electricInfoRegion =
             new GuiElementInfoRegion((this.width - this.xSize) / 2 + 107, (this.height - this.ySize) / 2 + 101, 56, 9, new ArrayList<>(), this.width, this.height, this);
+    private GuiButton buttonLoadItems;
 
     public GuiCargoLoader(InventoryPlayer par1InventoryPlayer, TileEntityCargoLoader par2TileEntityAirDistributor) {
         super(new ContainerCargoLoader(par1InventoryPlayer, par2TileEntityAirDistributor));

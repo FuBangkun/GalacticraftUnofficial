@@ -7,26 +7,25 @@
 
 package micdoodle8.mods.galacticraft.core.inventory;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-
+import micdoodle8.mods.galacticraft.api.item.IItemElectric;
+import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.IItemElectric;
-import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Creates a slot with a specific amount of items that matches the slot's
- * requirements. Allows easy shift right clicking management and slot blocking
+ * requirements. Allows easy shift right-clicking management and slot blocking
  * in classes. In your container you can use this.getSlot(i).isItemValid to
  * justify the player's shift clicking actions to match the slot.
  *
  * @author Calclavia
  */
-public class SlotSpecific extends Slot
-{
+public class SlotSpecific extends Slot {
 
     public ItemStack[] validItemStacks = new ItemStack[0];
     public Class<?>[] validClasses = new Class[0];
@@ -34,61 +33,46 @@ public class SlotSpecific extends Slot
     public boolean isInverted = false;
     public boolean isMetadataSensitive = false;
 
-    public SlotSpecific(IInventory inventory, int par3, int par4, int par5, ItemStack... itemStacks)
-    {
+    public SlotSpecific(IInventory inventory, int par3, int par4, int par5, ItemStack... itemStacks) {
         super(inventory, par3, par4, par5);
         this.setItemStacks(itemStacks);
     }
 
-    @SafeVarargs
-    public SlotSpecific(IInventory inventory, int par3, int par4, int par5, Class<?>... validClasses)
-    {
+    public SlotSpecific(IInventory inventory, int par3, int par4, int par5, Class<?>... validClasses) {
         super(inventory, par3, par4, par5);
-        if (validClasses != null && Arrays.asList(validClasses).contains(IItemElectric.class))
-        {
-            try
-            {
-                if (EnergyConfigHandler.isRFAPILoaded())
-                {
-                    ArrayList<Class<?>> existing = new ArrayList<>(Arrays.asList(validClasses));
+        if (validClasses != null && Arrays.asList(validClasses).contains(IItemElectric.class)) {
+            List<Class<?>> existing = new ArrayList<>(Arrays.asList(validClasses));
+            try {
+                if (EnergyConfigHandler.isRFAPILoaded()) {
                     existing.add(cofh.redstoneflux.api.IEnergyContainerItem.class);
-                    validClasses = existing.toArray(new Class[existing.size()]);
                 }
-                if (EnergyConfigHandler.isIndustrialCraft2Loaded())
-                {
-                    ArrayList<Class<?>> existing = new ArrayList<>(Arrays.asList(validClasses));
+                if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
                     existing.add(ic2.api.item.IElectricItem.class);
                     existing.add(ic2.api.item.ISpecialElectricItem.class);
-                    validClasses = existing.toArray(new Class[existing.size()]);
                 }
-                if (EnergyConfigHandler.isMekanismLoaded())
-                {
-                    ArrayList<Class<?>> existing = new ArrayList<>(Arrays.asList(validClasses));
+                if (EnergyConfigHandler.isMekanismLoaded()) {
                     existing.add(mekanism.api.energy.IEnergizedItem.class);
-                    validClasses = existing.toArray(new Class[existing.size()]);
                 }
-            } catch (Exception e)
-            {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
+            this.validClasses = existing.toArray(new Class<?>[0]);
+        } else {
+            this.validClasses = validClasses;
         }
-        this.validClasses = validClasses;
     }
 
-    public SlotSpecific setMetadataSensitive()
-    {
+    public SlotSpecific setMetadataSensitive() {
         this.isMetadataSensitive = true;
         return this;
     }
 
-    public SlotSpecific setItemStacks(ItemStack... validItemStacks)
-    {
+    public SlotSpecific setItemStacks(ItemStack... validItemStacks) {
         this.validItemStacks = validItemStacks;
         return this;
     }
 
-    public SlotSpecific toggleInverted()
-    {
+    public SlotSpecific toggleInverted() {
         this.isInverted = !this.isInverted;
         return this;
     }
@@ -98,33 +82,26 @@ public class SlotSpecific extends Slot
      * the armor slots.
      */
     @Override
-    public boolean isItemValid(ItemStack compareStack)
-    {
+    public boolean isItemValid(ItemStack compareStack) {
         boolean returnValue = false;
 
-        for (ItemStack itemStack : this.validItemStacks)
-        {
-            if (compareStack.isItemEqual(itemStack) || !this.isMetadataSensitive && compareStack.getItem() == itemStack.getItem())
-            {
+        for (ItemStack itemStack : this.validItemStacks) {
+            if (compareStack.isItemEqual(itemStack) || !this.isMetadataSensitive && compareStack.getItem() == itemStack.getItem()) {
                 returnValue = true;
                 break;
             }
         }
 
-        if (!returnValue)
-        {
-            for (Class<?> clazz : this.validClasses)
-            {
-                if (clazz.isInstance(compareStack.getItem()))
-                {
+        if (!returnValue) {
+            for (Class<?> clazz : this.validClasses) {
+                if (clazz.isInstance(compareStack.getItem())) {
                     returnValue = true;
                     break;
                 }
             }
         }
 
-        if (this.isInverted)
-        {
+        if (this.isInverted) {
             return !returnValue;
         }
 

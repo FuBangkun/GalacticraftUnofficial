@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.GCFluids;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
@@ -31,171 +33,170 @@ import net.minecraftforge.fluids.BlockFluidClassic;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.IFluidBlock;
 
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import java.util.Random;
 
 public class BlockFluidGC extends BlockFluidClassic {
-	private final String fluidName;
+    private final String fluidName;
 
-	public BlockFluidGC(Fluid fluid, String assetName) {
-		super(fluid, (assetName.startsWith("oil") || assetName.startsWith("fuel")) ? GCFluids.materialOil : Material.WATER);
-		this.fluidName = assetName;
+    public BlockFluidGC(Fluid fluid, String assetName) {
+        super(fluid, (assetName.startsWith("oil") || assetName.startsWith("fuel")) ? GCFluids.materialOil : Material.WATER);
+        this.fluidName = assetName;
 
-		if (assetName.startsWith("oil")) {
-			this.needsRandomTick = true;
-		}
+        if (assetName.startsWith("oil")) {
+            this.needsRandomTick = true;
+        }
 
-		this.setTranslationKey(assetName);
-	}
+        this.setTranslationKey(assetName);
+    }
 
-	public static double getFlowDirection(IBlockState state, IBlockAccess world, BlockPos pos) {
-		if (!state.getMaterial().isLiquid()) {
-			return -1000.0;
-		}
-		Vec3d vec = ((BlockFluidBase) state.getBlock()).getFlowVector(world, pos);
-		return vec.x == 0.0D && vec.z == 0.0D ? -1000.0D : Math.atan2(vec.z, vec.x) - Math.PI / 2D;
-	}
+    public static double getFlowDirection(IBlockState state, IBlockAccess world, BlockPos pos) {
+        if (!state.getMaterial().isLiquid()) {
+            return -1000.0;
+        }
+        Vec3d vec = ((BlockFluidBase) state.getBlock()).getFlowVector(world, pos);
+        return vec.x == 0.0D && vec.z == 0.0D ? -1000.0D : Math.atan2(vec.z, vec.x) - Math.PI / 2D;
+    }
 
-	@Override
-	@Nullable
-	public Boolean isEntityInsideMaterial(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Entity entity, double yToTest, @Nonnull Material material, boolean testingHead) {
-		return true;
-	}
+    @Override
+    @Nullable
+    public Boolean isEntityInsideMaterial(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull Entity entity, double yToTest, @Nonnull Material material, boolean testingHead) {
+        return true;
+    }
 
-	@Override
-	public boolean onBlockActivated(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityPlayer playerIn, @Nonnull EnumHand hand, @Nonnull EnumFacing side, float hitX, float hitY, float hitZ) {
-		if (worldIn.isRemote && this.fluidName.startsWith("oil") && playerIn instanceof EntityPlayerSP) {
-			ClientProxyCore.playerClientHandler.onBuild(7, (EntityPlayerSP) playerIn);
-		}
+    @Override
+    public boolean onBlockActivated(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityPlayer playerIn, @Nonnull EnumHand hand, @Nonnull EnumFacing side, float hitX, float hitY, float hitZ) {
+        if (worldIn.isRemote && this.fluidName.startsWith("oil") && playerIn instanceof EntityPlayerSP) {
+            ClientProxyCore.playerClientHandler.onBuild(7, (EntityPlayerSP) playerIn);
+        }
 
-		return super.onBlockActivated(worldIn, pos, state, playerIn, hand, side, hitX, hitY, hitZ);
-	}
+        return super.onBlockActivated(worldIn, pos, state, playerIn, hand, side, hitX, hitY, hitZ);
+    }
 
-	@Override
-	public void randomDisplayTick(@Nonnull IBlockState stateIn, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Random rand) {
-		super.randomDisplayTick(stateIn, worldIn, pos, rand);
+    @Override
+    public void randomDisplayTick(@Nonnull IBlockState stateIn, @Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull Random rand) {
+        super.randomDisplayTick(stateIn, worldIn, pos, rand);
 
-		if (this.fluidName.startsWith("oil") && rand.nextInt(1200) == 0) {
-			worldIn.playSound(null, pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, SoundEvents.BLOCK_LAVA_AMBIENT, SoundCategory.BLOCKS, rand.nextFloat() * 0.25F + 0.75F,
-					0.00001F + rand.nextFloat() * 0.5F);
-		}
-		if ("oil".equals(this.fluidName) && rand.nextInt(10) == 0) {
-			BlockPos below = pos.down();
-			IBlockState state = worldIn.getBlockState(below);
-			if (state.getBlock().isSideSolid(state, worldIn, below, EnumFacing.UP) && !worldIn.getBlockState(pos.down(2)).getMaterial().blocksMovement()) {
-				Galacticraft.proxy.spawnParticle("oilDrip", new Vector3(pos.getX() + rand.nextFloat(), pos.getY() - 1.05D, pos.getZ() + rand.nextFloat()), new Vector3(0, 0, 0), new Object[]
-						{});
-			}
-		}
-	}
+        if (this.fluidName.startsWith("oil") && rand.nextInt(1200) == 0) {
+            worldIn.playSound(null, pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, SoundEvents.BLOCK_LAVA_AMBIENT, SoundCategory.BLOCKS, rand.nextFloat() * 0.25F + 0.75F,
+                    0.00001F + rand.nextFloat() * 0.5F);
+        }
+        if ("oil".equals(this.fluidName) && rand.nextInt(10) == 0) {
+            BlockPos below = pos.down();
+            IBlockState state = worldIn.getBlockState(below);
+            if (state.isSideSolid(worldIn, below, EnumFacing.UP) && !worldIn.getBlockState(pos.down(2)).getMaterial().blocksMovement()) {
+                Galacticraft.proxy.spawnParticle("oilDrip", new Vector3(pos.getX() + rand.nextFloat(), pos.getY() - 1.05D, pos.getZ() + rand.nextFloat()), new Vector3(0, 0, 0), new Object[]
+                        {});
+            }
+        }
+    }
 
-	@Override
-	public boolean canDisplace(IBlockAccess world, BlockPos pos) {
-		if (world.getBlockState(pos).getMaterial().isLiquid()) {
-			return false;
-		}
+    @Override
+    public boolean canDisplace(IBlockAccess world, BlockPos pos) {
+        if (world.getBlockState(pos).getMaterial().isLiquid()) {
+            return false;
+        }
 
-		return super.canDisplace(world, pos);
-	}
+        return super.canDisplace(world, pos);
+    }
 
-	@Override
-	public boolean displaceIfPossible(World world, BlockPos pos) {
-		if (world.getBlockState(pos).getMaterial().isLiquid()) {
-			return false;
-		}
+    @Override
+    public boolean displaceIfPossible(World world, BlockPos pos) {
+        if (world.getBlockState(pos).getMaterial().isLiquid()) {
+            return false;
+        }
 
-		return super.displaceIfPossible(world, pos);
-	}
+        return super.displaceIfPossible(world, pos);
+    }
 
-	@Override
-	public boolean isFlammable(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
-		if (this.fluidName.startsWith("fuel")) {
-			((World) world).createExplosion(null, pos.getX(), pos.getY(), pos.getZ(), 6.0F, true);
-			return true;
-		}
-		return (this.fluidName.startsWith("oil"));
-	}
+    @Override
+    public boolean isFlammable(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull EnumFacing face) {
+        if (this.fluidName.startsWith("fuel")) {
+            ((World) world).createExplosion(null, pos.getX(), pos.getY(), pos.getZ(), 6.0F, true);
+            return true;
+        }
+        return (this.fluidName.startsWith("oil"));
+    }
 
-	@Override
-	public IBlockState getExtendedState(@Nonnull IBlockState oldState, @Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
-		IExtendedBlockState state = (IExtendedBlockState) oldState;
-		state = state.withProperty(FLOW_DIRECTION, (float) getFlowDirection(state, world, pos));
-		IBlockState[][] upBlockState = new IBlockState[3][3];
-		float[][] height = new float[3][3];
-		float[][] corner = new float[2][2];
-		upBlockState[1][1] = world.getBlockState(pos.down(this.densityDir));
-		height[1][1] = this.getFluidHeightForRender(world, pos, upBlockState[1][1]);
+    @Nonnull
+    @Override
+    public IBlockState getExtendedState(@Nonnull IBlockState oldState, @Nonnull IBlockAccess world, @Nonnull BlockPos pos) {
+        IExtendedBlockState state = (IExtendedBlockState) oldState;
+        state = state.withProperty(FLOW_DIRECTION, (float) getFlowDirection(state, world, pos));
+        IBlockState[][] upBlockState = new IBlockState[3][3];
+        float[][] height = new float[3][3];
+        float[][] corner = new float[2][2];
+        upBlockState[1][1] = world.getBlockState(pos.down(this.densityDir));
+        height[1][1] = this.getFluidHeightForRender(world, pos, upBlockState[1][1]);
 
-		if (height[1][1] == 1) {
-			for (int i = 0; i < 2; i++) {
-				for (int j = 0; j < 2; j++) {
-					corner[i][j] = 1;
-				}
-			}
-		} else {
-			for (int i = 0; i < 3; i++) {
-				for (int j = 0; j < 3; j++) {
-					if (i != 1 || j != 1) {
-						upBlockState[i][j] = world.getBlockState(pos.add(i - 1, 0, j - 1).down(this.densityDir));
-						height[i][j] = this.getFluidHeightForRender(world, pos.add(i - 1, 0, j - 1), upBlockState[i][j]);
-					}
-				}
-			}
-			for (int i = 0; i < 2; i++) {
-				for (int j = 0; j < 2; j++) {
-					corner[i][j] = this.getFluidHeightAverage(height[i][j], height[i][j + 1], height[i + 1][j], height[i + 1][j + 1]);
-				}
-			}
-			// check for downflow above corners
-			boolean n = this.isFluid(upBlockState[0][1]);
-			boolean s = this.isFluid(upBlockState[2][1]);
-			boolean w = this.isFluid(upBlockState[1][0]);
-			boolean e = this.isFluid(upBlockState[1][2]);
-			boolean nw = this.isFluid(upBlockState[0][0]);
-			boolean ne = this.isFluid(upBlockState[0][2]);
-			boolean sw = this.isFluid(upBlockState[2][0]);
-			boolean se = this.isFluid(upBlockState[2][2]);
+        if (height[1][1] == 1) {
+            for (int i = 0; i < 2; i++) {
+                for (int j = 0; j < 2; j++) {
+                    corner[i][j] = 1;
+                }
+            }
+        } else {
+            for (int i = 0; i < 3; i++) {
+                for (int j = 0; j < 3; j++) {
+                    if (i != 1 || j != 1) {
+                        upBlockState[i][j] = world.getBlockState(pos.add(i - 1, 0, j - 1).down(this.densityDir));
+                        height[i][j] = this.getFluidHeightForRender(world, pos.add(i - 1, 0, j - 1), upBlockState[i][j]);
+                    }
+                }
+            }
+            for (int i = 0; i < 2; i++) {
+                for (int j = 0; j < 2; j++) {
+                    corner[i][j] = this.getFluidHeightAverage(height[i][j], height[i][j + 1], height[i + 1][j], height[i + 1][j + 1]);
+                }
+            }
+            // check for downflow above corners
+            boolean n = this.isFluid(upBlockState[0][1]);
+            boolean s = this.isFluid(upBlockState[2][1]);
+            boolean w = this.isFluid(upBlockState[1][0]);
+            boolean e = this.isFluid(upBlockState[1][2]);
+            boolean nw = this.isFluid(upBlockState[0][0]);
+            boolean ne = this.isFluid(upBlockState[0][2]);
+            boolean sw = this.isFluid(upBlockState[2][0]);
+            boolean se = this.isFluid(upBlockState[2][2]);
 
-			if (nw || n || w) {
-				corner[0][0] = 0.999F;
-			}
-			if (ne || n || e) {
-				corner[0][1] = 0.999F;
-			}
-			if (sw || s || w) {
-				corner[1][0] = 0.999F;
-			}
-			if (se || s || e) {
-				corner[1][1] = 0.999F;
-			}
-		}
-		state = state.withProperty(LEVEL_CORNERS[0], corner[0][0]);
-		state = state.withProperty(LEVEL_CORNERS[1], corner[0][1]);
-		state = state.withProperty(LEVEL_CORNERS[2], corner[1][1]);
-		state = state.withProperty(LEVEL_CORNERS[3], corner[1][0]);
-		return state;
-	}
+            if (nw || n || w) {
+                corner[0][0] = 0.999F;
+            }
+            if (ne || n || e) {
+                corner[0][1] = 0.999F;
+            }
+            if (sw || s || w) {
+                corner[1][0] = 0.999F;
+            }
+            if (se || s || e) {
+                corner[1][1] = 0.999F;
+            }
+        }
+        state = state.withProperty(LEVEL_CORNERS[0], corner[0][0]);
+        state = state.withProperty(LEVEL_CORNERS[1], corner[0][1]);
+        state = state.withProperty(LEVEL_CORNERS[2], corner[1][1]);
+        state = state.withProperty(LEVEL_CORNERS[3], corner[1][0]);
+        return state;
+    }
 
-	private boolean isFluid(IBlockState state) {
-		return state.getMaterial().isLiquid() || state.getBlock() instanceof IFluidBlock;
-	}
+    private boolean isFluid(IBlockState state) {
+        return state.getMaterial().isLiquid() || state.getBlock() instanceof IFluidBlock;
+    }
 
-	@Override
-	public float getFluidHeightForRender(IBlockAccess world, BlockPos pos, @Nonnull IBlockState up) {
-		IBlockState here = world.getBlockState(pos);
+    @Override
+    public float getFluidHeightForRender(IBlockAccess world, BlockPos pos, @Nonnull IBlockState up) {
+        IBlockState here = world.getBlockState(pos);
 
-		if (here.getBlock() == this) {
-			if (up.getMaterial().isLiquid() || up.getBlock() instanceof IFluidBlock) {
-				return 1;
-			}
-			if (this.getMetaFromState(here) == this.getMaxRenderHeightMeta()) {
-				return 0.875F;
-			}
-		}
-		if (here.getBlock() instanceof BlockLiquid) {
-			return Math.min(1 - BlockLiquid.getLiquidHeightPercent(here.getValue(BlockLiquid.LEVEL)), 14f / 16);
-		}
-		return !here.getMaterial().isSolid() && up.getBlock() == this ? 1 : this.getQuantaPercentage(world, pos) * 0.875F;
-	}
+        if (here.getBlock() == this) {
+            if (up.getMaterial().isLiquid() || up.getBlock() instanceof IFluidBlock) {
+                return 1;
+            }
+            if (this.getMetaFromState(here) == this.getMaxRenderHeightMeta()) {
+                return 0.875F;
+            }
+        }
+        if (here.getBlock() instanceof BlockLiquid) {
+            return Math.min(1 - BlockLiquid.getLiquidHeightPercent(here.getValue(BlockLiquid.LEVEL)), 14f / 16);
+        }
+        return !here.getMaterial().isSolid() && up.getBlock() == this ? 1 : this.getQuantaPercentage(world, pos) * 0.875F;
+    }
 }

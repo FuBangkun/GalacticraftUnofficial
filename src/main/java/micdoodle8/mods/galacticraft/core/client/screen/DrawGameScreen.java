@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.screen;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.client.IScreenManager;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
@@ -24,6 +25,10 @@ import org.lwjgl.opengl.GL11;
 public class DrawGameScreen implements IScreenManager {
 
     public static DynamicTexture reusableMap; // This will be set up in
+    @Getter
+    private final float scaleX;
+    @Getter
+    private final float scaleZ;
     public boolean initialise = true;
     public boolean initialiseLast = false;
     public TileEntity driver;
@@ -40,8 +45,6 @@ public class DrawGameScreen implements IScreenManager {
     private int tileCount = 0;
     private int callCount = 0;
     private int tickMapDone = -1;
-    private final float scaleX;
-    private final float scaleZ;
 
     public DrawGameScreen(float scaleXparam, float scaleZparam, TileEntity te) {
         this.scaleX = scaleXparam;
@@ -72,7 +75,7 @@ public class DrawGameScreen implements IScreenManager {
 
     public void drawScreen(int type, float ticks, boolean cornerBlock) {
         if (type >= GalacticraftRegistry.getMaxScreenTypes()) {
-            Galacticraft.logger.error("Wrong gamescreen type detected - this is a bug." + type);
+            Galacticraft.LOGGER.error("Wrong gamescreen type detected - this is a bug.{}", type);
             return;
         }
 
@@ -179,11 +182,4 @@ public class DrawGameScreen implements IScreenManager {
         return null;
     }
 
-    public float getScaleZ() {
-        return scaleZ;
-    }
-
-    public float getScaleX() {
-        return scaleX;
-    }
 }

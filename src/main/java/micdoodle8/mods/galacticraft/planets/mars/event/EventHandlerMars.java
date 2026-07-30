@@ -38,109 +38,104 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 
 public class EventHandlerMars {
-	@SubscribeEvent
-	public void onPlayerWakeUp(EventWakePlayer event) {
-		EntityPlayer player = event.getEntityPlayer();
-		BlockPos c = player.bedLocation;
-		IBlockState state = player.getEntityWorld().getBlockState(c);
-		Block blockID = state.getBlock();
+    @SubscribeEvent
+    public void onPlayerWakeUp(EventWakePlayer event) {
+        EntityPlayer player = event.getEntityPlayer();
+        BlockPos c = player.bedLocation;
+        IBlockState state = player.getEntityWorld().getBlockState(c);
+        Block blockID = state.getBlock();
 
-		if (blockID == MarsBlocks.machine && state.getValue(BlockMachineMars.TYPE) == EnumMachineType.CRYOGENIC_CHAMBER) {
-			if (!event.immediately && event.updateWorld && event.setSpawn) {
-				event.result = EntityPlayer.SleepResult.NOT_POSSIBLE_HERE;
-			} else if (!event.immediately && !event.updateWorld && event.setSpawn) {
-				if (!player.world.isRemote) {
-					player.heal(5.0F);
-					GCPlayerStats.get(player).setCryogenicChamberCooldown(6000);
+        if (blockID == MarsBlocks.machine && state.getValue(BlockMachineMars.TYPE) == EnumMachineType.CRYOGENIC_CHAMBER) {
+            if (!event.immediately && event.updateWorld && event.setSpawn) {
+                event.result = EntityPlayer.SleepResult.NOT_POSSIBLE_HERE;
+            } else if (!event.immediately && !event.updateWorld && event.setSpawn) {
+                if (!player.world.isRemote) {
+                    player.heal(5.0F);
+                    GCPlayerStats.get(player).setCryogenicChamberCooldown(6000);
 
-					WorldServer ws = (WorldServer) player.world;
-					ws.updateAllPlayersSleepingFlag();
-					if (ws.areAllPlayersAsleep() && ws.getGameRules().getBoolean("doDaylightCycle")) {
-						WorldUtil.setNextMorning(ws);
-					}
-				}
-			}
-		}
-	}
+                    WorldServer ws = (WorldServer) player.world;
+                    ws.updateAllPlayersSleepingFlag();
+                    if (ws.areAllPlayersAsleep() && ws.getGameRules().getBoolean("doDaylightCycle")) {
+                        WorldUtil.setNextMorning(ws);
+                    }
+                }
+            }
+        }
+    }
 
-	@SideOnly(Side.CLIENT)
-	@SubscribeEvent
-	public void onPlayerRotate(RenderPlayerGC.RotatePlayerEvent event) {
-		BlockPos blockPos = event.getEntityPlayer().bedLocation;
-		if (blockPos != null) {
-			IBlockState state = event.getEntityPlayer().world.getBlockState(blockPos);
-			if (state.getBlock() == GCBlocks.fakeBlock && state.getValue(BlockMulti.MULTI_TYPE) == BlockMulti.EnumBlockMultiType.CRYO_CHAMBER) {
-				TileEntity tile = event.getEntityPlayer().world.getTileEntity(blockPos);
-				if (tile instanceof TileEntityMulti) {
-					state = event.getEntityPlayer().world.getBlockState(((TileEntityMulti) tile).mainBlockPosition);
-				}
-			}
+    @SideOnly(Side.CLIENT)
+    @SubscribeEvent
+    public void onPlayerRotate(RenderPlayerGC.RotatePlayerEvent event) {
+        BlockPos blockPos = event.getEntityPlayer().bedLocation;
+        if (blockPos != null) {
+            IBlockState state = event.getEntityPlayer().world.getBlockState(blockPos);
+            if (state.getBlock() == GCBlocks.fakeBlock && state.getValue(BlockMulti.MULTI_TYPE) == BlockMulti.EnumBlockMultiType.CRYO_CHAMBER) {
+                TileEntity tile = event.getEntityPlayer().world.getTileEntity(blockPos);
+                if (tile instanceof TileEntityMulti) {
+                    state = event.getEntityPlayer().world.getBlockState(((TileEntityMulti) tile).mainBlockPosition);
+                }
+            }
 
-			if (state.getBlock() == MarsBlocks.machine && state.getValue(BlockMachineMars.TYPE) == BlockMachineMars.EnumMachineType.CRYOGENIC_CHAMBER) {
-				event.shouldRotate = true;
-				event.vanillaOverride = true;
-			}
-		}
-	}
+            if (state.getBlock() == MarsBlocks.machine && state.getValue(BlockMachineMars.TYPE) == BlockMachineMars.EnumMachineType.CRYOGENIC_CHAMBER) {
+                event.shouldRotate = true;
+                event.vanillaOverride = true;
+            }
+        }
+    }
 
-	@SideOnly(Side.CLIENT)
-	@SubscribeEvent
-	public void orientCamera(OrientCameraEvent event) {
-		EntityPlayer entity = Minecraft.getMinecraft().player;
+    @SideOnly(Side.CLIENT)
+    @SubscribeEvent
+    public void orientCamera(OrientCameraEvent event) {
+        EntityPlayer entity = Minecraft.getMinecraft().player;
 
-		if (entity != null) {
-			int x = MathHelper.floor(entity.posX);
-			int y = MathHelper.floor(entity.posY);
-			int z = MathHelper.floor(entity.posZ);
-			TileEntity tile = Minecraft.getMinecraft().world.getTileEntity(new BlockPos(x, y - 1, z));
+        if (entity != null) {
+            int x = MathHelper.floor(entity.posX);
+            int y = MathHelper.floor(entity.posY);
+            int z = MathHelper.floor(entity.posZ);
+            TileEntity tile = Minecraft.getMinecraft().world.getTileEntity(new BlockPos(x, y - 1, z));
 
-			if (tile instanceof TileEntityMulti) {
-				tile = ((TileEntityMulti) tile).getMainBlockTile();
-			}
+            if (tile instanceof TileEntityMulti) {
+                tile = ((TileEntityMulti) tile).getMainBlockTile();
+            }
 
-			if (tile instanceof TileEntityCryogenicChamber) {
-				GL11.glRotatef(180, 0.0F, 1.0F, 0.0F);
+            if (tile instanceof TileEntityCryogenicChamber) {
+                GL11.glRotatef(180, 0.0F, 1.0F, 0.0F);
 
-				switch (tile.getBlockMetadata() & 3) {
-					case 0:
-						GL11.glTranslatef(-0.4F, -0.5F, 4.1F);
-						break;
-					case 1:
-						GL11.glTranslatef(0, -0.5F, 4.1F);
-						break;
-					case 2:
-						GL11.glTranslatef(0, -0.5F, 4.1F);
-						break;
-					case 3:
-						GL11.glTranslatef(0.0F, -0.5F, 4.1F);
-						break;
-				}
+                switch (tile.getBlockMetadata() & 3) {
+                    case 0:
+                        GL11.glTranslatef(-0.4F, -0.5F, 4.1F);
+                        break;
+                    case 1, 2:
+                        GL11.glTranslatef(0, -0.5F, 4.1F);
+                        break;
+                    case 3:
+                        GL11.glTranslatef(0.0F, -0.5F, 4.1F);
+                        break;
+                }
 
-				GL11.glRotatef(-180, 0.0F, 1.0F, 0.0F);
+                GL11.glRotatef(-180, 0.0F, 1.0F, 0.0F);
 
-				GL11.glRotatef(FMLClientHandler.instance().getClientPlayerEntity().sleepTimer - 50, 0.0F, 1.0F, 0.0F);
-				GL11.glTranslatef(0.0F, 0.3F, 0.0F);
-			}
-		}
-	}
+                GL11.glRotatef(FMLClientHandler.instance().getClientPlayerEntity().sleepTimer - 50, 0.0F, 1.0F, 0.0F);
+                GL11.glTranslatef(0.0F, 0.3F, 0.0F);
+            }
+        }
+    }
 
-	@SubscribeEvent
-	public void onLandingPadRemoved(EventLandingPadRemoval event) {
-		TileEntity tile = event.world.getTileEntity(event.pos);
+    @SubscribeEvent
+    public void onLandingPadRemoved(EventLandingPadRemoval event) {
+        TileEntity tile = event.world.getTileEntity(event.pos);
 
-		if (tile instanceof IFuelDock) {
-			IFuelDock dock = (IFuelDock) tile;
+        if (tile instanceof IFuelDock dock) {
 
-			for (ILandingPadAttachable connectedTile : dock.getConnectedTiles()) {
-				if (connectedTile instanceof TileEntityLaunchController) {
-					final TileEntityLaunchController launchController = (TileEntityLaunchController) connectedTile;
-					if (launchController.getEnergyStoredGC() > 0.0F && launchController.launchPadRemovalDisabled && !launchController.getDisabled(0)) {
-						event.allow = false;
-						return;
-					}
-					break;
-				}
-			}
-		}
-	}
+            for (ILandingPadAttachable connectedTile : dock.getConnectedTiles()) {
+                if (connectedTile instanceof TileEntityLaunchController launchController) {
+                    if (launchController.getEnergyStoredGC() > 0.0F && launchController.launchPadRemovalDisabled && !launchController.getDisabled(0)) {
+                        event.allow = false;
+                        return;
+                    }
+                    break;
+                }
+            }
+        }
+    }
 }

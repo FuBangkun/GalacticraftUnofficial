@@ -7,35 +7,26 @@
 
 package micdoodle8.mods.galacticraft.core.client;
 
-import java.util.Random;
-
+import micdoodle8.mods.galacticraft.Reference;
+import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.GLAllocation;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-
 import net.minecraftforge.client.IRenderHandler;
 import net.minecraftforge.fml.client.FMLClientHandler;
-
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-
 import org.lwjgl.opengl.GL11;
 
-public class SkyProviderOrbit extends IRenderHandler
-{
+import java.util.Random;
 
+public class SkyProviderOrbit extends IRenderHandler {
     private static final ResourceLocation moonTexture = new ResourceLocation("textures/environment/moon_phases.png");
-    private static final ResourceLocation sunTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/planets/orbitalsun.png");
+    private static final ResourceLocation sunTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/planets/orbitalsun.png");
 
-    
     public static boolean displayListsInitialized = false;
     public static int starGLCallList;
     public static int glSkyList;
@@ -44,25 +35,23 @@ public class SkyProviderOrbit extends IRenderHandler
     private final ResourceLocation planetToRender;
     private final boolean renderMoon;
     private final boolean renderSun;
+    private final Minecraft minecraft = FMLClientHandler.instance().getClient();
     public float spinAngle = 0;
     public float spinDeltaPerTick = 0;
     private float prevPartialTicks = 0;
     private long prevTick;
 
-    public SkyProviderOrbit(ResourceLocation planet, boolean renderMoon, boolean renderSun)
-    {
+    public SkyProviderOrbit(ResourceLocation planet, boolean renderMoon, boolean renderSun) {
         this.planetToRender = planet;
         this.renderMoon = renderMoon;
         this.renderSun = renderSun;
 
-        if (!displayListsInitialized)
-        {
+        if (!displayListsInitialized) {
             initializeDisplayLists();
         }
     }
 
-    private void initializeDisplayLists()
-    {
+    private void initializeDisplayLists() {
         starGLCallList = GLAllocation.generateDisplayLists(3);
 
         GL11.glPushMatrix();
@@ -78,15 +67,13 @@ public class SkyProviderOrbit extends IRenderHandler
         final int i = 256 / byte2 + 2;
         float f = 16F;
 
-        for (int j = -byte2 * i; j <= byte2 * i; j += byte2)
-        {
-            for (int l = -byte2 * i; l <= byte2 * i; l += byte2)
-            {
+        for (int j = -byte2 * i; j <= byte2 * i; j += byte2) {
+            for (int l = -byte2 * i; l <= byte2 * i; l += byte2) {
                 worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
-                worldRenderer.pos(j + 0, f, l + 0).endVertex();
-                worldRenderer.pos(j + byte2, f, l + 0).endVertex();
+                worldRenderer.pos(j, f, l).endVertex();
+                worldRenderer.pos(j + byte2, f, l).endVertex();
                 worldRenderer.pos(j + byte2, f, l + byte2).endVertex();
-                worldRenderer.pos(j + 0, f, l + byte2).endVertex();
+                worldRenderer.pos(j, f, l + byte2).endVertex();
                 tessellator.draw();
             }
         }
@@ -97,13 +84,11 @@ public class SkyProviderOrbit extends IRenderHandler
         f = -16F;
         worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
 
-        for (int k = -byte2 * i; k <= byte2 * i; k += byte2)
-        {
-            for (int i1 = -byte2 * i; i1 <= byte2 * i; i1 += byte2)
-            {
-                worldRenderer.pos(k + byte2, f, i1 + 0).endVertex();
-                worldRenderer.pos(k + 0, f, i1 + 0).endVertex();
-                worldRenderer.pos(k + 0, f, i1 + byte2).endVertex();
+        for (int k = -byte2 * i; k <= byte2 * i; k += byte2) {
+            for (int i1 = -byte2 * i; i1 <= byte2 * i; i1 += byte2) {
+                worldRenderer.pos(k + byte2, f, i1).endVertex();
+                worldRenderer.pos(k, f, i1).endVertex();
+                worldRenderer.pos(k, f, i1 + byte2).endVertex();
                 worldRenderer.pos(k + byte2, f, i1 + byte2).endVertex();
             }
         }
@@ -114,11 +99,8 @@ public class SkyProviderOrbit extends IRenderHandler
         displayListsInitialized = true;
     }
 
-    private final Minecraft minecraft = FMLClientHandler.instance().getClient();
-
     @Override
-    public void render(float partialTicks, WorldClient world, Minecraft mc)
-    {
+    public void render(float partialTicks, WorldClient world, Minecraft mc) {
         final float var20 = 400.0F + (float) this.minecraft.player.posY / 2F;
 
         // if (this.minecraft.player.getRidingEntity() != null)
@@ -134,8 +116,7 @@ public class SkyProviderOrbit extends IRenderHandler
         float var5 = (float) var2.z;
         float var8;
 
-        if (this.minecraft.gameSettings.anaglyph)
-        {
+        if (this.minecraft.gameSettings.anaglyph) {
             final float var6 = (var3 * 30.0F + var4 * 59.0F + var5 * 11.0F) / 100.0F;
             final float var7 = (var3 * 30.0F + var4 * 70.0F) / 100.0F;
             var8 = (var3 * 30.0F + var5 * 70.0F) / 100.0F;
@@ -161,8 +142,7 @@ public class SkyProviderOrbit extends IRenderHandler
         float var11;
         float var12;
 
-        if (var24 != null)
-        {
+        if (var24 != null) {
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             GL11.glShadeModel(GL11.GL_SMOOTH);
             GL11.glPushMatrix();
@@ -174,8 +154,7 @@ public class SkyProviderOrbit extends IRenderHandler
             var10 = var24[2];
             float var13;
 
-            if (this.minecraft.gameSettings.anaglyph)
-            {
+            if (this.minecraft.gameSettings.anaglyph) {
                 var11 = (var8 * 30.0F + var9 * 59.0F + var10 * 11.0F) / 100.0F;
                 var12 = (var8 * 30.0F + var9 * 70.0F) / 100.0F;
                 var13 = (var8 * 30.0F + var10 * 70.0F) / 100.0F;
@@ -189,8 +168,7 @@ public class SkyProviderOrbit extends IRenderHandler
             worldRenderer.pos(0.0D, 100.0D, 0.0D).color(var8, var9, var10, var24[3]).endVertex();
             final byte var26 = 16;
 
-            for (int var27 = 0; var27 <= var26; ++var27)
-            {
+            for (int var27 = 0; var27 <= var26; ++var27) {
                 var13 = var27 * Constants.twoPI / var26;
                 final float var14 = MathHelper.sin(var13);
                 final float var15 = MathHelper.cos(var13);
@@ -219,13 +197,11 @@ public class SkyProviderOrbit extends IRenderHandler
         long curTick = this.minecraft.world.getTotalWorldTime();
         int tickDiff = (int) (curTick - this.prevTick);
         this.prevTick = curTick;
-        if (tickDiff > 0 && tickDiff < 20)
-        {
+        if (tickDiff > 0 && tickDiff < 20) {
             deltaTick += tickDiff;
         }
         this.spinAngle = this.spinAngle - this.spinDeltaPerTick * deltaTick;
-        while (this.spinAngle < -180F)
-        {
+        while (this.spinAngle < -180F) {
             this.spinAngle += 360F;
         }
         GL11.glRotatef(this.spinAngle, 0.0F, 1.0F, 0.0F);
@@ -241,8 +217,7 @@ public class SkyProviderOrbit extends IRenderHandler
         GL11.glPushMatrix();
         float celestialAngle = this.minecraft.world.getCelestialAngle(partialTicks);
         GL11.glRotatef(celestialAngle * 360.0F, 1.0F, 0.0F, 0.0F);
-        if (this.renderSun)
-        {
+        if (this.renderSun) {
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             GL11.glColor4f(0.0F, 0.0F, 0.0F, 1.0F);
@@ -267,8 +242,7 @@ public class SkyProviderOrbit extends IRenderHandler
             var23.draw();
         }
 
-        if (this.renderMoon)
-        {
+        if (this.renderMoon) {
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             GL11.glColor4f(0.0F, 0.0F, 0.0F, 1.0F);
@@ -288,8 +262,8 @@ public class SkyProviderOrbit extends IRenderHandler
             float var28 = this.minecraft.world.getMoonPhase();
             final int var30 = (int) (var28 % 4);
             final int var29 = (int) (var28 / 4 % 2);
-            final float var16 = (var30 + 0) / 4.0F;
-            final float var17 = (var29 + 0) / 2.0F;
+            final float var16 = (var30) / 4.0F;
+            final float var17 = (var29) / 2.0F;
             final float var18 = (var30 + 1) / 4.0F;
             final float var19 = (var29 + 1) / 2.0F;
             worldRenderer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
@@ -303,8 +277,7 @@ public class SkyProviderOrbit extends IRenderHandler
         GL11.glPopMatrix();
         GL11.glDisable(GL11.GL_BLEND);
 
-        if (this.planetToRender != null)
-        {
+        if (this.planetToRender != null) {
             GL11.glPushMatrix();
             GL11.glTranslatef(0.0F, -var20 / 10, 0.0F);
             float scale = 100 * (0.3F - var20 / 10000.0F);
@@ -343,22 +316,19 @@ public class SkyProviderOrbit extends IRenderHandler
         GL11.glDisable(GL11.GL_BLEND);
     }
 
-    private void renderStars()
-    {
+    private void renderStars() {
         final Random var1 = new Random(10842L);
         final Tessellator var2 = Tessellator.getInstance();
         var2.getBuffer().begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION);
 
-        for (int var3 = 0; var3 < (ConfigManagerCore.client.moreStars ? 20000 : 6000); ++var3)
-        {
+        for (int var3 = 0; var3 < (ConfigManagerCore.client.moreStars ? 20000 : 6000); ++var3) {
             double var4 = var1.nextFloat() * 2.0F - 1.0F;
             double var6 = var1.nextFloat() * 2.0F - 1.0F;
             double var8 = var1.nextFloat() * 2.0F - 1.0F;
             final double var10 = 0.07F + var1.nextFloat() * 0.06F;
             double var12 = var4 * var4 + var6 * var6 + var8 * var8;
 
-            if (var12 < 1.0D && var12 > 0.01D)
-            {
+            if (var12 < 1.0D && var12 > 0.01D) {
                 var12 = 1.0D / Math.sqrt(var12);
                 var4 *= var12;
                 var6 *= var12;
@@ -376,8 +346,7 @@ public class SkyProviderOrbit extends IRenderHandler
                 final double var34 = Math.sin(var32);
                 final double var36 = Math.cos(var32);
 
-                for (int var38 = 0; var38 < 4; ++var38)
-                {
+                for (int var38 = 0; var38 < 4; ++var38) {
                     final double var39 = 0.0D;
                     final double var41 = ((var38 & 2) - 1) * var10;
                     final double var43 = ((var38 + 1 & 2) - 1) * var10;

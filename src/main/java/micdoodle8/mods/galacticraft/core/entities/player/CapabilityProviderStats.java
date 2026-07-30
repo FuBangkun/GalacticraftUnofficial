@@ -7,37 +7,31 @@
 
 package micdoodle8.mods.galacticraft.core.entities.player;
 
-import java.lang.ref.WeakReference;
+import jakarta.annotation.Nonnull;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 
-public class CapabilityProviderStats implements ICapabilitySerializable<NBTTagCompound>
-{
+import java.lang.ref.WeakReference;
 
-    private EntityPlayerMP owner;
-    private GCPlayerStats statsCapability;
+public class CapabilityProviderStats implements ICapabilitySerializable<NBTTagCompound> {
+    private final GCPlayerStats statsCapability;
 
-    public CapabilityProviderStats(EntityPlayerMP owner)
-    {
-        this.owner = owner;
+    public CapabilityProviderStats(EntityPlayerMP owner) {
         this.statsCapability = GCCapabilities.GC_STATS_CAPABILITY.getDefaultInstance();
-        this.statsCapability.setPlayer(new WeakReference<>(this.owner));
+        this.statsCapability.setPlayer(new WeakReference<>(owner));
     }
 
     @Override
-    public boolean hasCapability(Capability<?> capability, EnumFacing facing)
-    {
+    public boolean hasCapability(@Nonnull Capability<?> capability, EnumFacing facing) {
         return capability == GCCapabilities.GC_STATS_CAPABILITY;
     }
 
     @Override
-    public <T> T getCapability(Capability<T> capability, EnumFacing facing)
-    {
-        if (GCCapabilities.GC_STATS_CAPABILITY != null && capability == GCCapabilities.GC_STATS_CAPABILITY)
-        {
+    public <T> T getCapability(@Nonnull Capability<T> capability, EnumFacing facing) {
+        if (capability == GCCapabilities.GC_STATS_CAPABILITY) {
             return GCCapabilities.GC_STATS_CAPABILITY.cast(statsCapability);
         }
 
@@ -45,16 +39,14 @@ public class CapabilityProviderStats implements ICapabilitySerializable<NBTTagCo
     }
 
     @Override
-    public NBTTagCompound serializeNBT()
-    {
+    public NBTTagCompound serializeNBT() {
         NBTTagCompound nbt = new NBTTagCompound();
         statsCapability.saveNBTData(nbt);
         return nbt;
     }
 
     @Override
-    public void deserializeNBT(NBTTagCompound nbt)
-    {
+    public void deserializeNBT(NBTTagCompound nbt) {
         statsCapability.loadNBTData(nbt);
     }
 }

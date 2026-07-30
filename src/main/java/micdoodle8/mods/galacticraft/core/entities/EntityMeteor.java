@@ -7,10 +7,12 @@
 
 package micdoodle8.mods.galacticraft.core.entities;
 
-import java.util.Iterator;
-import java.util.List;
-
+import micdoodle8.mods.galacticraft.api.entity.ILaserTrackableFast;
+import micdoodle8.mods.galacticraft.api.vector.Vector3;
+import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.block.BlockAir;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
@@ -31,27 +33,22 @@ import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 
-import micdoodle8.mods.galacticraft.api.entity.ILaserTrackableFast;
-import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
 
-public class EntityMeteor extends Entity implements ILaserTrackableFast
-{
+public class EntityMeteor extends Entity implements ILaserTrackableFast {
 
     private static final DataParameter<Integer> SIZE = EntityDataManager.createKey(EntityMeteor.class, DataSerializers.VARINT);
     public EntityLiving shootingEntity;
     public int size;
 
-    public EntityMeteor(World world)
-    {
+    public EntityMeteor(World world) {
         super(world);
         this.setSize(1.0F, 1.0F);
     }
 
-    public EntityMeteor(World world, double x, double y, double z, double motX, double motY, double motZ, int size)
-    {
+    public EntityMeteor(World world, double x, double y, double z, double motX, double motY, double motZ, int size) {
         this(world);
         this.size = size;
         this.setSize(1.0F, 1.0F);
@@ -63,9 +60,15 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
         this.setSize(size);
     }
 
+    public static DamageSource causeMeteorDamage(EntityMeteor par0EntityMeteor, Entity par1Entity) {
+        if (par1Entity instanceof EntityPlayer) {
+            I18n.translateToLocalFormatted("death." + "meteor", PlayerUtil.getName(((EntityPlayer) par1Entity)) + " was hit by a meteor! That's gotta hurt!");
+        }
+        return new EntityDamageSourceIndirect("explosion", par0EntityMeteor, par1Entity).setProjectile();
+    }
+
     @Override
-    public void onUpdate()
-    {
+    public void onUpdate() {
         this.setRotation(this.rotationYaw + 2F, this.rotationPitch + 2F);
         this.prevPosX = this.posX;
         this.prevPosY = this.posY;
@@ -73,8 +76,7 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
         this.motionY -= 0.03999999910593033D;
         this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
 
-        if (this.world.isRemote)
-        {
+        if (this.world.isRemote) {
             this.spawnParticles();
         }
 
@@ -84,8 +86,7 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
         currentPosition = new Vec3d(this.posX, this.posY, this.posZ);
         nextPosition = new Vec3d(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
 
-        if (collisionIntercept != null)
-        {
+        if (collisionIntercept != null) {
             nextPosition = new Vec3d(collisionIntercept.hitVec.x, collisionIntercept.hitVec.y, collisionIntercept.hitVec.z);
         }
 
@@ -95,21 +96,17 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
         final Iterator<?> nearbyEntitiesIterator = nearbyEntities.iterator();
         final double entityBBPadding = 0.01D;
 
-        while (nearbyEntitiesIterator.hasNext())
-        {
+        while (nearbyEntitiesIterator.hasNext()) {
             final Entity nearbyEntity = (Entity) nearbyEntitiesIterator.next();
 
-            if (nearbyEntity.canBeCollidedWith() && !nearbyEntity.isEntityEqual(this.shootingEntity))
-            {
+            if (nearbyEntity.canBeCollidedWith() && !nearbyEntity.isEntityEqual(this.shootingEntity)) {
                 final AxisAlignedBB nearbyEntityPaddedBB = nearbyEntity.getEntityBoundingBox().grow(entityBBPadding, entityBBPadding, entityBBPadding);
                 final RayTraceResult nearbyEntityIntercept = nearbyEntityPaddedBB.calculateIntercept(currentPosition, nextPosition);
 
-                if (nearbyEntityIntercept != null)
-                {
+                if (nearbyEntityIntercept != null) {
                     final double distanceToNearbyEntityIntercept = currentPosition.distanceTo(nearbyEntityIntercept.hitVec);
 
-                    if (distanceToNearbyEntityIntercept < distanceToCollidingEntityIntercept || distanceToCollidingEntityIntercept == 0.0D)
-                    {
+                    if (distanceToNearbyEntityIntercept < distanceToCollidingEntityIntercept || distanceToCollidingEntityIntercept == 0.0D) {
                         collidingEntity = nearbyEntity;
                         distanceToCollidingEntityIntercept = distanceToNearbyEntityIntercept;
                     }
@@ -117,63 +114,47 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
             }
         }
 
-        if (collidingEntity != null)
-        {
+        if (collidingEntity != null) {
             collisionIntercept = new RayTraceResult(collidingEntity);
         }
 
-        if (collisionIntercept != null)
-        {
+        if (collisionIntercept != null) {
             this.onImpact(collisionIntercept);
         }
 
-        if (this.posY <= -20 || this.posY >= 400)
-        {
+        if (this.posY <= -20 || this.posY >= 400) {
             this.setDead();
         }
     }
 
-    protected void spawnParticles()
-    {
+    protected void spawnParticles() {
         Galacticraft.proxy.spawnParticle("distanceSmoke", new Vector3(this.posX, this.posY + 1D + Math.random(), this.posZ), new Vector3(0.0D, 0.0D, 0.0D), new Object[]
-        {});
+                {});
         Galacticraft.proxy.spawnParticle("distanceSmoke", new Vector3(this.posX + Math.random() / 2, this.posY + 1D + Math.random() / 2, this.posZ), new Vector3(0.0D, 0.0D, 0.0D), new Object[]
-        {});
+                {});
         Galacticraft.proxy.spawnParticle("distanceSmoke", new Vector3(this.posX, this.posY + 1D + Math.random(), this.posZ + Math.random()), new Vector3(0.0D, 0.0D, 0.0D), new Object[]
-        {});
+                {});
         Galacticraft.proxy.spawnParticle("distanceSmoke", new Vector3(this.posX - Math.random() / 2, this.posY + 1D + Math.random() / 2, this.posZ), new Vector3(0.0D, 0.0D, 0.0D), new Object[]
-        {});
+                {});
         Galacticraft.proxy.spawnParticle("distanceSmoke", new Vector3(this.posX, this.posY + 1D + Math.random(), this.posZ - Math.random()), new Vector3(0.0D, 0.0D, 0.0D), new Object[]
-        {});
+                {});
     }
 
-    protected void onImpact(RayTraceResult movingObjPos)
-    {
-        if (!this.world.isRemote)
-        {
-            this.world.newExplosion(this, this.posX, this.posY, this.posZ, this.size / 3 + 2, false, true);
+    protected void onImpact(RayTraceResult movingObjPos) {
+        if (!this.world.isRemote) {
+            this.world.newExplosion(this, this.posX, this.posY, this.posZ, (float) this.size / 3 + 2, false, true);
 
-            if (movingObjPos != null)
-            {
+            if (movingObjPos != null) {
                 BlockPos pos = movingObjPos.getBlockPos();
-                if (pos == null)
-                {
-                    if (movingObjPos.entityHit != null)
-                    {
-                        pos = this.world.getTopSolidOrLiquidBlock(movingObjPos.entityHit.getPosition());
-                    } else
-                    {
-                        pos = this.world.getTopSolidOrLiquidBlock(this.getPosition());
-                    }
+                if (pos == null) {
+                    pos = this.world.getTopSolidOrLiquidBlock(Objects.requireNonNullElse(movingObjPos.entityHit, this).getPosition());
                 }
                 BlockPos above = pos.up();
-                if (this.world.getBlockState(above).getBlock() instanceof BlockAir)
-                {
+                if (this.world.getBlockState(above).getBlock() instanceof BlockAir) {
                     this.world.setBlockState(above, GCBlocks.fallenMeteor.getDefaultState(), 3);
                 }
 
-                if (movingObjPos.entityHit != null)
-                {
+                if (movingObjPos.entityHit != null) {
                     movingObjPos.entityHit.attackEntityFrom(EntityMeteor.causeMeteorDamage(this, this.shootingEntity), ConfigManagerCore.difficulty.hardMode ? 12F : 6F);
                 }
             }
@@ -183,47 +164,32 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast
     }
 
     @Override
-    public boolean canExplosionDestroyBlock(Explosion explosionIn, World worldIn, BlockPos pos, IBlockState blockStateIn, float p_174816_5_)
-    {
+    public boolean canExplosionDestroyBlock(Explosion explosionIn, World worldIn, BlockPos pos, IBlockState blockStateIn, float p_174816_5_) {
         return ConfigManagerCore.difficulty.meteorBlockDamageEnabled;
     }
 
-    public static DamageSource causeMeteorDamage(EntityMeteor par0EntityMeteor, Entity par1Entity)
-    {
-        if (par1Entity != null && par1Entity instanceof EntityPlayer)
-        {
-            I18n.translateToLocalFormatted("death." + "meteor", PlayerUtil.getName(((EntityPlayer) par1Entity)) + " was hit by a meteor! That's gotta hurt!");
-        }
-        return new EntityDamageSourceIndirect("explosion", par0EntityMeteor, par1Entity).setProjectile();
-    }
-
     @Override
-    protected void entityInit()
-    {
+    protected void entityInit() {
         this.dataManager.register(SIZE, this.size);
         this.noClip = true;
     }
 
-    public int getSize()
-    {
+    public int getSize() {
         return this.dataManager.get(SIZE);
     }
 
     /**
      * Sets the state of creeper, -1 to idle and 1 to be 'in fuse'
      */
-    public void setSize(int par1)
-    {
-        this.dataManager.set(SIZE, Integer.valueOf(par1));
+    public void setSize(int par1) {
+        this.dataManager.set(SIZE, par1);
     }
 
     @Override
-    protected void readEntityFromNBT(NBTTagCompound compound)
-    {
+    protected void readEntityFromNBT(NBTTagCompound compound) {
     }
 
     @Override
-    protected void writeEntityToNBT(NBTTagCompound compound)
-    {
+    protected void writeEntityToNBT(NBTTagCompound compound) {
     }
 }

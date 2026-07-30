@@ -7,9 +7,6 @@
 
 package micdoodle8.mods.galacticraft.core.entities.player;
 
-import java.lang.ref.WeakReference;
-import java.util.HashMap;
-import java.util.List;
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
@@ -22,11 +19,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.NonNullList;
 
-public abstract class GCPlayerStats
-{
+import java.lang.ref.WeakReference;
+import java.util.HashMap;
+import java.util.List;
 
-    public static GCPlayerStats get(Entity entity)
-    {
+public abstract class GCPlayerStats {
+    public static GCPlayerStats get(Entity entity) {
         return entity.getCapability(GCCapabilities.GC_STATS_CAPABILITY, null);
     }
 
@@ -334,7 +332,7 @@ public abstract class GCPlayerStats
 
     public abstract Object[] getMiscNetworkedStats();
 
-    public abstract void setSavedSpeed(float value);
-
     public abstract float getSavedSpeed();
+
+    public abstract void setSavedSpeed(float value);
 }

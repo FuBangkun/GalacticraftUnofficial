@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityCoalGenerator;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityIngotCompressor;
 import net.minecraft.block.properties.PropertyEnum;
@@ -21,138 +22,122 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import jakarta.annotation.Nonnull;
 import java.util.Random;
+import java.util.function.Supplier;
 
 public class BlockMachine extends BlockMachineBase {
-	public static final PropertyEnum<EnumMachineType> TYPE = PropertyEnum.create("type", EnumMachineType.class);
+    public static final PropertyEnum<EnumMachineType> TYPE = PropertyEnum.create("type", EnumMachineType.class);
 
-	public BlockMachine(String assetName) {
-		super(assetName);
-	}
+    public BlockMachine(String assetName) {
+        super(assetName);
+    }
 
-	@Override
-	protected void initialiseTypes() {
-		this.types = EnumMachineType.values;
-		this.typeBase = EnumMachineType.values[0];
-	}
+    @Override
+    protected void initialiseTypes() {
+        this.types = EnumMachineType.VALUES;
+        this.typeBase = EnumMachineType.VALUES[0];
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public void randomDisplayTick(@Nonnull IBlockState stateIn, World worldIn, @Nonnull BlockPos pos, @Nonnull Random rand) {
-		TileEntity tile = worldIn.getTileEntity(pos);
+    @SideOnly(Side.CLIENT)
+    @Override
+    public void randomDisplayTick(@Nonnull IBlockState stateIn, World worldIn, @Nonnull BlockPos pos, @Nonnull Random rand) {
+        if (worldIn.getTileEntity(pos) instanceof TileEntityCoalGenerator tileEntity && tileEntity.heatGJperTick > 0) {
+            double particlePosX = pos.getX() + 0.5;
+            double particlePosY = pos.getY() + rand.nextFloat() * 0.375;
+            double particlePosZ = pos.getZ() + 0.5;
+            double particleSize0 = 0.52;
+            double particleSize1 = rand.nextFloat() * 0.6 - 0.3;
 
-		if (tile instanceof TileEntityCoalGenerator) {
-			TileEntityCoalGenerator tileEntity = (TileEntityCoalGenerator) tile;
-			if (tileEntity.heatGJperTick > 0) {
-				float particlePosX = pos.getX() + 0.5F;
-				float particlePosY = pos.getY() + 0.0F + rand.nextFloat() * 6.0F / 16.0F;
-				float particlePosZ = pos.getZ() + 0.5F;
-				float particleSize0 = 0.52F;
-				float particleSize1 = rand.nextFloat() * 0.6F - 0.3F;
+            record Offset(double x, double z) {}
 
-				switch (stateIn.getValue(FACING)) {
-					case NORTH:
-						worldIn.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, particlePosX + particleSize1, particlePosY, particlePosZ - particleSize0, 0.0D, 0.0D, 0.0D);
-						worldIn.spawnParticle(EnumParticleTypes.FLAME, particlePosX + particleSize1, particlePosY, particlePosZ - particleSize0, 0.0D, 0.0D, 0.0D);
-						break;
-					case EAST:
-						worldIn.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, particlePosX + particleSize0, particlePosY, particlePosZ + particleSize1, 0.0D, 0.0D, 0.0D);
-						worldIn.spawnParticle(EnumParticleTypes.FLAME, particlePosX + particleSize0, particlePosY, particlePosZ + particleSize1, 0.0D, 0.0D, 0.0D);
-						break;
-					case SOUTH:
-						worldIn.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, particlePosX + particleSize1, particlePosY, particlePosZ + particleSize0, 0.0D, 0.0D, 0.0D);
-						worldIn.spawnParticle(EnumParticleTypes.FLAME, particlePosX + particleSize1, particlePosY, particlePosZ + particleSize0, 0.0D, 0.0D, 0.0D);
-						break;
-					case WEST:
-						worldIn.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, particlePosX - particleSize0, particlePosY, particlePosZ + particleSize1, 0.0D, 0.0D, 0.0D);
-						worldIn.spawnParticle(EnumParticleTypes.FLAME, particlePosX - particleSize0, particlePosY, particlePosZ + particleSize1, 0.0D, 0.0D, 0.0D);
-						break;
-				}
-			}
-		}
-	}
+            Offset offset = switch (stateIn.getValue(FACING)) {
+                case NORTH -> new Offset(particleSize1, -particleSize0);
+                case EAST  -> new Offset(particleSize0,  particleSize1);
+                case SOUTH -> new Offset(particleSize1,  particleSize0);
+                case WEST  -> new Offset(-particleSize0, particleSize1);
+                default    -> new Offset(0.0, 0.0);
+            };
 
-	@Override
-	@Nonnull
-	public IBlockState getStateFromMeta(int meta) {
-		EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-		EnumMachineType type = (EnumMachineType) typeBase.fromMetadata(meta);
-		return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
-	}
+            double spawnX = particlePosX + offset.x();
+            double spawnZ = particlePosZ + offset.z();
 
-	@Override
-	public int getMetaFromState(IBlockState state) {
-		return (state.getValue(FACING)).getHorizontalIndex() + state.getValue(TYPE).getMetadata();
-	}
+            worldIn.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, spawnX, particlePosY, spawnZ, 0.0, 0.0, 0.0);
+            worldIn.spawnParticle(EnumParticleTypes.FLAME, spawnX, particlePosY, spawnZ, 0.0, 0.0, 0.0);
+        }
+    }
 
-	@Override
-	@Nonnull
-	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, FACING, TYPE);
-	}
+    @Override
+    @Nonnull
+    public IBlockState getStateFromMeta(int meta) {
+        EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
+        EnumMachineType type = (EnumMachineType) typeBase.fromMetadata(meta);
+        return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
+    }
 
-	public enum EnumMachineType implements EnumMachineBase, IStringSerializable {
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMetadata();
+    }
 
-		COAL_GENERATOR(0, "coal_generator", TileEntityCoalGenerator::new, "tile.coal_generator.description", "tile.machine.0"),
-		COMPRESSOR(12, "ingot_compressor", TileEntityIngotCompressor::new, "tile.compressor.description", "tile.machine.3"); // 3
-		// for
-		// backwards
-		// compatibility
+    @Override
+    @Nonnull
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, FACING, TYPE);
+    }
 
-		private final static EnumMachineType[] values = values();
-		private final int meta;
-		private final String name;
-		private final TileConstructor tile;
-		private final String shiftDescriptionKey;
-		private final String blockName;
+    public enum EnumMachineType implements EnumMachineBase<EnumMachineType>, IStringSerializable {
 
-		EnumMachineType(int meta, String name, TileConstructor tile, String key, String blockName) {
-			this.meta = meta;
-			this.name = name;
-			this.tile = tile;
-			this.shiftDescriptionKey = key;
-			this.blockName = blockName;
-		}
+        COAL_GENERATOR(0, "coal_generator", TileEntityCoalGenerator::new, "tile.coal_generator.description", "tile.machine.0"),
+        COMPRESSOR(12, "ingot_compressor", TileEntityIngotCompressor::new, "tile.compressor.description", "tile.machine.3");
 
-		@Override
-		public int getMetadata() {
-			return this.meta;
-		}
+        public static final EnumMachineType[] VALUES = values();
 
-		@Override
-		public EnumMachineType fromMetadata(int meta) {
-			if (meta / 4 == 3) {
-				return COMPRESSOR;
-			}
-			return COAL_GENERATOR;
-		}
+        private final int meta;
+        private final String name;
+        private final Supplier<TileEntity> tileSupplier;
+        private final String shiftDescriptionKey;
+        private final String blockName;
 
-		@Override
-		@Nonnull
-		public String getName() {
-			return this.name;
-		}
+        EnumMachineType(int meta, String name, Supplier<TileEntity> tileSupplier, String key, String blockName) {
+            this.meta = meta;
+            this.name = name;
+            this.tileSupplier = tileSupplier;
+            this.shiftDescriptionKey = key;
+            this.blockName = blockName;
+        }
 
-		@Override
-		public TileEntity tileConstructor() {
-			return this.tile.create();
-		}
+        @Override
+        public int getMetadata() {
+            return this.meta;
+        }
 
-		@Override
-		public String getShiftDescriptionKey() {
-			return this.shiftDescriptionKey;
-		}
+        @Override
+        public EnumMachineType fromMetadata(int meta) {
+            if (meta / 4 == 3) {
+                return COMPRESSOR;
+            }
+            return COAL_GENERATOR;
+        }
 
-		@Override
-		public String getTranslationKey() {
-			return this.blockName;
-		}
+        @Override
+        @Nonnull
+        public String getName() {
+            return this.name;
+        }
 
-		@FunctionalInterface
-		private interface TileConstructor {
+        @Override
+        public TileEntity tileConstructor() {
+            return this.tileSupplier.get();
+        }
 
-			TileEntity create();
-		}
-	}
+        @Override
+        public String getShiftDescriptionKey() {
+            return this.shiftDescriptionKey;
+        }
+
+        @Override
+        public String getTranslationKey() {
+            return this.blockName;
+        }
+    }
 }

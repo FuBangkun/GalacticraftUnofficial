@@ -20,38 +20,37 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.ArrayList;
 
 public class ChunkPowerHandler {
-	private static boolean initiated = false;
+    private static boolean initiated = false;
 
-	public static void initiate() {
-		if (!ChunkPowerHandler.initiated) {
-			ChunkPowerHandler.initiated = true;
-			MinecraftForge.EVENT_BUS.register(new ChunkPowerHandler());
-		}
-	}
+    public static void initiate() {
+        if (!ChunkPowerHandler.initiated) {
+            ChunkPowerHandler.initiated = true;
+            MinecraftForge.EVENT_BUS.register(new ChunkPowerHandler());
+        }
+    }
 
-	@SubscribeEvent
-	public void onChunkLoad(ChunkEvent.Load event) {
-		if (!event.getWorld().isRemote && event.getChunk() != null) {
-			try {
-				ArrayList<Object> tileList = Lists.newArrayList();
-				tileList.addAll(event.getChunk().getTileEntityMap().values());
+    @SubscribeEvent
+    public void onChunkLoad(ChunkEvent.Load event) {
+        if (!event.getWorld().isRemote && event.getChunk() != null) {
+            try {
+                ArrayList<Object> tileList = Lists.newArrayList();
+                tileList.addAll(event.getChunk().getTileEntityMap().values());
 
-				for (Object o : tileList) {
-					if (o instanceof TileEntity) {
-						TileEntity tile = (TileEntity) o;
+                for (Object o : tileList) {
+                    if (o instanceof TileEntity tile) {
 
-						if (tile instanceof INetworkConnection) {
-							((INetworkConnection) tile).refresh();
-						}
-					}
-				}
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
+                        if (tile instanceof INetworkConnection) {
+                            ((INetworkConnection) tile).refresh();
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
 
-			if (ConfigManagerCore.worldgen.retrogenOil && GCCoreUtil.getDimensionID(event.getWorld()) == 0) {
-				EventHandlerGC.retrogenOil(event.getWorld(), event.getChunk());
-			}
-		}
-	}
+            if (ConfigManagerCore.worldgen.retrogenOil && GCCoreUtil.getDimensionID(event.getWorld()) == 0) {
+                EventHandlerGC.retrogenOil(event.getWorld(), event.getChunk());
+            }
+        }
+    }
 }

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.render.entities;
 
-import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.model.ModelFlag;
 import micdoodle8.mods.galacticraft.core.entities.EntityFlag;
 import net.minecraft.client.renderer.GlStateManager;
@@ -20,29 +20,24 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-public class RenderFlag extends Render<EntityFlag>
-{
-
-    public static ResourceLocation flagTexture = new ResourceLocation(Constants.ASSET_PREFIX, "textures/model/flag.png");
+public class RenderFlag extends Render<EntityFlag> {
+    public static ResourceLocation flagTexture = new ResourceLocation(Reference.MOD_ID, "textures/model/flag.png");
 
     protected ModelFlag modelFlag;
 
-    public RenderFlag(RenderManager manager)
-    {
+    public RenderFlag(RenderManager manager) {
         super(manager);
         this.shadowSize = 1F;
         this.modelFlag = new ModelFlag();
     }
 
     @Override
-    protected ResourceLocation getEntityTexture(EntityFlag entity)
-    {
+    protected ResourceLocation getEntityTexture(EntityFlag entity) {
         return RenderFlag.flagTexture;
     }
 
     @Override
-    public void doRender(EntityFlag entity, double x, double y, double z, float entityYaw, float partialTicks)
-    {
+    public void doRender(EntityFlag entity, double x, double y, double z, float entityYaw, float partialTicks) {
         GlStateManager.disableRescaleNormal();
         GlStateManager.pushMatrix();
         long seed = entity.getEntityId() * 493286711L;
@@ -60,8 +55,7 @@ public class RenderFlag extends Render<EntityFlag>
     }
 
     @Override
-    public boolean shouldRender(EntityFlag lander, ICamera camera, double camX, double camY, double camZ)
-    {
+    public boolean shouldRender(EntityFlag lander, ICamera camera, double camX, double camY, double camZ) {
         AxisAlignedBB axisalignedbb = lander.getEntityBoundingBox().grow(1D, 2D, 1D);
         return lander.isInRangeToRender3d(camX, camY, camZ) && camera.isBoundingBoxInFrustum(axisalignedbb);
     }

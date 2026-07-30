@@ -13,10 +13,6 @@ repositories {
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
     }
-    maven {
-        name = 'BuildCraft'
-        url = 'https://mod-buildcraft.com/maven'
-    }
     mavenCentral()
     mavenLocal() // Must be last for caching to work
 }
@@ -58,7 +54,7 @@ dependencies {
     //     transitive = false
     // }
 
-    modCompileOnly("com.mod-buildcraft:buildcraft-api:8.0.0")
+    modCompileOnly("curse.maven:buildcraft-61811:6376391")
     modCompileOnly("curse.maven:biomes-o-plenty-220318:2842510")
     modCompileOnly("curse.maven:applied-energistics-2-223794:2747063")
     modCompileOnly("curse.maven:actually-additions-228404:3117927")
@@ -66,7 +62,6 @@ dependencies {
     modCompileOnly("curse.maven:mekanism-268560:2835175")
     modCompileOnly("curse.maven:redstone-flux-270789:2920436")
     modCompileOnly("curse.maven:playerapi-449521:3212872")
-    modCompileOnly("curse.maven:sync-229090:2682824")
 
     compileOnly("org.projectlombok:lombok:1.18.46")
     annotationProcessor("org.projectlombok:lombok:1.18.46")

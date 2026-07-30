@@ -24,57 +24,57 @@ import java.util.List;
  * IMPORTANT: call this.clientValidate() from the tile's validate() method
  */
 public interface ITileClientUpdates {
-	/**
-	 * The supplied data array of ints ALWAYS has length 4. You don't have to
-	 * use all of them!
-	 *
-	 * @param data the data
-	 */
-	void buildDataPacket(int[] data);
+    /**
+     * The supplied data array of ints ALWAYS has length 4. You don't have to
+     * use all of them!
+     *
+     * @param data the data
+     */
+    void buildDataPacket(int[] data);
 
-	/**
-	 * The supplied data list has 4 ints of data to use at positions 1 through
-	 * 4.
-	 *
-	 * @param data the data
-	 */
-	@SideOnly(Side.CLIENT)
-	void updateClient(List<Object> data);
+    /**
+     * The supplied data list has 4 ints of data to use at positions 1 through
+     * 4.
+     *
+     * @param data the data
+     */
+    @SideOnly(Side.CLIENT)
+    void updateClient(List<Object> data);
 
-	/**
-	 * Implement validate() in the tile and call this!.
-	 */
-	default void clientOnLoad() {
-		TileEntity tile = (TileEntity) this;
-		if (tile.getWorld().isRemote) {
-			Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_MACHINE_DATA, tile.getWorld(), new Object[]
-					{tile.getPos()}));
-		}
-	}
+    /**
+     * Implement validate() in the tile and call this!.
+     */
+    default void clientOnLoad() {
+        TileEntity tile = (TileEntity) this;
+        if (tile.getWorld().isRemote) {
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_MACHINE_DATA, tile.getWorld(), new Object[]
+                    {tile.getPos()}));
+        }
+    }
 
-	/**
-	 * Do not override unless you want to use a custom data packet with more
-	 * than 4 ints of data. (If overriding this you must override all other
-	 * methods in ITileClientUpdates as well ... in which case, why are you
-	 * using it?)
-	 *
-	 * @param player the player
-	 */
-	default void sendUpdateToClient(EntityPlayerMP player) {
-		int[] data = new int[4];
-		this.buildDataPacket(data);
-		Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_MACHINE_DATA, GCCoreUtil.getDimensionID(player.world), new Object[]
-				{((TileEntity) this).getPos(), data[0], data[1], data[2], data[3]}), player);
-	}
+    /**
+     * Do not override unless you want to use a custom data packet with more
+     * than 4 ints of data. (If overriding this you must override all other
+     * methods in ITileClientUpdates as well ... in which case, why are you
+     * using it?)
+     *
+     * @param player the player
+     */
+    default void sendUpdateToClient(EntityPlayerMP player) {
+        int[] data = new int[4];
+        this.buildDataPacket(data);
+        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_MACHINE_DATA, GCCoreUtil.getDimensionID(player.world), new Object[]
+                {((TileEntity) this).getPos(), data[0], data[1], data[2], data[3]}), player);
+    }
 
-	/**
-	 * Used to push updates out to clients.
-	 */
-	default void updateAllInDimension() {
-		int[] data = new int[4];
-		this.buildDataPacket(data);
-		int dimID = GCCoreUtil.getDimensionID(((TileEntity) this).getWorld());
-		Galacticraft.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_MACHINE_DATA, dimID, new Object[]
-				{((TileEntity) this).getPos(), data[0], data[1], data[2], data[3]}), dimID);
-	}
+    /**
+     * Used to push updates out to clients.
+     */
+    default void updateAllInDimension() {
+        int[] data = new int[4];
+        this.buildDataPacket(data);
+        int dimID = GCCoreUtil.getDimensionID(((TileEntity) this).getWorld());
+        Galacticraft.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_MACHINE_DATA, dimID, new Object[]
+                {((TileEntity) this).getPos(), data[0], data[1], data[2], data[3]}), dimID);
+    }
 }

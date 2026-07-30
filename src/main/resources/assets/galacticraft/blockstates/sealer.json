@@ -1,8 +1,19 @@
 {
-    "variants": {
-        "facing=north": { "model": "galacticraft:sealer_model" },
-        "facing=east":  { "model": "galacticraft:sealer_model", "y": 90 },
-        "facing=west":  { "model": "galacticraft:sealer_model", "y": 270 },
-        "facing=south": { "model": "galacticraft:sealer_model", "y": 180 }
+  "variants": {
+    "facing=north": {
+      "model": "galacticraft:sealer_model"
+    },
+    "facing=east": {
+      "model": "galacticraft:sealer_model",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "galacticraft:sealer_model",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "galacticraft:sealer_model",
+      "y": 180
     }
+  }
 }

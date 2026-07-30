@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.element;
 
+import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
@@ -18,7 +19,10 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import org.lwjgl.input.Keyboard;
 
 public class GuiElementTextBox extends GuiButton {
-
+    @Getter
+    private final int maxLength;
+    private final ITextBoxCallback parentGui;
+    private final Minecraft mc = FMLClientHandler.instance().getClient();
     public String text;
     public boolean numericOnly;
     public boolean centered;
@@ -28,10 +32,6 @@ public class GuiElementTextBox extends GuiButton {
     public boolean isTextFocused = false;
     public int incorrectUseTimer;
     public boolean resetOnClick = true;
-    private final int maxLength;
-    private final ITextBoxCallback parentGui;
-
-    private final Minecraft mc = FMLClientHandler.instance().getClient();
 
     public GuiElementTextBox(int id, ITextBoxCallback parentGui, int x, int y, int width, int height, String initialText, boolean numericOnly, int maxLength, boolean centered) {
         super(id, x, y, width, height, initialText);
@@ -190,10 +190,6 @@ public class GuiElementTextBox extends GuiButton {
             this.isTextFocused = false;
             return false;
         }
-    }
-
-    public int getMaxLength() {
-        return maxLength;
     }
 
     public interface ITextBoxCallback {

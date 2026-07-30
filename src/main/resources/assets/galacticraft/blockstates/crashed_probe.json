@@ -1,9 +1,20 @@
 {
-    "forge_marker": 1,
-    "variants": {
-        "facing=north": { "model": "galacticraft:crashed_probe" },
-        "facing=east":  { "model": "galacticraft:crashed_probe", "y": 90 },
-        "facing=west":  { "model": "galacticraft:crashed_probe", "y": 270 },
-        "facing=south": { "model": "galacticraft:crashed_probe", "y": 180 }
+  "forge_marker": 1,
+  "variants": {
+    "facing=north": {
+      "model": "galacticraft:crashed_probe"
+    },
+    "facing=east": {
+      "model": "galacticraft:crashed_probe",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "galacticraft:crashed_probe",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "galacticraft:crashed_probe",
+      "y": 180
     }
+  }
 }

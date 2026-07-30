@@ -18,10 +18,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.Random;
 
 public interface IWeatherProvider {
-	@SideOnly(Side.CLIENT)
-	Particle getParticle(WorldClient world, double x, double y, double z);
+    @SideOnly(Side.CLIENT)
+    Particle getParticle(WorldClient world, double x, double y, double z);
 
-	void weatherSounds(int j, Minecraft mc, World world, BlockPos blockpos, double xx, double yy, double zz, Random random);
+    void weatherSounds(int j, Minecraft mc, World world, BlockPos blockpos, double xx, double yy, double zz, Random random);
 
-	int getSoundInterval(float f);
+    int getSoundInterval(float f);
 }

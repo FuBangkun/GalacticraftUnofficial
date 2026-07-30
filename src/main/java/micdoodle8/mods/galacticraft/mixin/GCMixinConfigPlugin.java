@@ -31,7 +31,6 @@ public class GCMixinConfigPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         return switch (mixinClassName.split("\\.")[5]) {
             case "ic2" -> Loader.isModLoaded("ic2");
-            case "sync" -> Loader.isModLoaded("sync");
             case "ae2" -> Loader.isModLoaded("appliedenergistics2");
             case "optifine" -> isOptifineLoaded();
             default -> true;

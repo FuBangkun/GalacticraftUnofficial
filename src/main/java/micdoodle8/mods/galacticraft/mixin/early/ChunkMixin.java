@@ -16,110 +16,128 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
 @Mixin(Chunk.class)
 public abstract class ChunkMixin {
-	@Unique
-	private static final List<IWorldGenerator> gc$otherModGeneratorsWhitelist = new LinkedList<>();
-	@Unique
-	private static boolean gc$generatorsInitialised = false;
-	@Unique
-	private static IWorldGenerator gc$generatorTCAuraNodes = null;
-	@Unique
-	private static Method gc$generateTCAuraNodes = null;
+    @Unique
+    private static final List<IWorldGenerator> gc$otherModGeneratorsWhitelist = new ArrayList<>();
+    @Unique
+    private static final ThreadLocal<Random> gc$fmlRandom = ThreadLocal.withInitial(Random::new);
+    @Unique
+    private static boolean gc$generatorsInitialised = false;
+    @Unique
+    private static IWorldGenerator gc$generatorTCAuraNodes = null;
+    @Unique
+    private static Method gc$generateTCAuraNodes = null;
 
-	@Unique
-	private static void gc$addWorldGenForName(String logString, String name) {
-		try {
-			Class<?> target = Class.forName(name);
-			final Field regField = GameRegistry.class.getDeclaredField("worldGenerators");
-			regField.setAccessible(true);
-			Set<IWorldGenerator> registeredGenerators = (Set<IWorldGenerator>) regField.get(null);
-			for (IWorldGenerator gen : registeredGenerators) {
-				if (target.isInstance(gen)) {
-					gc$otherModGeneratorsWhitelist.add(gen);
-					Galacticraft.logger.info("Whitelisting " + logString + " on planets.");
-					return;
-				}
-			}
-		} catch (Exception ignored) {
-		}
-	}
+    @Unique
+    @SuppressWarnings("unchecked")
+    private static Set<IWorldGenerator> gc$getRegisteredGenerators() {
+        try {
+            var regField = GameRegistry.class.getDeclaredField("worldGenerators");
+            regField.setAccessible(true);
+            return (Set<IWorldGenerator>) regField.get(null);
+        } catch (Exception e) {
+            Galacticraft.LOGGER.error("Failed to fetch GameRegistry.worldGenerators via reflection", e);
+            return Set.of();
+        }
+    }
 
-	@Redirect(method = "populate(Lnet/minecraft/world/gen/IChunkGenerator;)V", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fml/common/registry/GameRegistry;generateWorld(IILnet/minecraft/world/World;Lnet/minecraft/world/gen/IChunkGenerator;Lnet/minecraft/world/chunk/IChunkProvider;)V"), remap = false)
-	private void redirectGameRegistryCall(int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {
-		if (world.provider instanceof WorldProviderSpaceStation) {
-			return;
-		}
+    @Unique
+    private static void gc$addWorldGenForName(String logString, String name, Set<IWorldGenerator> registeredGenerators) {
+        try {
+            var target = Class.forName(name);
+            for (var gen : registeredGenerators) {
+                if (target.isInstance(gen)) {
+                    gc$otherModGeneratorsWhitelist.add(gen);
+                    Galacticraft.LOGGER.info("Whitelisting {} on planets.", logString);
+                    return;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
 
-		if (!(world.provider instanceof IGalacticraftWorldProvider) || ConfigManagerCore.worldgen.enableOtherModsFeatures) {
-			try {
-				GameRegistry.generateWorld(chunkX, chunkZ, world, chunkGenerator, chunkProvider);
-			} catch (Exception e) {
-				Galacticraft.logger.error("Error in another mod's worldgen.  This is *NOT* a Galacticraft bug, report it to the other mod please.");
-				Galacticraft.logger.error("Details:- Dimension:" + GCCoreUtil.getDimensionID(world) + "  Chunk cx,cz:" + chunkX + "," + chunkZ + "  Seed:" + world.getSeed());
-				e.printStackTrace();
-			}
-			return;
-		}
+    @Redirect(
+            method = "populate(Lnet/minecraft/world/gen/IChunkGenerator;)V",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraftforge/fml/common/registry/GameRegistry;generateWorld(IILnet/minecraft/world/World;Lnet/minecraft/world/gen/IChunkGenerator;Lnet/minecraft/world/chunk/IChunkProvider;)V"
+            ),
+            remap = false
+    )
+    private void gc$populate(int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {
+        if (world.provider instanceof WorldProviderSpaceStation) {
+            return;
+        }
 
-		if (!gc$generatorsInitialised) {
-			gc$generatorsInitialised = true;
+        if (!(world.provider instanceof IGalacticraftWorldProvider) || ConfigManagerCore.worldgen.enableOtherModsFeatures) {
+            try {
+                GameRegistry.generateWorld(chunkX, chunkZ, world, chunkGenerator, chunkProvider);
+            } catch (Exception e) {
+                Galacticraft.LOGGER.error("Error in another mod's worldgen.  This is *NOT* a Galacticraft bug, report it to the other mod please.");
+                Galacticraft.LOGGER.error("Details:- Dimension:{}  Chunk cx,cz:{},{}  Seed:{}", GCCoreUtil.getDimensionID(world), chunkX, chunkZ, world.getSeed());
+                e.printStackTrace();
+            }
+            return;
+        }
 
-			if (ConfigManagerCore.worldgen.whitelistCoFHCoreGen) {
-				gc$addWorldGenForName("CoFHCore custom oregen", "cofh.cofhworld.init.WorldHandler");
-			}
-			gc$addWorldGenForName("GalacticGreg oregen", "bloodasp.galacticgreg.GT_Worldgenerator_Space");
-			gc$addWorldGenForName("Dense Ores oregen", "com.rwtema.denseores.WorldGenOres");
-			gc$addWorldGenForName("AE2 meteorites worldgen", "appeng.worldgen.MeteoriteWorldGen");
+        if (!gc$generatorsInitialised) {
+            gc$generatorsInitialised = true;
+            var registeredGenerators = gc$getRegisteredGenerators();
 
-			try {
-				Class<?> genThaumCraft = Class.forName("thaumcraft.common.lib.world.ThaumcraftWorldGenerator");
-				if (ConfigManagerCore.worldgen.enableThaumCraftNodes) {
-					final Field regField = GameRegistry.class.getDeclaredField("worldGenerators");
-					regField.setAccessible(true);
-					Set<IWorldGenerator> registeredGenerators = (Set<IWorldGenerator>) regField.get(null);
-					for (IWorldGenerator gen : registeredGenerators) {
-						if (genThaumCraft.isInstance(gen)) {
-							gc$generatorTCAuraNodes = gen;
-							break;
-						}
-					}
-					if (gc$generatorTCAuraNodes != null) {
-						gc$generateTCAuraNodes = genThaumCraft.getDeclaredMethod("generateWildNodes", World.class, Random.class, int.class, int.class, boolean.class, boolean.class);
-						gc$generateTCAuraNodes.setAccessible(true);
-						Galacticraft.logger.info("Whitelisting ThaumCraft aura node generation on planets.");
-					}
-				}
-			} catch (Exception ignored) {
-			}
-		}
+            if (ConfigManagerCore.worldgen.whitelistCoFHCoreGen) {
+                gc$addWorldGenForName("CoFHCore custom oregen", "cofh.cofhworld.init.WorldHandler", registeredGenerators);
+            }
+            gc$addWorldGenForName("GalacticGreg oregen", "bloodasp.galacticgreg.GT_Worldgenerator_Space", registeredGenerators);
+            gc$addWorldGenForName("Dense Ores oregen", "com.rwtema.denseores.WorldGenOres", registeredGenerators);
+            gc$addWorldGenForName("AE2 meteorites worldgen", "appeng.worldgen.MeteoriteWorldGen", registeredGenerators);
 
-		if (!gc$otherModGeneratorsWhitelist.isEmpty() || gc$generateTCAuraNodes != null) {
-			try {
-				long worldSeed = world.getSeed();
-				Random fmlRandom = new Random(worldSeed);
-				long xSeed = fmlRandom.nextLong() >> 2 + 1L;
-				long zSeed = fmlRandom.nextLong() >> 2 + 1L;
-				long chunkSeed = (xSeed * chunkX + zSeed * chunkZ) ^ worldSeed;
-				fmlRandom.setSeed(chunkSeed);
+            try {
+                var genThaumCraft = Class.forName("thaumcraft.common.lib.world.ThaumcraftWorldGenerator");
+                if (ConfigManagerCore.worldgen.enableThaumCraftNodes) {
+                    for (var gen : registeredGenerators) {
+                        if (genThaumCraft.isInstance(gen)) {
+                            gc$generatorTCAuraNodes = gen;
+                            break;
+                        }
+                    }
+                    if (gc$generatorTCAuraNodes != null) {
+                        gc$generateTCAuraNodes = genThaumCraft.getDeclaredMethod("generateWildNodes", World.class, Random.class, int.class, int.class, boolean.class, boolean.class);
+                        gc$generateTCAuraNodes.setAccessible(true);
+                        Galacticraft.LOGGER.info("Whitelisting ThaumCraft aura node generation on planets.");
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
 
-				for (IWorldGenerator gen : gc$otherModGeneratorsWhitelist) {
-					gen.generate(fmlRandom, chunkX, chunkZ, world, chunkGenerator, chunkProvider);
-				}
-				if (gc$generateTCAuraNodes != null) {
-					gc$generateTCAuraNodes.invoke(gc$generatorTCAuraNodes, world, fmlRandom, chunkX, chunkZ, false, true);
-				}
-			} catch (Exception e) {
-				Galacticraft.logger.error("Error in another mod's worldgen.  This is *NOT* a Galacticraft bug, report it to the other mod please.");
-				e.printStackTrace();
-			}
-		}
-	}
+        if (!gc$otherModGeneratorsWhitelist.isEmpty() || gc$generateTCAuraNodes != null) {
+            try {
+                var worldSeed = world.getSeed();
+
+                var fmlRandom = gc$fmlRandom.get();
+                fmlRandom.setSeed(worldSeed);
+                var xSeed = fmlRandom.nextLong() >> 2 + 1L;
+                var zSeed = fmlRandom.nextLong() >> 2 + 1L;
+                var chunkSeed = (xSeed * chunkX + zSeed * chunkZ) ^ worldSeed;
+                fmlRandom.setSeed(chunkSeed);
+
+                for (var gen : gc$otherModGeneratorsWhitelist) {
+                    gen.generate(fmlRandom, chunkX, chunkZ, world, chunkGenerator, chunkProvider);
+                }
+                if (gc$generateTCAuraNodes != null) {
+                    gc$generateTCAuraNodes.invoke(gc$generatorTCAuraNodes, world, fmlRandom, chunkX, chunkZ, false, true);
+                }
+            } catch (Exception e) {
+                Galacticraft.LOGGER.error("Error in another mod's worldgen.  This is *NOT* a Galacticraft bug, report it to the other mod please.");
+                e.printStackTrace();
+            }
+        }
+    }
 }

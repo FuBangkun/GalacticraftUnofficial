@@ -16,8 +16,8 @@ import net.minecraft.util.EnumFacing;
  * @author Calclavia, micdoodle8
  */
 public interface IConnector {
-	/**
-	 * @return If the connection is possible.
-	 */
-	boolean canConnect(EnumFacing direction, NetworkType type);
+    /**
+     * @return If the connection is possible.
+     */
+    boolean canConnect(EnumFacing direction, NetworkType type);
 }

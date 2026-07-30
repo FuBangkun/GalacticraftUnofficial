@@ -21,106 +21,106 @@ import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fml.relauncher.Side;
 
 public abstract class EnergyStorageTile extends TileEntityAdvanced implements IEnergyHandlerGC, IElectrical {
-	public static final int STANDARD_CAPACITY = 16000;
+    public static final int STANDARD_CAPACITY = 16000;
 
-	@NetworkedField(targetSide = Side.CLIENT)
-	public EnergyStorage storage = new EnergyStorage(STANDARD_CAPACITY, 10);
-	@Setter
-	public int tierGC = 1;
-	@NetworkedField(targetSide = Side.CLIENT)
-	public int poweredByTierGC = 1;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public EnergyStorage storage = new EnergyStorage(STANDARD_CAPACITY, 10);
+    @Setter
+    public int tierGC = 1;
+    @NetworkedField(targetSide = Side.CLIENT)
+    public int poweredByTierGC = 1;
 
-	public EnergyStorageTile(String tileName) {
-		super(tileName);
-	}
+    public EnergyStorageTile(String tileName) {
+        super(tileName);
+    }
 
-	@Override
-	public void readFromNBT(NBTTagCompound nbt) {
+    @Override
+    public void readFromNBT(NBTTagCompound nbt) {
 
-		super.readFromNBT(nbt);
-		this.storage.readFromNBT(nbt);
-	}
+        super.readFromNBT(nbt);
+        this.storage.readFromNBT(nbt);
+    }
 
-	@Override
-	public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
-		super.writeToNBT(nbt);
-		this.storage.writeToNBT(nbt);
-		return nbt;
-	}
+    @Override
+    public NBTTagCompound writeToNBT(NBTTagCompound nbt) {
+        super.writeToNBT(nbt);
+        this.storage.writeToNBT(nbt);
+        return nbt;
+    }
 
-	@Override
-	public NBTTagCompound getUpdateTag() {
-		return this.writeToNBT(new NBTTagCompound());
-	}
+    @Override
+    public NBTTagCompound getUpdateTag() {
+        return this.writeToNBT(new NBTTagCompound());
+    }
 
-	public abstract ReceiverMode getModeFromDirection(EnumFacing direction);
+    public abstract ReceiverMode getModeFromDirection(EnumFacing direction);
 
-	@Override
-	public float receiveEnergyGC(EnergySource from, float amount, boolean simulate) {
-		return this.storage.receiveEnergyGC(amount, simulate);
-	}
+    @Override
+    public float receiveEnergyGC(EnergySource from, float amount, boolean simulate) {
+        return this.storage.receiveEnergyGC(amount, simulate);
+    }
 
-	@Override
-	public float extractEnergyGC(EnergySource from, float amount, boolean simulate) {
-		return this.storage.extractEnergyGC(amount, simulate);
-	}
+    @Override
+    public float extractEnergyGC(EnergySource from, float amount, boolean simulate) {
+        return this.storage.extractEnergyGC(amount, simulate);
+    }
 
-	@Override
-	public boolean nodeAvailable(EnergySource from) {
-		if (!(from instanceof EnergySourceAdjacent)) {
-			return false;
-		}
+    @Override
+    public boolean nodeAvailable(EnergySource from) {
+        if (!(from instanceof EnergySourceAdjacent)) {
+            return false;
+        }
 
-		return this.getModeFromDirection(((EnergySourceAdjacent) from).direction) != ReceiverMode.UNDEFINED;
-	}
+        return this.getModeFromDirection(((EnergySourceAdjacent) from).direction) != ReceiverMode.UNDEFINED;
+    }
 
-	@Override
-	public float getEnergyStoredGC(EnergySource from) {
-		return this.storage.getEnergyStoredGC();
-	}
+    @Override
+    public float getEnergyStoredGC(EnergySource from) {
+        return this.storage.getEnergyStoredGC();
+    }
 
-	public float getEnergyStoredGC() {
-		return this.storage.getEnergyStoredGC();
-	}
+    public float getEnergyStoredGC() {
+        return this.storage.getEnergyStoredGC();
+    }
 
-	@Override
-	public float getMaxEnergyStoredGC(EnergySource from) {
-		return this.storage.getCapacityGC();
-	}
+    @Override
+    public float getMaxEnergyStoredGC(EnergySource from) {
+        return this.storage.getCapacityGC();
+    }
 
-	public float getMaxEnergyStoredGC() {
-		return this.storage.getCapacityGC();
-	}
+    public float getMaxEnergyStoredGC() {
+        return this.storage.getCapacityGC();
+    }
 
-	@Override
-	public boolean canConnect(EnumFacing direction, NetworkType type) {
-		return false;
-	}
+    @Override
+    public boolean canConnect(EnumFacing direction, NetworkType type) {
+        return false;
+    }
 
-	// Five methods for compatibility with basic electricity
-	@Override
-	public float receiveElectricity(EnumFacing from, float receive, int tier, boolean doReceive) {
-		this.poweredByTierGC = Math.min(tier, 6);
-		return this.storage.receiveEnergyGC(receive, !doReceive);
-	}
+    // Five methods for compatibility with basic electricity
+    @Override
+    public float receiveElectricity(EnumFacing from, float receive, int tier, boolean doReceive) {
+        this.poweredByTierGC = Math.min(tier, 6);
+        return this.storage.receiveEnergyGC(receive, !doReceive);
+    }
 
-	@Override
-	public float provideElectricity(EnumFacing from, float request, boolean doProvide) {
-		return this.storage.extractEnergyGC(request, !doProvide);
-	}
+    @Override
+    public float provideElectricity(EnumFacing from, float request, boolean doProvide) {
+        return this.storage.extractEnergyGC(request, !doProvide);
+    }
 
-	@Override
-	public float getRequest(EnumFacing direction) {
-		return Math.min(this.storage.getMaxEnergyStored() - this.storage.getEnergyStored(), this.storage.getMaxReceive());
-	}
+    @Override
+    public float getRequest(EnumFacing direction) {
+        return Math.min(this.storage.getMaxEnergyStored() - this.storage.getEnergyStored(), this.storage.getMaxReceive());
+    }
 
-	@Override
-	public float getProvide(EnumFacing direction) {
-		return 0;
-	}
+    @Override
+    public float getProvide(EnumFacing direction) {
+        return 0;
+    }
 
-	@Override
-	public int getTierGC() {
-		return this.tierGC;
-	}
+    @Override
+    public int getTierGC() {
+        return this.tierGC;
+    }
 }

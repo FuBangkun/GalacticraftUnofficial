@@ -24,16 +24,85 @@
       }
     ]
   },
-  "player.unlockchest": { "category":"master", "sounds":[{"name": "galacticraft:player/unlockchest", "stream": false }]},
-  "player.parachute": { "category":"master", "sounds":[{"name": "galacticraft:player/parachute", "stream": false }]},
-  "player.openairlock": { "category":"master", "sounds":[{"name": "galacticraft:player/openairlock", "stream": false }]},
-  "player.closeairlock": { "category":"master", "sounds":[{"name": "galacticraft:player/closeairlock", "stream": false }]},
-  "entity.slime_death": { "category":"master", "sounds":[{"name": "galacticraft:entity/slime_death", "stream": false }]},
-  "entity.astrominer": { "category":"master", "sounds":[{"name": "galacticraft:entity/astrominer", "stream": false }]},
-  "ambience.singledrip": { "category":"master", "sounds":[ "galacticraft:ambience/singledrip1", "galacticraft:ambience/singledrip2", "galacticraft:ambience/singledrip3", "galacticraft:ambience/singledrip4", "galacticraft:ambience/singledrip5", "galacticraft:ambience/singledrip6", "galacticraft:ambience/singledrip7", "galacticraft:ambience/singledrip8" ]},
-  "ambience.scaryscape": { "category":"master", "sounds":[{"name": "galacticraft:ambience/scaryscape", "stream": false }]},
-  "shuttle.shuttle": { "category":"master", "sounds":[{"name": "galacticraft:shuttle/shuttle", "stream": false }]},
-  "block.deconstructor": { "category":"master", "sounds":[{"name": "galacticraft:deconstructor", "stream": false }]},
-  "laser.charge": { "category":"master", "sounds":[{"name": "galacticraft:laser/charge", "stream": false }]},
-  "laser.shoot": { "category":"master", "sounds":[{"name": "galacticraft:laser/shoot", "stream": false }]}
+  "player.unlockchest": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "galacticraft:player/unlockchest",
+        "stream": false
+      }
+    ]
+  },
+  "player.parachute": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "galacticraft:player/parachute",
+        "stream": false
+      }
+    ]
+  },
+  "player.openairlock": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "galacticraft:player/openairlock",
+        "stream": false
+      }
+    ]
+  },
+  "player.closeairlock": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "galacticraft:player/closeairlock",
+        "stream": false
+      }
+    ]
+  },
+  "entity.astrominer": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "galacticraft:entity/astrominer",
+        "stream": false
+      }
+    ]
+  },
+  "shuttle.shuttle": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "galacticraft:shuttle/shuttle",
+        "stream": false
+      }
+    ]
+  },
+  "block.deconstructor": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "galacticraft:deconstructor",
+        "stream": false
+      }
+    ]
+  },
+  "laser.charge": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "galacticraft:laser/charge",
+        "stream": false
+      }
+    ]
+  },
+  "laser.shoot": {
+    "category": "master",
+    "sounds": [
+      {
+        "name": "galacticraft:laser/shoot",
+        "stream": false
+      }
+    ]
+  }
 }

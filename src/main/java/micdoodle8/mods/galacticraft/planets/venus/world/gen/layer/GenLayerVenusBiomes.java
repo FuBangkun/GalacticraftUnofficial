@@ -14,28 +14,28 @@ import net.minecraft.world.gen.layer.GenLayer;
 
 public class GenLayerVenusBiomes extends GenLayer {
 
-	private static final Biome[] biomes = VenusModule.nodeVenus.biomesToGenerate.toArray(new Biome[0]);
+    private static final Biome[] biomes = VenusModule.nodeVenus.biomesToGenerate.toArray(new Biome[0]);
 
-	public GenLayerVenusBiomes(long l, GenLayer parent) {
-		super(l);
-		this.parent = parent;
-	}
+    public GenLayerVenusBiomes(long l, GenLayer parent) {
+        super(l);
+        this.parent = parent;
+    }
 
-	public GenLayerVenusBiomes(long l) {
-		super(l);
-	}
+    public GenLayerVenusBiomes(long l) {
+        super(l);
+    }
 
-	@Override
-	public int[] getInts(int x, int z, int width, int depth) {
-		int[] dest = GCMixinBridge.getIntCache(width * depth);
+    @Override
+    public int[] getInts(int x, int z, int width, int depth) {
+        int[] dest = GCMixinBridge.getIntCache(width * depth);
 
-		for (int k = 0; k < depth; ++k) {
-			for (int i = 0; i < width; ++i) {
-				initChunkSeed(x + i, z + k);
-				dest[i + k * width] = Biome.getIdForBiome(biomes[nextInt(biomes.length)]);
-			}
-		}
+        for (int k = 0; k < depth; ++k) {
+            for (int i = 0; i < width; ++i) {
+                initChunkSeed(x + i, z + k);
+                dest[i + k * width] = Biome.getIdForBiome(biomes[nextInt(biomes.length)]);
+            }
+        }
 
-		return dest;
-	}
+        return dest;
+    }
 }

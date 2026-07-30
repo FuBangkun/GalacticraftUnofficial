@@ -7,26 +7,21 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
+import micdoodle8.mods.galacticraft.core.blocks.BlockSolar;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.blocks.BlockSolar;
-
-public class ItemBlockSolar extends ItemBlockDesc implements GCRarity
-{
-
-    public ItemBlockSolar(Block block)
-    {
+public class ItemBlockSolar extends ItemBlockDesc implements GCRarity {
+    public ItemBlockSolar(Block block) {
         super(block);
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
     }
 
     @Override
-    public String getTranslationKey(ItemStack par1ItemStack)
-    {
-        int index = Math.min(Math.max(par1ItemStack.getItemDamage() / 4, 0), BlockSolar.EnumSolarType.values().length);
+    public String getTranslationKey(ItemStack par1ItemStack) {
+        int index = Math.clamp(par1ItemStack.getItemDamage() / 4, 0, BlockSolar.EnumSolarType.values().length);
 
         String name = BlockSolar.EnumSolarType.values()[index].getName();
 
@@ -34,8 +29,7 @@ public class ItemBlockSolar extends ItemBlockDesc implements GCRarity
     }
 
     @Override
-    public int getMetadata(int damage)
-    {
+    public int getMetadata(int damage) {
         return damage;
     }
 }

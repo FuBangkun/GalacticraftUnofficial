@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.util.list;
 
 import com.google.common.collect.ObjectArrays;
+import jakarta.annotation.Nonnull;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -32,14 +33,17 @@ abstract class Immutable<E> extends ArrayList<E> implements Serializable {
     /**
      * Returns an unmodifiable iterator across the elements in this collection.
      */
+    @Nonnull
     @Override
     public abstract Immutable.Iterator<E> iterator();
 
+    @Nonnull
     @Override
     public Spliterator<E> spliterator() {
         return Spliterators.spliterator(this, Spliterator.ORDERED | Spliterator.NONNULL | Spliterator.IMMUTABLE);
     }
 
+    @Nonnull
     @Override
     public final Object[] toArray() {
         int size = size();
@@ -51,6 +55,7 @@ abstract class Immutable<E> extends ArrayList<E> implements Serializable {
         return result;
     }
 
+    @Nonnull
     @Override
     public final <T> T[] toArray(T[] other) {
         checkNotNull(other);

@@ -7,8 +7,8 @@
 
 package micdoodle8.mods.galacticraft.core.util;
 
+import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
-import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.DynamicTextureProper;
 import micdoodle8.mods.galacticraft.core.client.screen.DrawGameScreen;
@@ -27,6 +27,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldProviderSurface;
 import net.minecraft.world.WorldType;
 import net.minecraft.world.biome.Biome;
@@ -46,6 +47,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.DataFormatException;
@@ -53,13 +57,11 @@ import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
 public class MapUtil {
-
     public static final int OVERWORLD_LARGEMAP_WIDTH = 1536;
     // Map size definitions
     private static final int SIZE_STD = 176;
     public static final int SIZE_STD2 = SIZE_STD * 2;
     private static final int OVERWORLD_LARGEMAP_HEIGHT = 960;
-    private static final int OVERWORLD_MAP_SCALE = 4;
     private static final int OVERWORLD_TEXTURE_WIDTH = 192;
     private static final int OVERWORLD_TEXTURE_HEIGHT = 48;
     private static final int OVERWORLD_TEXTURE_SCALE = 7;
@@ -67,6 +69,8 @@ public class MapUtil {
     // Color related constants
     private static final int OCEAN_HEIGHT = 63;
     private static final int DEEP_OCEAN = 56;
+    private static final LinkedList<MapGen> queuedMaps = new LinkedList<>();
+    private static final Random rand = new Random();
     // Mapgen management
     public static AtomicBoolean calculatingMap = new AtomicBoolean();
     public static AtomicBoolean resetClientFlag = new AtomicBoolean();
@@ -77,8 +81,6 @@ public class MapUtil {
     private static MapGen slowMap = null;
     private static Thread threadCurrentMap = null;
     private static Thread threadSlowMap = null;
-    private static final LinkedList<MapGen> queuedMaps = new LinkedList<>();
-    private static final Random rand = new Random();
     private static byte[] earthImageBytesPart;                                 // Used client side only
     private static byte[] earthImageCompressed = null;
 
@@ -112,12 +114,20 @@ public class MapUtil {
         ClientProxyCore.earthTexturesValid = false;
         clientRequests.clear();
         earthImageBytesPart = null;
-        File baseFolder = new File(FMLClientHandler.instance().getClient().gameDir, "assets/galacticraftMaps");
-        if (baseFolder.exists() && baseFolder.isDirectory()) {
-            for (File f : baseFolder.listFiles()) {
-                if (f.isFile()) {
-                    f.delete();
+        Path baseFolderPath = new File(FMLClientHandler.instance().getClient().gameDir, "assets/galacticraftMaps").toPath();
+        if (Files.isDirectory(baseFolderPath)) {
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(baseFolderPath)) {
+                for (Path entry : stream) {
+                    if (Files.isRegularFile(entry)) {
+                        try {
+                            Files.delete(entry);
+                        } catch (IOException e) {
+                            Galacticraft.LOGGER.error("Could not delete file {}", entry);
+                        }
+                    }
                 }
+            } catch (IOException e) {
+                e.printStackTrace();
             }
         }
         Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]{}));
@@ -141,7 +151,7 @@ public class MapUtil {
                     for (int z = 0; z < 16; z++) {
                         for (int x = 0; x < 16; x++) {
                             int l4 = chunk.getHeight(new BlockPos(x, 0, z)) + 1;
-                            IBlockState state = Blocks.AIR.getDefaultState();
+                            IBlockState state;
 
                             if (l4 > 1) {
                                 do {
@@ -150,7 +160,7 @@ public class MapUtil {
                                 } while (state.getMapColor(world, pos) == MapColor.AIR && l4 > 0);
                             }
 
-                            int col = pos != null ? state.getMapColor(world, pos).colorValue : 0;
+                            int col = 0;
                             image.setRGB(x + (x0 + 12) * 16, z + (z0 + 12) * 16, col);
                         }
                     }
@@ -163,7 +173,13 @@ public class MapUtil {
         if (doneOverworldTexture) {
             return;
         }
-        World overworld = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.dimensions.idDimensionEarth).world;
+
+        WorldProvider provider = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.dimensions.idDimensionEarth);
+        if (provider == null) {
+            return;
+        }
+
+        World overworld = provider.world;
         if (overworld == null) {
             return;
         }
@@ -175,7 +191,7 @@ public class MapUtil {
 
         File baseFolder = MapUtil.getBaseFolder();
         if (!baseFolder.exists() && !baseFolder.mkdirs()) {
-            Galacticraft.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
+            Galacticraft.LOGGER.error("Base folder(s) could not be created: {}", baseFolder.getAbsolutePath());
             doneOverworldTexture = true;
             return;
         }
@@ -197,7 +213,7 @@ public class MapUtil {
             try {
                 File baseFolder = MapUtil.getBaseFolder();
                 if (!baseFolder.exists() && !baseFolder.mkdirs()) {
-                    Galacticraft.logger.error("Base folder could not be created: " + baseFolder.getAbsolutePath());
+                    Galacticraft.LOGGER.error("Base folder could not be created: {}", baseFolder.getAbsolutePath());
                     return;
                 }
                 File file = new File(baseFolder, "Overworld" + OVERWORLD_TEXTURE_WIDTH + ".bin");
@@ -225,7 +241,7 @@ public class MapUtil {
         try {
             File baseFolder = MapUtil.getBaseFolder();
             if (!baseFolder.exists() && !baseFolder.mkdirs()) {
-                Galacticraft.logger.error("Base folder could not be created: " + baseFolder.getAbsolutePath());
+                Galacticraft.LOGGER.error("Base folder could not be created: {}", baseFolder.getAbsolutePath());
                 return;
             }
             File file = makeFileName(baseFolder, cx, cz);
@@ -313,7 +329,7 @@ public class MapUtil {
 
         File baseFolder = MapUtil.getBaseFolder();
         if (!baseFolder.exists() && !baseFolder.mkdirs()) {
-            Galacticraft.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
+            Galacticraft.LOGGER.error("Base folder(s) could not be created: {}", baseFolder.getAbsolutePath());
             return false;
         }
         int cx = convertMap(x);
@@ -376,7 +392,7 @@ public class MapUtil {
             slowMap.abort();
             try {
                 Thread.sleep(90);
-            } catch (InterruptedException e) {
+            } catch (InterruptedException _) {
             }
             slowMap.writeOutputFile(false);
             slowMap = null;
@@ -596,35 +612,39 @@ public class MapUtil {
                 Galacticraft.jpgWriter.setOutput(outputStreamA);
                 Galacticraft.jpgWriter.write(null, new IIOImage(img, null, null), Galacticraft.writeParam);
                 outputStreamA.close();
-            } catch (Exception e) {
+            } catch (Exception _) {
             }
         }
     }
 
     public static byte[] zipCompress(byte[] data) {
-        Deflater deflater = new Deflater();
-        deflater.setLevel(Deflater.BEST_SPEED);
-        deflater.setInput(data);
-        deflater.finish();
-        ByteArrayOutputStream compressed = new ByteArrayOutputStream(data.length * 2 / 3);
-        byte[] miniBuffer = new byte[4096];
-        while (!deflater.finished()) {
-            int count = deflater.deflate(miniBuffer);
-            compressed.write(miniBuffer, 0, count);
+        try (Deflater deflater = new Deflater()) {
+            deflater.setLevel(Deflater.BEST_SPEED);
+            deflater.setInput(data);
+            deflater.finish();
+
+            ByteArrayOutputStream compressed = new ByteArrayOutputStream(data.length * 2 / 3);
+            byte[] miniBuffer = new byte[4096];
+            while (!deflater.finished()) {
+                int count = deflater.deflate(miniBuffer);
+                compressed.write(miniBuffer, 0, count);
+            }
+            return compressed.toByteArray();
         }
-        return compressed.toByteArray();
     }
 
     private static byte[] zipDeCompress(byte[] data) throws DataFormatException {
-        Inflater inflater = new Inflater();
-        inflater.setInput(data);
-        ByteArrayOutputStream deCompressed = new ByteArrayOutputStream(data.length * 2);
-        byte[] miniBuffer = new byte[4096];
-        while (!inflater.finished()) {
-            int count = inflater.inflate(miniBuffer);
-            deCompressed.write(miniBuffer, 0, count);
+        try (Inflater inflater = new Inflater()) {
+            inflater.setInput(data);
+
+            ByteArrayOutputStream deCompressed = new ByteArrayOutputStream(data.length * 2);
+            byte[] miniBuffer = new byte[4096];
+            while (!inflater.finished()) {
+                int count = inflater.inflate(miniBuffer);
+                deCompressed.write(miniBuffer, 0, count);
+            }
+            return deCompressed.toByteArray();
         }
-        return deCompressed.toByteArray();
     }
 
     @SideOnly(Side.CLIENT)
@@ -662,8 +682,8 @@ public class MapUtil {
         try {
             getOverworldImageFromRaw(cx, cz, zipDeCompress(raw));
         } catch (DataFormatException e) {
-            Galacticraft.logger.debug(e.toString());
-            Galacticraft.logger.debug("Client received a corrupted map image data packet from server " + cx + "_" + cz);
+            Galacticraft.LOGGER.debug(e.toString());
+            Galacticraft.LOGGER.debug("Client received a corrupted map image data packet from server {}_{}", cx, cz);
         }
     }
 
@@ -747,7 +767,7 @@ public class MapUtil {
             IResourceManager rm = Minecraft.getMinecraft().getResourceManager();
             BufferedImage paletteImage;
             try {
-                InputStream in = rm.getResource(new ResourceLocation(Constants.ASSET_PREFIX, "textures/gui/celestialbodies/earth.png")).getInputStream();
+                InputStream in = rm.getResource(new ResourceLocation(Reference.MOD_ID, "textures/gui/celestialbodies/earth.png")).getInputStream();
                 paletteImage = ImageIO.read(in);
                 in.close();
                 paletteImage.getHeight();
@@ -758,17 +778,15 @@ public class MapUtil {
 
             BufferedImage result = convertTo12pxTexture(worldImage, paletteImage);
 
-            if (result != null) {
-                if (ClientProxyCore.earthTextureWide == null) {
-                    ClientProxyCore.earthTextureWide = new DynamicTextureProper(OVERWORLD_TEXTURE_WIDTH, OVERWORLD_TEXTURE_HEIGHT);
-                }
-                if (ClientProxyCore.earthTextureClient == null) {
-                    ClientProxyCore.earthTextureClient = new DynamicTextureProper(OVERWORLD_TEXTURE_HEIGHT, OVERWORLD_TEXTURE_HEIGHT);
-                }
-                ClientProxyCore.earthTextureWide.update(result);
-                ClientProxyCore.earthTextureClient.update(result);
-                ClientProxyCore.earthTexturesValid = true;
+            if (ClientProxyCore.earthTextureWide == null) {
+                ClientProxyCore.earthTextureWide = new DynamicTextureProper(OVERWORLD_TEXTURE_WIDTH, OVERWORLD_TEXTURE_HEIGHT);
             }
+            if (ClientProxyCore.earthTextureClient == null) {
+                ClientProxyCore.earthTextureClient = new DynamicTextureProper(OVERWORLD_TEXTURE_HEIGHT, OVERWORLD_TEXTURE_HEIGHT);
+            }
+            ClientProxyCore.earthTextureWide.update(result);
+            ClientProxyCore.earthTextureClient.update(result);
+            ClientProxyCore.earthTexturesValid = true;
         } else if (folder != null) {
             File file0 = makeFileName(folder, cx, cz);
 
@@ -789,7 +807,7 @@ public class MapUtil {
 
         File baseFolder = new File(FMLClientHandler.instance().getClient().gameDir, "assets/galacticraftMaps");
         if (!baseFolder.exists() && !baseFolder.mkdirs()) {
-            Galacticraft.logger.error("Base folder(s) could not be created: " + baseFolder.getAbsolutePath());
+            Galacticraft.LOGGER.error("Base folder(s) could not be created: {}", baseFolder.getAbsolutePath());
             return false;
         }
 
@@ -853,11 +871,11 @@ public class MapUtil {
         try {
             raw = FileUtils.readFileToByteArray(filename);
         } catch (IOException e) {
-            Galacticraft.logger.error("Problem reading map file: " + baseFolder.getAbsolutePath() + filename.getName());
+            Galacticraft.LOGGER.error("Problem reading map file: {}{}", baseFolder.getAbsolutePath(), filename.getName());
             return true;
         }
         if (raw == null || raw.length != SIZE_STD * SIZE_STD * 2) {
-            Galacticraft.logger.debug("Warning: unexpected map size is " + raw.length + " for file " + filename);
+            Galacticraft.LOGGER.debug("Warning: unexpected map size is {} for file {}", (raw == null) ? "null" : raw.length, filename);
             return true;
         }
 
@@ -887,7 +905,7 @@ public class MapUtil {
                 }
 
                 if (imagex < 0 || imageZ < 0) {
-                    Galacticraft.logger.debug("Outside image " + imagex + "," + imageZ + " - " + "x=" + x + " z=" + z + " offsetX=" + offsetX + " offsetZ = " + offsetZ + " ox=" + ox + " oz=" + oz);
+                    Galacticraft.LOGGER.debug("Outside image {},{} - x={} z={} offsetX={} offsetZ = {} ox={} oz={}", imagex, imageZ, x, z, offsetX, offsetZ, ox, oz);
                 } else {
                     array[imagex + SIZE_STD2 * imageZ] = convertBiomecolor(biome, height) + 0xff000000;
                 }
@@ -1029,7 +1047,10 @@ public class MapUtil {
         World world = WorldUtil.getWorldForDimensionServer(dim);
         for (int x0 = -12; x0 <= 12; x0++) {
             for (int z0 = -12; z0 <= 12; z0++) {
-                Chunk chunk = world.getChunk(chunkXPos + x0, chunkZPos + z0);
+                Chunk chunk = null;
+                if (world != null) {
+                    chunk = world.getChunk(chunkXPos + x0, chunkZPos + z0);
+                }
 
                 if (chunk != null) {
                     for (int z = 0; z < 16; z++) {

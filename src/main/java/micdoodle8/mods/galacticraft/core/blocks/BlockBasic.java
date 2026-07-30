@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.blocks;
 
+import jakarta.annotation.Nonnull;
 import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.core.GCItems;
@@ -34,220 +35,177 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import jakarta.annotation.Nonnull;
 import java.util.Random;
 
 /**
- * Metadata: 3 = Tin Decoration Block 1; 4 = Tin Decoration Block 2; 5 = Copper
- * Ore; 6 = Tin Ore; 7 = Aluminum Ore; 8 = Silicon Ore; 9 = Copper Block; 10 =
- * Tin Block; 11 = Aluminum Block; 12 = Meteoric Iron Block; 13 = Silicon
- * Block;
+ * Metadata map:
+ * 3, 4 = Aluminum/Tin Decoration; 5 = Copper Ore; 6 = Tin Ore; 7 = Aluminum Ore;
+ * 8 = Silicon Ore; 9 = Copper Block; 10 = Tin Block; 11 = Aluminum Block;
+ * 12 = Meteoric Iron Block; 13 = Silicon Block;
  */
 public class BlockBasic extends Block implements IDetectableResource, ISortableBlock {
 
-	public static final PropertyEnum<EnumBlockBasic> BASIC_TYPE = PropertyEnum.create("basictype", EnumBlockBasic.class);
+    public static final PropertyEnum<EnumBlockBasic> BASIC_TYPE = PropertyEnum.create("basictype", EnumBlockBasic.class);
 
-	public BlockBasic(String assetName) {
-		super(Material.ROCK);
-		this.setHardness(1.0F);
-		this.blockResistance = 15F;
-		this.setDefaultState(this.blockState.getBaseState().withProperty(BASIC_TYPE, EnumBlockBasic.ALUMINUM_DECORATION_BLOCK_0));
-		this.setTranslationKey(assetName);
-		this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
-	}
+    public BlockBasic(String assetName) {
+        super(Material.ROCK);
+        this.setHardness(1.0F);
+        this.blockResistance = 15F;
+        this.setDefaultState(this.blockState.getBaseState().withProperty(BASIC_TYPE, EnumBlockBasic.ALUMINUM_DECORATION_BLOCK_0));
+        this.setTranslationKey(assetName);
+        this.setCreativeTab(Galacticraft.galacticraftBlocksTab);
+    }
 
-	@Override
-	@Nonnull
-	public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune) {
-		if (getMetaFromState(state) == 8) {
-			return GCItems.basicItem;
-		}
-		return Item.getItemFromBlock(this);
-	}
+    @Override
+    @Nonnull
+    public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune) {
+        return state.getValue(BASIC_TYPE) == EnumBlockBasic.ORE_SILICON
+                ? GCItems.basicItem
+                : Item.getItemFromBlock(this);
+    }
 
-	@Override
-	public int damageDropped(@Nonnull IBlockState state) {
-		if (getMetaFromState(state) == 8) {
-			return 2;
-		}
-		return getMetaFromState(state);
-	}
+    @Override
+    public int damageDropped(@Nonnull IBlockState state) {
+        var type = state.getValue(BASIC_TYPE);
+        return type == EnumBlockBasic.ORE_SILICON ? 2 : type.getMeta();
+    }
 
-	@Override
-	public int quantityDropped(@Nonnull IBlockState state, int fortune, @Nonnull Random random) {
-		int bonus = 0;
-		if (ConfigManagerCore.difficulty.quickMode && this.getMetaFromState(state) == 8) {
-			bonus = 1;
-		}
-		if (fortune > 0 && Item.getItemFromBlock(this) != this.getItemDropped(state, random, fortune)) {
-			int j = random.nextInt(fortune + 2) - 1;
+    @Override
+    public int quantityDropped(@Nonnull IBlockState state, int fortune, @Nonnull Random random) {
+        var isSilicon = state.getValue(BASIC_TYPE) == EnumBlockBasic.ORE_SILICON;
+        int bonus = (ConfigManagerCore.difficulty.quickMode && isSilicon) ? 1 : 0;
 
-			if (j < 0) {
-				j = 0;
-			}
+        if (fortune > 0 && Item.getItemFromBlock(this) != this.getItemDropped(state, random, fortune)) {
+            int j = Math.max(0, random.nextInt(fortune + 2) - 1);
+            return this.quantityDropped(random) * (j + 1) + bonus;
+        }
+        return this.quantityDropped(random) + bonus;
+    }
 
-			return this.quantityDropped(random) * (j + 1) + bonus;
-		} else {
-			return this.quantityDropped(random) + bonus;
-		}
-	}
+    @Override
+    public float getExplosionResistance(World world, @Nonnull BlockPos pos, Entity exploder, @Nonnull Explosion explosion) {
+        var type = world.getBlockState(pos).getValue(BASIC_TYPE);
 
-	@Override
-	public float getExplosionResistance(World world, @Nonnull BlockPos pos, Entity exploder, @Nonnull Explosion explosion) {
-		int metadata = getMetaFromState(world.getBlockState(pos));
+        return switch (type) {
+            case ALUMINUM_DECORATION_BLOCK_0, ALUMINUM_DECORATION_BLOCK_1 -> 2.0F; // Soft decoration blocks
+            case DECO_BLOCK_METEOR_IRON -> 8.0F;                                   // Tougher than diamond
+            case DECO_BLOCK_COPPER, DECO_BLOCK_TIN, DECO_BLOCK_ALUMINUM, DECO_BLOCK_SILICON -> 6.0F; // Metal blocks
+            default -> super.getExplosionResistance(world, pos, exploder, explosion);
+        };
+    }
 
-		if (metadata < 5) {
-			return 2.0F;
-			// Decoration blocks are soft, like cauldrons or wood
-		} else if (metadata == 12) {
-			return 8.0F;
-			// Meteoric Iron is tougher than diamond
-		} else if (metadata > 8) {
-			return 6.0F;
-			// Blocks of metal are tough - like diamond blocks in vanilla
-		}
+    @Override
+    public float getBlockHardness(@Nonnull IBlockState blockState, @Nonnull World worldIn, @Nonnull BlockPos pos) {
+        return switch (blockState.getValue(BASIC_TYPE)) {
+            case ORE_COPPER, ORE_TIN -> 5.0F;
+            case ORE_ALUMINUM -> 6.0F;
+            case ORE_SILICON -> 3.0F;
+            default -> this.blockHardness;
+        };
+    }
 
-		return super.getExplosionResistance(world, pos, exploder, explosion);
-	}
+    @SideOnly(Side.CLIENT)
+    @Override
+    public void getSubBlocks(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
+        for (var type : EnumBlockBasic.VALUES) {
+            list.add(new ItemStack(this, 1, type.getMeta()));
+        }
+    }
 
-	@Override
-	public float getBlockHardness(@Nonnull IBlockState blockState, @Nonnull World worldIn, @Nonnull BlockPos pos) {
-		int metadata = getMetaFromState(blockState);
+    @Override
+    public boolean isValueable(IBlockState state) {
+        return switch (state.getValue(BASIC_TYPE)) {
+            case ORE_COPPER, ORE_TIN, ORE_ALUMINUM, ORE_SILICON -> true;
+            default -> false;
+        };
+    }
 
-		if (metadata == 5 || metadata == 6) {
-			return 5.0F;
-		}
+    @Override
+    @Nonnull
+    public ItemStack getPickBlock(IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
+        if (state.getValue(BASIC_TYPE) == EnumBlockBasic.ORE_SILICON) {
+            return new ItemStack(Item.getItemFromBlock(this), 1, EnumBlockBasic.ORE_SILICON.getMeta());
+        }
+        return super.getPickBlock(state, target, world, pos, player);
+    }
 
-		if (metadata == 7) {
-			return 6.0F;
-		}
+    @Override
+    @Nonnull
+    public IBlockState getStateFromMeta(int meta) {
+        return this.getDefaultState().withProperty(BASIC_TYPE, EnumBlockBasic.byMetadata(meta));
+    }
 
-		if (metadata == 8) {
-			return 3.0F;
-		}
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return state.getValue(BASIC_TYPE).getMeta();
+    }
 
-		return this.blockHardness;
-	}
+    @Override
+    @Nonnull
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, BASIC_TYPE);
+    }
 
-	@SideOnly(Side.CLIENT)
-	@Override
-	public void getSubBlocks(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
-		for (int var4 = 3; var4 <= 13; ++var4) {
-			list.add(new ItemStack(this, 1, var4));
-		}
-	}
+    @Override
+    public EnumSortCategoryBlock getCategory(int meta) {
+        var type = EnumBlockBasic.byMetadata(meta);
+        return switch (type) {
+            case ALUMINUM_DECORATION_BLOCK_0, ALUMINUM_DECORATION_BLOCK_1 -> EnumSortCategoryBlock.DECORATION;
+            case ORE_COPPER, ORE_TIN, ORE_ALUMINUM, ORE_SILICON -> EnumSortCategoryBlock.ORE;
+            case DECO_BLOCK_COPPER, DECO_BLOCK_TIN, DECO_BLOCK_ALUMINUM, DECO_BLOCK_METEOR_IRON, DECO_BLOCK_SILICON -> EnumSortCategoryBlock.INGOT_BLOCK;
+        };
+    }
 
-	@Override
-	public boolean isValueable(IBlockState state) {
-		EnumBlockBasic type = state.getValue(BASIC_TYPE);
-		switch (type) {
-			case ORE_COPPER:
-			case ORE_TIN:
-			case ORE_ALUMINUM:
-			case ORE_SILICON:
-				return true;
-			default:
-				return false;
-		}
-	}
+    @Override
+    public int getExpDrop(IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, int fortune) {
+        if (state.getBlock() != this) {
+            return 0;
+        }
 
-	@Override
-	@Nonnull
-	public ItemStack getPickBlock(IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
-		if (state.getValue(BASIC_TYPE) == EnumBlockBasic.ORE_SILICON) {
-			return new ItemStack(Item.getItemFromBlock(this), 1, EnumBlockBasic.ORE_SILICON.getMeta());
-		}
+        if (state.getValue(BASIC_TYPE) == EnumBlockBasic.ORE_SILICON) {
+            var rand = (world instanceof World w) ? w.rand : new Random();
+            return MathHelper.getInt(rand, 2, 5);
+        }
+        return 0;
+    }
 
-		return super.getPickBlock(state, target, world, pos, player);
-	}
+    public enum EnumBlockBasic implements IStringSerializable {
 
-	@Override
-	@Nonnull
-	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(BASIC_TYPE, EnumBlockBasic.byMetadata(meta));
-	}
+        ALUMINUM_DECORATION_BLOCK_0(3, "deco_block_0"),
+        ALUMINUM_DECORATION_BLOCK_1(4, "deco_block_1"),
+        ORE_COPPER(5, "ore_copper_gc"),
+        ORE_TIN(6, "ore_tin_gc"),
+        ORE_ALUMINUM(7, "ore_aluminum_gc"),
+        ORE_SILICON(8, "ore_silicon"),
+        DECO_BLOCK_COPPER(9, "block_copper_gc"),
+        DECO_BLOCK_TIN(10, "block_tin_gc"),
+        DECO_BLOCK_ALUMINUM(11, "block_aluminum_gc"),
+        DECO_BLOCK_METEOR_IRON(12, "block_meteoric_iron_gc"),
+        DECO_BLOCK_SILICON(13, "block_silicon_gc");
 
-	@Override
-	public int getMetaFromState(IBlockState state) {
-		return state.getValue(BASIC_TYPE).getMeta();
-	}
+        public static final EnumBlockBasic[] VALUES = values();
 
-	@Override
-	@Nonnull
-	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, BASIC_TYPE);
-	}
+        @Getter
+        private final int meta;
+        private final String name;
 
-	@Override
-	public EnumSortCategoryBlock getCategory(int meta) {
-		switch (meta) {
-			case 3:
-			case 4:
-				return EnumSortCategoryBlock.DECORATION;
-			case 5:
-			case 6:
-			case 7:
-			case 8:
-				return EnumSortCategoryBlock.ORE;
-			case 9:
-			case 10:
-			case 11:
-			case 12:
-			case 13:
-				return EnumSortCategoryBlock.INGOT_BLOCK;
-		}
-		return EnumSortCategoryBlock.GENERAL;
-	}
+        EnumBlockBasic(int meta, String name) {
+            this.meta = meta;
+            this.name = name;
+        }
 
-	@Override
-	public int getExpDrop(IBlockState state, @Nonnull IBlockAccess world, @Nonnull BlockPos pos, int fortune) {
-		if (state.getBlock() != this) {
-			return 0;
-		}
+        public static EnumBlockBasic byMetadata(int meta) {
+            int val = meta - 3;
+            if (val < 0 || val >= VALUES.length) {
+                return ALUMINUM_DECORATION_BLOCK_0;
+            }
+            return VALUES[val];
+        }
 
-		int meta = this.getMetaFromState(state);
-		if (meta == 8) {
-			Random rand = world instanceof World ? ((World) world).rand : new Random();
-			return MathHelper.getInt(rand, 2, 5);
-		}
-		return 0;
-	}
-
-	public enum EnumBlockBasic implements IStringSerializable {
-
-		ALUMINUM_DECORATION_BLOCK_0(3, "deco_block_0"),
-		ALUMINUM_DECORATION_BLOCK_1(4, "deco_block_1"),
-		ORE_COPPER(5, "ore_copper_gc"),
-		ORE_TIN(6, "ore_tin_gc"),
-		ORE_ALUMINUM(7, "ore_aluminum_gc"),
-		ORE_SILICON(8, "ore_silicon"),
-		DECO_BLOCK_COPPER(9, "block_copper_gc"),
-		DECO_BLOCK_TIN(10, "block_tin_gc"),
-		DECO_BLOCK_ALUMINUM(11, "block_aluminum_gc"),
-		DECO_BLOCK_METEOR_IRON(12, "block_meteoric_iron_gc"),
-		DECO_BLOCK_SILICON(13, "block_silicon_gc");
-
-		@Getter
-		private final int meta;
-		private final String name;
-
-		EnumBlockBasic(int meta, String name) {
-			this.meta = meta;
-			this.name = name;
-		}
-
-		public static EnumBlockBasic byMetadata(int meta) {
-			int val = meta - 3;
-			if (val < 0 || val >= values().length) {
-				return ALUMINUM_DECORATION_BLOCK_0;
-			}
-			return values()[val];
-		}
-
-		@Override
-		@Nonnull
-		public String getName() {
-			return this.name;
-		}
-	}
+        @Override
+        @Nonnull
+        public String getName() {
+            return this.name;
+        }
+    }
 }

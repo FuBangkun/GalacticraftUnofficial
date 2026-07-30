@@ -7,20 +7,16 @@
 
 package micdoodle8.mods.galacticraft.core.network;
 
-import java.util.UUID;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-
+import io.netty.buffer.ByteBuf;
 import micdoodle8.mods.galacticraft.api.vector.Vector2;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.EntityPlayer;
 
-import io.netty.buffer.ByteBuf;
+import java.util.UUID;
 
-public class PacketEntityUpdate extends PacketBase
-{
-
+public class PacketEntityUpdate extends PacketBase {
     private int entityID;
     private Vector3 position;
     private float rotationYaw;
@@ -28,13 +24,11 @@ public class PacketEntityUpdate extends PacketBase
     private Vector3 motion;
     private boolean onGround;
 
-    public PacketEntityUpdate()
-    {
+    public PacketEntityUpdate() {
         super();
     }
 
-    public PacketEntityUpdate(int entityID, Vector3 position, Vector2 rotation, Vector3 motion, boolean onGround, int dimID)
-    {
+    public PacketEntityUpdate(int entityID, Vector3 position, Vector2 rotation, Vector3 motion, boolean onGround, int dimID) {
         super(dimID);
         this.entityID = entityID;
         this.position = position;
@@ -44,15 +38,13 @@ public class PacketEntityUpdate extends PacketBase
         this.onGround = onGround;
     }
 
-    public PacketEntityUpdate(Entity entity)
-    {
+    public PacketEntityUpdate(Entity entity) {
         this(entity.getEntityId(), new Vector3(entity.posX, entity.posY, entity.posZ), new Vector2(entity.rotationYaw, entity.rotationPitch),
-            new Vector3(entity.motionX, entity.motionY, entity.motionZ), entity.onGround, GCCoreUtil.getDimensionID(entity.world));
+                new Vector3(entity.motionX, entity.motionY, entity.motionZ), entity.onGround, GCCoreUtil.getDimensionID(entity.world));
     }
 
     @Override
-    public void encodeInto(ByteBuf buffer)
-    {
+    public void encodeInto(ByteBuf buffer) {
         super.encodeInto(buffer);
         buffer.writeInt(this.entityID);
         buffer.writeDouble(this.position.x);
@@ -67,8 +59,7 @@ public class PacketEntityUpdate extends PacketBase
     }
 
     @Override
-    public void decodeInto(ByteBuf buffer)
-    {
+    public void decodeInto(ByteBuf buffer) {
         super.decodeInto(buffer);
         this.entityID = buffer.readInt();
         this.position = new Vector3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
@@ -79,34 +70,27 @@ public class PacketEntityUpdate extends PacketBase
     }
 
     @Override
-    public void handleClientSide(EntityPlayer player)
-    {
+    public void handleClientSide(EntityPlayer player) {
         this.setEntityData(player);
     }
 
     @Override
-    public void handleServerSide(EntityPlayer player)
-    {
+    public void handleServerSide(EntityPlayer player) {
         this.setEntityData(player);
     }
 
-    private void setEntityData(EntityPlayer player)
-    {
+    private void setEntityData(EntityPlayer player) {
         Entity entity = player.world.getEntityByID(this.entityID);
 
-        if (entity instanceof IEntityFullSync)
-        {
-            if (player.world.isRemote || player.getUniqueID().equals(((IEntityFullSync) entity).getOwnerUUID()) || ((IEntityFullSync) entity).getOwnerUUID() == null)
-            {
-                IEntityFullSync controllable = (IEntityFullSync) entity;
+        if (entity instanceof IEntityFullSync controllable) {
+            if (player.world.isRemote || player.getUniqueID().equals(controllable.getOwnerUUID()) || controllable.getOwnerUUID() == null) {
                 controllable.setPositionRotationAndMotion(this.position.x, this.position.y, this.position.z, this.rotationYaw, this.rotationPitch, this.motion.x, this.motion.y, this.motion.z,
-                    this.onGround);
+                        this.onGround);
             }
         }
     }
 
-    public interface IEntityFullSync
-    {
+    public interface IEntityFullSync {
 
         void setPositionRotationAndMotion(double x, double y, double z, float yaw, float pitch, double motX, double motY, double motZ, boolean onGround);
 

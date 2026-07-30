@@ -3,15 +3,15 @@ package micdoodle8.mods.galacticraft.planets;
 import net.minecraft.item.Item;
 
 public interface IPlanetsItems {
-	void initItems();
+    void initItems();
 
-	void registerItems();
+    void registerItems();
 
-	void registerHarvestLevels();
+    default void registerHarvestLevels() {}
 
-	void oreDictRegistrations();
+    default void oreDictRegistrations() {}
 
-	default void registerItem(Item item) {
-		PlanetsUtil.registerItem(item);
-	}
+    default void registerItem(Item item) {
+        PlanetsUtil.registerItem(item);
+    }
 }

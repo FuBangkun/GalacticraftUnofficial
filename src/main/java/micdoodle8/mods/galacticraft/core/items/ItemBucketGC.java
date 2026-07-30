@@ -7,62 +7,49 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
-import java.util.HashMap;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
-
+import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
+import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemBucket;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
-
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
-import net.minecraftforge.fluids.capability.FluidTankProperties;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import net.minecraftforge.fluids.capability.IFluidTankProperties;
+import net.minecraftforge.fluids.capability.*;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.FluidUtil;
+import java.util.HashMap;
 
-public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabilityProvider, GCRarity
-{
+public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabilityProvider, GCRarity {
 
+    private static final HashMap<String, ItemBucketGC> allFluids = new HashMap<>();
     public Fluid accepts;
-    private static HashMap<String, ItemBucketGC> allFluids = new HashMap<>();
 
-    public ItemBucketGC(Block block, Fluid fluid)
-    {
+    public ItemBucketGC(Block block, Fluid fluid) {
         super(block);
         this.setContainerItem(Items.BUCKET);
         this.accepts = fluid;
         allFluids.put(fluid.getName(), this);
     }
 
-    public static ItemBucketGC getBucketForFluid(Fluid fluid)
-    {
+    public static ItemBucketGC getBucketForFluid(Fluid fluid) {
         return allFluids.get(fluid.getName());
     }
 
-    public static ItemStack fillBucketFrom(IFluidHandler fluidHandler)
-    {
+    public static ItemStack fillBucketFrom(IFluidHandler fluidHandler) {
         FluidStack liquid = fluidHandler.drain(Fluid.BUCKET_VOLUME, false);
-        if (liquid != null && liquid.amount == Fluid.BUCKET_VOLUME)
-        {
+        if (liquid != null && liquid.amount == Fluid.BUCKET_VOLUME) {
             ItemBucketGC test = ItemBucketGC.getBucketForFluid(liquid.getFluid());
-            if (test != null)
-            {
+            if (test != null) {
                 fluidHandler.drain(Fluid.BUCKET_VOLUME, true);
                 return new ItemStack(test);
             }
@@ -70,12 +57,10 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
         return null;
     }
 
-    public ItemStack drainBucketTo(IFluidHandler fluidHandler)
-    {
+    public ItemStack drainBucketTo(IFluidHandler fluidHandler) {
         FluidStack fs = new FluidStack(this.accepts, Fluid.BUCKET_VOLUME);
         int transferred = fluidHandler.fill(fs, false);
-        if (transferred == Fluid.BUCKET_VOLUME)
-        {
+        if (transferred == Fluid.BUCKET_VOLUME) {
             fluidHandler.fill(fs, true);
             return new ItemStack(Items.BUCKET);
         }
@@ -84,48 +69,41 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
 
     @Override
     @SideOnly(Side.CLIENT)
-    public CreativeTabs getCreativeTab()
-    {
+    public CreativeTabs getCreativeTab() {
         return Galacticraft.galacticraftItemsTab;
     }
 
     @Override
-    public EnumSortCategoryItem getCategory(int meta)
-    {
+    public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.BUCKET;
     }
 
     @Override
-    public net.minecraftforge.common.capabilities.ICapabilityProvider initCapabilities(ItemStack stack, net.minecraft.nbt.NBTTagCompound nbt)
-    {
+    public net.minecraftforge.common.capabilities.ICapabilityProvider initCapabilities(ItemStack stack, net.minecraft.nbt.NBTTagCompound nbt) {
         return new FluidHandlerBucketGC(stack);
     }
 
     @Override
-    public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing)
-    {
+    public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing) {
         return capability == CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY;
     }
 
     @SuppressWarnings("unchecked")
     @Override
     @Nullable
-    public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing)
-    {
+    public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing) {
         return capability == CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY ? (T) this : null;
     }
 
-    public static class FluidHandlerBucketGC implements IFluidHandlerItem, ICapabilityProvider
-    {
+    public static class FluidHandlerBucketGC implements IFluidHandlerItem, ICapabilityProvider {
 
         public static final String FLUID_NBT_KEY = "Fluid";
-
-        @Nonnull protected ItemStack container;
+        private final ItemBucketGC item;
+        @Nonnull
+        protected ItemStack container;
         protected int capacity;
-        private ItemBucketGC item;
 
-        public FluidHandlerBucketGC(@Nonnull ItemStack container)
-        {
+        public FluidHandlerBucketGC(@Nonnull ItemStack container) {
             container.setCount(1);
             this.container = container;
             this.item = (ItemBucketGC) container.getItem();
@@ -134,85 +112,70 @@ public class ItemBucketGC extends ItemBucket implements ISortableItem, ICapabili
 
         @Nonnull
         @Override
-        public ItemStack getContainer()
-        {
+        public ItemStack getContainer() {
             return container;
         }
 
         @Nullable
-        public FluidStack getFluid()
-        {
+        public FluidStack getFluid() {
             return new FluidStack(item.accepts, this.capacity);
         }
 
-        protected void setFluid(FluidStack fluid)
-        {
+        protected void setFluid(FluidStack fluid) {
         }
 
         @Override
-        public IFluidTankProperties[] getTankProperties()
-        {
+        public IFluidTankProperties[] getTankProperties() {
             return new IFluidTankProperties[]
-            {new FluidTankProperties(getFluid(), capacity)};
+                    {new FluidTankProperties(getFluid(), capacity)};
         }
 
         @Override
-        public int fill(FluidStack resource, boolean doFill)
-        {
+        public int fill(FluidStack resource, boolean doFill) {
             // This is a full bucket already, can't be filled
             return 0;
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, boolean doDrain)
-        {
-            if (resource == null || !this.canDrainFluidType(resource))
-            {
+        public FluidStack drain(FluidStack resource, boolean doDrain) {
+            if (resource == null || !this.canDrainFluidType(resource)) {
                 return null;
             }
             return drain(resource.amount, doDrain);
         }
 
         @Override
-        public FluidStack drain(int maxDrain, boolean doDrain)
-        {
-            if (maxDrain < this.capacity)
-            {
+        public FluidStack drain(int maxDrain, boolean doDrain) {
+            if (maxDrain < this.capacity) {
                 return null;
             }
-            if (doDrain)
-            {
+            if (doDrain) {
                 container = new ItemStack(Items.BUCKET);
             }
             return this.getFluid();
         }
 
-        public boolean canFillFluidType(FluidStack fluid)
-        {
+        public boolean canFillFluidType(FluidStack fluid) {
             return false;
         }
 
-        public boolean canDrainFluidType(FluidStack fluid)
-        {
+        public boolean canDrainFluidType(FluidStack fluid) {
             return FluidUtil.fluidsSame(item.accepts, fluid.getFluid(), true);
         }
 
-        protected void setContainerToEmpty()
-        {
+        protected void setContainerToEmpty() {
             container = new ItemStack(Items.BUCKET);
         }
 
         @Override
-        public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing)
-        {
+        public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing) {
             return capability == CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY;
         }
 
         @SuppressWarnings("unchecked")
         @Override
         @Nullable
-        public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing)
-        {
+        public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing) {
             return capability == CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY ? (T) this : null;
         }
     }

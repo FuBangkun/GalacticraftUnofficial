@@ -1,6 +1,6 @@
 {
-    "parent": "item/generated",
-    "textures": {
-        "layer0": "galacticraft:items/bucket_oil"
-    }
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "galacticraft:items/bucket_oil"
+  }
 }

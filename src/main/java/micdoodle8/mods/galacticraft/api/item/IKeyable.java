@@ -15,27 +15,27 @@ import net.minecraft.util.EnumFacing;
  * Implement into tile entities that do something upon being activated by a key
  */
 public interface IKeyable {
-	/**
-	 * @return -1 for any tier, or return tier required for key activated to
-	 * pass
-	 */
-	int getTierOfKeyRequired();
+    /**
+     * @return -1 for any tier, or return tier required for key activated to
+     * pass
+     */
+    int getTierOfKeyRequired();
 
-	/**
-	 * called when key of correct tier is clicked
-	 *
-	 * @param key  the key itemstack
-	 * @param face the block face clicked
-	 * @return true if something was done, false if not
-	 */
-	boolean onValidKeyActivated(EntityPlayer player, ItemStack key, EnumFacing face);
+    /**
+     * called when key of correct tier is clicked
+     *
+     * @param key  the key itemstack
+     * @param face the block face clicked
+     * @return true if something was done, false if not
+     */
+    boolean onValidKeyActivated(EntityPlayer player, ItemStack key, EnumFacing face);
 
-	/**
-	 * called when player is not holding correct tier of key, or any key at all
-	 *
-	 * @return true if something was done, false if not
-	 */
-	boolean onActivatedWithoutKey(EntityPlayer player, EnumFacing face);
+    /**
+     * called when player is not holding correct tier of key, or any key at all
+     *
+     * @return true if something was done, false if not
+     */
+    boolean onActivatedWithoutKey(EntityPlayer player, EnumFacing face);
 
-	boolean canBreak();
+    boolean canBreak();
 }

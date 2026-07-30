@@ -1,6 +1,6 @@
 {
-    "parent": "galacticraft:block/vine_model",
-    "textures": {
-        "cross": "galacticraft:blocks/vine_0"
-    }
+  "parent": "galacticraft:block/vine_model",
+  "textures": {
+    "cross": "galacticraft:blocks/vine_0"
+  }
 }

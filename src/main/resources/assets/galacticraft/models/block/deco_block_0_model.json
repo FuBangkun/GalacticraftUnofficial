@@ -1,12 +1,12 @@
 {
-    "parent": "block/cube_all",
-    "textures": {
-        "down": "galacticraft:blocks/deco_block_up",
-        "up": "galacticraft:blocks/deco_block",
-        "north": "galacticraft:blocks/deco_block_side",
-        "south": "galacticraft:blocks/deco_block_side",
-        "west": "galacticraft:blocks/deco_block_side",
-        "east": "galacticraft:blocks/deco_block_side",
-        "particle": "galacticraft:blocks/deco_block"
-    }
+  "parent": "block/cube_all",
+  "textures": {
+    "down": "galacticraft:blocks/deco_block_up",
+    "up": "galacticraft:blocks/deco_block",
+    "north": "galacticraft:blocks/deco_block_side",
+    "south": "galacticraft:blocks/deco_block_side",
+    "west": "galacticraft:blocks/deco_block_side",
+    "east": "galacticraft:blocks/deco_block_side",
+    "particle": "galacticraft:blocks/deco_block"
+  }
 }

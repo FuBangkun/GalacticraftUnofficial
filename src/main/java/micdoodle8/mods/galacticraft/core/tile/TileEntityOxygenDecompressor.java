@@ -7,53 +7,43 @@
 
 package micdoodle8.mods.galacticraft.core.tile;
 
-import java.util.EnumSet;
-
+import micdoodle8.mods.galacticraft.core.blocks.BlockOxygenCompressor;
+import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
+import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
+import micdoodle8.mods.galacticraft.core.items.ItemCanisterOxygenInfinite;
+import micdoodle8.mods.galacticraft.core.items.ItemOxygenTank;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
 
-import micdoodle8.mods.galacticraft.annotations.ForRemoval;
-import micdoodle8.mods.galacticraft.annotations.ReplaceWith;
-import micdoodle8.mods.galacticraft.core.blocks.BlockOxygenCompressor;
-import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
-import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
-import micdoodle8.mods.galacticraft.core.items.ItemCanisterOxygenInfinite;
-import micdoodle8.mods.galacticraft.core.items.ItemOxygenTank;
+import java.util.EnumSet;
 
-public class TileEntityOxygenDecompressor extends TileEntityOxygen implements IInventoryDefaults, ISidedInventory
-{
+public class TileEntityOxygenDecompressor extends TileEntityOxygen implements IInventoryDefaults, ISidedInventory {
 
     public static final int OUTPUT_PER_TICK = 100;
     private boolean usingEnergy = false;
 
-    public TileEntityOxygenDecompressor()
-    {
+    public TileEntityOxygenDecompressor() {
         super("container.oxygendecompressor.name", 1200, 0);
         inventory = NonNullList.withSize(2, ItemStack.EMPTY);
     }
 
     @Override
-    public void update()
-    {
+    public void update() {
         super.update();
 
-        if (!this.world.isRemote)
-        {
+        if (!this.world.isRemote) {
             this.usingEnergy = false;
-            ItemStack tank1 = this.getInventory().get(0);
+            ItemStack tank1 = this.getInventory().getFirst();
 
-            if (!tank1.isEmpty() && this.hasEnoughEnergyToRun && this.getOxygenStored() < this.getMaxOxygenStored())
-            {
-                if (tank1.getItem() instanceof ItemOxygenTank && tank1.getItemDamage() < tank1.getMaxDamage())
-                {
+            if (!tank1.isEmpty() && this.hasEnoughEnergyToRun && this.getOxygenStored() < this.getMaxOxygenStored()) {
+                if (tank1.getItem() instanceof ItemOxygenTank && tank1.getItemDamage() < tank1.getMaxDamage()) {
                     tank1.setItemDamage(tank1.getItemDamage() + 1);
                     this.receiveOxygen(1, true);
                     this.usingEnergy = true;
-                } else if (tank1.getItem() instanceof ItemCanisterOxygenInfinite)
-                {
+                } else if (tank1.getItem() instanceof ItemCanisterOxygenInfinite) {
                     this.receiveOxygen(1, true);
                     this.usingEnergy = true;
                 }
@@ -64,140 +54,102 @@ public class TileEntityOxygenDecompressor extends TileEntityOxygen implements II
     }
 
     @Override
-    public int getInventoryStackLimit()
-    {
+    public int getInventoryStackLimit() {
         return 1;
     }
 
     // ISidedInventory Implementation:
 
     @Override
-    public int[] getSlotsForFace(EnumFacing side)
-    {
+    public int[] getSlotsForFace(EnumFacing side) {
         return new int[]
-        {0, 1};
+                {0, 1};
     }
 
     @Override
-    public boolean canInsertItem(int slotID, ItemStack itemstack, EnumFacing side)
-    {
-        if (this.isItemValidForSlot(slotID, itemstack))
-        {
-            switch (slotID)
-            {
-                case 0:
-                    return itemstack.getItemDamage() < itemstack.getMaxDamage();
-                case 1:
-                    return ItemElectricBase.isElectricItemCharged(itemstack);
-                default:
-                    return false;
-            }
+    public boolean canInsertItem(int slotID, ItemStack itemstack, EnumFacing side) {
+        if (this.isItemValidForSlot(slotID, itemstack)) {
+            return switch (slotID) {
+                case 0 -> itemstack.getItemDamage() < itemstack.getMaxDamage();
+                case 1 -> ItemElectricBase.isElectricItemCharged(itemstack);
+                default -> false;
+            };
         }
         return false;
     }
 
     @Override
-    public boolean canExtractItem(int slotID, ItemStack itemstack, EnumFacing side)
-    {
-        if (this.isItemValidForSlot(slotID, itemstack))
-        {
-            switch (slotID)
-            {
-                case 0:
-                    return itemstack.getItemDamage() == itemstack.getMaxDamage();
-                case 1:
-                    return ItemElectricBase.isElectricItemEmpty(itemstack);
-                default:
-                    return false;
-            }
+    public boolean canExtractItem(int slotID, ItemStack itemstack, EnumFacing side) {
+        if (this.isItemValidForSlot(slotID, itemstack)) {
+            return switch (slotID) {
+                case 0 -> itemstack.getItemDamage() == itemstack.getMaxDamage();
+                case 1 -> ItemElectricBase.isElectricItemEmpty(itemstack);
+                default -> false;
+            };
         }
         return false;
     }
 
     @Override
-    public boolean isItemValidForSlot(int slotID, ItemStack itemstack)
-    {
-        switch (slotID)
-        {
-            case 0:
-                return itemstack.getItem() instanceof ItemOxygenTank;
-            case 1:
-                return ItemElectricBase.isElectricItem(itemstack.getItem());
-        }
+    public boolean isItemValidForSlot(int slotID, ItemStack itemstack) {
+        return switch (slotID) {
+            case 0 -> itemstack.getItem() instanceof ItemOxygenTank;
+            case 1 -> ItemElectricBase.isElectricItem(itemstack.getItem());
+            default -> false;
+        };
 
-        return false;
     }
 
     @Override
-    public boolean shouldUseEnergy()
-    {
+    public boolean shouldUseEnergy() {
         return this.usingEnergy;
     }
 
     @Override
-    public EnumFacing byIndex()
-    {
+    public EnumFacing byIndex() {
         IBlockState state = this.world.getBlockState(getPos());
-        if (state.getBlock() instanceof BlockOxygenCompressor)
-        {
+        if (state.getBlock() instanceof BlockOxygenCompressor) {
             return state.getValue(BlockOxygenCompressor.FACING).rotateY();
         }
         return EnumFacing.NORTH;
     }
 
     @Override
-    public EnumFacing getElectricInputDirection()
-    {
+    public EnumFacing getElectricInputDirection() {
         return this.byIndex();
     }
 
     @Override
-    public ItemStack getBatteryInSlot()
-    {
+    public ItemStack getBatteryInSlot() {
         return this.getStackInSlot(1);
     }
 
-    public EnumFacing getOxygenOutputDirection()
-    {
+    public EnumFacing getOxygenOutputDirection() {
         return this.getElectricInputDirection().getOpposite();
     }
 
     @Override
-    public EnumSet<EnumFacing> getOxygenInputDirections()
-    {
+    public EnumSet<EnumFacing> getOxygenInputDirections() {
         return EnumSet.noneOf(EnumFacing.class);
     }
 
     @Override
-    public EnumSet<EnumFacing> getOxygenOutputDirections()
-    {
+    public EnumSet<EnumFacing> getOxygenOutputDirections() {
         return EnumSet.of(this.getElectricInputDirection().getOpposite());
     }
 
     @Override
-    public boolean shouldPullOxygen()
-    {
+    public boolean shouldPullOxygen() {
         return false;
     }
 
     @Override
-    public boolean shouldUseOxygen()
-    {
+    public boolean shouldUseOxygen() {
         return false;
     }
 
     @Override
-    public int getOxygenProvide(EnumFacing direction)
-    {
+    public int getOxygenProvide(EnumFacing direction) {
         return this.getOxygenOutputDirections().contains(direction) ? Math.min(TileEntityOxygenDecompressor.OUTPUT_PER_TICK, this.getOxygenStored()) : 0;
-    }
-    
-    @Override
-    @Deprecated
-    @ForRemoval(deadline = "4.1.0")
-    @ReplaceWith("byIndex()")
-    public EnumFacing getFront()
-    {
-        return this.byIndex();
     }
 }

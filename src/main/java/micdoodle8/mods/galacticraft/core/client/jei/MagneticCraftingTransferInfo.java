@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MagneticCraftingTransferInfo implements IRecipeTransferInfo<ContainerCrafting> {
-
     @Override
     public Class getContainerClass() {
         return ContainerCrafting.class;

@@ -16,18 +16,19 @@ import java.util.List;
 
 public class CargoRocketRecipeMaker {
 
-	public static List<INasaWorkbenchRecipe> getRecipesList() {
-		List<INasaWorkbenchRecipe> recipes = new ArrayList<>();
+    public static List<INasaWorkbenchRecipe> getRecipesList() {
+        List<INasaWorkbenchRecipe> recipes = new ArrayList<>();
 
-		int chestCount = -1;
-		for (INasaWorkbenchRecipe recipe : GalacticraftRegistry.getCargoRocketRecipes()) {
-			int chests = Tier1RocketRecipeMaker.countChests(recipe);
-			if (chests == chestCount)
-				continue;
-			chestCount = chests;
-			recipes.add(recipe);
-		}
+        int chestCount = -1;
+        for (INasaWorkbenchRecipe recipe : GalacticraftRegistry.getCargoRocketRecipes()) {
+            int chests = Tier1RocketRecipeMaker.countChests(recipe);
+            if (chests == chestCount) {
+                continue;
+            }
+            chestCount = chests;
+            recipes.add(recipe);
+        }
 
-		return recipes;
-	}
+        return recipes;
+    }
 }

@@ -7,9 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.wrappers;
 
-import java.util.List;
 import jakarta.annotation.Nullable;
-import javax.vecmath.Matrix4f;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.IBakedModel;
@@ -21,59 +19,57 @@ import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.model.TRSRTransformation;
 import org.apache.commons.lang3.tuple.Pair;
 
-abstract public class ModelTransformWrapper implements IBakedModel
-{
+import javax.vecmath.Matrix4f;
+import java.util.List;
 
+abstract public class ModelTransformWrapper implements IBakedModel {
     private final IBakedModel parent;
 
-    public ModelTransformWrapper(IBakedModel parent)
-    {
+    public ModelTransformWrapper(IBakedModel parent) {
         this.parent = parent;
     }
 
-    public boolean isAmbientOcclusion()
-    {
+    @Override
+    public boolean isAmbientOcclusion() {
         return parent.isAmbientOcclusion();
     }
 
-    public boolean isGui3d()
-    {
+    @Override
+    public boolean isGui3d() {
         return parent.isGui3d();
     }
 
-    public boolean isBuiltInRenderer()
-    {
+    @Override
+    public boolean isBuiltInRenderer() {
         return parent.isBuiltInRenderer();
     }
 
-    public TextureAtlasSprite getParticleTexture()
-    {
+    @Override
+    public TextureAtlasSprite getParticleTexture() {
         return parent.getParticleTexture();
     }
 
+    @Override
     @SuppressWarnings("deprecation")
-    public ItemCameraTransforms getItemCameraTransforms()
-    {
+    public ItemCameraTransforms getItemCameraTransforms() {
         return parent.getItemCameraTransforms();
     }
 
-    public List<BakedQuad> getQuads(@Nullable IBlockState state, @Nullable EnumFacing side, long rand)
-    {
+    @Override
+    public List<BakedQuad> getQuads(@Nullable IBlockState state, @Nullable EnumFacing side, long rand) {
         return parent.getQuads(state, side, rand);
     }
 
-    public ItemOverrideList getOverrides()
-    {
+    @Override
+    public ItemOverrideList getOverrides() {
         return parent.getOverrides();
     }
 
     @Override
-    public Pair<? extends IBakedModel, Matrix4f> handlePerspective(ItemCameraTransforms.TransformType cameraTransformType)
-    {
+    public Pair<? extends IBakedModel, Matrix4f> handlePerspective(ItemCameraTransforms.TransformType cameraTransformType) {
         Matrix4f matrix4f = getTransformForPerspective(cameraTransformType);
 
-        if (matrix4f == null)
-        {
+        if (matrix4f == null) {
             return Pair.of(this, TRSRTransformation.blockCornerToCenter(TRSRTransformation.identity()).getMatrix());
         }
 

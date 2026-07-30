@@ -1,12 +1,12 @@
 {
-    "parent": "block/cube",
-    "textures": {
-        "particle": "galacticraft:blocks/advanced/machine",
-        "down": "galacticraft:blocks/advanced/machine_input",
-        "up": "galacticraft:blocks/advanced/machine",
-        "north": "galacticraft:blocks/methane_synthesizer",
-        "east": "galacticraft:blocks/machine_oxygen_input_warning",
-        "south": "galacticraft:blocks/machine_side_warning",
-        "west": "galacticraft:blocks/machine_oxygen_output_warning"
-    }
+  "parent": "block/cube",
+  "textures": {
+    "particle": "galacticraft:blocks/advanced/machine",
+    "down": "galacticraft:blocks/advanced/machine_input",
+    "up": "galacticraft:blocks/advanced/machine",
+    "north": "galacticraft:blocks/methane_synthesizer",
+    "east": "galacticraft:blocks/machine_oxygen_input_warning",
+    "south": "galacticraft:blocks/machine_side_warning",
+    "west": "galacticraft:blocks/machine_oxygen_output_warning"
+  }
 }

@@ -13,41 +13,37 @@ import net.minecraft.util.EnumFacing;
 
 public class TileEntitySolarArrayModule extends TileEntitySolarTransmitter {
 
-	public TileEntitySolarArrayModule() {
-		super("container.solar_array_module.name");
-	}
+    public TileEntitySolarArrayModule() {
+        super("container.solar_array_module.name");
+    }
 
-	@Override
-	public int[] getSlotsForFace(EnumFacing side) {
-		return new int[0];
-	}
+    @Override
+    public int[] getSlotsForFace(EnumFacing side) {
+        return new int[0];
+    }
 
-	@Override
-	public boolean canConnect(EnumFacing direction, NetworkType type) {
-		return type == NetworkType.SOLAR_MODULE && direction.getAxis() != EnumFacing.Axis.Y;
-	}
+    @Override
+    public boolean canConnect(EnumFacing direction, NetworkType type) {
+        return type == NetworkType.SOLAR_MODULE && direction.getAxis() != EnumFacing.Axis.Y;
+    }
 
-	@Override
-	public boolean isNetworkedTile() {
-		return false;
-	}
+    @Override
+    public NBTTagCompound writeToNBT(NBTTagCompound compound) {
+        return super.writeToNBT(compound);
+    }
 
-	@Override
-	public NBTTagCompound writeToNBT(NBTTagCompound compound) {
-		return super.writeToNBT(compound);
-	}
+    @Override
+    public void readFromNBT(NBTTagCompound compound) {
+        super.readFromNBT(compound);
+    }
 
-	@Override
-	public void readFromNBT(NBTTagCompound compound) {
-		super.readFromNBT(compound);
-	}
+    @Override
+    public boolean canTransmit() {
+        return true;
+    }
 
-	@Override
-	public boolean canTransmit() {
-		return true;
-	}
-
-	protected boolean handleInventory() {
-		return false;
-	}
+    @Override
+    protected boolean handleInventory() {
+        return false;
+    }
 }

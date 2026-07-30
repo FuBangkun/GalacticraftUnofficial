@@ -1,10 +1,18 @@
 {
-    "forge_marker": 1,
-    "defaults": { "model": "galacticraft:breatheable_air" },
-    "variants": {
-        "normal": [{  }],
-        "inventory": [{  }],
-
-	"thermal": { "true": { }, "false": { } }
+  "forge_marker": 1,
+  "defaults": {
+    "model": "galacticraft:breatheable_air"
+  },
+  "variants": {
+    "normal": [
+      {}
+    ],
+    "inventory": [
+      {}
+    ],
+    "thermal": {
+      "true": {},
+      "false": {}
     }
+  }
 }

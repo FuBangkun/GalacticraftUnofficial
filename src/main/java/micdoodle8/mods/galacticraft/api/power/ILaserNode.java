@@ -12,21 +12,21 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import net.minecraft.tileentity.TileEntity;
 
 public interface ILaserNode extends IEnergyHandlerGC {
-	Vector3 getInputPoint();
+    Vector3 getInputPoint();
 
-	Vector3 getOutputPoint(boolean offset);
+    Vector3 getOutputPoint(boolean offset);
 
-	ILaserNode getTarget();
+    ILaserNode getTarget();
 
-	TileEntity getTile();
+    TileEntity getTile();
 
-	boolean canConnectTo(ILaserNode node);
+    boolean canConnectTo(ILaserNode node);
 
-	Vector3 getColor();
+    Vector3 getColor();
 
-	void addNode(ILaserNode node);
+    void addNode(ILaserNode node);
 
-	void removeNode(ILaserNode node);
+    void removeNode(ILaserNode node);
 
-	int compareTo(ILaserNode otherNode, BlockVec3 origin);
+    int compareTo(ILaserNode otherNode, BlockVec3 origin);
 }

@@ -7,11 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.client.jei.refinery;
 
+import jakarta.annotation.Nonnull;
 import mezz.jei.api.ingredients.IIngredients;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import net.minecraft.item.ItemStack;
-
-import jakarta.annotation.Nonnull;
 
 public class RefineryRecipeWrapper implements IRecipeWrapper {
 

@@ -10,6 +10,8 @@ package micdoodle8.mods.galacticraft.core.energy.item;
 import ic2.api.item.IElectricItem;
 import ic2.api.item.IElectricItemManager;
 import ic2.api.item.ISpecialElectricItem;
+import jakarta.annotation.Nonnull;
+import jakarta.annotation.Nullable;
 import mekanism.api.energy.IEnergizedItem;
 import micdoodle8.mods.galacticraft.api.item.ElectricItemHelper;
 import micdoodle8.mods.galacticraft.api.item.IItemElectricBase;
@@ -38,337 +40,346 @@ import net.minecraftforge.fml.common.Optional.Interface;
 import net.minecraftforge.fml.common.Optional.InterfaceList;
 import net.minecraftforge.fml.common.Optional.Method;
 
-import jakarta.annotation.Nonnull;
-import jakarta.annotation.Nullable;
 import java.util.List;
 
 //@noformat
 @InterfaceList(value = {
-		@Interface(iface = "ic2.api.item.ISpecialElectricItem", modid = CompatibilityManager.modidIC2),
-		@Interface(iface = "ic2.api.item.IElectricItem", modid = CompatibilityManager.modidIC2),
-		@Interface(iface = "mekanism.api.energy.IEnergizedItem", modid = CompatibilityManager.modidMekanism)
+        @Interface(iface = "ic2.api.item.ISpecialElectricItem", modid = CompatibilityManager.modidIC2),
+        @Interface(iface = "ic2.api.item.IElectricItem", modid = CompatibilityManager.modidIC2),
+        @Interface(iface = "mekanism.api.energy.IEnergizedItem", modid = CompatibilityManager.modidMekanism)
 })
 public abstract class ItemElectricBase extends Item implements IItemElectricBase, ISpecialElectricItem, IElectricItem, IEnergizedItem {
-	private static final int DAMAGE_RANGE = 100;
-	private static Object itemManagerIC2;
-	public float transferMax;
+    private static final int DAMAGE_RANGE = 100;
+    private static Object itemManagerIC2;
+    public float transferMax;
 
-	public ItemElectricBase() {
-		super();
-		this.setMaxStackSize(1);
-		this.setMaxDamage(DAMAGE_RANGE);
-		this.setNoRepair();
-		this.setMaxTransfer();
+    public ItemElectricBase() {
+        super();
+        this.setMaxStackSize(1);
+        this.setMaxDamage(DAMAGE_RANGE);
+        this.setNoRepair();
+        this.setMaxTransfer();
 
-		if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
-			itemManagerIC2 = new ElectricItemManagerIC2();
-		}
-	}
+        if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
+            itemManagerIC2 = new ElectricItemManagerIC2();
+        }
+    }
 
-	public static boolean isElectricItem(Item item) {
-		if (item instanceof IItemElectricBase) {
-			return true;
-		}
+    public static boolean isElectricItem(Item item) {
+        if (item instanceof IItemElectricBase) {
+            return true;
+        }
 
-		if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
-			return item instanceof ISpecialElectricItem;
-		}
+        if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
+            return item instanceof ISpecialElectricItem;
+        }
 
-		return false;
-	}
+        return false;
+    }
 
-	public static boolean isElectricItemEmpty(ItemStack itemstack) {
-		if (itemstack.isEmpty()) {
-			return false;
-		}
-		Item item = itemstack.getItem();
+    public static boolean isElectricItemEmpty(ItemStack itemstack) {
+        if (itemstack.isEmpty()) {
+            return false;
+        }
+        Item item = itemstack.getItem();
 
-		if (item instanceof IItemElectricBase) {
-			return ((IItemElectricBase) item).getElectricityStored(itemstack) <= 0;
-		}
+        if (item instanceof IItemElectricBase) {
+            return ((IItemElectricBase) item).getElectricityStored(itemstack) <= 0;
+        }
 
-		if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
-			if (item instanceof ic2.api.item.IElectricItem) {
-				return !((ic2.api.item.IElectricItem) item).canProvideEnergy(itemstack);
-			}
-		}
+        if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
+            if (item instanceof ic2.api.item.IElectricItem) {
+                return !((ic2.api.item.IElectricItem) item).canProvideEnergy(itemstack);
+            }
+        }
 
-		return false;
-	}
+        return false;
+    }
 
-	public static boolean isElectricItemCharged(ItemStack itemstack) {
-		if (itemstack == null) {
-			return false;
-		}
-		Item item = itemstack.getItem();
+    public static boolean isElectricItemCharged(ItemStack itemstack) {
+        if (itemstack == null) {
+            return false;
+        }
+        Item item = itemstack.getItem();
 
-		if (item instanceof IItemElectricBase) {
-			return ((IItemElectricBase) item).getElectricityStored(itemstack) > 0;
-		}
+        if (item instanceof IItemElectricBase) {
+            return ((IItemElectricBase) item).getElectricityStored(itemstack) > 0;
+        }
 
-		if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
-			if (item instanceof ic2.api.item.IElectricItem) {
-				return ((ic2.api.item.IElectricItem) item).canProvideEnergy(itemstack);
-			}
-		}
+        if (EnergyConfigHandler.isIndustrialCraft2Loaded()) {
+            if (item instanceof ic2.api.item.IElectricItem) {
+                return ((ic2.api.item.IElectricItem) item).canProvideEnergy(itemstack);
+            }
+        }
 
-		return false;
-	}
+        return false;
+    }
 
-	@Override
-	public boolean isEnchantable(@Nonnull ItemStack stack) {
-		return false;
-	}
+    @Override
+    public boolean isEnchantable(@Nonnull ItemStack stack) {
+        return false;
+    }
 
-	protected void setMaxTransfer() {
-		this.transferMax = 200;
-	}
+    protected void setMaxTransfer() {
+        this.transferMax = 200;
+    }
 
-	@Override
-	public float getMaxTransferGC(ItemStack itemStack) {
-		return this.transferMax;
-	}
+    @Override
+    public float getMaxTransferGC(ItemStack itemStack) {
+        return this.transferMax;
+    }
 
-	@Override
-	public void addInformation(@Nonnull ItemStack itemStack, @Nullable World worldIn, @Nonnull List<String> tooltip, @Nonnull ITooltipFlag flagIn) {
-		String color;
-		float joules = this.getElectricityStored(itemStack);
+    @Override
+    public void addInformation(ItemStack itemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
+        String color;
+        float joules = this.getElectricityStored(itemStack);
 
-		if (joules <= this.getMaxElectricityStored(itemStack) / 3) {
-			color = "§4";
-		} else if (joules > this.getMaxElectricityStored(itemStack) * 2 / 3) {
-			color = "§2";
-		} else {
-			color = "§6";
-		}
+        if (joules <= this.getMaxElectricityStored(itemStack) / 3) {
+            color = "§4";
+        } else if (joules > this.getMaxElectricityStored(itemStack) * 2 / 3) {
+            color = "§2";
+        } else {
+            color = "§6";
+        }
 
-		tooltip.add(color + EnergyDisplayHelper.getEnergyDisplayS(joules) + "/" + EnergyDisplayHelper.getEnergyDisplayS(this.getMaxElectricityStored(itemStack)));
-	}
+        tooltip.add(color + EnergyDisplayHelper.getEnergyDisplayS(joules) + "/" + EnergyDisplayHelper.getEnergyDisplayS(this.getMaxElectricityStored(itemStack)));
+    }
 
-	/**
-	 * Makes sure the item is uncharged when it is crafted and not charged.
-	 * Change this if you do not want this to happen!
-	 */
-	@Override
-	public void onCreated(@Nonnull ItemStack itemStack, @Nonnull World par2World, @Nonnull EntityPlayer par3EntityPlayer) {
-		this.setElectricity(itemStack, 0);
-	}
+    /**
+     * Makes sure the item is uncharged when it is crafted and not charged.
+     * Change this if you do not want this to happen!
+     */
+    @Override
+    public void onCreated(@Nonnull ItemStack itemStack, @Nonnull World par2World, @Nonnull EntityPlayer par3EntityPlayer) {
+        this.setElectricity(itemStack, 0);
+    }
 
-	@Override
-	public float recharge(ItemStack itemStack, float energy, boolean doReceive) {
-		float rejectedElectricity = Math.max(this.getElectricityStored(itemStack) + energy - this.getMaxElectricityStored(itemStack), 0);
-		float energyToReceive = energy - rejectedElectricity;
-		if (energyToReceive > this.transferMax) {
-			energyToReceive = this.transferMax;
-		}
+    @Override
+    public float recharge(ItemStack itemStack, float energy, boolean doReceive) {
+        float rejectedElectricity = Math.max(this.getElectricityStored(itemStack) + energy - this.getMaxElectricityStored(itemStack), 0);
+        float energyToReceive = energy - rejectedElectricity;
+        if (energyToReceive > this.transferMax) {
+            energyToReceive = this.transferMax;
+        }
 
-		if (doReceive) {
-			this.setElectricity(itemStack, this.getElectricityStored(itemStack) + energyToReceive);
-		}
+        if (doReceive) {
+            this.setElectricity(itemStack, this.getElectricityStored(itemStack) + energyToReceive);
+        }
 
-		return energyToReceive;
-	}
+        return energyToReceive;
+    }
 
-	@Override
-	public float discharge(ItemStack itemStack, float energy, boolean doTransfer) {
-		float thisEnergy = this.getElectricityStored(itemStack);
-		float energyToTransfer = Math.min(Math.min(thisEnergy, energy), this.transferMax);
+    @Override
+    public float discharge(ItemStack itemStack, float energy, boolean doTransfer) {
+        float thisEnergy = this.getElectricityStored(itemStack);
+        float energyToTransfer = Math.min(Math.min(thisEnergy, energy), this.transferMax);
 
-		if (doTransfer) {
-			this.setElectricity(itemStack, thisEnergy - energyToTransfer);
-		}
+        if (doTransfer) {
+            this.setElectricity(itemStack, thisEnergy - energyToTransfer);
+        }
 
-		return energyToTransfer;
-	}
+        return energyToTransfer;
+    }
 
-	@Override
-	public int getTierGC(ItemStack itemStack) {
-		return 1;
-	}
+    @Override
+    public int getTierGC(ItemStack itemStack) {
+        return 1;
+    }
 
-	@Override
-	public void setElectricity(ItemStack itemStack, float joules) {
-		// Saves the frequency in the ItemStack
-		if (itemStack.getTagCompound() == null) {
-			itemStack.setTagCompound(new NBTTagCompound());
-		}
+    @Override
+    public void setElectricity(ItemStack itemStack, float joules) {
+        // Saves the frequency in the ItemStack
+        if (itemStack.getTagCompound() == null) {
+            itemStack.setTagCompound(new NBTTagCompound());
+        }
 
-		float electricityStored = Math.max(Math.min(joules, this.getMaxElectricityStored(itemStack)), 0);
-		if (joules > 0F || itemStack.getTagCompound().hasKey("electricity")) {
-			itemStack.getTagCompound().setFloat("electricity", electricityStored);
-		}
+        float electricityStored = Math.max(Math.min(joules, this.getMaxElectricityStored(itemStack)), 0);
+        if (joules > 0F || itemStack.getTagCompound().hasKey("electricity")) {
+            itemStack.getTagCompound().setFloat("electricity", electricityStored);
+        }
 
-		// Sets the damage as a percentage to render the bar properly.
-		itemStack.setItemDamage(DAMAGE_RANGE - (int) (electricityStored / this.getMaxElectricityStored(itemStack) * DAMAGE_RANGE));
-	}
+        // Sets the damage as a percentage to render the bar properly.
+        itemStack.setItemDamage(DAMAGE_RANGE - (int) (electricityStored / this.getMaxElectricityStored(itemStack) * DAMAGE_RANGE));
+    }
 
-	@Override
-	public float getTransfer(ItemStack itemStack) {
-		return Math.min(this.transferMax, this.getMaxElectricityStored(itemStack) - this.getElectricityStored(itemStack));
-	}
+    @Override
+    public float getTransfer(ItemStack itemStack) {
+        return Math.min(this.transferMax, this.getMaxElectricityStored(itemStack) - this.getElectricityStored(itemStack));
+    }
 
-	@Override
-	public ICapabilityProvider initCapabilities(@Nonnull ItemStack stack, NBTTagCompound nbt) {
-		return new ICapabilityProvider() {
-			@Override
-			public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing) {
-				return capability == CapabilityEnergy.ENERGY;
-			}
+    @Override
+    public ICapabilityProvider initCapabilities(@Nonnull ItemStack stack, NBTTagCompound nbt) {
+        return new ICapabilityProvider() {
+            @Override
+            public boolean hasCapability(@Nonnull Capability<?> capability, @Nullable EnumFacing facing) {
+                return capability == CapabilityEnergy.ENERGY;
+            }
 
-			@Nullable
-			@Override
-			public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing) {
-				if (capability == CapabilityEnergy.ENERGY) {
-					return CapabilityEnergy.ENERGY.cast(new IEnergyStorage() {
-						@Override
-						public int receiveEnergy(int maxReceive, boolean simulate) {
-							return (int) recharge(stack, maxReceive, !simulate);
-						}
+            @Nullable
+            @Override
+            public <T> T getCapability(@Nonnull Capability<T> capability, @Nullable EnumFacing facing) {
+                if (capability == CapabilityEnergy.ENERGY) {
+                    return CapabilityEnergy.ENERGY.cast(new IEnergyStorage() {
+                        @Override
+                        public int receiveEnergy(int maxReceive, boolean simulate) {
+                            return (int) recharge(stack, maxReceive, !simulate);
+                        }
 
-						@Override
-						public int extractEnergy(int maxExtract, boolean simulate) {
-							return (int) discharge(stack, maxExtract, !simulate);
-						}
+                        @Override
+                        public int extractEnergy(int maxExtract, boolean simulate) {
+                            return (int) discharge(stack, maxExtract, !simulate);
+                        }
 
-						@Override
-						public int getEnergyStored() {
-							return (int) getElectricityStored(stack);
-						}
+                        @Override
+                        public int getEnergyStored() {
+                            return (int) getElectricityStored(stack);
+                        }
 
-						@Override
-						public int getMaxEnergyStored() {
-							return (int) getMaxElectricityStored(stack);
-						}
+                        @Override
+                        public int getMaxEnergyStored() {
+                            return (int) getMaxElectricityStored(stack);
+                        }
 
-						@Override
-						public boolean canExtract() {
-							return true;
-						}
+                        @Override
+                        public boolean canExtract() {
+                            return true;
+                        }
 
-						@Override
-						public boolean canReceive() {
-							return true;
-						}
-					});
-				}
-				return null;
-			}
-		};
-	}
+                        @Override
+                        public boolean canReceive() {
+                            return true;
+                        }
+                    });
+                }
+                return null;
+            }
+        };
+    }
 
-	/**
-	 * Gets the energy stored in the item. Energy is stored using item NBT
-	 */
-	@Override
-	public float getElectricityStored(ItemStack itemStack) {
-		if (itemStack.getTagCompound() == null) {
-			itemStack.setTagCompound(new NBTTagCompound());
-		}
-		float energyStored = 0f;
-		if (itemStack.getTagCompound().hasKey("electricity")) {
-			NBTBase obj = itemStack.getTagCompound().getTag("electricity");
-			if (obj instanceof NBTTagDouble) {
-				energyStored = ((NBTTagDouble) obj).getFloat();
-			} else if (obj instanceof NBTTagFloat) {
-				energyStored = ((NBTTagFloat) obj).getFloat();
-			}
-		} else // First time check item - maybe from addInformation() in a JEI
-		// recipe display?
-		{
-			if (itemStack.getItemDamage() == DAMAGE_RANGE) {
-				return 0F;
-			}
+    /**
+     * Gets the energy stored in the item. Energy is stored using item NBT
+     */
+    @Override
+    public float getElectricityStored(ItemStack itemStack) {
+        if (itemStack.getTagCompound() == null) {
+            itemStack.setTagCompound(new NBTTagCompound());
+        }
+        float energyStored = 0f;
+        if (itemStack.getTagCompound().hasKey("electricity")) {
+            NBTBase obj = itemStack.getTagCompound().getTag("electricity");
+            if (obj instanceof NBTTagDouble) {
+                energyStored = ((NBTTagDouble) obj).getFloat();
+            } else if (obj instanceof NBTTagFloat) {
+                energyStored = ((NBTTagFloat) obj).getFloat();
+            }
+        } else // First time check item - maybe from addInformation() in a JEI
+        // recipe display?
+        {
+            if (itemStack.getItemDamage() == DAMAGE_RANGE) {
+                return 0F;
+            }
 
-			energyStored = this.getMaxElectricityStored(itemStack) * (DAMAGE_RANGE - itemStack.getItemDamage()) / DAMAGE_RANGE;
-			itemStack.getTagCompound().setFloat("electricity", energyStored);
-		}
+            energyStored = this.getMaxElectricityStored(itemStack) * (DAMAGE_RANGE - itemStack.getItemDamage()) / DAMAGE_RANGE;
+            itemStack.getTagCompound().setFloat("electricity", energyStored);
+        }
 
-		// Sets the damage as a percentage to render the bar properly.
-		itemStack.setItemDamage(DAMAGE_RANGE - (int) (energyStored / this.getMaxElectricityStored(itemStack) * DAMAGE_RANGE));
-		return energyStored;
-	}
+        // Sets the damage as a percentage to render the bar properly.
+        itemStack.setItemDamage(DAMAGE_RANGE - (int) (energyStored / this.getMaxElectricityStored(itemStack) * DAMAGE_RANGE));
+        return energyStored;
+    }
 
-	@Override
-	public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
-		if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-			list.add(ElectricItemHelper.getUncharged(new ItemStack(this)));
-			list.add(ElectricItemHelper.getWithCharge(new ItemStack(this), this.getMaxElectricityStored(new ItemStack(this))));
-		}
-	}
+    @Override
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
+        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+            list.add(ElectricItemHelper.getUncharged(new ItemStack(this)));
+            list.add(ElectricItemHelper.getWithCharge(new ItemStack(this), this.getMaxElectricityStored(new ItemStack(this))));
+        }
+    }
 
-	// For RF compatibility
+    // For RF compatibility
 
-	public int receiveEnergy(ItemStack container, int maxReceive, boolean simulate) {
-		return (int) (this.recharge(container, maxReceive, !simulate));
-	}
+    public int receiveEnergy(ItemStack container, int maxReceive, boolean simulate) {
+        return (int) (this.recharge(container, maxReceive, !simulate));
+    }
 
-	public int extractEnergy(ItemStack container, int maxExtract, boolean simulate) {
-		return (int) (this.discharge(container, maxExtract, !simulate));
-	}
+    public int extractEnergy(ItemStack container, int maxExtract, boolean simulate) {
+        return (int) (this.discharge(container, maxExtract, !simulate));
+    }
 
-	public int getEnergyStored(ItemStack container) {
-		return (int) (this.getElectricityStored(container));
-	}
+    public int getEnergyStored(ItemStack container) {
+        return (int) (this.getElectricityStored(container));
+    }
 
-	public int getMaxEnergyStored(ItemStack container) {
-		return (int) (this.getMaxElectricityStored(container));
-	}
+    public int getMaxEnergyStored(ItemStack container) {
+        return (int) (this.getMaxElectricityStored(container));
+    }
 
-	// The following seven methods are for Mekanism compatibility
+    // The following seven methods are for Mekanism compatibility
 
-	@Method(modid = CompatibilityManager.modidMekanism)
-	public double getEnergy(ItemStack itemStack) {
-		return this.getElectricityStored(itemStack) * EnergyConfigHandler.TO_MEKANISM_RATIO;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidMekanism)
+    public double getEnergy(ItemStack itemStack) {
+        return this.getElectricityStored(itemStack) * EnergyConfigHandler.TO_MEKANISM_RATIO;
+    }
 
-	@Method(modid = CompatibilityManager.modidMekanism)
-	public void setEnergy(ItemStack itemStack, double amount) {
-		this.setElectricity(itemStack, (float) amount * EnergyConfigHandler.MEKANISM_RATIO);
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidMekanism)
+    public void setEnergy(ItemStack itemStack, double amount) {
+        this.setElectricity(itemStack, (float) amount * EnergyConfigHandler.MEKANISM_RATIO);
+    }
 
-	@Method(modid = CompatibilityManager.modidMekanism)
-	public double getMaxEnergy(ItemStack itemStack) {
-		return this.getMaxElectricityStored(itemStack) * EnergyConfigHandler.TO_MEKANISM_RATIO;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidMekanism)
+    public double getMaxEnergy(ItemStack itemStack) {
+        return this.getMaxElectricityStored(itemStack) * EnergyConfigHandler.TO_MEKANISM_RATIO;
+    }
 
-	@Method(modid = CompatibilityManager.modidMekanism)
-	public double getMaxTransfer(ItemStack itemStack) {
-		return this.transferMax * EnergyConfigHandler.TO_MEKANISM_RATIO;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidMekanism)
+    public double getMaxTransfer(ItemStack itemStack) {
+        return this.transferMax * EnergyConfigHandler.TO_MEKANISM_RATIO;
+    }
 
-	@Method(modid = CompatibilityManager.modidMekanism)
-	public boolean canReceive(ItemStack itemStack) {
-		return (itemStack != null && !(itemStack.getItem() instanceof ItemBatteryInfinite));
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidMekanism)
+    public boolean canReceive(ItemStack itemStack) {
+        return (itemStack != null && !(itemStack.getItem() instanceof ItemBatteryInfinite));
+    }
 
-	public boolean canSend(ItemStack itemStack) {
-		return true;
-	}
+    @Override
+    public boolean canSend(ItemStack itemStack) {
+        return true;
+    }
 
-	// All the following methods are for IC2 compatibility
+    // All the following methods are for IC2 compatibility
 
-	@Method(modid = CompatibilityManager.modidIC2)
-	public IElectricItemManager getManager(ItemStack itemstack) {
-		return (IElectricItemManager) ItemElectricBase.itemManagerIC2;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidIC2)
+    public IElectricItemManager getManager(ItemStack itemstack) {
+        return (IElectricItemManager) ItemElectricBase.itemManagerIC2;
+    }
 
-	@Method(modid = CompatibilityManager.modidIC2)
-	public boolean canProvideEnergy(ItemStack itemStack) {
-		return true;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidIC2)
+    public boolean canProvideEnergy(ItemStack itemStack) {
+        return true;
+    }
 
-	@Method(modid = CompatibilityManager.modidIC2)
-	public int getTier(ItemStack itemStack) {
-		return 1;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidIC2)
+    public int getTier(ItemStack itemStack) {
+        return 1;
+    }
 
-	@Method(modid = CompatibilityManager.modidIC2)
-	public double getMaxCharge(ItemStack itemStack) {
-		return this.getMaxElectricityStored(itemStack) / EnergyConfigHandler.IC2_RATIO;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidIC2)
+    public double getMaxCharge(ItemStack itemStack) {
+        return this.getMaxElectricityStored(itemStack) / EnergyConfigHandler.IC2_RATIO;
+    }
 
-	@Method(modid = CompatibilityManager.modidIC2)
-	public double getTransferLimit(ItemStack itemStack) {
-		return this.transferMax * EnergyConfigHandler.TO_IC2_RATIO;
-	}
+    @Override
+    @Method(modid = CompatibilityManager.modidIC2)
+    public double getTransferLimit(ItemStack itemStack) {
+        return this.transferMax * EnergyConfigHandler.TO_IC2_RATIO;
+    }
 }

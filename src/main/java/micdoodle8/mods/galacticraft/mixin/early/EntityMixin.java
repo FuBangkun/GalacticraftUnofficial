@@ -11,27 +11,27 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
-	@Redirect(
-			method = "canRenderOnFire",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;isBurning()Z")
-	)
-	private boolean redirectCanRenderOnFire(Entity entity) {
-		if (entity.world == null || !(entity.world.provider instanceof IGalacticraftWorldProvider)) {
-			return entity.isBurning();
-		}
+    @Redirect(
+            method = "canRenderOnFire",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;isBurning()Z")
+    )
+    private boolean gc$canRenderOnFire(Entity entity) {
+        if (entity.world == null || !(entity.world.provider instanceof IGalacticraftWorldProvider)) {
+            return entity.isBurning();
+        }
 
-		if (!(entity instanceof EntityLivingBase) && !(entity instanceof EntityArrow)) {
-			return entity.isBurning();
-		}
+        if (!(entity instanceof EntityLivingBase) && !(entity instanceof EntityArrow)) {
+            return entity.isBurning();
+        }
 
-		if (entity.isBurning()) {
-			if (OxygenUtil.noAtmosphericCombustion(entity.world.provider)) {
-				return OxygenUtil.isAABBInBreathableAirBlock(entity.world, entity.getEntityBoundingBox());
-			} else {
-				return true;
-			}
-		}
+        if (entity.isBurning()) {
+            if (OxygenUtil.noAtmosphericCombustion(entity.world.provider)) {
+                return OxygenUtil.isAABBInBreathableAirBlock(entity.world, entity.getEntityBoundingBox());
+            } else {
+                return true;
+            }
+        }
 
-		return false;
-	}
+        return false;
+    }
 }

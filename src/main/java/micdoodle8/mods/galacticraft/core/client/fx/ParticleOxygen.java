@@ -22,8 +22,8 @@ import java.util.Map;
 @SideOnly(Side.CLIENT)
 public class ParticleOxygen extends Particle {
 
-    private static long tick = -1L;
     private static final Map<BlockPos, Integer> cacheLighting = new HashMap<>();
+    private static long tick = -1L;
     private final float portalParticleScale;
     private final double portalPosX;
     private final double portalPosY;

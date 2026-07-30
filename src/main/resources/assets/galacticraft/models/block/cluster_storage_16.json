@@ -1,12 +1,12 @@
 {
-    "parent": "block/cube",
-    "textures": {
-        "particle": "galacticraft:blocks/advanced/machine",
-        "down": "galacticraft:blocks/advanced/machine",
-        "up": "galacticraft:blocks/advanced/machine",
-        "north": "galacticraft:blocks/advanced/energy_storage_module_16",
-        "east": "galacticraft:blocks/advanced/machine_output",
-        "south": "galacticraft:blocks/advanced/energy_storage_module_16",
-        "west": "galacticraft:blocks/advanced/machine_input"
-    }
+  "parent": "block/cube",
+  "textures": {
+    "particle": "galacticraft:blocks/advanced/machine",
+    "down": "galacticraft:blocks/advanced/machine",
+    "up": "galacticraft:blocks/advanced/machine",
+    "north": "galacticraft:blocks/advanced/energy_storage_module_16",
+    "east": "galacticraft:blocks/advanced/machine_output",
+    "south": "galacticraft:blocks/advanced/energy_storage_module_16",
+    "west": "galacticraft:blocks/advanced/machine_input"
+  }
 }

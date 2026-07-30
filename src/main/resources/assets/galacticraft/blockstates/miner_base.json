@@ -1,5 +1,7 @@
 {
-    "variants": {
-        "normal": { "model": "galacticraft:miner_base" }
+  "variants": {
+    "normal": {
+      "model": "galacticraft:miner_base"
     }
+  }
 }

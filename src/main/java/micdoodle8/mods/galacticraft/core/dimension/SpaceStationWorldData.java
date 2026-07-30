@@ -7,9 +7,17 @@
 
 package micdoodle8.mods.galacticraft.core.dimension;
 
-import java.util.ArrayList;
-
+import lombok.Getter;
+import lombok.Setter;
+import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
+import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
+import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
+import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
@@ -17,49 +25,42 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraft.world.storage.WorldSavedData;
-
 import net.minecraftforge.common.DimensionManager;
 
-import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
-import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
-import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
-import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import java.util.ArrayList;
 
-public class SpaceStationWorldData extends WorldSavedData
-{
+public class SpaceStationWorldData extends WorldSavedData {
 
+    @Getter
+    private final ArrayList<String> allowedPlayers;
+    @Setter
+    @Getter
     private String spaceStationName = "NoName";
+    @Getter
     private String owner = "NoOwner";
-    private ArrayList<String> allowedPlayers;
     private boolean allowAllPlayers;
+    @Getter
     private int homePlanet;
+    @Setter
+    @Getter
     private int dimensionIdDynamic;
+    @Setter
+    @Getter
     private int dimensionIdStatic;
     private NBTTagCompound dataCompound;
 
-    public SpaceStationWorldData(String par1Str)
-    {
+    public SpaceStationWorldData(String par1Str) {
         super(par1Str);
 
-        this.allowedPlayers = new ArrayList<String>()
-        {
+        this.allowedPlayers = new ArrayList<>() {
 
             // Override contains so it ignores case.
             @Override
-            public boolean contains(Object o)
-            {
-                if (o instanceof String)
-                {
-                    String paramStr = (String) o;
+            public boolean contains(Object o) {
+                if (o instanceof String paramStr) {
 
-                    for (String s : this)
-                    {
-                        if (paramStr.equalsIgnoreCase(s))
-                        {
+                    for (String s : this) {
+                        if (paramStr.equalsIgnoreCase(s)) {
                             return true;
                         }
                     }
@@ -70,106 +71,196 @@ public class SpaceStationWorldData extends WorldSavedData
         };
     }
 
-    public ArrayList<String> getAllowedPlayers()
-    {
-        return this.allowedPlayers;
+    /**
+     * Retrieve an already created space station date entry
+     */
+    public static SpaceStationWorldData getStationData(World world, int stationID, EntityPlayer player) {
+        return getStationData(world, stationID, -1, -1, -1, player);
     }
 
-    public boolean getAllowedAll()
-    {
+    /**
+     * Retrieve a space station data entry, creating if necessary (with provided
+     * data)
+     */
+    public static SpaceStationWorldData getStationData(World world, int stationID, int homeID, int providerIdDynamic, int providerIdStatic, EntityPlayer owner) {
+        DimensionType providerType = DimensionManager.getProviderType(stationID);
+
+        boolean foundMatch = false;
+
+        // Loop through all registered space stations, checking for a provider ID
+        // match. If none is found, this method is
+        // being called on an incorrect
+        for (CelestialNode spaceStation : GalaxyRegistry.getSpaceStations()) {
+            LandableTrait land = spaceStation.getTrait(LandableTrait.class);
+            int dimId = land != null ? land.getDimensionId() : spaceStation.getDimensionID();
+            int dimIdStatic = land != null ? land.getDimensionIdStatic() : spaceStation.getDimensionID();
+            if (dimIdStatic == providerType.getId() || dimId == providerType.getId()) {
+                foundMatch = true;
+                break;
+            }
+        }
+
+        if (!foundMatch) {
+            return null;
+        } else {
+            final String stationIdentifier = SpaceStationWorldData.getSpaceStationID(stationID);
+            SpaceStationWorldData stationData = (SpaceStationWorldData) world.loadData(SpaceStationWorldData.class, Constants.GCDATAFOLDER + stationIdentifier);
+
+            if (stationData == null) {
+                stationData = new SpaceStationWorldData(stationIdentifier);
+                world.setData(Constants.GCDATAFOLDER + stationIdentifier, stationData);
+                stationData.dataCompound = new NBTTagCompound();
+
+                if (owner != null) {
+                    stationData.owner = PlayerUtil.getName(owner).replace(".", "");
+                }
+
+                stationData.spaceStationName = "Station: " + stationData.owner;
+
+                if (owner != null) {
+                    stationData.allowedPlayers.add(PlayerUtil.getName(owner));
+                }
+
+                if (homeID == -1) {
+                    throw new RuntimeException("Space station being created on bad home planet ID!");
+                } else {
+                    stationData.homePlanet = homeID;
+                }
+
+                if (providerIdDynamic == -1 || providerIdStatic == -1) {
+                    throw new RuntimeException("Space station being created on bad provider IDs!");
+                } else {
+                    stationData.dimensionIdDynamic = providerIdDynamic;
+                    stationData.dimensionIdStatic = providerIdStatic;
+                }
+
+                stationData.markDirty();
+            }
+
+            if (stationData.getSpaceStationName().replace(" ", "").isEmpty()) {
+                stationData.setSpaceStationName("Station: " + stationData.owner);
+                stationData.markDirty();
+            }
+
+            return stationData;
+        }
+    }
+
+    public static SpaceStationWorldData getMPSpaceStationData(World var0, int var1, EntityPlayer player) {
+        final String var2 = SpaceStationWorldData.getSpaceStationID(var1);
+        if (var0 == null) {
+            var0 = WorldUtil.getWorldForDimensionServer(0);
+        }
+        SpaceStationWorldData var3 = null;
+
+        if (var0 != null) {
+            var3 = (SpaceStationWorldData) var0.loadData(SpaceStationWorldData.class, Constants.GCDATAFOLDER + var2);
+        } else {
+            Galacticraft.LOGGER.error("No world for dimension 0?  That should be unpossible!  Please report at https://github.com/micdoodle8/Galacticraft/issues/2617");
+        }
+
+        if (var3 == null) {
+            var3 = new SpaceStationWorldData(var2);
+            var0.setData(Constants.GCDATAFOLDER + var2, var3);
+            var3.dataCompound = new NBTTagCompound();
+
+            if (player != null) {
+                var3.owner = PlayerUtil.getName(player).replace(".", "");
+            }
+
+            var3.spaceStationName = "Station: " + var3.owner;
+
+            if (player != null) {
+                var3.allowedPlayers.add(PlayerUtil.getName(player));
+            }
+
+            var3.markDirty();
+        }
+
+        if (var3.getSpaceStationName().replace(" ", "").isEmpty()) {
+            var3.setSpaceStationName("Station: " + var3.owner);
+            var3.markDirty();
+        }
+
+        return var3;
+    }
+
+    public static String getSpaceStationID(int dimID) {
+        return "spacestation_" + dimID;
+    }
+
+    public static void updateSSOwnership(EntityPlayerMP player, String playerName, GCPlayerStats stats, int stationID, SpaceStationWorldData stationData) {
+        if (stationData == null) {
+            stationData = SpaceStationWorldData.getMPSpaceStationData(null, stationID, null);
+        }
+
+        if (stationData.owner.equals(playerName)) {
+            // This player is the owner of the station - ensure stats data
+            // matches
+            if (!(stats.getSpaceStationDimensionData().containsValue(stationID))) {
+                Galacticraft.LOGGER.debug("Player owns station: {} with home planet {}", stationData.getSpaceStationName(), stationData.getHomePlanet());
+                stats.getSpaceStationDimensionData().put(stationData.getHomePlanet(), stationID);
+            }
+        } else {
+            // This player is the owner of the station - remove from stats data
+            Integer savedOwned = stats.getSpaceStationDimensionData().get(stationData.getHomePlanet());
+            if (savedOwned != null && savedOwned == stationID) {
+                Galacticraft.LOGGER.debug("Player does not own station: {} with home planet {}", stationData.getSpaceStationName(), stationData.getHomePlanet());
+                stats.getSpaceStationDimensionData().remove(savedOwned);
+            }
+        }
+    }
+
+    public static void checkAllStations(EntityPlayerMP thePlayer, GCPlayerStats stats) {
+        String name = PlayerUtil.getName(thePlayer).replace(".", "");
+        for (int id : WorldUtil.registeredSpaceStations.keySet()) {
+            SpaceStationWorldData.updateSSOwnership(thePlayer, name, stats, id, null);
+        }
+    }
+
+    public boolean getAllowedAll() {
         return this.allowAllPlayers;
     }
 
-    public void setAllowedAll(boolean b)
-    {
+    public void setAllowedAll(boolean b) {
         this.allowAllPlayers = b;
         this.markDirty();
     }
 
-    public String getOwner()
-    {
-        return this.owner;
-    }
-
-    public void setOwner(String name)
-    {
+    public void setOwner(String name) {
         this.owner = name.replace(".", "");
         this.markDirty();
     }
 
-    public String getSpaceStationName()
-    {
-        return this.spaceStationName;
-    }
-
-    public int getHomePlanet()
-    {
-        return homePlanet;
-    }
-
-    public void setSpaceStationName(String string)
-    {
-        this.spaceStationName = string;
-    }
-
-    public int getDimensionIdStatic()
-    {
-        return dimensionIdStatic;
-    }
-
-    public void setDimensionIdStatic(int dimensionIdStatic)
-    {
-        this.dimensionIdStatic = dimensionIdStatic;
-    }
-
-    public int getDimensionIdDynamic()
-    {
-        return dimensionIdDynamic;
-    }
-
-    public void setDimensionIdDynamic(int dimensionIdDynamic)
-    {
-        this.dimensionIdDynamic = dimensionIdDynamic;
-    }
-
     @Override
-    public void readFromNBT(NBTTagCompound nbttagcompound)
-    {
+    public void readFromNBT(NBTTagCompound nbttagcompound) {
         this.owner = nbttagcompound.getString("owner").replace(".", "");
         this.spaceStationName = nbttagcompound.getString("spaceStationName");
 
-        if (nbttagcompound.hasKey("dataCompound"))
-        {
+        if (nbttagcompound.hasKey("dataCompound")) {
             this.dataCompound = nbttagcompound.getCompoundTag("dataCompound");
-        } else
-        {
+        } else {
             this.dataCompound = new NBTTagCompound();
         }
 
-        if (nbttagcompound.hasKey("homePlanet"))
-        {
+        if (nbttagcompound.hasKey("homePlanet")) {
             this.homePlanet = nbttagcompound.getInteger("homePlanet");
-        } else
-        {
-            Galacticraft.logger.info("Home planet data not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
+        } else {
+            Galacticraft.LOGGER.info("Home planet data not found in space station save file for \"{}\". Using default overworld.", this.spaceStationName);
             this.homePlanet = 0; // Overworld dimension ID
         }
 
-        if (nbttagcompound.hasKey("dimensionIdStatic"))
-        {
+        if (nbttagcompound.hasKey("dimensionIdStatic")) {
             this.dimensionIdStatic = nbttagcompound.getInteger("dimensionIdStatic");
-        } else
-        {
-            Galacticraft.logger.info("Static dimension ID not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
+        } else {
+            Galacticraft.LOGGER.info("Static dimension ID not found in space station save file for \"{}\". Using default overworld.", this.spaceStationName);
             this.dimensionIdStatic = ConfigManagerCore.dimensions.idDimensionEarthOrbitStatic;
         }
 
-        if (nbttagcompound.hasKey("dimensionIdDynamic"))
-        {
+        if (nbttagcompound.hasKey("dimensionIdDynamic")) {
             this.dimensionIdDynamic = nbttagcompound.getInteger("dimensionIdDynamic");
-        } else
-        {
-            Galacticraft.logger.info("Dynamic dimension ID not found in space station save file for \"" + this.spaceStationName + "\". Using default overworld.");
+        } else {
+            Galacticraft.LOGGER.info("Dynamic dimension ID not found in space station save file for \"{}\". Using default overworld.", this.spaceStationName);
             this.dimensionIdDynamic = ConfigManagerCore.dimensions.idDimensionEarthOrbit;
         }
 
@@ -178,21 +269,18 @@ public class SpaceStationWorldData extends WorldSavedData
         final NBTTagList var2 = nbttagcompound.getTagList("allowedPlayers", 10);
         this.allowedPlayers.clear();
 
-        for (int var3 = 0; var3 < var2.tagCount(); ++var3)
-        {
+        for (int var3 = 0; var3 < var2.tagCount(); ++var3) {
             final NBTTagCompound var4 = var2.getCompoundTagAt(var3);
             final String var5 = var4.getString("allowedPlayer");
 
-            if (!this.allowedPlayers.contains(var5))
-            {
+            if (!this.allowedPlayers.contains(var5)) {
                 this.allowedPlayers.add(var5);
             }
         }
     }
 
     @Override
-    public NBTTagCompound writeToNBT(NBTTagCompound nbttagcompound)
-    {
+    public NBTTagCompound writeToNBT(NBTTagCompound nbttagcompound) {
         nbttagcompound.setString("owner", this.owner);
         nbttagcompound.setString("spaceStationName", this.spaceStationName);
         nbttagcompound.setInteger("homePlanet", this.homePlanet);
@@ -203,12 +291,8 @@ public class SpaceStationWorldData extends WorldSavedData
 
         final NBTTagList var2 = new NBTTagList();
 
-        for (int var3 = 0; var3 < this.allowedPlayers.size(); ++var3)
-        {
-            final String player = this.allowedPlayers.get(var3);
-
-            if (player != null)
-            {
+        for (final String player : this.allowedPlayers) {
+            if (player != null) {
                 final NBTTagCompound var4 = new NBTTagCompound();
                 var4.setString("allowedPlayer", player);
                 var2.appendTag(var4);
@@ -217,183 +301,5 @@ public class SpaceStationWorldData extends WorldSavedData
 
         nbttagcompound.setTag("allowedPlayers", var2);
         return nbttagcompound;
-    }
-
-    /**
-     * Retrieve an already created space station date entry
-     */
-    public static SpaceStationWorldData getStationData(World world, int stationID, EntityPlayer player)
-    {
-        return getStationData(world, stationID, -1, -1, -1, player);
-    }
-
-    /**
-     * Retrieve a space station data entry, creating if necessary (with provided
-     * data)
-     */
-    public static SpaceStationWorldData getStationData(World world, int stationID, int homeID, int providerIdDynamic, int providerIdStatic, EntityPlayer owner)
-    {
-        DimensionType providerType = DimensionManager.getProviderType(stationID);
-
-        boolean foundMatch = false;
-
-        // Loop through all registered space stations, checking for a provider ID
-        // match. If none is found, this method is
-        // being called on an incorrect
-        for (CelestialNode spaceStation : GalaxyRegistry.getSpaceStations())
-        {
-            LandableTrait land = spaceStation.getTrait(LandableTrait.class);
-            int dimId = land != null ? land.getDimensionId() : spaceStation.getDimensionID();
-            int dimIdStatic = land != null ? land.getDimensionIdStatic() : spaceStation.getDimensionID();
-            if (dimIdStatic == providerType.getId() || dimId == providerType.getId())
-            {
-                foundMatch = true;
-                break;
-            }
-        }
-
-        if (!foundMatch)
-        {
-            return null;
-        } else
-        {
-            final String stationIdentifier = SpaceStationWorldData.getSpaceStationID(stationID);
-            SpaceStationWorldData stationData = (SpaceStationWorldData) world.loadData(SpaceStationWorldData.class, Constants.GCDATAFOLDER + stationIdentifier);
-
-            if (stationData == null)
-            {
-                stationData = new SpaceStationWorldData(stationIdentifier);
-                world.setData(Constants.GCDATAFOLDER + stationIdentifier, stationData);
-                stationData.dataCompound = new NBTTagCompound();
-
-                if (owner != null)
-                {
-                    stationData.owner = PlayerUtil.getName(owner).replace(".", "");
-                }
-
-                stationData.spaceStationName = "Station: " + stationData.owner;
-
-                if (owner != null)
-                {
-                    stationData.allowedPlayers.add(PlayerUtil.getName(owner));
-                }
-
-                if (homeID == -1)
-                {
-                    throw new RuntimeException("Space station being created on bad home planet ID!");
-                } else
-                {
-                    stationData.homePlanet = homeID;
-                }
-
-                if (providerIdDynamic == -1 || providerIdStatic == -1)
-                {
-                    throw new RuntimeException("Space station being created on bad provider IDs!");
-                } else
-                {
-                    stationData.dimensionIdDynamic = providerIdDynamic;
-                    stationData.dimensionIdStatic = providerIdStatic;
-                }
-
-                stationData.markDirty();
-            }
-
-            if (stationData.getSpaceStationName().replace(" ", "").isEmpty())
-            {
-                stationData.setSpaceStationName("Station: " + stationData.owner);
-                stationData.markDirty();
-            }
-
-            return stationData;
-        }
-    }
-
-    public static SpaceStationWorldData getMPSpaceStationData(World var0, int var1, EntityPlayer player)
-    {
-        final String var2 = SpaceStationWorldData.getSpaceStationID(var1);
-        if (var0 == null)
-        {
-            var0 = WorldUtil.getWorldForDimensionServer(0);
-        }
-        SpaceStationWorldData var3 = null;
-
-        if (var0 != null)
-        {
-            var3 = (SpaceStationWorldData) var0.loadData(SpaceStationWorldData.class, Constants.GCDATAFOLDER + var2);
-        } else
-        {
-            Galacticraft.logger.error("No world for dimension 0?  That should be unpossible!  Please report at https://github.com/micdoodle8/Galacticraft/issues/2617");
-        }
-
-        if (var3 == null)
-        {
-            var3 = new SpaceStationWorldData(var2);
-            var0.setData(Constants.GCDATAFOLDER + var2, var3);
-            var3.dataCompound = new NBTTagCompound();
-
-            if (player != null)
-            {
-                var3.owner = PlayerUtil.getName(player).replace(".", "");
-            }
-
-            var3.spaceStationName = "Station: " + var3.owner;
-
-            if (player != null)
-            {
-                var3.allowedPlayers.add(PlayerUtil.getName(player));
-            }
-
-            var3.markDirty();
-        }
-
-        if (var3.getSpaceStationName().replace(" ", "").isEmpty())
-        {
-            var3.setSpaceStationName("Station: " + var3.owner);
-            var3.markDirty();
-        }
-
-        return var3;
-    }
-
-    public static String getSpaceStationID(int dimID)
-    {
-        return "spacestation_" + dimID;
-    }
-
-    public static void updateSSOwnership(EntityPlayerMP player, String playerName, GCPlayerStats stats, int stationID, SpaceStationWorldData stationData)
-    {
-        if (stationData == null)
-        {
-            stationData = SpaceStationWorldData.getMPSpaceStationData(null, stationID, null);
-        }
-
-        if (stationData.owner.equals(playerName))
-        {
-            // This player is the owner of the station - ensure stats data
-            // matches
-            if (!(stats.getSpaceStationDimensionData().values().contains(stationID)))
-            {
-                Galacticraft.logger.debug("Player owns station: " + stationData.getSpaceStationName() + " with home planet " + stationData.getHomePlanet());
-                stats.getSpaceStationDimensionData().put(stationData.getHomePlanet(), stationID);
-            }
-        } else
-        {
-            // This player is the owner of the station - remove from stats data
-            Integer savedOwned = stats.getSpaceStationDimensionData().get(stationData.getHomePlanet());
-            if (savedOwned != null && savedOwned == stationID)
-            {
-                Galacticraft.logger.debug("Player does not own station: " + stationData.getSpaceStationName() + " with home planet " + stationData.getHomePlanet());
-                stats.getSpaceStationDimensionData().remove(savedOwned);
-            }
-        }
-    }
-
-    public static void checkAllStations(EntityPlayerMP thePlayer, GCPlayerStats stats)
-    {
-        String name = PlayerUtil.getName(thePlayer).replace(".", "");
-        for (int id : WorldUtil.registeredSpaceStations.keySet())
-        {
-            SpaceStationWorldData.updateSSOwnership(thePlayer, name, stats, id, null);
-        }
     }
 }

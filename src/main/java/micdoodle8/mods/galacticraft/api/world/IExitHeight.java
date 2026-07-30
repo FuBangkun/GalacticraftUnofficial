@@ -12,8 +12,8 @@ package micdoodle8.mods.galacticraft.api.world;
  * be teleported <p> Implement into world providers
  */
 public interface IExitHeight {
-	/**
-	 * @return y-coordinate that spacecraft leaves the dimension
-	 */
-	double getYCoordinateToTeleport();
+    /**
+     * @return y-coordinate that spacecraft leaves the dimension
+     */
+    double getYCoordinateToTeleport();
 }
