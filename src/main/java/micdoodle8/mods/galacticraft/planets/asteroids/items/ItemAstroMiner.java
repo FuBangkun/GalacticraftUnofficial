@@ -14,17 +14,16 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.items.ISortableItem;
+import micdoodle8.mods.galacticraft.core.items.ISortableVehicle;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryVehicle;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.ConfigManagerAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityMinerBase;
 import net.minecraft.block.Block;
 import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
@@ -41,20 +40,13 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 
-public class ItemAstroMiner extends Item implements IHoldableItem, ISortableItem, GCRarity {
-
+public class ItemAstroMiner extends Item implements IHoldableItem, ISortableVehicle, GCRarity {
     public ItemAstroMiner(String assetName) {
         super();
         this.setMaxDamage(0);
         this.setMaxStackSize(1);
         this.setTranslationKey(assetName);
-        // this.setTextureName("arrow");
-    }
-
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab() {
-        return Galacticraft.galacticraftItemsTab;
+        this.setCreativeTab(Galacticraft.galacticraftVehiclesTab);
     }
 
     @Override
@@ -74,7 +66,7 @@ public class ItemAstroMiner extends Item implements IHoldableItem, ISortableItem
                 }
             }
 
-            if (id == AsteroidBlocks.minerBaseFull) {
+            if (id == AsteroidsBlocks.minerBaseFull) {
                 tile = worldIn.getTileEntity(pos);
             }
 
@@ -145,7 +137,7 @@ public class ItemAstroMiner extends Item implements IHoldableItem, ISortableItem
     }
 
     @Override
-    public EnumSortCategoryItem getCategory(int meta) {
-        return EnumSortCategoryItem.GENERAL;
+    public EnumSortCategoryVehicle getCategory(int meta) {
+        return EnumSortCategoryVehicle.OTHER;
     }
 }

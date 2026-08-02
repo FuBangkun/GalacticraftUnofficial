@@ -5,13 +5,13 @@
  * See LICENSE file in the project root for details.
  */
 
-package micdoodle8.mods.galacticraft.core.entities;
+package micdoodle8.mods.galacticraft.planets.moon.entities;
 
 import lombok.Setter;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
+import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -40,7 +40,6 @@ import java.util.List;
 import java.util.Objects;
 
 public class EntityMeteorChunk extends Entity implements IProjectile {
-
     private static final DataParameter<Boolean> IS_HOT = EntityDataManager.createKey(EntityMeteorChunk.class, DataSerializers.BOOLEAN);
     private final float randYawInc;
     private final float randPitchInc;
@@ -360,7 +359,7 @@ public class EntityMeteorChunk extends Entity implements IProjectile {
         if (!this.world.isRemote && this.inGround) {
             boolean flag = this.canBePickedUp == 1 || this.canBePickedUp == 2 && entityPlayer.capabilities.isCreativeMode;
 
-            if (this.canBePickedUp == 1 && !entityPlayer.inventory.addItemStackToInventory(new ItemStack(GCItems.meteorChunk, 1, 0))) {
+            if (this.canBePickedUp == 1 && !entityPlayer.inventory.addItemStackToInventory(new ItemStack(MoonItems.meteorChunk, 1, 0))) {
                 flag = false;
             }
 
@@ -388,5 +387,4 @@ public class EntityMeteorChunk extends Entity implements IProjectile {
         d0 = d0 * 64.0D * 10.0;
         return distance < d0 * d0;
     }
-
 }

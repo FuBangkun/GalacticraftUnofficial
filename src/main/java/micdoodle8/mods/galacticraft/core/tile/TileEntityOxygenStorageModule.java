@@ -173,7 +173,7 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
 //        if (from.ordinal() == this.getBlockMetadata() - BlockMachine2.OXYGEN_STORAGE_MODULE_METADATA + 2 && Galacticraft.isPlanetsLoaded)
 //        {
 //            //Can fill with LOX only
-//            return fluid != null && fluid.getName().equals(AsteroidsModule.fluidLiquidOxygen.getName());
+//            return fluid != null && fluid.getName().equals(AsteroidsFluids.fluidLiquidOxygen.getName());
 //        }
 
         return super.canFill(from, fluid);
@@ -199,7 +199,7 @@ public class TileEntityOxygenStorageModule extends TileEntityOxygen implements I
 //
 //        if (metaside == side && Galacticraft.isPlanetsLoaded)
 //        {
-//            tankInfo = new FluidTankInfo[] { new FluidTankInfo(new FluidStack(AsteroidsModule.fluidLiquidOxygen, (int) (this.getOxygenStored() * Constants.LOX_GAS_RATIO)), (int) (OXYGEN_CAPACITY * Constants.LOX_GAS_RATIO)) };
+//            tankInfo = new FluidTankInfo[] { new FluidTankInfo(new FluidStack(AsteroidsFluids.fluidLiquidOxygen, (int) (this.getOxygenStored() * Constants.LOX_GAS_RATIO)), (int) (OXYGEN_CAPACITY * Constants.LOX_GAS_RATIO)) };
 //        }
 //        return tankInfo;
         return super.getTankInfo(from);

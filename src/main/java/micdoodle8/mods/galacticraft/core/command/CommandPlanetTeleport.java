@@ -8,12 +8,12 @@
 package micdoodle8.mods.galacticraft.core.command;
 
 import micdoodle8.mods.galacticraft.api.entity.IRocketType;
-import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
@@ -59,7 +59,7 @@ public class CommandPlanetTeleport extends CommandBase {
                     GCPlayerStats stats = GCPlayerStats.get(playerBase);
                     stats.setRocketStacks(NonNullList.withSize(2, ItemStack.EMPTY));
                     stats.setRocketType(IRocketType.EnumRocketType.DEFAULT.ordinal());
-                    stats.setRocketItem(GCItems.rocketTier1);
+                    stats.setRocketItem(MoonItems.rocketTier1);
                     stats.setFuelLevel(1000);
                     stats.setCoordsTeleportedFromX(spawnPoint.getX());
                     stats.setCoordsTeleportedFromZ(spawnPoint.getZ());

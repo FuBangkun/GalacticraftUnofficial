@@ -2,6 +2,7 @@ package micdoodle8.mods.galacticraft.planets.sol.world.gen;
 
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
+import micdoodle8.mods.galacticraft.planets.sol.SolBlocks;
 import micdoodle8.mods.galacticraft.planets.sol.SolModule;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Biomes;
@@ -26,7 +27,7 @@ public class ChunkProviderSol extends ChunkProviderBase {
         flatGeneratorInfo.setBiome(Biome.getIdForBiome(Biomes.VOID));
         List<FlatLayerInfo> info = flatGeneratorInfo.getFlatLayers();
         info.add(new FlatLayerInfo(1, Blocks.BEDROCK));
-        info.add(new FlatLayerInfo(64, SolModule.blockSolPlasma));
+        info.add(new FlatLayerInfo(64, SolBlocks.blockSolPlasma));
         flatGeneratorInfo.updateLayers();
     }
 

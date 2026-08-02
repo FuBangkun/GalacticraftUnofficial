@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityEntryPod;
 import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
@@ -144,16 +144,16 @@ public class TeleportTypeAsteroids implements ITeleportType {
                 // Clear the downward path of small asteroids and any other
                 // asteroid rock
                 for (int y = k + 2; y < 256; y++) {
-                    if (world.getBlockState(new BlockPos(x, y, z)).getBlock() == AsteroidBlocks.blockBasic) {
+                    if (world.getBlockState(new BlockPos(x, y, z)).getBlock() == AsteroidsBlocks.blockBasic) {
                         world.setBlockToAir(new BlockPos(x, y, z));
                     }
-                    if (world.getBlockState(new BlockPos(x - 1, y, z)).getBlock() == AsteroidBlocks.blockBasic) {
+                    if (world.getBlockState(new BlockPos(x - 1, y, z)).getBlock() == AsteroidsBlocks.blockBasic) {
                         world.setBlockToAir(new BlockPos(x - 1, y, z));
                     }
-                    if (world.getBlockState(new BlockPos(x, y, z - 1)).getBlock() == AsteroidBlocks.blockBasic) {
+                    if (world.getBlockState(new BlockPos(x, y, z - 1)).getBlock() == AsteroidsBlocks.blockBasic) {
                         world.setBlockToAir(new BlockPos(x, y, z - 1));
                     }
-                    if (world.getBlockState(new BlockPos(x - 1, y, z - 1)).getBlock() == AsteroidBlocks.blockBasic) {
+                    if (world.getBlockState(new BlockPos(x - 1, y, z - 1)).getBlock() == AsteroidsBlocks.blockBasic) {
                         world.setBlockToAir(new BlockPos(x - 1, y, z - 1));
                     }
                 }
@@ -230,7 +230,7 @@ public class TeleportTypeAsteroids implements ITeleportType {
     private void doBlock(World world, int x, int y, int z) {
         int meta = (int) (world.rand.nextFloat() * 1.5F);
         if (world.isAirBlock(new BlockPos(x, y, z))) {
-            world.setBlockState(new BlockPos(x, y, z), AsteroidBlocks.blockBasic.getStateFromMeta(meta), 2);
+            world.setBlockState(new BlockPos(x, y, z), AsteroidsBlocks.blockBasic.getStateFromMeta(meta), 2);
         }
     }
 

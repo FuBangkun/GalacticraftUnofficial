@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.perlin.NoiseModule;
 import micdoodle8.mods.galacticraft.core.perlin.generator.Billowed;
 import micdoodle8.mods.galacticraft.core.perlin.generator.Gradient;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.ConfigManagerAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import net.minecraft.block.*;
@@ -67,7 +67,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase {
     private static final int LAVA_CHANCE = 2;
     private static final int GLOWSTONE_CHANCE = 20;
     private static final HashSet<BlockVec3> chunksDone = new HashSet<>();
-    final Block ASTEROID_STONE = AsteroidBlocks.blockBasic;
+    final Block ASTEROID_STONE = AsteroidsBlocks.blockBasic;
     final byte ASTEROID_STONE_META_0 = 0;
     final byte ASTEROID_STONE_META_1 = 1;
     // pair
@@ -149,7 +149,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase {
         this.shellHandler.addBlock(new SpecialAsteroidBlock(this.ASTEROID_STONE, this.ASTEROID_STONE_META_0, 1, .15));
         this.shellHandler.addBlock(new SpecialAsteroidBlock(this.ASTEROID_STONE, this.ASTEROID_STONE_META_1, 3, .15));
         this.shellHandler.addBlock(new SpecialAsteroidBlock(this.ASTEROID_STONE, this.ASTEROID_STONE_META_2, 1, .15));
-        this.shellHandler.addBlock(new SpecialAsteroidBlock(AsteroidBlocks.blockDenseIce, (byte) 0, 1, .15));
+        this.shellHandler.addBlock(new SpecialAsteroidBlock(AsteroidsBlocks.blockDenseIce, (byte) 0, 1, .15));
     }
 
     public static void reset() {
@@ -205,7 +205,7 @@ public class ChunkProviderAsteroids extends ChunkProviderBase {
         final float hollowSize = rand.nextFloat() * (ChunkProviderAsteroids.MAX_HOLLOW_SIZE - ChunkProviderAsteroids.MIN_HOLLOW_SIZE) + ChunkProviderAsteroids.MIN_HOLLOW_SIZE;
         if (rand.nextInt(ChunkProviderAsteroids.HOLLOW_CHANCE) == 0 && size >= ChunkProviderAsteroids.MIN_RADIUS_FOR_HOLLOW) {
             isHollow = true;
-            shell = new SpecialAsteroidBlock(AsteroidBlocks.blockDenseIce, (byte) 0, 1, .15);
+            shell = new SpecialAsteroidBlock(AsteroidsBlocks.blockDenseIce, (byte) 0, 1, .15);
         }
 
         // Add to the list of asteroids for external use

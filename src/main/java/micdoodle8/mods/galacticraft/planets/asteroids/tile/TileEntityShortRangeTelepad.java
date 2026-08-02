@@ -25,7 +25,7 @@ import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.blocks.BlockTelepadFake;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.ShortRangeTelepadHandler;
 import micdoodle8.mods.galacticraft.planets.asteroids.network.PacketSimpleAsteroids;
@@ -260,8 +260,8 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
         List<BlockPos> positions = new LinkedList<>();
         this.getPositions(placedPosition, positions);
         for (BlockPos vecToAdd : positions) {
-            ((BlockTelepadFake) AsteroidBlocks.fakeTelepad).makeFakeBlock(world, vecToAdd, placedPosition,
-                    AsteroidBlocks.fakeTelepad.getDefaultState().withProperty(BlockTelepadFake.TOP, vecToAdd.getY() == placedPosition.getY() + 2));
+            ((BlockTelepadFake) AsteroidsBlocks.fakeTelepad).makeFakeBlock(world, vecToAdd, placedPosition,
+                    AsteroidsBlocks.fakeTelepad.getDefaultState().withProperty(BlockTelepadFake.TOP, vecToAdd.getY() == placedPosition.getY() + 2));
         }
     }
 
@@ -298,7 +298,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
         for (BlockPos pos : positions) {
             IBlockState stateAt = this.world.getBlockState(pos);
 
-            if (stateAt.getBlock() == AsteroidBlocks.fakeTelepad) {
+            if (stateAt.getBlock() == AsteroidsBlocks.fakeTelepad) {
                 this.world.destroyBlock(pos, false);
             }
         }

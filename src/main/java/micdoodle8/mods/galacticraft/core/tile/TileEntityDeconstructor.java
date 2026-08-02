@@ -22,6 +22,7 @@ import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
+import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
@@ -75,8 +76,8 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
         addSalvage(new ItemStack(MarsItems.marsItemBasic, 1, 2)); // Desh ingot
         addSalvage(new ItemStack(GCItems.flagPole));
         addSalvage(new ItemStack(GCItems.heavyPlatingTier1));
-        addSalvage(new ItemStack(GCItems.itemBasicMoon, 1, 1)); // Compressed meteoric iron
-        addSalvage(new ItemStack(GCItems.itemBasicMoon, 1, 0)); // Meteoric iron ingot
+        addSalvage(new ItemStack(MoonItems.itemBasicMoon, 1, 1)); // Compressed meteoric iron
+        addSalvage(new ItemStack(MoonItems.itemBasicMoon, 1, 0)); // Meteoric iron ingot
         addSalvage(new ItemStack(GCItems.basicItem, 1, 9)); // Compressed steel
         addSalvage(new ItemStack(GCItems.basicItem, 1, 10)); // Compressed bronze
         addSalvage(new ItemStack(GCItems.basicItem, 1, 6));

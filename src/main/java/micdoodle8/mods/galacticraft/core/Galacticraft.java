@@ -60,6 +60,7 @@ import micdoodle8.mods.galacticraft.planets.asteroids.recipe.RecipeManagerAstero
 import micdoodle8.mods.galacticraft.planets.mars.recipe.RecipeManagerMars;
 import micdoodle8.mods.galacticraft.planets.moon.ConfigManagerMoon;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
+import micdoodle8.mods.galacticraft.planets.moon.recipe.RecipeManagerMoon;
 import micdoodle8.mods.galacticraft.planets.venus.recipe.RecipeManagerVenus;
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
@@ -126,6 +127,7 @@ public class Galacticraft {
 
     public static CreativeTabGC galacticraftBlocksTab;
     public static CreativeTabGC galacticraftItemsTab;
+    public static CreativeTabGC galacticraftVehiclesTab;
 
     public static CelestialNode nodeMilkyWay;
     public static CelestialNode nodeSun;
@@ -224,6 +226,7 @@ public class Galacticraft {
 
         Galacticraft.galacticraftBlocksTab = new CreativeTabGC(CreativeTabs.getNextID(), "galacticraft_blocks", null, null);
         Galacticraft.galacticraftItemsTab = new CreativeTabGC(CreativeTabs.getNextID(), "galacticraft_items", null, null);
+        Galacticraft.galacticraftVehiclesTab = new CreativeTabGC(CreativeTabs.getNextID(), "galacticraft_vehicles", null, null);
 
         GCFluids.registerOilandFuel();
 
@@ -247,11 +250,12 @@ public class Galacticraft {
     @EventHandler
     public void init(FMLInitializationEvent event) {
         Galacticraft.galacticraftBlocksTab.setItemForTab(new ItemStack(Item.getItemFromBlock(GCBlocks.machineBase2)));
-        Galacticraft.galacticraftItemsTab.setItemForTab(new ItemStack(GCItems.rocketTier1));
+        Galacticraft.galacticraftItemsTab.setItemForTab(new ItemStack(GCItems.basicItem, 1, 14));
 
         if (FMLCommonHandler.instance().getSide() == Side.CLIENT) {
             GCBlocks.finalizeSort();
             GCItems.finalizeSort();
+            GCItems.finalizeSortVehicle();
         }
 
         Galacticraft.proxy.init(event);
@@ -609,13 +613,10 @@ public class Galacticraft {
     }
 
     private void registerOtherEntities() {
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityTier1Rocket.class, "rocket_t1", 150, 1, false);
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityMeteor.class, "meteor", 150, 5, true);
         GCCoreUtil.registerGalacticraftNonMobEntity(EntityBuggy.class, "buggy", 150, 5, true);
         GCCoreUtil.registerGalacticraftNonMobEntity(EntityFlag.class, "gcflag", 150, 5, true);
         GCCoreUtil.registerGalacticraftNonMobEntity(EntityParachest.class, "para_chest", 150, 5, true);
         GCCoreUtil.registerGalacticraftNonMobEntity(EntityLander.class, "lander", 150, 5, false);
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityMeteorChunk.class, "meteor_chunk", 150, 5, true);
         GCCoreUtil.registerGalacticraftNonMobEntity(EntityCelestialFake.class, "celestial_screen", 150, 5, false);
         GCCoreUtil.registerGalacticraftNonMobEntity(EntityHangingSchematic.class, "hanging_schematic", 150, 5, false);
     }
@@ -661,6 +662,7 @@ public class Galacticraft {
             if (GCCoreUtil.getEffectiveSide() == Side.CLIENT) {
                 for (Item item : Galacticraft.itemListTrue) {
                     GCItems.registerSorted(item);
+                    GCItems.registerSortedVehicle(item);
                 }
                 for (Block block : Galacticraft.blocksList) {
                     GCBlocks.registerSorted(block);
@@ -677,6 +679,7 @@ public class Galacticraft {
             RecipeManagerGC.setConfigurableRecipes();
 
             // PLANETS
+            RecipeManagerMoon.addUniversalRecipes();
             RecipeManagerAsteroids.addUniversalRecipes();
             RecipeManagerMars.addUniversalRecipes();
             RecipeManagerVenus.addUniversalRecipes();

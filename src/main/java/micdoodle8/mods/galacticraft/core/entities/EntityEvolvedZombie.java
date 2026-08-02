@@ -12,6 +12,7 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.IAttribute;
 import net.minecraft.entity.monster.EntityZombie;
@@ -93,7 +94,7 @@ public class EntityEvolvedZombie extends EntityZombie implements IEntityBreathab
                 break;
             case 3:
             case 4:
-                this.dropItem(GCItems.meteoricIronRaw, 1);
+                this.dropItem(MoonItems.meteoricIronRaw, 1);
                 break;
             case 5:
             case 6:

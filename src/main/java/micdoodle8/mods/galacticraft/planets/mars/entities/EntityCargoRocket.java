@@ -39,7 +39,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, IInventory, IWorldTransferCallback {
-
     public EnumRocketType rocketType;
     public float rumble;
 
@@ -61,11 +60,13 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
     }
 
     public float getCargoFilledAmount() {
-        float weight = 1;
+        float weight = 1.0F;
 
-        for (ItemStack stack : this.stacks) {
-            if (stack != null && !stack.isEmpty()) {
-                weight = (float) (weight + 0.1D);
+        if (this.stacks != null) {
+            for (var stack : this.stacks) {
+                if (!stack.isEmpty()) {
+                    weight += 0.1F;
+                }
             }
         }
 
@@ -80,38 +81,34 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
     @Override
     public void onUpdate() {
         if (this.launchPhase >= EnumLaunchPhase.LAUNCHED.ordinal() && this.hasValidFuel()) {
-            double motionScalar = this.timeSinceLaunch / 250;
-
-            motionScalar = Math.min(motionScalar, 1);
+            double motionScalar = Math.min(this.timeSinceLaunch / 250.0D, 1.0D);
 
             double modifier = this.getCargoFilledAmount();
             motionScalar *= 5.0D / modifier;
 
-            if (this.launchPhase != EnumLaunchPhase.LANDING.ordinal()) {
-                if (motionScalar != 0.0) {
-                    this.motionY = -motionScalar * Math.cos((this.rotationPitch - 180) / Constants.RADIANS_TO_DEGREES_D);
-                }
+            if (this.launchPhase != EnumLaunchPhase.LANDING.ordinal() && motionScalar != 0.0D) {
+                this.motionY = -motionScalar * Math.cos((this.rotationPitch - 180.0F) / Constants.RADIANS_TO_DEGREES_D);
             }
 
             double multiplier = 1.0D;
-
-            if (this.world.provider instanceof IGalacticraftWorldProvider) {
-                multiplier = ((IGalacticraftWorldProvider) this.world.provider).getFuelUsageMultiplier();
-
+            if (this.world.provider instanceof IGalacticraftWorldProvider gcProvider) {
+                multiplier = gcProvider.getFuelUsageMultiplier();
                 if (multiplier <= 0) {
-                    multiplier = 1;
+                    multiplier = 1.0D;
                 }
             }
 
-            if (this.timeSinceLaunch % MathHelper.floor(3 * (1 / multiplier)) == 0) {
+            int fuelInterval = Math.max(1, MathHelper.floor(3.0D / multiplier));
+            if (this.timeSinceLaunch % fuelInterval == 0) {
                 this.removeFuel(1);
                 if (!this.hasValidFuel()) {
                     this.stopRocketSound();
                 }
             }
         } else if (!this.hasValidFuel() && this.getLaunched()) {
-            if (Math.abs(Math.sin(this.timeSinceLaunch / 1000)) / 10 != 0.0) {
-                this.motionY -= Math.abs(Math.sin(this.timeSinceLaunch / 1000)) / 20;
+            double dropFactor = Math.abs(Math.sin(this.timeSinceLaunch / 1000.0D)) / 10.0D;
+            if (dropFactor != 0.0D) {
+                this.motionY -= dropFactor / 2.0D;
             }
         }
 
@@ -119,27 +116,19 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
 
         if (this.rumble > 0) {
             this.rumble--;
-        }
-
-        if (this.rumble < 0) {
+        } else if (this.rumble < 0) {
             this.rumble++;
         }
 
         if (this.launchPhase >= EnumLaunchPhase.IGNITED.ordinal()) {
             this.performHurtAnimation();
-
             this.rumble = (float) this.rand.nextInt(3) - 3;
         }
 
-        int i;
+        int particleChance = (this.timeUntilLaunch >= 100) ? Math.abs(this.timeUntilLaunch / 100) : 1;
 
-        if (this.timeUntilLaunch >= 100) {
-            i = Math.abs(this.timeUntilLaunch / 100);
-        } else {
-            i = 1;
-        }
-
-        if ((this.getLaunched() || this.launchPhase == EnumLaunchPhase.IGNITED.ordinal() && this.rand.nextInt(i) == 0) && !ConfigManagerCore.client.disableSpaceshipParticles && this.hasValidFuel()) {
+        if ((this.getLaunched() || (this.launchPhase == EnumLaunchPhase.IGNITED.ordinal() && this.rand.nextInt(particleChance) == 0))
+                && !ConfigManagerCore.client.disableSpaceshipParticles && this.hasValidFuel()) {
             if (this.world.isRemote) {
                 this.spawnParticles(this.getLaunched());
             }
@@ -152,50 +141,38 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
     }
 
     protected void spawnParticles(boolean launched) {
+        if (this.isDead) {
+            return;
+        }
+
         double sinPitch = Math.sin(this.rotationPitch / Constants.RADIANS_TO_DEGREES_D);
-        double x1 = 2 * Math.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
-        double z1 = 2 * Math.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
-        double y1 = 2 * Math.cos((this.rotationPitch - 180) / Constants.RADIANS_TO_DEGREES_D);
+        double x1 = 2.0D * Math.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
+        double z1 = 2.0D * Math.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
+        double y1 = 2.0D * Math.cos((this.rotationPitch - 180.0F) / Constants.RADIANS_TO_DEGREES_D);
 
         if (this.launchPhase == EnumLaunchPhase.LANDING.ordinal() && this.targetVec != null) {
-            double modifier = this.posY - this.targetVec.getY();
-            modifier = Math.max(modifier, 1.0);
+            double modifier = Math.max(this.posY - this.targetVec.getY(), 1.0D);
             x1 *= modifier / 60.0D;
             y1 *= modifier / 60.0D;
             z1 *= modifier / 60.0D;
         }
 
-        final double y = this.prevPosY + (this.posY - this.prevPosY) - 0.4;
+        double y = this.prevPosY + (this.posY - this.prevPosY) - 0.4D;
 
-        if (!this.isDead) {
-            EntityLivingBase riddenByEntity = this.getPassengers().isEmpty() || !(this.getPassengers().getFirst() instanceof EntityLivingBase) ? null : (EntityLivingBase) this.getPassengers().getFirst();
-            Galacticraft.proxy.spawnParticle(this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle",
-                    new Vector3(this.posX + 0.2 - this.rand.nextDouble() / 10 + x1, y, this.posZ + 0.2 - this.rand.nextDouble() / 10 + z1), new Vector3(x1, y1, z1), new Object[]
-                            {riddenByEntity});
-            Galacticraft.proxy.spawnParticle(this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle",
-                    new Vector3(this.posX - 0.2 + this.rand.nextDouble() / 10 + x1, y, this.posZ + 0.2 - this.rand.nextDouble() / 10 + z1), new Vector3(x1, y1, z1), new Object[]
-                            {riddenByEntity});
-            Galacticraft.proxy.spawnParticle(this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle",
-                    new Vector3(this.posX - 0.2 + this.rand.nextDouble() / 10 + x1, y, this.posZ - 0.2 + this.rand.nextDouble() / 10 + z1), new Vector3(x1, y1, z1), new Object[]
-                            {riddenByEntity});
-            Galacticraft.proxy.spawnParticle(this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle",
-                    new Vector3(this.posX + 0.2 - this.rand.nextDouble() / 10 + x1, y, this.posZ - 0.2 + this.rand.nextDouble() / 10 + z1), new Vector3(x1, y1, z1), new Object[]
-                            {riddenByEntity});
-            Galacticraft.proxy.spawnParticle(this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle", new Vector3(this.posX + x1, y, this.posZ + z1), new Vector3(x1, y1, z1), new Object[]
-                    {riddenByEntity});
-            Galacticraft.proxy.spawnParticle(this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle", new Vector3(this.posX + 0.2 + x1, y, this.posZ + z1), new Vector3(x1, y1, z1),
-                    new Object[]
-                            {riddenByEntity});
-            Galacticraft.proxy.spawnParticle(this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle", new Vector3(this.posX - 0.2 + x1, y, this.posZ + z1), new Vector3(x1, y1, z1),
-                    new Object[]
-                            {riddenByEntity});
-            Galacticraft.proxy.spawnParticle(this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle", new Vector3(this.posX + x1, y, this.posZ + 0.2D + z1), new Vector3(x1, y1, z1),
-                    new Object[]
-                            {riddenByEntity});
-            Galacticraft.proxy.spawnParticle(this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle", new Vector3(this.posX + x1, y, this.posZ - 0.2D + z1), new Vector3(x1, y1, z1),
-                    new Object[]
-                            {riddenByEntity});
-        }
+        EntityLivingBase riddenByEntity = (!this.getPassengers().isEmpty() && this.getPassengers().getFirst() instanceof EntityLivingBase living) ? living : null;
+        Object[] rider = { riddenByEntity };
+        String particleName = launched ? "launchFlameLaunched" : "launchFlameIdle";
+
+        var motionVec = new Vector3(x1, y1, z1);
+        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + 0.2 - this.rand.nextDouble() / 10D + x1, y, this.posZ + 0.2 - this.rand.nextDouble() / 10D + z1), motionVec, rider);
+        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX - 0.2 + this.rand.nextDouble() / 10D + x1, y, this.posZ + 0.2 - this.rand.nextDouble() / 10D + z1), motionVec, rider);
+        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX - 0.2 + this.rand.nextDouble() / 10D + x1, y, this.posZ - 0.2 + this.rand.nextDouble() / 10D + z1), motionVec, rider);
+        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + 0.2 - this.rand.nextDouble() / 10D + x1, y, this.posZ - 0.2 + this.rand.nextDouble() / 10D + z1), motionVec, rider);
+        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + x1, y, this.posZ + z1), motionVec, rider);
+        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + 0.2 + x1, y, this.posZ + z1), motionVec, rider);
+        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX - 0.2 + x1, y, this.posZ + z1), motionVec, rider);
+        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + x1, y, this.posZ + 0.2D + z1), motionVec, rider);
+        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + x1, y, this.posZ - 0.2D + z1), motionVec, rider);
     }
 
     @Override
@@ -222,8 +199,6 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
     @Override
     public void onReachAtmosphere() {
         if (this.world.isRemote) {
-            // stop the sounds on the client - but do not reset, the rocket may
-            // start again
             this.stopRocketSound();
             return;
         }
@@ -236,20 +211,21 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
             if (this.targetDimension != GCCoreUtil.getDimensionID(this.world)) {
                 Galacticraft.LOGGER.debug("Destination is in different dimension: {}", this.targetDimension);
                 WorldProvider targetDim = WorldUtil.getProviderForDimensionServer(this.targetDimension);
-                if (targetDim != null && targetDim.world instanceof WorldServer) {
+
+                if (targetDim != null && targetDim.world instanceof WorldServer targetWorld) {
                     Galacticraft.LOGGER.debug("Loaded destination dimension {}", this.targetDimension);
                     this.setPosition(this.targetVec.getX() + 0.5F, this.targetVec.getY() + 800, this.targetVec.getZ() + 0.5F);
-                    Entity e = WorldUtil.transferEntityToDimension(this, this.targetDimension, (WorldServer) targetDim.world, false, null);
+                    Entity e = WorldUtil.transferEntityToDimension(this, this.targetDimension, targetWorld, false, null);
 
-                    if (e instanceof EntityCargoRocket) {
+                    if (e instanceof EntityCargoRocket cargoRocket) {
                         Galacticraft.LOGGER.debug("Cargo rocket arrived at destination dimension, going into landing mode.");
-                        e.setPosition(this.targetVec.getX() + 0.5F, this.targetVec.getY() + 800, this.targetVec.getZ() + 0.5F);
-                        ((EntityCargoRocket) e).setLaunchPhase(EnumLaunchPhase.LANDING);
-                        // No setDead() following successful
-                        // transferEntityToDimension() - see javadoc on that
+                        cargoRocket.setPosition(this.targetVec.getX() + 0.5F, this.targetVec.getY() + 800, this.targetVec.getZ() + 0.5F);
+                        cargoRocket.setLaunchPhase(EnumLaunchPhase.LANDING);
                     } else {
                         Galacticraft.LOGGER.info("Error: failed to recreate the cargo rocket in landing mode on target planet.");
-                        e.setDead();
+                        if (e != null) {
+                            e.setDead();
+                        }
                         this.setDead();
                     }
                     return;
@@ -269,27 +245,24 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
 
     @Override
     public boolean processInitialInteract(EntityPlayer player, EnumHand hand) {
-        if (!this.world.isRemote && player instanceof EntityPlayerMP) {
-            MarsUtil.openCargoRocketInventory((EntityPlayerMP) player, this);
+        if (!this.world.isRemote && player instanceof EntityPlayerMP playerMP) {
+            MarsUtil.openCargoRocketInventory(playerMP, this);
         }
-
         return false;
     }
 
     @Override
     protected void writeEntityToNBT(NBTTagCompound nbt) {
-        if (world.isRemote) {
+        if (this.world.isRemote) {
             return;
         }
         nbt.setInteger("Type", this.rocketType.getIndex());
-
         super.writeEntityToNBT(nbt);
     }
 
     @Override
     protected void readEntityFromNBT(NBTTagCompound nbt) {
         this.rocketType = EnumRocketType.values()[nbt.getInteger("Type")];
-
         super.readEntityFromNBT(nbt);
     }
 
@@ -300,10 +273,7 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
 
     @Override
     public int getSizeInventory() {
-        if (this.rocketType == null) {
-            return 0;
-        }
-        return this.rocketType.getInventorySpace();
+        return (this.rocketType == null) ? 0 : this.rocketType.getInventorySpace();
     }
 
     @Override
@@ -329,9 +299,10 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
     @Override
     public List<ItemStack> getItemsDropped(List<ItemStack> droppedItemList) {
         super.getItemsDropped(droppedItemList);
-        ItemStack rocket = new ItemStack(MarsItems.rocketMars, 1, this.rocketType.getIndex() + 10);
-        rocket.setTagCompound(new NBTTagCompound());
-        rocket.getTagCompound().setInteger("RocketFuel", this.fuelTank.getFluidAmount());
+        var rocket = new ItemStack(MarsItems.rocketMars, 1, this.rocketType.getIndex() + 10);
+        var nbt = new NBTTagCompound();
+        nbt.setInteger("RocketFuel", this.fuelTank.getFluidAmount());
+        rocket.setTagCompound(nbt);
         droppedItemList.add(rocket);
         return droppedItemList;
     }

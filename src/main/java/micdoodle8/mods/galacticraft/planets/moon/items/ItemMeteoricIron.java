@@ -5,10 +5,11 @@
  * See LICENSE file in the project root for details.
  */
 
-package micdoodle8.mods.galacticraft.core.items;
+package micdoodle8.mods.galacticraft.planets.moon.items;
 
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;

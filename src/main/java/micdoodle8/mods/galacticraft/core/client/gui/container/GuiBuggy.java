@@ -40,7 +40,7 @@ public class GuiBuggy extends GuiContainerGC {
         super(new ContainerBuggy(par1IInventory, par2IInventory, type, FMLClientHandler.instance().getClient().player));
         this.upperChestInventory = par1IInventory;
         this.allowUserInput = false;
-        this.type = type;
+        this.type = type >= 4 ? type - 4 : type;
         this.ySize = 145 + this.type * 36;
     }
 

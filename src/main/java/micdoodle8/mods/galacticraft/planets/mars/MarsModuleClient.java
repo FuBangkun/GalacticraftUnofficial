@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.planets.mars;
 
 import com.google.common.collect.ImmutableList;
 import micdoodle8.mods.galacticraft.Reference;
+import micdoodle8.mods.galacticraft.api.entity.IRocketType.EnumRocketType;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
@@ -94,13 +95,13 @@ public class MarsModuleClient implements IPlanetsModuleClient {
         addPlanetVariants("mars_machine_t2", "gas_liquefier", "methane_synthesizer", "electrolyzer");
 
         var modelResourceLocation = new ModelResourceLocation(new ResourceLocation(Reference.MOD_ID, "rocket_t2"), "inventory");
-        for (int i = 0; i < 5; ++i) {
+        for (int i = 0; i < EnumRocketType.values().length; ++i) {
             ModelLoader.setCustomModelResourceLocation(MarsItems.rocketMars, i, modelResourceLocation);
         }
 
         modelResourceLocation = new ModelResourceLocation(new ResourceLocation(Reference.MOD_ID, "rocket_cargo"), "inventory");
-        for (int i = 11; i < 15; ++i) {
-            ModelLoader.setCustomModelResourceLocation(MarsItems.rocketMars, i, modelResourceLocation);
+        for (int i = 0; i < EnumRocketType.values().length; ++i) {
+            ModelLoader.setCustomModelResourceLocation(MarsItems.rocketCargo, i, modelResourceLocation);
         }
     }
 
@@ -135,7 +136,6 @@ public class MarsModuleClient implements IPlanetsModuleClient {
         if (side == Side.CLIENT && ID == PlanetsGuiIds.MACHINE_MARS) {
             var tile = world.getTileEntity(new BlockPos(x, y, z));
 
-            // 模式匹配 instanceof
             if (tile instanceof TileEntityTerraformer terraformer) {
                 return new GuiTerraformer(player.inventory, terraformer);
             } else if (tile instanceof TileEntityLaunchController launchController) {

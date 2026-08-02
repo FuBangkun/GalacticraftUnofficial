@@ -34,7 +34,6 @@ public class GCItems {
     public static Item oxTankMedium;
     public static Item oxTankHeavy;
     public static Item oxMask;
-    public static Item rocketTier1;
     public static Item sensorGlasses;
     public static Item sensorLens;
     public static Item steelPickaxe;
@@ -69,10 +68,7 @@ public class GCItems {
     public static Item foodItem;
     public static Item battery;
     public static Item infiniteBattery;
-    public static Item meteorChunk;
     public static Item wrench;
-    public static Item meteoricIronRaw;
-    public static Item itemBasicMoon;
     public static Item bucketOil;
     public static Item bucketFuel;
     public static Item prelaunchChecklist;
@@ -86,13 +82,13 @@ public class GCItems {
     public static ArrayList<Item> hiddenItems = new ArrayList<>();
     public static LinkedList<ItemCanisterGeneric> canisterTypes = new LinkedList<>();
     public static Map<EnumSortCategoryItem, List<StackSorted>> sortMapItems = Maps.newHashMap();
+    public static Map<EnumSortCategoryVehicle, List<StackSorted>> sortMapVehicles = Maps.newHashMap();
 
     public static void initItems() {
         GCItems.oxTankLight = new ItemOxygenTank(1, "oxygen_tank_light_full");
         GCItems.oxTankMedium = new ItemOxygenTank(2, "oxygen_tank_med_full");
         GCItems.oxTankHeavy = new ItemOxygenTank(3, "oxygen_tank_heavy_full");
         GCItems.oxMask = new ItemOxygenMask("oxygen_mask");
-        GCItems.rocketTier1 = new ItemTier1Rocket("rocket_t1");
         GCItems.sensorGlasses = new ItemSensorGlasses("sensor_glasses");
         GCItems.steelPickaxe = new ItemPickaxeGC("steel_pickaxe");
         GCItems.steelAxe = new ItemAxeGC("steel_axe");
@@ -127,10 +123,7 @@ public class GCItems {
         GCItems.foodItem = new ItemFood("food");
         GCItems.battery = new ItemBattery("battery");
         GCItems.infiniteBattery = new ItemBatteryInfinite("infinite_battery");
-        GCItems.meteorChunk = new ItemMeteorChunk("meteor_chunk");
         GCItems.wrench = new ItemUniversalWrench("standard_wrench");
-        GCItems.meteoricIronRaw = new ItemMeteoricIron("meteoric_iron_raw");
-        GCItems.itemBasicMoon = new ItemMoon("item_basic_moon");
         GCItems.prelaunchChecklist = new ItemPreLaunchChecklist("prelaunch_checklist");
         GCItems.ic2compat = new ItemIC2Compat("ic2compat");
         GCItems.emergencyKit = new ItemEmergencyKit("emergency_kit");
@@ -155,8 +148,6 @@ public class GCItems {
             }
         }
 
-        OreDictionary.registerOre("compressedMeteoricIron", new ItemStack(GCItems.itemBasicMoon, 1, 1));
-        OreDictionary.registerOre("ingotMeteoricIron", new ItemStack(GCItems.itemBasicMoon, 1, 0));
         if (CompatibilityManager.useAluDust()) {
             OreDictionary.registerOre("dustAluminum", new ItemStack(GCItems.ic2compat, 1, 0));
             OreDictionary.registerOre("dustAluminium", new ItemStack(GCItems.ic2compat, 1, 0));
@@ -210,6 +201,34 @@ public class GCItems {
         Galacticraft.galacticraftItemsTab.setTabSorter(tabSorterItems);
     }
 
+    public static void finalizeSortVehicle() {
+        List<StackSorted> itemOrderListVehicles = Lists.newArrayList();
+        for (EnumSortCategoryVehicle type : EnumSortCategoryVehicle.values()) {
+            List<StackSorted> stackSorteds = sortMapVehicles.get(type);
+            if (stackSorteds != null) {
+                itemOrderListVehicles.addAll(stackSorteds);
+            }
+        }
+
+        Comparator<ItemStack> tabSorterVehicles = Ordering.explicit(itemOrderListVehicles).onResultOf(input -> new StackSorted(input.getItem(), input.getItemDamage()));
+
+        Galacticraft.galacticraftVehiclesTab.setTabSorter(tabSorterVehicles);
+    }
+
+    public static void registerSortedVehicle(Item item) {
+        if (item instanceof ISortableVehicle sortableVehicle) {
+            NonNullList<ItemStack> items = NonNullList.create();
+            item.getSubItems(Galacticraft.galacticraftVehiclesTab, items);
+            for (ItemStack stack : items) {
+                EnumSortCategoryVehicle category = sortableVehicle.getCategory(stack.getItemDamage());
+                if (!sortMapVehicles.containsKey(category)) {
+                    sortMapVehicles.put(category, new ArrayList<>());
+                }
+                sortMapVehicles.get(category).add(new StackSorted(stack.getItem(), stack.getItemDamage()));
+            }
+        }
+    }
+
     public static void registerHarvestLevels() {
         GCItems.steelPickaxe.setHarvestLevel("pickaxe", 4);
         GCItems.steelAxe.setHarvestLevel("axe", 4);
@@ -233,7 +252,6 @@ public class GCItems {
     }
 
     public static void registerItems() {
-        GCItems.registerItem(GCItems.rocketTier1);
         GCItems.registerItem(GCItems.oxMask);
         GCItems.registerItem(GCItems.oxygenGear);
         GCItems.registerItem(GCItems.oxTankLight);
@@ -271,9 +289,6 @@ public class GCItems {
         GCItems.registerItem(GCItems.foodItem);
         GCItems.registerItem(GCItems.battery);
         GCItems.registerItem(GCItems.infiniteBattery);
-        GCItems.registerItem(GCItems.meteorChunk);
-        GCItems.registerItem(GCItems.meteoricIronRaw);
-        GCItems.registerItem(GCItems.itemBasicMoon);
         GCItems.registerItem(GCItems.flag);
         GCItems.registerItem(GCItems.parachute);
         GCItems.registerItem(GCItems.prelaunchChecklist);

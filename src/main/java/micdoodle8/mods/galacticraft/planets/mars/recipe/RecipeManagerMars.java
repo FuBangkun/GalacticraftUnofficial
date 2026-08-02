@@ -12,6 +12,7 @@ import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import micdoodle8.mods.galacticraft.planets.mars.util.MarsUtil;
+import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -29,7 +30,7 @@ public class RecipeManagerMars {
         OreDictionary.registerOre("ingotDesh", new ItemStack(MarsItems.marsItemBasic, 1, 2));
         OreDictionary.registerOre("compressedDesh", new ItemStack(MarsItems.marsItemBasic, 1, 4));
 
-        CompressorRecipes.addShapelessRecipe(new ItemStack(MarsItems.marsItemBasic, 1, 3), new ItemStack(GCItems.heavyPlatingTier1), new ItemStack(GCItems.itemBasicMoon, 1, 1));
+        CompressorRecipes.addShapelessRecipe(new ItemStack(MarsItems.marsItemBasic, 1, 3), new ItemStack(GCItems.heavyPlatingTier1), new ItemStack(MoonItems.itemBasicMoon, 1, 1));
         CompressorRecipes.addShapelessRecipe(new ItemStack(MarsItems.marsItemBasic, 1, 4), new ItemStack(MarsItems.marsItemBasic, 1, 2));
 
         // Smelting
@@ -135,43 +136,43 @@ public class RecipeManagerMars {
             input2.put(14, woodChest);
             input2.put(15, ItemStack.EMPTY);
             input2.put(16, ItemStack.EMPTY);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 11), input2);
+            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketCargo, 1, 1), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, ItemStack.EMPTY);
             input2.put(15, woodChest);
             input2.put(16, ItemStack.EMPTY);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 11), input2);
+            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketCargo, 1, 1), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, ItemStack.EMPTY);
             input2.put(15, ItemStack.EMPTY);
             input2.put(16, woodChest);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 11), input2);
+            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketCargo, 1, 1), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, woodChest);
             input2.put(15, woodChest);
             input2.put(16, ItemStack.EMPTY);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 12), input2);
+            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketCargo, 1, 2), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, woodChest);
             input2.put(15, ItemStack.EMPTY);
             input2.put(16, woodChest);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 12), input2);
+            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketCargo, 1, 2), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, ItemStack.EMPTY);
             input2.put(15, woodChest);
             input2.put(16, woodChest);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 12), input2);
+            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketCargo, 1, 2), input2);
 
             input2 = new HashMap<>(input);
             input2.put(14, woodChest);
             input2.put(15, woodChest);
             input2.put(16, woodChest);
-            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketMars, 1, 13), input2);
+            MarsUtil.adCargoRocketRecipe(new ItemStack(MarsItems.rocketCargo, 1, 3), input2);
         }
     }
 }

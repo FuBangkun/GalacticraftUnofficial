@@ -14,6 +14,7 @@ import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemBlockLaser;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.*;
 import micdoodle8.mods.galacticraft.planets.venus.items.ItemBlockBasicVenus;
 import net.minecraft.block.Block;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.oredict.OreDictionary;
 
 public class VenusBlocks implements IPlanetsBlocks {
@@ -39,6 +40,13 @@ public class VenusBlocks implements IPlanetsBlocks {
         solarArrayModule = new BlockSolarArrayModule("solar_array_module");
         solarArrayController = new BlockSolarArrayController("solar_array_controller");
         laserTurret = new BlockLaserTurret("laser_turret");
+
+        if (VenusFluids.sulphuricAcid.getBlock() == null) {
+            sulphuricAcid = new BlockSulphuricAcid("sulphuric_acid");
+            ((BlockSulphuricAcid) sulphuricAcid).setQuantaPerBlock(5);
+        } else {
+            sulphuricAcid = VenusFluids.sulphuricAcid.getBlock();
+        }
     }
 
     @Override
@@ -60,6 +68,9 @@ public class VenusBlocks implements IPlanetsBlocks {
         registerBlock(solarArrayModule, ItemBlockDesc.class);
         registerBlock(solarArrayController, ItemBlockDesc.class);
         registerBlock(laserTurret, ItemBlockLaser.class);
+        registerBlock(sulphuricAcid, ItemBlockDesc.class);
+        VenusFluids.sulphuricAcid.setBlock(sulphuricAcid);
+        FluidRegistry.addBucketForFluid(VenusFluids.sulphuricAcid);
     }
 
     @Override

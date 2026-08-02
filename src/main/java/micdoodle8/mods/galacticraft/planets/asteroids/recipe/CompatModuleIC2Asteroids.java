@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.planets.asteroids.recipe;
 import ic2.api.recipe.Recipes;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
 import net.minecraft.item.ItemStack;
@@ -25,7 +25,7 @@ public class CompatModuleIC2Asteroids {
         Recipes.macerator.addRecipe(Recipes.inputFactory.forStack(new ItemStack(AsteroidsItems.basicItem, 1, 6), 1), null, false, new ItemStack(AsteroidsItems.basicItem, 1, 9));
         // Asteroids and Venus versions of aluminum ore (because IC2 oredicting
         // or .ini will not pick up aluminum ores)
-        Recipes.macerator.addRecipe(Recipes.inputFactory.forStack(new ItemStack(AsteroidBlocks.blockBasic, 1, 3), 1), null, false, new ItemStack(GCItems.ic2compat, 2, 2));
+        Recipes.macerator.addRecipe(Recipes.inputFactory.forStack(new ItemStack(AsteroidsBlocks.blockBasic, 1, 3), 1), null, false, new ItemStack(GCItems.ic2compat, 2, 2));
         Recipes.macerator.addRecipe(Recipes.inputFactory.forStack(new ItemStack(VenusBlocks.venusBlock, 1, 4), 1), null, false, new ItemStack(GCItems.ic2compat, 2, 2));
     }
 }

@@ -25,7 +25,7 @@ import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
@@ -112,7 +112,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
                     for (int y = 0; y < 2; y++) {
                         for (int z = 0; z < 2; z++) {
                             BlockPos pos = posMain.add(x, y, z);
-                            w.setBlockState(pos, AsteroidBlocks.minerBaseFull.getDefaultState(), 2);
+                            w.setBlockState(pos, AsteroidsBlocks.minerBaseFull.getDefaultState(), 2);
                             final TileEntity tile = w.getTileEntity(pos);
 
                             if (tile instanceof TileEntityMinerBase) {
@@ -146,7 +146,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
             this.initialised = true;
             if (!this.world.isRemote && !this.isMaster) {
                 if (this.getMaster() == null) {
-                    this.world.setBlockState(this.getPos(), AsteroidBlocks.blockMinerBase.getDefaultState(), 2);
+                    this.world.setBlockState(this.getPos(), AsteroidsBlocks.blockMinerBase.getDefaultState(), 2);
                 }
             }
         }
@@ -525,7 +525,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
         for (BlockPos pos : positions) {
             IBlockState stateAt = this.world.getBlockState(pos);
 
-            if (stateAt.getBlock() == AsteroidBlocks.minerBaseFull) // GCBlocks.fakeBlock
+            if (stateAt.getBlock() == AsteroidsBlocks.minerBaseFull) // GCBlocks.fakeBlock
             // &&
             // (EnumBlockMultiType)
             // stateAt.getValue(BlockMulti.MULTI_TYPE)

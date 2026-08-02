@@ -5,12 +5,13 @@
  * See LICENSE file in the project root for details.
  */
 
-package micdoodle8.mods.galacticraft.core.items;
+package micdoodle8.mods.galacticraft.planets.moon.items;
 
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.entities.EntityMeteorChunk;
+import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteorChunk;
+import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.util.ITooltipFlag;

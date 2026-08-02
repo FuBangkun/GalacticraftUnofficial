@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.core.blocks.BlockTileGC;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityMinerBase;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -96,19 +96,19 @@ public class BlockMinerBaseFull extends BlockTileGC {
 
     @Override
     public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune) {
-        return Item.getItemFromBlock(AsteroidBlocks.blockMinerBase);
+        return Item.getItemFromBlock(AsteroidsBlocks.blockMinerBase);
     }
 
     @Override
     public List<ItemStack> getDrops(@Nonnull IBlockAccess world, @Nonnull BlockPos pos, @Nonnull IBlockState state, int fortune) {
         ArrayList<ItemStack> ret = new ArrayList<>();
-        ret.add(new ItemStack(Item.getItemFromBlock(AsteroidBlocks.blockMinerBase), 8, 0));
+        ret.add(new ItemStack(Item.getItemFromBlock(AsteroidsBlocks.blockMinerBase), 8, 0));
         return ret;
     }
 
     @Override
     public ItemStack getPickBlock(@Nonnull IBlockState state, @Nonnull RayTraceResult target, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player) {
-        return new ItemStack(Item.getItemFromBlock(AsteroidBlocks.blockMinerBase), 1, 0);
+        return new ItemStack(Item.getItemFromBlock(AsteroidsBlocks.blockMinerBase), 1, 0);
     }
 
     @Override

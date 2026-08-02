@@ -5,14 +5,14 @@
  * See LICENSE file in the project root for details.
  */
 
-package micdoodle8.mods.galacticraft.planets.moon.schematic;
+package micdoodle8.mods.galacticraft.core.schematic;
 
 import micdoodle8.mods.galacticraft.api.recipe.SchematicPage;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.client.gui.GuiIdsCore;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiSchematicBuggy;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerBuggyBench;
-import micdoodle8.mods.galacticraft.planets.moon.ConfigManagerMoon;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
@@ -24,7 +24,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class SchematicMoonBuggy extends SchematicPage {
     @Override
     public int getPageID() {
-        return ConfigManagerMoon.schematic.idSchematicMoonBuggy;
+        return ConfigManagerCore.schematic.idSchematicMoonBuggy;
     }
 
     @Override

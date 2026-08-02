@@ -103,7 +103,8 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
         this(var1);
         this.setPosition(var2, var4, var6);
         this.setBuggyType(type);
-        this.stacks = NonNullList.withSize(this.buggyType * 18, ItemStack.EMPTY);
+        int storageType = type >= 4 ? type - 4 : type;
+        this.stacks = NonNullList.withSize(storageType * 18, ItemStack.EMPTY);
     }
 
     public int getScaledFuelLevel(int i) {
@@ -423,7 +424,8 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
 
     @Override
     public int getSizeInventory() {
-        return this.buggyType * 18;
+        int storageType = this.buggyType >= 4 ? this.buggyType - 4 : this.buggyType;
+        return storageType * 18;
     }
 
     @Override
@@ -577,7 +579,7 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
 
     @Override
     public EnumCargoLoadingState addCargo(ItemStack stack, boolean doAdd) {
-        if (this.buggyType == 0) {
+        if (this.buggyType == 0 || this.buggyType == 4) {
             return EnumCargoLoadingState.NOINVENTORY;
         }
 

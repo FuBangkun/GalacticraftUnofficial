@@ -18,12 +18,8 @@ import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.*;
-import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
-import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
-import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.planets.*;
-import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockSulphuricAcid;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.TeleportTypeVenus;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.WorldProviderVenus;
 import micdoodle8.mods.galacticraft.planets.venus.entities.EntityEntryPodVenus;
@@ -37,9 +33,6 @@ import micdoodle8.mods.galacticraft.planets.venus.recipe.RecipeManagerVenus;
 import micdoodle8.mods.galacticraft.planets.venus.tick.VenusTickHandlerServer;
 import micdoodle8.mods.galacticraft.planets.venus.tile.*;
 import micdoodle8.mods.galacticraft.planets.venus.world.gen.BiomeVenus;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.material.MaterialLiquid;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -47,8 +40,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome.SpawnListEntry;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -59,9 +50,6 @@ import java.util.List;
 
 public class VenusModule implements IPlanetsModule {
     public static CelestialNode nodeVenus;
-    public static Fluid sulphuricAcid;
-    public static Fluid sulphuricAcidGC;
-    public static Material acidMaterial = new MaterialLiquid(MapColor.EMERALD);
 
     @Override
     public void preInit(FMLPreInitializationEvent event) {
@@ -76,33 +64,6 @@ public class VenusModule implements IPlanetsModule {
         GalaxyRegistry.register(nodeVenus);
 
         MinecraftForge.EVENT_BUS.register(new EventHandlerVenus());
-
-        if (!FluidRegistry.isFluidRegistered("sulphuricacid")) {
-            var stillIcon = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/sulphuric_acid_still");
-            var flowingIcon = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/sulphuric_acid_flow");
-            sulphuricAcidGC = new Fluid("sulphuricacid", stillIcon, flowingIcon).setDensity(6229).setViscosity(1400);
-            FluidRegistry.registerFluid(sulphuricAcidGC);
-        } else {
-            Galacticraft.LOGGER.info("Galacticraft sulphuric acid is not default, issues may occur.");
-        }
-
-        sulphuricAcid = FluidRegistry.getFluid("sulphuricacid");
-
-        if (sulphuricAcid.getBlock() == null) {
-            VenusBlocks.sulphuricAcid = new BlockSulphuricAcid("sulphuric_acid");
-            ((BlockSulphuricAcid) VenusBlocks.sulphuricAcid).setQuantaPerBlock(5);
-            PlanetsUtil.registerBlock(VenusBlocks.sulphuricAcid, ItemBlockDesc.class);
-            sulphuricAcid.setBlock(VenusBlocks.sulphuricAcid);
-        } else {
-            VenusBlocks.sulphuricAcid = sulphuricAcid.getBlock();
-        }
-
-        if (VenusBlocks.sulphuricAcid != null) {
-            FluidRegistry.addBucketForFluid(sulphuricAcid);
-            VenusItems.bucketSulphuricAcid = new ItemBucketGC(VenusBlocks.sulphuricAcid, sulphuricAcid).setTranslationKey("bucket_sulphuric_acid");
-            PlanetsUtil.registerItem(VenusItems.bucketSulphuricAcid);
-            EventHandlerGC.bucketList.put(VenusBlocks.sulphuricAcid, VenusItems.bucketSulphuricAcid);
-        }
     }
 
     @Override
@@ -139,7 +100,7 @@ public class VenusModule implements IPlanetsModule {
         GalacticraftRegistry.registerGear(Constants.GEAR_ID_THERMAL_PADDING_T2_LEGGINGS, EnumExtendedInventorySlot.THERMAL_LEGGINGS, new ItemStack(VenusItems.thermalPaddingTier2, 1, 2));
         GalacticraftRegistry.registerGear(Constants.GEAR_ID_THERMAL_PADDING_T2_BOOTS, EnumExtendedInventorySlot.THERMAL_BOOTS, new ItemStack(VenusItems.thermalPaddingTier2, 1, 3));
 
-        Galacticraft.proxy.registerFluidTexture(sulphuricAcid, new ResourceLocation(Reference.MOD_ID, "textures/misc/underacid.png"));
+        Galacticraft.proxy.registerFluidTexture(VenusFluids.sulphuricAcid, new ResourceLocation(Reference.MOD_ID, "textures/misc/underacid.png"));
 
         MinecraftForge.EVENT_BUS.register(new VenusTickHandlerServer());
     }
@@ -227,5 +188,10 @@ public class VenusModule implements IPlanetsModule {
     @Override
     public IPlanetsItems getPlanetsItems() {
         return VenusItems.INSTANCE;
+    }
+
+    @Override
+    public IPlanetsFluids getPlanetsFluids() {
+        return VenusFluids.INSTANCE;
     }
 }

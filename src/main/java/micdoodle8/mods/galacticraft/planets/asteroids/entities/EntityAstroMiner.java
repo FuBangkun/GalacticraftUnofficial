@@ -14,19 +14,19 @@ import micdoodle8.mods.galacticraft.api.entity.ITelemetry;
 import micdoodle8.mods.galacticraft.api.vector.BlockTuple;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
-import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSpaceGlass;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.*;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.sounds.SoundUpdaterMiner;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.tick.AsteroidsTickHandlerServer;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityMinerBase;
+import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import net.minecraft.block.*;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -117,7 +117,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         noMineList.add(Blocks.RAIL);
         noMineList.add(Blocks.LEVER);
         noMineList.add(Blocks.REDSTONE_WIRE);
-        noMineList.add(AsteroidBlocks.blockWalkway);
+        noMineList.add(AsteroidsBlocks.blockWalkway);
         // TODO:
         // Add configurable blacklist
     }
@@ -1447,7 +1447,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 
     private ItemStack getPickBlock(World world, BlockPos pos, Block b) {
         if (b == GCBlocks.fallenMeteor) {
-            return new ItemStack(GCItems.meteoricIronRaw);
+            return new ItemStack(MoonItems.meteoricIronRaw);
         }
         if (b instanceof BlockSpaceGlass) {
             return b.getDrops(world, pos, b.getDefaultState(), 0).getFirst();

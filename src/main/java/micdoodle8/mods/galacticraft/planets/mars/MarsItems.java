@@ -30,6 +30,7 @@ public class MarsItems implements IPlanetsItems {
     public static Item deshLeggings;
     public static Item deshBoots;
     public static Item rocketMars;
+    public static Item rocketCargo;
     public static Item schematic;
     public static Item carbonFragments;
 
@@ -49,6 +50,7 @@ public class MarsItems implements IPlanetsItems {
         deshLeggings = new ItemArmorMars(ARMORDESH, 7, EntityEquipmentSlot.LEGS).setTranslationKey("desh_leggings");
         deshBoots = new ItemArmorMars(ARMORDESH, 7, EntityEquipmentSlot.FEET).setTranslationKey("desh_boots");
         rocketMars = new ItemTier2Rocket().setTranslationKey("rocket_t2");
+        rocketCargo = new ItemCargoRocket().setTranslationKey("rocket_cargo");
         schematic = new ItemSchematicTier2().setTranslationKey("schematic_mars");
         carbonFragments = new ItemCarbonFragments().setTranslationKey("carbon_fragments");
     }
@@ -74,6 +76,7 @@ public class MarsItems implements IPlanetsItems {
         registerItem(deshLeggings);
         registerItem(deshBoots);
         registerItem(rocketMars);
+        registerItem(rocketCargo);
         registerItem(schematic);
     }
 }

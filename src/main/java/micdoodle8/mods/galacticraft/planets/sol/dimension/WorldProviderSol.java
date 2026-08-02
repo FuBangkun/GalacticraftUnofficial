@@ -8,6 +8,7 @@ import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.planets.sol.SolBlocks;
 import micdoodle8.mods.galacticraft.planets.sol.SolModule;
 import micdoodle8.mods.galacticraft.planets.sol.helper.SolHelper;
 import micdoodle8.mods.galacticraft.planets.sol.world.gen.ChunkProviderSol;
@@ -96,7 +97,7 @@ public class WorldProviderSol extends WorldProviderSpace {
 
     @Override
     public List<Block> getSurfaceBlocks() {
-        return Lists.newArrayList(SolModule.blockSolPlasma);
+        return Lists.newArrayList(SolBlocks.blockSolPlasma);
     }
 
     @Override

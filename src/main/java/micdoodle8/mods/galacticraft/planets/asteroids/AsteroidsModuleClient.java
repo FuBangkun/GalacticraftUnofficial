@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.asteroids;
 
 import com.google.common.collect.ImmutableList;
+import micdoodle8.mods.galacticraft.api.entity.IRocketType.EnumRocketType;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
@@ -54,19 +55,19 @@ import java.util.List;
 
 public class AsteroidsModuleClient implements IPlanetsModuleClient {
     public static void registerBlockRenderers() {
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockBasic, 0, "asteroids_block");
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockBasic, 1, "asteroid_rock_1");
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockBasic, 2, "asteroid_rock_2");
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockBasic, 3, "ore_aluminum_asteroids");
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockBasic, 4, "ore_ilmenite_asteroids");
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockBasic, 5, "ore_iron_asteroids");
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockBasic, 6, "titanium_block");
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockWalkway, 0, "walkway");
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockWalkway, 1, "walkway_wire");
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockWalkway, 2, "walkway_pipe");
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockDenseIce);
-        ClientUtil.registerBlockJson(AsteroidBlocks.blockMinerBase);
-        ClientUtil.registerBlockJson(AsteroidBlocks.minerBaseFull);
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 0, "asteroids_block");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 1, "asteroid_rock_1");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 2, "asteroid_rock_2");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 3, "ore_aluminum_asteroids");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 4, "ore_ilmenite_asteroids");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 5, "ore_iron_asteroids");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 6, "titanium_block");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockWalkway, 0, "walkway");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockWalkway, 1, "walkway_wire");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockWalkway, 2, "walkway_pipe");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockDenseIce);
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockMinerBase);
+        ClientUtil.registerBlockJson(AsteroidsBlocks.minerBaseFull);
         ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 0, "thermal_padding");
         ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 1, "thermal_chestplate");
         ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 2, "thermal_leggings");
@@ -101,15 +102,15 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient {
         addPlanetVariants("item_basic_asteroids", "item_basic_asteroids", "engine_t2", "rocket_fins_t2", "shard_iron", "shard_titanium", "ingot_titanium", "compressed_titanium", "thermal_cloth", "beam_core", "dust_titanium");
         addPlanetVariants("walkway", "walkway", "walkway_wire", "walkway_pipe");
 
-        var receiver = Item.getItemFromBlock(AsteroidBlocks.beamReceiver);
+        var receiver = Item.getItemFromBlock(AsteroidsBlocks.beamReceiver);
         var modelResourceLocation = new ModelResourceLocation("galacticraft:beam_receiver", "inventory");
         ModelLoader.setCustomModelResourceLocation(receiver, 0, modelResourceLocation);
 
-        var reflector = Item.getItemFromBlock(AsteroidBlocks.beamReflector);
+        var reflector = Item.getItemFromBlock(AsteroidsBlocks.beamReflector);
         modelResourceLocation = new ModelResourceLocation("galacticraft:beam_reflector", "inventory");
         ModelLoader.setCustomModelResourceLocation(reflector, 0, modelResourceLocation);
 
-        var teleporter = Item.getItemFromBlock(AsteroidBlocks.shortRangeTelepad);
+        var teleporter = Item.getItemFromBlock(AsteroidsBlocks.shortRangeTelepad);
         modelResourceLocation = new ModelResourceLocation("galacticraft:telepad_short", "inventory");
         ModelLoader.setCustomModelResourceLocation(teleporter, 0, modelResourceLocation);
 
@@ -117,7 +118,7 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient {
         ModelLoader.setCustomModelResourceLocation(AsteroidsItems.grapple, 0, modelResourceLocation);
 
         modelResourceLocation = new ModelResourceLocation("galacticraft:rocket_t3", "inventory");
-        for (int i = 0; i < 5; ++i) {
+        for (int i = 0; i < EnumRocketType.values().length; ++i) {
             ModelLoader.setCustomModelResourceLocation(AsteroidsItems.tier3Rocket, i, modelResourceLocation);
         }
 

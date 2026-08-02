@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.overlay;
 
-import micdoodle8.mods.galacticraft.core.entities.EntityTier1Rocket;
+import micdoodle8.mods.galacticraft.api.prefab.entity.EntityTieredRocket;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
@@ -23,7 +23,7 @@ public class Overlay {
      * @return position of player's spaceship
      */
     protected static int getPlayerPositionY(EntityPlayer player) {
-        if (player.getRidingEntity() != null && player.getRidingEntity() instanceof EntityTier1Rocket) {
+        if (player.getRidingEntity() != null && player.getRidingEntity() instanceof EntityTieredRocket) {
             return (int) Math.floor(player.getRidingEntity().posY);
         }
 

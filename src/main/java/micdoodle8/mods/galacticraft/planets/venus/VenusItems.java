@@ -7,6 +7,8 @@
 
 package micdoodle8.mods.galacticraft.planets.venus;
 
+import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
+import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
 import micdoodle8.mods.galacticraft.planets.IPlanetsItems;
 import micdoodle8.mods.galacticraft.planets.venus.items.ItemBasicVenus;
 import micdoodle8.mods.galacticraft.planets.venus.items.ItemBatteryAtomic;
@@ -26,6 +28,7 @@ public class VenusItems implements IPlanetsItems {
         thermalPaddingTier2 = new ItemThermalPaddingTier2("thermal_padding_t2");
         basicItem = new ItemBasicVenus("basic_item_venus");
         atomicBattery = new ItemBatteryAtomic("atomic_battery");
+        bucketSulphuricAcid = new ItemBucketGC(VenusBlocks.sulphuricAcid, VenusFluids.sulphuricAcid).setTranslationKey("bucket_sulphuric_acid");
     }
 
     @Override
@@ -33,5 +36,7 @@ public class VenusItems implements IPlanetsItems {
         registerItem(thermalPaddingTier2);
         registerItem(basicItem);
         registerItem(atomicBattery);
+        registerItem(bucketSulphuricAcid);
+        EventHandlerGC.bucketList.put(VenusBlocks.sulphuricAcid, bucketSulphuricAcid);
     }
 }

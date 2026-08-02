@@ -5,11 +5,11 @@
  * See LICENSE file in the project root for details.
  */
 
-package micdoodle8.mods.galacticraft.core.client.render.entities;
+package micdoodle8.mods.galacticraft.planets.moon.client.render.entities;
 
 import micdoodle8.mods.galacticraft.Reference;
-import micdoodle8.mods.galacticraft.core.client.model.ModelMeteor;
-import micdoodle8.mods.galacticraft.core.entities.EntityMeteor;
+import micdoodle8.mods.galacticraft.planets.moon.client.model.ModelMeteor;
+import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;

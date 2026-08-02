@@ -11,7 +11,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
-import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
+import micdoodle8.mods.galacticraft.planets.venus.VenusFluids;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
@@ -29,7 +29,7 @@ import java.util.Random;
 
 public class BlockSulphuricAcid extends BlockFluidClassic {
     public BlockSulphuricAcid(String assetName) {
-        super(VenusModule.sulphuricAcid, VenusModule.acidMaterial);
+        super(VenusFluids.sulphuricAcid, VenusFluids.acidMaterial);
         this.setQuantaPerBlock(9);
         this.setLightLevel(0.1F);
         this.needsRandomTick = true;

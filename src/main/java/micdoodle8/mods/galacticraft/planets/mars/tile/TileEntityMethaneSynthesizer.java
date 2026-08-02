@@ -32,7 +32,7 @@ import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FluidHandlerWrapper;
 import micdoodle8.mods.galacticraft.core.wrappers.IFluidHandlerWrapper;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsFluids;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemAtmosphericValve;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMarsT2;
@@ -541,7 +541,7 @@ public class TileEntityMethaneSynthesizer extends TileBaseElectricBlockWithInven
                 int gasRequested = outputNetwork.getRequest();
 
                 if (gasRequested > 0) {
-                    int usedGas = outputNetwork.emitToBuffer(new FluidStack(AsteroidsModule.fluidMethaneGas, Math.min(gasRequested, provide)), true);
+                    int usedGas = outputNetwork.emitToBuffer(new FluidStack(AsteroidsFluids.fluidMethaneGas, Math.min(gasRequested, provide)), true);
                     this.liquidTank.drain(usedGas, true);
                     return true;
                 }

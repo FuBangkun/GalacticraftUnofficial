@@ -26,11 +26,11 @@ public class SolModuleClient implements IPlanetsModuleClient {
     @SubscribeEvent
     @SideOnly(Side.CLIENT)
     public static void registerModels(ModelRegistryEvent event) {
-        if (SolModule.blockSolPlasma != null) {
-            var item = Item.getItemFromBlock(SolModule.blockSolPlasma);
+        if (SolBlocks.blockSolPlasma != null) {
+            var item = Item.getItemFromBlock(SolBlocks.blockSolPlasma);
             ModelBakery.registerItemVariants(item);
             ModelLoader.setCustomMeshDefinition(item, stack -> FLUID_MODEL);
-            ModelLoader.setCustomStateMapper(SolModule.blockSolPlasma,
+            ModelLoader.setCustomStateMapper(SolBlocks.blockSolPlasma,
                     new StateMapperBase() {
                         @Nonnull
                         @Override

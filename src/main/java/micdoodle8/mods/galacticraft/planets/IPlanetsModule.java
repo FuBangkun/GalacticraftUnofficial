@@ -32,7 +32,6 @@ public interface IPlanetsModule {
 
     void postInit(FMLPostInitializationEvent event);
 
-    // 设为 default 空实现，子类按需实现，不用写空方法
     default void serverInit(FMLServerStartedEvent event) {}
 
     default void serverStarting(FMLServerStartingEvent event) {}
@@ -61,6 +60,10 @@ public interface IPlanetsModule {
     }
 
     default IPlanetsItems getPlanetsItems() {
+        return null;
+    }
+
+    default IPlanetsFluids getPlanetsFluids() {
         return null;
     }
 

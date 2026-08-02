@@ -1,10 +1,3 @@
-/*
- * Copyright (c) 2023 Team Galacticraft
- *
- * Licensed under the MIT license.
- * See LICENSE file in the project root for details.
- */
-
 package micdoodle8.mods.galacticraft.planets;
 
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
@@ -22,6 +15,11 @@ import java.util.ArrayList;
 public class PlanetsProxy implements IGuiHandler {
     public void preInit(FMLPreInitializationEvent event) {
         for (var module : GalacticraftPlanets.commonModules) {
+            var fluids = module.getPlanetsFluids();
+            if (fluids != null) {
+                fluids.registerFluids();
+            }
+
             var blocks = module.getPlanetsBlocks();
             if (blocks != null) {
                 blocks.initBlocks();

@@ -18,7 +18,7 @@ import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.core.tile.TileEntitySolar;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
-import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
+import micdoodle8.mods.galacticraft.planets.venus.VenusFluids;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockGeothermalGenerator;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.inventory.ISidedInventory;
@@ -67,7 +67,7 @@ public class TileEntityGeothermalGenerator extends TileBaseUniversalElectricalSo
                 BlockPos pos1 = below.down();
                 for (; this.getPos().getY() - pos1.getY() < 20; pos1 = pos1.down()) {
                     IBlockState state = this.world.getBlockState(pos1);
-                    if (state.getBlock() == VenusModule.sulphuricAcid.getBlock()) {
+                    if (state.getBlock() == VenusFluids.sulphuricAcid.getBlock()) {
                         this.validSpout = true;
                         break;
                     } else if (!state.getBlock().isAir(this.world.getBlockState(pos1), this.world, pos1)) {

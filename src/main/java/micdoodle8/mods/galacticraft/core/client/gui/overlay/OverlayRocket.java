@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.client.gui.overlay;
 
-import micdoodle8.mods.galacticraft.core.entities.EntityTier1Rocket;
+import micdoodle8.mods.galacticraft.api.prefab.entity.EntityTieredRocket;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import net.minecraft.client.Minecraft;
@@ -69,7 +69,7 @@ public class OverlayRocket extends Overlay {
 
         Entity rocket = mc.player.getRidingEntity();
         float headOffset = 0;
-        if (rocket instanceof EntityTier1Rocket) {
+        if (rocket instanceof EntityTieredRocket) {
             headOffset = 5F;
         }
         Render spaceshipRender = mc.getRenderManager().entityRenderMap.get(rocket.getClass());

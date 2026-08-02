@@ -16,8 +16,8 @@ import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemBlockShortRangeT
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemBlockWalkway;
 import net.minecraft.block.Block;
 
-public class AsteroidBlocks implements IPlanetsBlocks {
-    public static final AsteroidBlocks INSTANCE = new AsteroidBlocks();
+public class AsteroidsBlocks implements IPlanetsBlocks {
+    public static final AsteroidsBlocks INSTANCE = new AsteroidsBlocks();
 
     public static Block blockWalkway;
     public static Block blockBasic;

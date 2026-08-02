@@ -27,14 +27,12 @@ import micdoodle8.mods.galacticraft.core.client.DynamicTextureProper;
 import micdoodle8.mods.galacticraft.core.client.EventHandlerClient;
 import micdoodle8.mods.galacticraft.core.client.fx.EffectHandler;
 import micdoodle8.mods.galacticraft.core.client.gui.screen.InventoryTabGalacticraft;
-import micdoodle8.mods.galacticraft.core.client.model.ModelRocketTier1;
 import micdoodle8.mods.galacticraft.core.client.model.OBJLoaderGC;
 import micdoodle8.mods.galacticraft.core.client.model.block.ModelGrating;
 import micdoodle8.mods.galacticraft.core.client.model.block.ModelPanelLightBase;
 import micdoodle8.mods.galacticraft.core.client.render.entities.*;
 import micdoodle8.mods.galacticraft.core.client.render.item.ItemModelBuggy;
 import micdoodle8.mods.galacticraft.core.client.render.item.ItemModelFlag;
-import micdoodle8.mods.galacticraft.core.client.render.item.ItemModelRocket;
 import micdoodle8.mods.galacticraft.core.client.render.item.ItemModelWorkbench;
 import micdoodle8.mods.galacticraft.core.client.render.tile.*;
 import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
@@ -144,18 +142,15 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
     public static EnumRarity galacticraftItem = EnumHelper.addRarity("GCRarity", TextFormatting.BLUE, "Space");
 
     public static void registerEntityRenderers() {
-        RenderingRegistry.registerEntityRenderingHandler(EntityTier1Rocket.class, (RenderManager manager) -> new RenderTier1Rocket(manager, new ModelRocketTier1(), Reference.MOD_ID, "rocket_t1"));
         RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedSpider.class, RenderEvolvedSpider::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedZombie.class, RenderEvolvedZombie::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedCreeper.class, RenderEvolvedCreeper::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedSkeleton.class, RenderEvolvedSkeleton::new);
-        RenderingRegistry.registerEntityRenderingHandler(EntityMeteor.class, RenderMeteor::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityFlag.class, RenderFlag::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityParachest.class, RenderParaChest::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityLander.class, RenderLander::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityCelestialFake.class, RenderEntityFake::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityBuggy.class, RenderBuggy::new);
-        RenderingRegistry.registerEntityRenderingHandler(EntityMeteorChunk.class, RenderMeteorChunk::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityHangingSchematic.class, RenderSchematic::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedEnderman.class, RenderEvolvedEnderman::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityEvolvedWitch.class, RenderEvolvedWitch::new);
@@ -243,10 +238,6 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         for (int j = 0; j < ItemFood.names.length; j++) {
             ClientUtil.registerItemJson(GCItems.foodItem, j, ItemFood.names[j]);
         }
-        ClientUtil.registerItemJson(GCItems.itemBasicMoon, 0, "item_basic_moon"); // This
-        // was
-        // meteoric_iron_ingot
-        ClientUtil.registerItemJson(GCItems.itemBasicMoon, 1, "compressed_meteoric_iron");
         if (CompatibilityManager.isIc2Loaded()) {
             ClientUtil.registerItemJson(GCItems.ic2compat, 0, "ic2compat");
             ClientUtil.registerItemJson(GCItems.ic2compat, 1, "ic2_ore_purified_alu");
@@ -262,8 +253,6 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
             }
         }
 
-        ClientUtil.registerItemJson(GCItems.meteorChunk, 0, "meteor_chunk");
-        ClientUtil.registerItemJson(GCItems.meteorChunk, 1, "meteor_chunk_hot");
         ClientUtil.registerItemJson(GCItems.buggy, 0, "buggy");
         ClientUtil.registerItemJson(GCItems.buggy, 1, "buggy_1");
         ClientUtil.registerItemJson(GCItems.buggy, 2, "buggy_2");
@@ -552,13 +541,9 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ModelResourceLocation modelResourceLocation = new ModelResourceLocation("galacticraft:rocket_workbench", "inventory");
         ModelLoader.setCustomModelResourceLocation(nasaWorkbench, 0, modelResourceLocation);
 
-        modelResourceLocation = new ModelResourceLocation("galacticraft:rocket_t1", "inventory");
-        for (int i = 0; i < 5; ++i) {
-            ModelLoader.setCustomModelResourceLocation(GCItems.rocketTier1, i, modelResourceLocation);
-        }
-
-        for (int i = 0; i < 4; ++i) {
-            modelResourceLocation = new ModelResourceLocation("galacticraft:buggy" + (i > 0 ? "_" + i : ""), "inventory");
+        for (int i = 0; i < 8; ++i) {
+            int modelIndex = i >= 4 ? i - 4 : i;
+            modelResourceLocation = new ModelResourceLocation("galacticraft:buggy" + (modelIndex > 0 ? "_" + modelIndex : ""), "inventory");
             ModelLoader.setCustomModelResourceLocation(GCItems.buggy, i, modelResourceLocation);
         }
 
@@ -661,7 +646,6 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         // variant, not other variants.
         Quat4f rot = TRSRTransformation.quatFromXYZDegrees(new Vector3f(30, 225, 0));
         replaceModelDefault(event, "rocket_workbench", "block/workbench.obj", ImmutableList.of("Cube"), ItemModelWorkbench.class, new TRSRTransformation(new javax.vecmath.Vector3f(0.7F, 0.1F, 0.0F), rot, new javax.vecmath.Vector3f(0.2604F, 0.2604F, 0.2604F), new javax.vecmath.Quat4f()), "inventory", "normal");
-        replaceModelDefault(event, "rocket_t1", "rocket_t1.obj", ImmutableList.of("Rocket"), ItemModelRocket.class, TRSRTransformation.identity());
 
         for (int i = 0; i < 4; ++i) {
             ImmutableList<String> objects = ImmutableList.of("MainBody", "RadarDish_Dish", "Wheel_Back_Left", "Wheel_Back_Right", "Wheel_Front_Left", "Wheel_Front_Right");

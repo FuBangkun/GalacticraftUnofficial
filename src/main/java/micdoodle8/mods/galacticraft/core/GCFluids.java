@@ -11,15 +11,17 @@ import buildcraft.api.fuels.BuildcraftFuelRegistry;
 import buildcraft.api.mj.MjAPI;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.blocks.MaterialOleaginous;
-import micdoodle8.mods.galacticraft.core.entities.EntityMeteorChunk;
+import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteorChunk;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
-import micdoodle8.mods.galacticraft.core.items.ItemTier1Rocket;
+import micdoodle8.mods.galacticraft.planets.moon.items.ItemTier1Rocket;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemTier3Rocket;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
+import micdoodle8.mods.galacticraft.planets.mars.items.ItemCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.items.ItemTier2Rocket;
+import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import micdoodle8.mods.galacticraft.planets.venus.VenusItems;
 import net.minecraft.block.BlockDispenser;
 import net.minecraft.block.material.MapColor;
@@ -183,8 +185,7 @@ public class GCFluids {
         // The following code is for other objects, not liquids, but it's
         // convenient to keep it all together
 
-        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(GCItems.meteorChunk, new BehaviorProjectileDispense() {
-
+        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MoonItems.meteorChunk, new BehaviorProjectileDispense() {
             @Override
             protected IProjectile getProjectileEntity(World worldIn, IPosition position, ItemStack stack) {
                 EntityMeteorChunk meteor = new EntityMeteorChunk(worldIn);
@@ -203,7 +204,7 @@ public class GCFluids {
             }
         });
 
-        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(GCItems.rocketTier1, new BehaviorDefaultDispenseItem() {
+        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MoonItems.rocketTier1, new BehaviorDefaultDispenseItem() {
 
             @Override
             public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
@@ -238,6 +239,28 @@ public class GCFluids {
                     float centerY = pos.getY() + 0.4F;
                     float centerZ = pos.getZ() + 0.5F;
                     rocketPlaced = ItemTier2Rocket.placeRocketOnPad(stack, world, world.getTileEntity(pos), centerX, centerY, centerZ);
+                }
+
+                if (rocketPlaced) {
+                    stack.splitStack(1);
+                }
+                return stack;
+            }
+        });
+
+        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MarsItems.rocketCargo, new BehaviorDefaultDispenseItem() {
+
+            @Override
+            public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
+                World world = source.getWorld();
+                BlockPos pos = source.getBlockPos().offset(source.getBlockState().getValue(BlockDispenser.FACING), 2);
+                IBlockState iblockstate = world.getBlockState(pos);
+                boolean rocketPlaced = false;
+                if (iblockstate.getBlock() == GCBlocks.landingPadFull && GCBlocks.landingPadFull.getMetaFromState(iblockstate) == 0) {
+                    float centerX = pos.getX() + 0.5F;
+                    float centerY = pos.getY() + 0.4F;
+                    float centerZ = pos.getZ() + 0.5F;
+                    rocketPlaced = ItemCargoRocket.placeRocketOnPad(stack, world, world.getTileEntity(pos), centerX, centerY, centerZ);
                 }
 
                 if (rocketPlaced) {

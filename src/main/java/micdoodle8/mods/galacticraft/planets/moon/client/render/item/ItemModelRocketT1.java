@@ -5,7 +5,7 @@
  * See LICENSE file in the project root for details.
  */
 
-package micdoodle8.mods.galacticraft.core.client.render.item;
+package micdoodle8.mods.galacticraft.planets.moon.client.render.item;
 
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
@@ -19,8 +19,8 @@ import javax.vecmath.Matrix4f;
 import javax.vecmath.Quat4f;
 import javax.vecmath.Vector3f;
 
-public class ItemModelRocket extends ModelTransformWrapper {
-    public ItemModelRocket(IBakedModel modelToWrap) {
+public class ItemModelRocketT1 extends ModelTransformWrapper {
+    public ItemModelRocketT1(IBakedModel modelToWrap) {
         super(modelToWrap);
     }
 

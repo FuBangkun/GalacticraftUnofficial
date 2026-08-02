@@ -28,7 +28,6 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class EntityTier3Rocket extends EntityTieredRocket {
-
     public EntityTier3Rocket(World par1World) {
         super(par1World);
         this.setSize(1.8F, 6F);
@@ -74,15 +73,10 @@ public class EntityTier3Rocket extends EntityTieredRocket {
     public void onUpdate() {
         super.onUpdate();
 
-        int i;
+        int particleChance = (this.timeUntilLaunch >= 100) ? Math.abs(this.timeUntilLaunch / 100) : 1;
 
-        if (this.timeUntilLaunch >= 100) {
-            i = Math.abs(this.timeUntilLaunch / 100);
-        } else {
-            i = 1;
-        }
-
-        if ((this.getLaunched() || this.launchPhase == EnumLaunchPhase.IGNITED.ordinal() && this.rand.nextInt(i) == 0) && !ConfigManagerCore.client.disableSpaceshipParticles && this.hasValidFuel()) {
+        if ((this.getLaunched() || (this.launchPhase == EnumLaunchPhase.IGNITED.ordinal() && this.rand.nextInt(particleChance) == 0))
+                && !ConfigManagerCore.client.disableSpaceshipParticles && this.hasValidFuel()) {
             if (this.world.isRemote) {
                 this.spawnParticles(this.getLaunched());
             }
@@ -90,103 +84,107 @@ public class EntityTier3Rocket extends EntityTieredRocket {
 
         if (this.launchPhase >= EnumLaunchPhase.LAUNCHED.ordinal() && this.hasValidFuel()) {
             if (this.launchPhase == EnumLaunchPhase.LAUNCHED.ordinal()) {
-                double d = this.timeSinceLaunch / 150;
+                double speedProgress = this.timeSinceLaunch / 150.0D;
 
-                if (this.world.provider instanceof IGalacticraftWorldProvider && ((IGalacticraftWorldProvider) this.world.provider).hasNoAtmosphere()) {
-                    d = Math.min(d * 1.2, 2);
+                if (this.world.provider instanceof IGalacticraftWorldProvider gcProvider && gcProvider.hasNoAtmosphere()) {
+                    speedProgress = Math.min(speedProgress * 1.2D, 2.0D);
                 } else {
-                    d = Math.min(d, 1.4);
+                    speedProgress = Math.min(speedProgress, 1.4D);
                 }
 
-                if (d != 0.0) {
-                    this.motionY = -d * 2.5D * Math.cos((this.rotationPitch - 180) / Constants.RADIANS_TO_DEGREES);
+                if (speedProgress != 0.0D) {
+                    this.motionY = -speedProgress * 2.5D * Math.cos((this.rotationPitch - 180.0F) / Constants.RADIANS_TO_DEGREES);
                 }
             } else {
                 this.motionY -= 0.008D;
             }
 
             double multiplier = 1.0D;
-
-            if (this.world.provider instanceof IGalacticraftWorldProvider) {
-                multiplier = ((IGalacticraftWorldProvider) this.world.provider).getFuelUsageMultiplier();
-
+            if (this.world.provider instanceof IGalacticraftWorldProvider gcProvider) {
+                multiplier = gcProvider.getFuelUsageMultiplier();
                 if (multiplier <= 0) {
-                    multiplier = 1;
+                    multiplier = 1.0D;
                 }
             }
 
-            if (this.timeSinceLaunch % MathHelper.floor(2 * (1 / multiplier)) == 0) {
+            int fuelInterval = Math.max(1, MathHelper.floor(2.0D / multiplier));
+            if (this.timeSinceLaunch % fuelInterval == 0) {
                 this.removeFuel(1);
                 if (!this.hasValidFuel()) {
                     this.stopRocketSound();
                 }
             }
         } else if (!this.hasValidFuel() && this.getLaunched() && !this.world.isRemote) {
-            if (Math.abs(Math.sin(this.timeSinceLaunch / 1000)) / 10 != 0.0) {
-                this.motionY -= Math.abs(Math.sin(this.timeSinceLaunch / 1000)) / 20;
+            double dropFactor = Math.abs(Math.sin(this.timeSinceLaunch / 1000.0D)) / 10.0D;
+            if (dropFactor != 0.0D) {
+                this.motionY -= dropFactor / 2.0D;
             }
         }
     }
 
     @Override
     public void onTeleport(EntityPlayerMP player) {
-        EntityPlayerMP playerBase = PlayerUtil.getPlayerBaseServerFromPlayer(player, false);
+        var playerBase = PlayerUtil.getPlayerBaseServerFromPlayer(player, false);
 
         if (playerBase != null) {
-            GCPlayerStats stats = GCPlayerStats.get(playerBase);
+            var stats = GCPlayerStats.get(playerBase);
+            if (stats != null) {
+                if (this.stacks == null || this.stacks.isEmpty()) {
+                    stats.setRocketStacks(NonNullList.withSize(2, ItemStack.EMPTY));
+                } else {
+                    stats.setRocketStacks(this.stacks);
+                }
 
-            if (this.stacks == null || this.stacks.isEmpty()) {
-                stats.setRocketStacks(NonNullList.withSize(2, ItemStack.EMPTY));
-            } else {
-                stats.setRocketStacks(this.stacks);
+                stats.setRocketType(this.rocketType.getIndex());
+                stats.setRocketItem(AsteroidsItems.tier3Rocket);
+                stats.setFuelLevel(this.fuelTank.getFluidAmount());
             }
-
-            stats.setRocketType(this.rocketType.getIndex());
-            stats.setRocketItem(AsteroidsItems.tier3Rocket);
-            stats.setFuelLevel(this.fuelTank.getFluidAmount());
         }
     }
 
     protected void spawnParticles(boolean launched) {
-        if (!this.isDead) {
-            double sinPitch = Math.sin(this.rotationPitch / Constants.RADIANS_TO_DEGREES_D);
-            double x1 = 3.2 * Math.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
-            double z1 = 3.2 * Math.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
-            double y1 = 3.2 * Math.cos((this.rotationPitch - 180) / Constants.RADIANS_TO_DEGREES_D);
-            if (this.launchPhase == EnumLaunchPhase.LANDING.ordinal() && this.targetVec != null) {
-                double modifier = this.posY - this.targetVec.getY();
-                modifier = Math.max(modifier, 180.0);
-                x1 *= modifier / 200.0D;
-                y1 *= Math.min(modifier / 200.0D, 2.5D);
-                z1 *= modifier / 200.0D;
-            }
-
-            final double y2 = this.prevPosY + (this.posY - this.prevPosY) + y1 - 0.75 * this.motionY - 0.3 + 1.2D;
-
-            final double x2 = this.posX + x1 + this.motionX;
-            final double z2 = this.posZ + z1 + this.motionZ;
-            Vector3 motionVec = new Vector3(x1 + this.motionX, y1 + this.motionY, z1 + this.motionZ);
-            Vector3 d1 = new Vector3(y1 * 0.1D, -x1 * 0.1D, z1 * 0.1D).rotate(315 - this.rotationYaw, motionVec);
-            Vector3 d2 = new Vector3(x1 * 0.1D, -z1 * 0.1D, y1 * 0.1D).rotate(315 - this.rotationYaw, motionVec);
-            Vector3 d3 = new Vector3(-y1 * 0.1D, x1 * 0.1D, z1 * 0.1D).rotate(315 - this.rotationYaw, motionVec);
-            Vector3 d4 = new Vector3(x1 * 0.1D, z1 * 0.1D, -y1 * 0.1D).rotate(315 - this.rotationYaw, motionVec);
-            Vector3 mv1 = motionVec.clone().translate(d1);
-            Vector3 mv2 = motionVec.clone().translate(d2);
-            Vector3 mv3 = motionVec.clone().translate(d3);
-            Vector3 mv4 = motionVec.clone().translate(d4);
-            // T3 - Four flameballs which spread
-            EntityLivingBase riddenByEntity = this.getPassengers().isEmpty() || !(this.getPassengers().getFirst() instanceof EntityLivingBase) ? null : (EntityLivingBase) this.getPassengers().getFirst();
-            Object[] rider = new Object[]
-                    {riddenByEntity};
-            makeFlame(x2 + d1.x, y2 + d1.y, z2 + d1.z, mv1, this.getLaunched(), rider);
-            makeFlame(x2 + d2.x, y2 + d2.y, z2 + d2.z, mv2, this.getLaunched(), rider);
-            makeFlame(x2 + d3.x, y2 + d3.y, z2 + d3.z, mv3, this.getLaunched(), rider);
-            makeFlame(x2 + d4.x, y2 + d4.y, z2 + d4.z, mv4, this.getLaunched(), rider);
+        if (this.isDead) {
+            return;
         }
+
+        double sinPitch = Math.sin(this.rotationPitch / Constants.RADIANS_TO_DEGREES_D);
+        double x1 = 3.2D * Math.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
+        double z1 = 3.2D * Math.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
+        double y1 = 3.2D * Math.cos((this.rotationPitch - 180.0F) / Constants.RADIANS_TO_DEGREES_D);
+
+        if (this.launchPhase == EnumLaunchPhase.LANDING.ordinal() && this.targetVec != null) {
+            double modifier = Math.max(this.posY - this.targetVec.getY(), 180.0D);
+            x1 *= modifier / 200.0D;
+            y1 *= Math.min(modifier / 200.0D, 2.5D);
+            z1 *= modifier / 200.0D;
+        }
+
+        double y2 = this.prevPosY + (this.posY - this.prevPosY) + y1 - 0.75D * this.motionY + 0.9D;
+        double x2 = this.posX + x1 + this.motionX;
+        double z2 = this.posZ + z1 + this.motionZ;
+
+        var motionVec = new Vector3(x1 + this.motionX, y1 + this.motionY, z1 + this.motionZ);
+        var d1 = new Vector3(y1 * 0.1D, -x1 * 0.1D, z1 * 0.1D).rotate(315 - this.rotationYaw, motionVec);
+        var d2 = new Vector3(x1 * 0.1D, -z1 * 0.1D, y1 * 0.1D).rotate(315 - this.rotationYaw, motionVec);
+        var d3 = new Vector3(-y1 * 0.1D, x1 * 0.1D, z1 * 0.1D).rotate(315 - this.rotationYaw, motionVec);
+        var d4 = new Vector3(x1 * 0.1D, z1 * 0.1D, -y1 * 0.1D).rotate(315 - this.rotationYaw, motionVec);
+
+        var mv1 = motionVec.clone().translate(d1);
+        var mv2 = motionVec.clone().translate(d2);
+        var mv3 = motionVec.clone().translate(d3);
+        var mv4 = motionVec.clone().translate(d4);
+
+        EntityLivingBase riddenByEntity = (!this.getPassengers().isEmpty() && this.getPassengers().getFirst() instanceof EntityLivingBase living) ? living : null;
+        Object[] rider = { riddenByEntity };
+
+        this.makeFlame(x2 + d1.x, y2 + d1.y, z2 + d1.z, mv1, this.getLaunched(), rider);
+        this.makeFlame(x2 + d2.x, y2 + d2.y, z2 + d2.z, mv2, this.getLaunched(), rider);
+        this.makeFlame(x2 + d3.x, y2 + d3.y, z2 + d3.z, mv3, this.getLaunched(), rider);
+        this.makeFlame(x2 + d4.x, y2 + d4.y, z2 + d4.z, mv4, this.getLaunched(), rider);
     }
 
-    private void makeFlame(double x2, double y2, double z2, Vector3 motionVec, boolean getLaunched, Object[] rider) {
-        if (getLaunched) {
+    private void makeFlame(double x2, double y2, double z2, Vector3 motionVec, boolean isLaunched, Object[] rider) {
+        if (isLaunched) {
             Galacticraft.proxy.spawnParticle("launchFlameLaunched", new Vector3(x2 + 0.4 - this.rand.nextDouble() / 10D, y2, z2 + 0.4 - this.rand.nextDouble() / 10D), motionVec, rider);
             Galacticraft.proxy.spawnParticle("launchFlameLaunched", new Vector3(x2 - 0.4 + this.rand.nextDouble() / 10D, y2, z2 + 0.4 - this.rand.nextDouble() / 10D), motionVec, rider);
             Galacticraft.proxy.spawnParticle("launchFlameLaunched", new Vector3(x2 - 0.4 + this.rand.nextDouble() / 10D, y2, z2 - 0.4 + this.rand.nextDouble() / 10D), motionVec, rider);
@@ -207,6 +205,7 @@ public class EntityTier3Rocket extends EntityTieredRocket {
         double x1 = motionVec.x;
         double y1 = motionVec.y;
         double z1 = motionVec.z;
+
         Galacticraft.proxy.spawnParticle("launchFlameIdle", new Vector3(x2 + 0.4 - this.rand.nextDouble() / 10D, y2, z2 + 0.4 - this.rand.nextDouble() / 10D),
                 new Vector3(x1 + 0.1D + this.rand.nextDouble() / 10D, y1 - 0.3D, z1 + 0.1D + this.rand.nextDouble() / 10D), rider);
         Galacticraft.proxy.spawnParticle("launchFlameIdle", new Vector3(x2 - 0.4 + this.rand.nextDouble() / 10D, y2, z2 + 0.4 - this.rand.nextDouble() / 10D),
@@ -259,9 +258,10 @@ public class EntityTier3Rocket extends EntityTieredRocket {
     @Override
     public List<ItemStack> getItemsDropped(List<ItemStack> droppedItems) {
         super.getItemsDropped(droppedItems);
-        ItemStack rocket = new ItemStack(AsteroidsItems.tier3Rocket, 1, this.rocketType.getIndex());
-        rocket.setTagCompound(new NBTTagCompound());
-        rocket.getTagCompound().setInteger("RocketFuel", this.fuelTank.getFluidAmount());
+        var rocket = new ItemStack(AsteroidsItems.tier3Rocket, 1, this.rocketType.getIndex());
+        var nbt = new NBTTagCompound();
+        nbt.setInteger("RocketFuel", this.fuelTank.getFluidAmount());
+        rocket.setTagCompound(nbt);
         droppedItems.add(rocket);
         return droppedItems;
     }

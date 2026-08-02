@@ -8,6 +8,8 @@
 package micdoodle8.mods.galacticraft.core.client.render.item;
 
 import micdoodle8.mods.galacticraft.core.Constants;
+import micdoodle8.mods.galacticraft.core.util.ClientUtil;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.wrappers.ModelTransformWrapper;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
@@ -25,6 +27,7 @@ public class ItemModelBuggy extends ModelTransformWrapper {
     @Override
     protected Matrix4f getTransformForPerspective(TransformType cameraTransformType) {
         if (cameraTransformType == TransformType.GUI) {
+            Vector3f trans = new Vector3f(-0.15F, 0.0F, -0.15F);
             Matrix4f ret = new Matrix4f();
             ret.setIdentity();
             Matrix4f mul = new Matrix4f();
@@ -40,6 +43,18 @@ public class ItemModelBuggy extends ModelTransformWrapper {
             ret.mul(mul);
             mul.setIdentity();
             mul.rotY(-0.3F);
+            ret.mul(mul);
+            mul.setIdentity();
+            mul.setTranslation(trans);
+            ret.mul(mul);
+            mul.setIdentity();
+            if (!ConfigManagerCore.client.disableRocketIconRotation) {
+                mul.rotY(ClientUtil.getClientTimeTotal() / 1000.0F);
+            }
+            ret.mul(mul);
+            mul.setIdentity();
+            trans.scale(-1.0F);
+            mul.setTranslation(trans);
             ret.mul(mul);
             return ret;
         }

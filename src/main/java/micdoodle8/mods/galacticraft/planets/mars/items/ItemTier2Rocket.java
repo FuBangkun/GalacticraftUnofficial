@@ -8,20 +8,17 @@
 package micdoodle8.mods.galacticraft.planets.mars.items;
 
 import jakarta.annotation.Nullable;
-import micdoodle8.mods.galacticraft.api.entity.IRocketType;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType.EnumRocketType;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.api.item.IHoldableItem;
-import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GCFluids;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.items.ISortableItem;
+import micdoodle8.mods.galacticraft.core.items.ISortableVehicle;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryVehicle;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.planets.mars.entities.EntityCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityTier2Rocket;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -30,6 +27,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
@@ -44,17 +42,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 
-public class ItemTier2Rocket extends Item implements IHoldableItem, ISortableItem, GCRarity {
+public class ItemTier2Rocket extends Item implements IHoldableItem, ISortableVehicle, GCRarity {
 
     public ItemTier2Rocket() {
         super();
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
         this.setMaxStackSize(1);
+        this.setCreativeTab(Galacticraft.galacticraftVehiclesTab);
     }
 
     public static boolean placeRocketOnPad(ItemStack stack, World world, TileEntity tile, float centerX, float centerY, float centerZ) {
-        // Check whether there is already a rocket on the pad
         if (tile instanceof TileEntityLandingPad) {
             if (((TileEntityLandingPad) tile).getDockedEntity() != null) {
                 return false;
@@ -63,30 +61,18 @@ public class ItemTier2Rocket extends Item implements IHoldableItem, ISortableIte
             return false;
         }
 
-        EntityAutoRocket rocket;
-
-        if (stack.getItemDamage() < 10) {
-            rocket = new EntityTier2Rocket(world, centerX, centerY, centerZ, EnumRocketType.values()[stack.getItemDamage()]);
-        } else {
-            rocket = new EntityCargoRocket(world, centerX, centerY, centerZ, EnumRocketType.values()[stack.getItemDamage() - 10]);
-        }
+        EntityTier2Rocket rocket = new EntityTier2Rocket(world, centerX, centerY, centerZ, EnumRocketType.values()[stack.getItemDamage()]);
 
         rocket.setPosition(rocket.posX, rocket.posY + rocket.getOnPadYOffset(), rocket.posZ);
         world.spawnEntity(rocket);
 
-        if (((IRocketType) rocket).getType().getPreFueled()) {
+        if (rocket.rocketType.getPreFueled()) {
             rocket.fuelTank.fill(new FluidStack(GCFluids.fluidFuel, rocket.getMaxFuel()), true);
-        } else if (stack.hasTagCompound() && stack.getTagCompound().hasKey("RocketFuel")) {
+        } else {
             rocket.fuelTank.fill(new FluidStack(GCFluids.fluidFuel, stack.getTagCompound().getInteger("RocketFuel")), true);
         }
 
         return true;
-    }
-
-    @SideOnly(Side.CLIENT)
-    @Override
-    public CreativeTabs getCreativeTab() {
-        return Galacticraft.galacticraftItemsTab;
     }
 
     @Override
@@ -143,13 +129,17 @@ public class ItemTier2Rocket extends Item implements IHoldableItem, ISortableIte
 
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
-        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < EnumRocketType.values().length; i++) {
-                list.add(new ItemStack(this, 1, i));
-            }
+        if (tab == Galacticraft.galacticraftVehiclesTab || tab == CreativeTabs.SEARCH) {
+            for (int i = 0; i < 4; i++) {
+                ItemStack empty = new ItemStack(this, 1, i);
+                empty.setTagCompound(new NBTTagCompound());
+                empty.getTagCompound().setInteger("RocketFuel", 0);
+                list.add(empty);
 
-            for (int i = 11; i < 10 + EnumRocketType.values().length; i++) {
-                list.add(new ItemStack(this, 1, i));
+                ItemStack full = new ItemStack(this, 1, i + 4);
+                full.setTagCompound(new NBTTagCompound());
+                full.getTagCompound().setInteger("RocketFuel", 1500);
+                list.add(full);
             }
         }
     }
@@ -157,13 +147,7 @@ public class ItemTier2Rocket extends Item implements IHoldableItem, ISortableIte
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-        EnumRocketType type;
-
-        if (par1ItemStack.getItemDamage() < 10) {
-            type = EnumRocketType.values()[par1ItemStack.getItemDamage()];
-        } else {
-            type = EnumRocketType.values()[par1ItemStack.getItemDamage() - 10];
-        }
+        EnumRocketType type = EnumRocketType.values()[par1ItemStack.getItemDamage()];
 
         if (!type.getTooltip().isEmpty()) {
             tooltip.add(type.getTooltip());
@@ -173,26 +157,14 @@ public class ItemTier2Rocket extends Item implements IHoldableItem, ISortableIte
             tooltip.add(EnumColor.RED + "§o" + GCCoreUtil.translate("gui.creative_only.desc"));
         }
 
-        if (par1ItemStack.hasTagCompound() && par1ItemStack.getTagCompound().hasKey("RocketFuel")) {
-            EntityAutoRocket rocket;
-
-            if (par1ItemStack.getItemDamage() < 10) {
-                rocket = new EntityTier2Rocket(FMLClientHandler.instance().getWorldClient(), 0, 0, 0, EnumRocketType.values()[par1ItemStack.getItemDamage()]);
-            } else {
-                rocket = new EntityCargoRocket(FMLClientHandler.instance().getWorldClient(), 0, 0, 0, EnumRocketType.values()[par1ItemStack.getItemDamage() - 10]);
-            }
-
-            tooltip.add(GCCoreUtil.translate("gui.message.fuel.name") + ": " + par1ItemStack.getTagCompound().getInteger("RocketFuel") + " / " + rocket.fuelTank.getCapacity());
-        }
-
-        if (par1ItemStack.getItemDamage() >= 10) {
-            tooltip.add(EnumColor.AQUA + GCCoreUtil.translate("gui.requires_controller.desc"));
-        }
+        EntityTier2Rocket rocket = new EntityTier2Rocket(FMLClientHandler.instance().getWorldClient(), 0, 0, 0, EnumRocketType.values()[par1ItemStack.getItemDamage()]);
+        int fuel = par1ItemStack.hasTagCompound() ? par1ItemStack.getTagCompound().getInteger("RocketFuel") : 0;
+        tooltip.add(GCCoreUtil.translate("gui.message.fuel.name") + ": " + fuel + " / " + rocket.fuelTank.getCapacity());
     }
 
     @Override
-    public String getTranslationKey(ItemStack par1ItemStack) {
-        return super.getTranslationKey(par1ItemStack) + (par1ItemStack.getItemDamage() < 10 ? ".t2Rocket" : ".cargo_rocket");
+    public boolean hasEffect(ItemStack stack) {
+        return EnumRocketType.values()[stack.getItemDamage()].getPreFueled();
     }
 
     @Override
@@ -211,7 +183,7 @@ public class ItemTier2Rocket extends Item implements IHoldableItem, ISortableIte
     }
 
     @Override
-    public EnumSortCategoryItem getCategory(int meta) {
-        return EnumSortCategoryItem.ROCKET;
+    public EnumSortCategoryVehicle getCategory(int meta) {
+        return EnumSortCategoryVehicle.ROCKET;
     }
 }

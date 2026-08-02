@@ -12,13 +12,20 @@ import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.*;
+import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
+import micdoodle8.mods.galacticraft.planets.IPlanetsItems;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModule;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.TeleportTypeMoon;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
-import micdoodle8.mods.galacticraft.planets.moon.schematic.SchematicMoonBuggy;
+import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
+import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteorChunk;
+import micdoodle8.mods.galacticraft.planets.moon.entities.EntityTier1Rocket;
+import micdoodle8.mods.galacticraft.planets.moon.recipe.RecipeManagerMoon;
+import micdoodle8.mods.galacticraft.core.schematic.SchematicMoonBuggy;
 import micdoodle8.mods.galacticraft.planets.moon.schematic.SchematicRocketT1;
 import micdoodle8.mods.galacticraft.planets.moon.world.gen.BiomeMoon;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -48,6 +55,8 @@ public class MoonModule implements IPlanetsModule {
         SchematicRegistry.registerSchematicRecipe(new SchematicRocketT1());
         SchematicRegistry.registerSchematicRecipe(new SchematicMoonBuggy());
 
+        registerOtherEntities();
+
         nodeMoon.setBodyIcon(new ResourceLocation(Reference.MOD_ID, "textures/gui/celestialbodies/moon.png"))
                 .addTrait(new LandableTrait(ConfigManagerMoon.dimensions.idDimensionMoon, WorldProviderMoon.class, 1)
                         .addChecklistKeys("equip_oxygen_suit"))
@@ -70,6 +79,8 @@ public class MoonModule implements IPlanetsModule {
 
     @Override
     public void postInit(FMLPostInitializationEvent event) {
+        RecipeManagerMoon.loadCompatibilityRecipes();
+
         var land = nodeMoon.getTrait(LandableTrait.class);
         if (land != null) {
             var suffix = land.getDimensionSuffix();
@@ -90,6 +101,17 @@ public class MoonModule implements IPlanetsModule {
                         land.getDimensionId());
             }
         }
+    }
+
+    public void registerOtherEntities() {
+        GCCoreUtil.registerGalacticraftNonMobEntity(EntityTier1Rocket.class, "rocket_t1", 150, 1, false);
+        GCCoreUtil.registerGalacticraftNonMobEntity(EntityMeteor.class, "meteor", 150, 5, true);
+        GCCoreUtil.registerGalacticraftNonMobEntity(EntityMeteorChunk.class, "meteor_chunk", 150, 5, true);
+    }
+
+    @Override
+    public IPlanetsItems getPlanetsItems() {
+        return MoonItems.INSTANCE;
     }
 
     @Override

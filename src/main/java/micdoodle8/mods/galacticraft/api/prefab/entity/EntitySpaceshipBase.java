@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.api.prefab.entity;
 
-import com.google.common.base.Predicate;
 import io.netty.buffer.ByteBuf;
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
@@ -34,7 +33,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -51,14 +49,16 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Do not include this prefab class in your released mod download.
  */
 public abstract class EntitySpaceshipBase extends Entity implements IPacketReceiver, IIgnoreShift, ITelemetry {
-
     public static final Predicate<Entity> rocketSelector = e -> e instanceof EntitySpaceshipBase && e.isEntityAlive();
-    private final ArrayList<BlockVec3Dim> telemetryList = new ArrayList<>();
+
+    private final List<BlockVec3Dim> telemetryList = new ArrayList<>();
+
     public int launchPhase;
     public int timeUntilLaunch;
     public float timeSinceLaunch;
@@ -82,21 +82,16 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     @Override
     public boolean isInRangeToRenderDist(double distance) {
         double d0 = this.getEntityBoundingBox().getAverageEdgeLength();
-
         if (Double.isNaN(d0)) {
             d0 = 1.0D;
         }
-
-        d0 = d0 * 64.0D * 5.0;
+        d0 *= 320.0D;
         return distance < d0 * d0;
     }
 
     public abstract int getFuelTankCapacity();
-
     public abstract int getMaxFuel();
-
     public abstract int getScaledFuelLevel(int i);
-
     public abstract int getPreLaunchWait();
 
     @Override
@@ -120,35 +115,35 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
 
     @Override
     public boolean attackEntityFrom(@Nonnull DamageSource par1DamageSource, float par2) {
-        if (!this.world.isRemote && !this.isDead) {
-            Entity e = par1DamageSource.getTrueSource();
-            boolean flag = e instanceof EntityPlayer && ((EntityPlayer) e).capabilities.isCreativeMode;
-            if (this.isEntityInvulnerable(par1DamageSource) || this.posY > 300 || (e instanceof EntityLivingBase && !(e instanceof EntityPlayer))) {
-                return false;
-            } else {
-                this.rollAmplitude = 10;
-                this.markVelocityChanged();
-                this.shipDamage += par2 * 10;
-
-                if (e instanceof EntityPlayer && ((EntityPlayer) e).capabilities.isCreativeMode) {
-                    this.shipDamage = 100;
-                }
-
-                if (flag || this.shipDamage > 90 && !this.world.isRemote) {
-                    this.removePassengers();
-
-                    this.setDead();
-                    if (!flag) {
-                        this.dropShipAsItem();
-                    }
-                    return true;
-                }
-
-                return true;
-            }
-        } else {
+        if (this.world.isRemote || this.isDead) {
             return true;
         }
+
+        var attacker = par1DamageSource.getTrueSource();
+        boolean isCreativePlayer = attacker instanceof EntityPlayer player && player.capabilities.isCreativeMode;
+
+        if (this.isEntityInvulnerable(par1DamageSource) || this.posY > 300 || (attacker instanceof EntityLivingBase && !(attacker instanceof EntityPlayer))) {
+            return false;
+        }
+
+        this.rollAmplitude = 10;
+        this.markVelocityChanged();
+        this.shipDamage += par2 * 10;
+
+        if (isCreativePlayer) {
+            this.shipDamage = 100;
+        }
+
+        if (isCreativePlayer || (this.shipDamage > 90 && !this.world.isRemote)) {
+            this.removePassengers();
+            this.setDead();
+            if (!isCreativePlayer) {
+                this.dropShipAsItem();
+            }
+            return true;
+        }
+
+        return true;
     }
 
     public void dropShipAsItem() {
@@ -156,10 +151,9 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
             return;
         }
 
-        for (final ItemStack item : this.getItemsDropped(new ArrayList<>())) {
+        for (var item : this.getItemsDropped(new ArrayList<>())) {
             EntityItem entityItem = this.entityDropItem(item, 0);
-
-            if (item.hasTagCompound()) {
+            if (entityItem != null && item.hasTagCompound()) {
                 entityItem.getItem().setTagCompound(item.getTagCompound().copy());
             }
         }
@@ -186,35 +180,35 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     @Override
     public void onUpdate() {
         this.ticks++;
-
         super.onUpdate();
 
         if (this.addToTelemetry) {
             this.addToTelemetry = false;
-            for (BlockVec3Dim vec : new ArrayList<>(this.telemetryList)) {
-                TileEntity t1 = vec.getTileEntityNoLoad();
-                if (t1 instanceof TileEntityTelemetry && !t1.isInvalid()) {
-                    if (((TileEntityTelemetry) t1).linkedEntity == this) {
-                        ((TileEntityTelemetry) t1).addTrackedEntity(this);
+            this.telemetryList.removeIf(vec -> {
+                var tile = vec.getTileEntityNoLoad();
+                if (tile instanceof TileEntityTelemetry telemetry && !telemetry.isInvalid()) {
+                    if (telemetry.linkedEntity == this) {
+                        telemetry.addTrackedEntity(this);
                     }
+                    return false;
                 }
-            }
+                return true;
+            });
         }
 
-        for (Entity e : this.getPassengers()) {
-            e.fallDistance = 0.0F;
+        for (var passenger : this.getPassengers()) {
+            passenger.fallDistance = 0.0F;
         }
 
-        if (this.posY > (this.world.provider instanceof IExitHeight ? ((IExitHeight) this.world.provider).getYCoordinateToTeleport() : 1200) && this.launchPhase != EnumLaunchPhase.LANDING.ordinal()) {
+        int exitHeight = (this.world.provider instanceof IExitHeight exit) ? (int) exit.getYCoordinateToTeleport() : 1200;
+
+        if (this.posY > exitHeight && this.launchPhase != EnumLaunchPhase.LANDING.ordinal()) {
             this.onReachAtmosphere();
-//            if (this.world.isRemote)
-//            	this.posY = 1 + (this.world.provider instanceof IExitHeight ? ((IExitHeight) this.world.provider).getYCoordinateToTeleport() : 1200);
         }
 
         if (this.rollAmplitude > 0) {
             this.rollAmplitude--;
         }
-
         if (this.shipDamage > 0) {
             this.shipDamage--;
         }
@@ -222,12 +216,11 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
         if (!this.world.isRemote) {
             if (this.posY < 0.0D) {
                 this.setDead();
-            } else if (this.posY > (this.world.provider instanceof IExitHeight ? ((IExitHeight) this.world.provider).getYCoordinateToTeleport() : 1200)
-                    + (this.launchPhase == EnumLaunchPhase.LANDING.ordinal() ? 355 : 100)) {
-                for (Entity e : this.getPassengers()) {
-                    if (e instanceof EntityPlayerMP) {
-                        GCPlayerStats stats = GCPlayerStats.get(e);
-                        if (stats.isUsingPlanetSelectionGui()) {
+            } else if (this.posY > exitHeight + (this.launchPhase == EnumLaunchPhase.LANDING.ordinal() ? 355 : 100)) {
+                for (var passenger : this.getPassengers()) {
+                    if (passenger instanceof EntityPlayerMP player) {
+                        var stats = GCPlayerStats.get(player);
+                        if (stats != null && stats.isUsingPlanetSelectionGui()) {
                             this.setDead();
                         }
                     } else {
@@ -256,15 +249,12 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
         }
 
         AxisAlignedBB box = this.getEntityBoundingBox().grow(0.2D);
+        var entities = this.world.getEntitiesWithinAABBExcludingEntity(this, box);
 
-        final List<?> var15 = this.world.getEntitiesWithinAABBExcludingEntity(this, box);
-
-        if (!var15.isEmpty()) {
-            for (Object o : var15) {
-                final Entity var17 = (Entity) o;
-
-                if (this.getPassengers().contains(var17)) {
-                    var17.applyEntityCollision(this);
+        if (!entities.isEmpty()) {
+            for (var entity : entities) {
+                if (this.getPassengers().contains(entity)) {
+                    entity.applyEntityCollision(this);
                 }
             }
         }
@@ -274,13 +264,7 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
             this.onLaunch();
         }
 
-        if (this.rotationPitch > 90) {
-            this.rotationPitch = 90;
-        }
-
-        if (this.rotationPitch < -90) {
-            this.rotationPitch = -90;
-        }
+        this.rotationPitch = Math.clamp(this.rotationPitch, -90.0F, 90.0F);
 
         this.motionX = -(50 * Math.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * Math.sin(this.rotationPitch * 0.01 / Constants.RADIANS_TO_DEGREES_D));
         this.motionZ = -(50 * Math.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * Math.sin(this.rotationPitch * 0.01 / Constants.RADIANS_TO_DEGREES_D));
@@ -291,7 +275,6 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
 
         if (this.world.isRemote) {
             this.setPosition(this.posX, this.posY, this.posZ);
-
             if (this.shouldMoveClientSide()) {
                 this.move(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
             }
@@ -311,9 +294,6 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
 
         if (!this.world.isRemote && this.ticks % 3 == 0) {
             Galacticraft.packetPipeline.sendToDimension(new PacketDynamic(this), this.world.provider.getDimension());
-            // PacketDispatcher.sendPacketToAllInDimension(GCCorePacketManager.getPacket(galacticraft.CHANNELENTITIES,
-            // this, this.getNetworkedData(new ArrayList())),
-            // this.world.provider.getDimension());
         }
     }
 
@@ -326,7 +306,7 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     @Override
     public void decodePacketdata(ByteBuf buffer) {
         if (!this.world.isRemote) {
-            new Exception().printStackTrace();
+            new Exception("Server received packetdata!").printStackTrace();
         }
         int newLaunchPhase = buffer.readInt();
         if (this.launchPhase != newLaunchPhase) {
@@ -368,8 +348,8 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     }
 
     protected void failRocket() {
-        for (Entity passenger : this.getPassengers()) {
-            passenger.attackEntityFrom(DamageSourceGC.spaceshipCrash, (int) (4.0D * 20 + 1.0D));
+        for (var passenger : this.getPassengers()) {
+            passenger.attackEntityFrom(DamageSourceGC.spaceshipCrash, 81.0F);
         }
 
         if (!ConfigManagerCore.difficulty.disableSpaceshipGrief) {
@@ -428,10 +408,10 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     protected void writeEntityToNBT(NBTTagCompound nbt) {
         nbt.setInteger("launchPhase", this.launchPhase + 1);
         nbt.setInteger("timeUntilLaunch", this.timeUntilLaunch);
-        if (!telemetryList.isEmpty()) {
-            NBTTagList teleNBTList = new NBTTagList();
-            for (BlockVec3Dim vec : new ArrayList<>(this.telemetryList)) {
-                NBTTagCompound tag = new NBTTagCompound();
+        if (!this.telemetryList.isEmpty()) {
+            var teleNBTList = new NBTTagList();
+            for (var vec : this.telemetryList) {
+                var tag = new NBTTagCompound();
                 vec.writeToNBT(tag);
                 teleNBTList.appendTag(tag);
             }
@@ -445,29 +425,20 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
 
         boolean hasOldTags = false;
 
-        // Backwards compatibility:
-        if (nbt.getKeySet().contains("launched")) {
+        if (nbt.hasKey("launched")) {
             hasOldTags = true;
-
-            boolean launched = nbt.getBoolean("launched");
-
-            if (launched) {
+            if (nbt.getBoolean("launched")) {
                 this.setLaunchPhase(EnumLaunchPhase.LAUNCHED);
             }
         }
 
-        // Backwards compatibility:
-        if (nbt.getKeySet().contains("ignite")) {
+        if (nbt.hasKey("ignite")) {
             hasOldTags = true;
-
-            int ignite = nbt.getInteger("ignite");
-
-            if (ignite == 1) {
+            if (nbt.getInteger("ignite") == 1) {
                 this.setLaunchPhase(EnumLaunchPhase.IGNITED);
             }
         }
 
-        // Backwards compatibility:
         if (hasOldTags) {
             if (this.launchPhase < EnumLaunchPhase.LAUNCHED.ordinal() && this.launchPhase != EnumLaunchPhase.IGNITED.ordinal()) {
                 this.setLaunchPhase(EnumLaunchPhase.UNIGNITED);
@@ -476,16 +447,13 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
             this.setLaunchPhase(EnumLaunchPhase.values()[nbt.getInteger("launchPhase") - 1]);
         }
 
-        // Update all Telemetry Units which are still tracking this rocket
         this.telemetryList.clear();
         if (nbt.hasKey("telemetryList")) {
-            NBTTagList teleNBT = nbt.getTagList("telemetryList", 10);
-            if (teleNBT.tagCount() > 0) {
-                for (int j = teleNBT.tagCount() - 1; j >= 0; j--) {
-                    this.telemetryList.add(BlockVec3Dim.readFromNBT(teleNBT.getCompoundTagAt(j)));
-                }
-                this.addToTelemetry = true;
+            var teleNBT = nbt.getTagList("telemetryList", 10);
+            for (int j = teleNBT.tagCount() - 1; j >= 0; j--) {
+                this.telemetryList.add(BlockVec3Dim.readFromNBT(teleNBT.getCompoundTagAt(j)));
             }
+            this.addToTelemetry = true;
         }
     }
 
@@ -544,15 +512,17 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     }
 
     public ArrayList<TileEntityTelemetry> getTelemetry() {
-        ArrayList<TileEntityTelemetry> returnList = new ArrayList<>();
-        for (BlockVec3Dim vec : new ArrayList<>(this.telemetryList)) {
-            TileEntity t1 = vec.getTileEntity();
-            if (t1 instanceof TileEntityTelemetry && !t1.isInvalid()) {
-                if (((TileEntityTelemetry) t1).linkedEntity == this) {
-                    returnList.add((TileEntityTelemetry) t1);
+        var returnList = new ArrayList<TileEntityTelemetry>();
+        this.telemetryList.removeIf(vec -> {
+            var tile = vec.getTileEntity();
+            if (tile instanceof TileEntityTelemetry telemetry && !telemetry.isInvalid()) {
+                if (telemetry.linkedEntity == this) {
+                    returnList.add(telemetry);
                 }
+                return false;
             }
-        }
+            return true;
+        });
         return returnList;
     }
 
@@ -560,26 +530,26 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     public void transmitData(int[] data) {
         data[0] = this.timeUntilLaunch;
         data[1] = (int) this.posY;
-        // data[2] is entity speed already set as default by TileEntityTelemetry
         data[3] = this.getScaledFuelLevel(100);
         data[4] = (int) this.rotationPitch;
     }
 
     @Override
     public void receiveData(int[] data, String[] str) {
-        // Spaceships:
-        // data0 = launch countdown
-        // data1 = height
-        // data2 = speed
-        // data3 = fuel remaining
-        // data4 = pitch angle
         int countdown = data[0];
         str[0] = "";
-        str[1] = (countdown == 400) ? GCCoreUtil.translate("gui.rocket.on_launchpad")
-                : ((countdown > 0) ? GCCoreUtil.translate("gui.rocket.countdown") + ": " + countdown / 20 : GCCoreUtil.translate("gui.rocket.launched"));
-        str[2] = GCCoreUtil.translate("gui.rocket.height") + ": " + data[1];
+
+        if (countdown == 400) {
+            str[1] = GCCoreUtil.translate("gui.rocket.on_launchpad");
+        } else if (countdown > 0) {
+            str[1] = "%s: %d".formatted(GCCoreUtil.translate("gui.rocket.countdown"), countdown / 20);
+        } else {
+            str[1] = GCCoreUtil.translate("gui.rocket.launched");
+        }
+
+        str[2] = "%s: %d".formatted(GCCoreUtil.translate("gui.rocket.height"), data[1]);
         str[3] = GameScreenText.makeSpeedString(data[2]);
-        str[4] = GCCoreUtil.translate("gui.message.fuel.name") + ": " + data[3] + "%";
+        str[4] = "%s: %d%%".formatted(GCCoreUtil.translate("gui.message.fuel.name"), data[3]);
     }
 
     @Override
@@ -588,12 +558,6 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
         GL11.glTranslatef(0, this.height / 4, 0);
     }
 
-    /**
-     * Used in RenderTier1Rocket for standard rendering. Ignore if using a
-     * custom renderer.
-     *
-     * @return Y-axis offset for rendering at correct position
-     */
     public float getRenderOffsetY() {
         return 1.34F;
     }
@@ -601,11 +565,8 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     @Override
     @SideOnly(Side.CLIENT)
     public int getBrightnessForRender() {
-        double height = this.posY + (double) this.getEyeHeight();
-        if (height > 255D) {
-            height = 255D;
-        }
-        BlockPos blockpos = new BlockPos(this.posX, height, this.posZ);
+        double height = Math.min(this.posY + (double) this.getEyeHeight(), 255D);
+        var blockpos = new BlockPos(this.posX, height, this.posZ);
         return this.world.isBlockLoaded(blockpos) ? this.world.getCombinedLight(blockpos, 0) : 0;
     }
 
@@ -614,12 +575,11 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     }
 
     public static class RocketLaunchEvent extends EntityEvent {
-
         public final EntitySpaceshipBase rocket;
 
         public RocketLaunchEvent(EntitySpaceshipBase entity) {
             super(entity);
-            rocket = entity;
+            this.rocket = entity;
         }
     }
 }

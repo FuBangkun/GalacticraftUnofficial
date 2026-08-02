@@ -25,10 +25,6 @@ public class ConfigManagerMoon {
         @Config.Comment("Schematic ID for Tier 1 Rocket, must be unique.")
         @Config.LangKey("gc.configgui.id_schematic_rocket_t1")
         public int idSchematicRocketT1 = 0;
-
-        @Config.Comment("Schematic ID for Moon Buggy, must be unique.")
-        @Config.LangKey("gc.configgui.id_schematic_moon_buggy")
-        public int idSchematicMoonBuggy = 1;
     }
 
     public static class Worldgen {

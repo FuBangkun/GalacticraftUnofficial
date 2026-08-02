@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.client.render.entity;
 
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.blocks.BlockBasicAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntitySmallAsteroid;
 import net.minecraft.client.Minecraft;
@@ -38,7 +38,7 @@ public class RenderSmallAsteroid extends Render<EntitySmallAsteroid> {
         GL11.glRotatef(asteroid.rotationYaw, 0, 1, 0);
 
         this.bindEntityTexture(asteroid);
-        dispatcher.renderBlockBrightness(AsteroidBlocks.blockBasic.getDefaultState().withProperty(BlockBasicAsteroids.BASIC_TYPE, ASTEROID_0), 1.0F);
+        dispatcher.renderBlockBrightness(AsteroidsBlocks.blockBasic.getDefaultState().withProperty(BlockBasicAsteroids.BASIC_TYPE, ASTEROID_0), 1.0F);
 
         GL11.glPopMatrix();
     }

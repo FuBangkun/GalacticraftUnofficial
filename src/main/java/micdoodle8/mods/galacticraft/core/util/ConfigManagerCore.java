@@ -386,6 +386,10 @@ public class ConfigManagerCore {
         @Config.Comment("Schematic ID for \"Add Schematic\" Page, must be unique")
         @Config.LangKey("gc.configgui.id_schematic_add_schematic")
         public int idSchematicAddSchematic = Integer.MAX_VALUE;
+
+        @Config.Comment("Schematic ID for Moon Buggy, must be unique.")
+        @Config.LangKey("gc.configgui.id_schematic_moon_buggy")
+        public int idSchematicMoonBuggy = 1;
     }
 
     public static class Client {

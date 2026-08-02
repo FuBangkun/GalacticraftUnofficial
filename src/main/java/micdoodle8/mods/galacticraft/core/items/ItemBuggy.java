@@ -14,7 +14,8 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCFluids;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.EntityBuggy;
-import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
+import micdoodle8.mods.galacticraft.core.util.EnumColor;
+import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryVehicle;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
@@ -23,6 +24,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
@@ -35,24 +37,28 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 
-public class ItemBuggy extends Item implements IHoldableItem, ISortableItem, GCRarity {
+public class ItemBuggy extends Item implements IHoldableItem, ISortableVehicle, GCRarity {
 
     public ItemBuggy(String assetName) {
         super();
         this.setTranslationKey(assetName);
         this.setMaxStackSize(1);
-    }
-
-    @Override
-    public CreativeTabs getCreativeTab() {
-        return Galacticraft.galacticraftItemsTab;
+        this.setCreativeTab(Galacticraft.galacticraftVehiclesTab);
     }
 
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
-        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
+        if (tab == Galacticraft.galacticraftVehiclesTab || tab == CreativeTabs.SEARCH) {
             for (int i = 0; i < 4; i++) {
-                list.add(new ItemStack(this, 1, i));
+                ItemStack empty = new ItemStack(this, 1, i);
+                empty.setTagCompound(new NBTTagCompound());
+                empty.getTagCompound().setInteger("BuggyFuel", 0);
+                list.add(empty);
+
+                ItemStack full = new ItemStack(this, 1, i + 4);
+                full.setTagCompound(new NBTTagCompound());
+                full.getTagCompound().setInteger("BuggyFuel", EntityBuggy.tankCapacity);
+                list.add(full);
             }
         }
     }
@@ -118,7 +124,9 @@ public class ItemBuggy extends Item implements IHoldableItem, ISortableItem, GCR
                         return new ActionResult<>(EnumActionResult.PASS, itemstack);
                     }
 
-                    if (itemstack.hasTagCompound() && itemstack.getTagCompound().hasKey("BuggyFuel")) {
+                    if (itemstack.getItemDamage() >= 4) {
+                        var35.buggyFuelTank.fill(new FluidStack(GCFluids.fluidFuel, EntityBuggy.tankCapacity), true);
+                    } else {
                         var35.buggyFuelTank.setFluid(new FluidStack(GCFluids.fluidFuel, itemstack.getTagCompound().getInteger("BuggyFuel")));
                     }
 
@@ -139,13 +147,22 @@ public class ItemBuggy extends Item implements IHoldableItem, ISortableItem, GCR
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-        if (par1ItemStack.getItemDamage() != 0) {
-            tooltip.add(GCCoreUtil.translate("gui.buggy.storage_space") + ": " + par1ItemStack.getItemDamage() * 18);
+        int storageType = par1ItemStack.getItemDamage() >= 4 ? par1ItemStack.getItemDamage() - 4 : par1ItemStack.getItemDamage();
+        if (storageType != 0) {
+            tooltip.add(GCCoreUtil.translate("gui.vehicle.storage." + (storageType - 1)));
         }
 
-        if (par1ItemStack.hasTagCompound() && par1ItemStack.getTagCompound().hasKey("BuggyFuel")) {
-            tooltip.add(GCCoreUtil.translate("gui.message.fuel.name") + ": " + par1ItemStack.getTagCompound().getInteger("BuggyFuel") + " / " + EntityBuggy.tankCapacity);
+        if (par1ItemStack.getItemDamage() >= 4) {
+            tooltip.add(EnumColor.RED + "§o" + GCCoreUtil.translate("gui.creative_only.desc"));
         }
+
+        int fuel = par1ItemStack.hasTagCompound() ? par1ItemStack.getTagCompound().getInteger("BuggyFuel") : 0;
+        tooltip.add(GCCoreUtil.translate("gui.message.fuel.name") + ": " + fuel + " / " + EntityBuggy.tankCapacity);
+    }
+
+    @Override
+    public boolean hasEffect(ItemStack stack) {
+        return stack.getItemDamage() >= 4;
     }
 
     @Override
@@ -164,7 +181,7 @@ public class ItemBuggy extends Item implements IHoldableItem, ISortableItem, GCR
     }
 
     @Override
-    public EnumSortCategoryItem getCategory(int meta) {
-        return EnumSortCategoryItem.GENERAL;
+    public EnumSortCategoryVehicle getCategory(int meta) {
+        return EnumSortCategoryVehicle.BUGGY;
     }
 }

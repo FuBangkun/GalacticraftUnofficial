@@ -43,8 +43,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fml.common.event.*;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.RecipeSorter;
@@ -55,24 +53,6 @@ import java.util.List;
 public class AsteroidsModule implements IPlanetsModule {
     public static CelestialNode nodeAsteroids;
     public static AsteroidsPlayerHandler playerHandler;
-    public static Fluid fluidMethaneGas;
-    public static Fluid fluidOxygenGas;
-    public static Fluid fluidNitrogenGas;
-    public static Fluid fluidLiquidMethane;
-    public static Fluid fluidLiquidOxygen;
-    public static Fluid fluidLiquidNitrogen;
-    public static Fluid fluidLiquidArgon;
-    public static Fluid fluidAtmosphericGases;
-
-    private Fluid registerFluid(String fluidName, int density, int viscosity, int temperature, boolean gaseous) {
-        var returnFluid = FluidRegistry.getFluid(fluidName);
-        if (returnFluid == null) {
-            var texture = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/" + fluidName);
-            FluidRegistry.registerFluid(new Fluid(fluidName, texture, texture).setDensity(density).setViscosity(viscosity).setTemperature(temperature).setGaseous(gaseous));
-            returnFluid = FluidRegistry.getFluid(fluidName);
-        }
-        return returnFluid;
-    }
 
     @Override
     public void preInit(FMLPreInitializationEvent event) {
@@ -86,32 +66,12 @@ public class AsteroidsModule implements IPlanetsModule {
         MinecraftForge.EVENT_BUS.register(new EventHandlerAsteroids());
         RecipeSorter.register("galacticraft:canisterRecipe", CanisterRecipes.class, RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
 
-        registerFluid("methane", 1, 11, 295, true);
-        registerFluid("atmosphericgases", 1, 13, 295, true);
-        registerFluid("liquidmethane", 450, 120, 109, false);
-        registerFluid("liquidoxygen", 1141, 140, 90, false);
-        registerFluid("liquidnitrogen", 808, 130, 90, false);
-        registerFluid("nitrogen", 1, 12, 295, true);
-        registerFluid("carbondioxide", 2, 20, 295, true);
-        registerFluid("argon", 1, 4, 295, true);
-        registerFluid("liquidargon", 900, 100, 87, false);
-        registerFluid("helium", 1, 1, 295, true);
-
-        fluidMethaneGas = FluidRegistry.getFluid("methane");
-        fluidAtmosphericGases = FluidRegistry.getFluid("atmosphericgases");
-        fluidLiquidMethane = FluidRegistry.getFluid("liquidmethane");
-        fluidLiquidOxygen = FluidRegistry.getFluid("liquidoxygen");
-        fluidOxygenGas = FluidRegistry.getFluid("oxygen");
-        fluidLiquidNitrogen = FluidRegistry.getFluid("liquidnitrogen");
-        fluidLiquidArgon = FluidRegistry.getFluid("liquidargon");
-        fluidNitrogenGas = FluidRegistry.getFluid("nitrogen");
-
         ((BiomeAsteroids) BiomeAsteroids.asteroid).resetMonsterListByMode(ConfigManagerCore.challengeMobDropsAndSpawning);
     }
 
     @Override
     public void init(FMLInitializationEvent event) {
-        Galacticraft.galacticraftItemsTab.setItemForTab(new ItemStack(AsteroidsItems.astroMiner));
+        Galacticraft.galacticraftVehiclesTab.setItemForTab(new ItemStack(AsteroidsItems.astroMiner));
 
         registerMicroBlocks();
         SchematicRegistry.registerSchematicRecipe(new SchematicTier3Rocket());
@@ -225,10 +185,10 @@ public class AsteroidsModule implements IPlanetsModule {
     }
 
     private void registerMicroBlocks() {
-        registerMicroBlock(AsteroidBlocks.blockBasic, 0, "tile.asteroids_block.asteroid_rock_0");
-        registerMicroBlock(AsteroidBlocks.blockBasic, 1, "tile.asteroids_block.asteroid_rock_1");
-        registerMicroBlock(AsteroidBlocks.blockBasic, 2, "tile.asteroids_block.asteroid_rock_2");
-        registerMicroBlock(AsteroidBlocks.blockDenseIce, 0, "tile.dense_ice");
+        registerMicroBlock(AsteroidsBlocks.blockBasic, 0, "tile.asteroids_block.asteroid_rock_0");
+        registerMicroBlock(AsteroidsBlocks.blockBasic, 1, "tile.asteroids_block.asteroid_rock_1");
+        registerMicroBlock(AsteroidsBlocks.blockBasic, 2, "tile.asteroids_block.asteroid_rock_2");
+        registerMicroBlock(AsteroidsBlocks.blockDenseIce, 0, "tile.dense_ice");
     }
 
     private void registerTileEntities() {
@@ -242,11 +202,16 @@ public class AsteroidsModule implements IPlanetsModule {
 
     @Override
     public IPlanetsBlocks getPlanetsBlocks() {
-        return AsteroidBlocks.INSTANCE;
+        return AsteroidsBlocks.INSTANCE;
     }
 
     @Override
     public IPlanetsItems getPlanetsItems() {
         return AsteroidsItems.INSTANCE;
+    }
+
+    @Override
+    public IPlanetsFluids getPlanetsFluids() {
+        return AsteroidsFluids.INSTANCE;
     }
 }

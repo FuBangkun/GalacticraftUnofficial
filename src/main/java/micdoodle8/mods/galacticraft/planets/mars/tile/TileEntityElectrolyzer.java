@@ -29,7 +29,7 @@ import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FluidHandlerWrapper;
 import micdoodle8.mods.galacticraft.core.wrappers.IFluidHandlerWrapper;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsFluids;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemAtmosphericValve;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMarsT2;
 import net.minecraft.block.state.IBlockState;
@@ -438,7 +438,7 @@ public class TileEntityElectrolyzer extends TileBaseElectricBlockWithInventory i
 
     @Override
     public void setOxygenStored(int amount) {
-        this.liquidTank.setFluid(new FluidStack(AsteroidsModule.fluidOxygenGas, amount));
+        this.liquidTank.setFluid(new FluidStack(AsteroidsFluids.fluidOxygenGas, amount));
     }
 
     public int getHydrogenStored() {

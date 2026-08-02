@@ -11,7 +11,7 @@ import micdoodle8.mods.galacticraft.api.entity.ILaserTrackableFast;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler;
 import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
 import micdoodle8.mods.galacticraft.planets.venus.VenusItems;
-import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
+import micdoodle8.mods.galacticraft.planets.venus.VenusFluids;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityLaserTurret;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -32,7 +32,7 @@ public class EventHandlerVenus {
             ArrayList<Entity> list = new ArrayList<>(event.world.loadedEntityList);
             for (Entity e : list) {
                 if (e.ticksExisted % 20 == 1 && e instanceof EntityLivingBase) {
-                    if (event.world.isMaterialInBB(e.getEntityBoundingBox().grow(-0.1D, -0.4D, -0.1D), VenusModule.acidMaterial)) {
+                    if (event.world.isMaterialInBB(e.getEntityBoundingBox().grow(-0.1D, -0.4D, -0.1D), VenusFluids.acidMaterial)) {
                         e.attackEntityFrom(DamageSourceGC.acid, 3.0F);
                     }
                 }

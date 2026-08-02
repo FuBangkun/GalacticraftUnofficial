@@ -34,7 +34,7 @@ import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FluidHandlerWrapper;
 import micdoodle8.mods.galacticraft.core.wrappers.IFluidHandlerWrapper;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsFluids;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemAtmosphericValve;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMarsT2;
 import net.minecraft.block.material.Material;
@@ -579,7 +579,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
         if (from == this.getGasInputDirection() && this.shouldPullOxygen()) {
             // Special conversion ratio for breathable air
             float conversion = 2F * Constants.LOX_GAS_RATIO;
-            FluidStack fluidToFill = new FluidStack(AsteroidsModule.fluidOxygenGas, (int) (receive * conversion));
+            FluidStack fluidToFill = new FluidStack(AsteroidsFluids.fluidOxygenGas, (int) (receive * conversion));
             return MathHelper.ceil(this.gasTank.fill(fluidToFill, doReceive) / conversion);
         }
 

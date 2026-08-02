@@ -28,10 +28,11 @@ import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
-import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidBlocks;
+import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
+import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
 import micdoodle8.mods.galacticraft.planets.venus.VenusItems;
 import net.minecraft.block.Block;
@@ -40,7 +41,6 @@ import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.item.crafting.IRecipe;
-import net.minecraft.util.NonNullList;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.oredict.OreDictionary;
@@ -81,8 +81,6 @@ public class RecipeManagerGC {
         FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(GCBlocks.basicBlock, 1, 5), new ItemStack(GCItems.basicItem, 1, 3), 0.5F);
         FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(GCBlocks.basicBlock, 1, 6), new ItemStack(GCItems.basicItem, 1, 4), 0.5F);
         FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(GCBlocks.basicBlock, 1, 7), new ItemStack(GCItems.basicItem, 1, 5), 0.5F);
-        FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(GCItems.meteorChunk, 1, 0), new ItemStack(GCItems.meteorChunk, 1, 1), 0.1F);
-        FurnaceRecipes.instance().addSmelting(GCItems.meteoricIronRaw, new ItemStack(GCItems.itemBasicMoon), 1.0F);
         FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(MoonBlocks.blockMoon, 1, 0), new ItemStack(GCItems.basicItem, 1, 3), 1.0F);
         FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(MoonBlocks.blockMoon, 1, 1), new ItemStack(GCItems.basicItem, 1, 4), 1.0F);
         // Recycling: smelt tin/copper canisters back into ingots
@@ -93,75 +91,6 @@ public class RecipeManagerGC {
         }
 
         HashMap<Integer, ItemStack> input = new HashMap<>();
-        input.put(1, new ItemStack(GCItems.partNoseCone));
-        input.put(2, new ItemStack(GCItems.heavyPlatingTier1));
-        input.put(3, new ItemStack(GCItems.heavyPlatingTier1));
-        input.put(4, new ItemStack(GCItems.heavyPlatingTier1));
-        input.put(5, new ItemStack(GCItems.heavyPlatingTier1));
-        input.put(6, new ItemStack(GCItems.heavyPlatingTier1));
-        input.put(7, new ItemStack(GCItems.heavyPlatingTier1));
-        input.put(8, new ItemStack(GCItems.heavyPlatingTier1));
-        input.put(9, new ItemStack(GCItems.heavyPlatingTier1));
-        input.put(10, new ItemStack(GCItems.partFins));
-        input.put(11, new ItemStack(GCItems.partFins));
-        input.put(12, new ItemStack(GCItems.rocketEngine));
-        input.put(13, new ItemStack(GCItems.partFins));
-        input.put(14, new ItemStack(GCItems.partFins));
-        input.put(15, ItemStack.EMPTY);
-        input.put(16, ItemStack.EMPTY);
-        input.put(17, ItemStack.EMPTY);
-        RecipeUtil.addRocketBenchRecipe(new ItemStack(GCItems.rocketTier1, 1, 0), input);
-
-        NonNullList<ItemStack> woodChests = OreDictionary.getOres("chestWood");
-        HashMap<Integer, ItemStack> input2;
-
-        for (ItemStack woodChest : woodChests) {
-            input2 = new HashMap<>(input);
-            input2.put(15, woodChest);
-            input2.put(16, ItemStack.EMPTY);
-            input2.put(17, ItemStack.EMPTY);
-            RecipeUtil.addRocketBenchRecipe(new ItemStack(GCItems.rocketTier1, 1, 1), input2);
-
-            input2 = new HashMap<>(input);
-            input2.put(15, ItemStack.EMPTY);
-            input2.put(16, woodChest);
-            input2.put(17, ItemStack.EMPTY);
-            RecipeUtil.addRocketBenchRecipe(new ItemStack(GCItems.rocketTier1, 1, 1), input2);
-
-            input2 = new HashMap<>(input);
-            input2.put(15, ItemStack.EMPTY);
-            input2.put(16, ItemStack.EMPTY);
-            input2.put(17, woodChest);
-            RecipeUtil.addRocketBenchRecipe(new ItemStack(GCItems.rocketTier1, 1, 1), input2);
-
-            input2 = new HashMap<>(input);
-            input2.put(15, woodChest);
-            input2.put(16, woodChest);
-            input2.put(17, ItemStack.EMPTY);
-            RecipeUtil.addRocketBenchRecipe(new ItemStack(GCItems.rocketTier1, 1, 2), input2);
-
-            input2 = new HashMap<>(input);
-            input2.put(15, woodChest);
-            input2.put(16, ItemStack.EMPTY);
-            input2.put(17, woodChest);
-            RecipeUtil.addRocketBenchRecipe(new ItemStack(GCItems.rocketTier1, 1, 2), input2);
-
-            input2 = new HashMap<>(input);
-            input2.put(15, ItemStack.EMPTY);
-            input2.put(16, woodChest);
-            input2.put(17, woodChest);
-            RecipeUtil.addRocketBenchRecipe(new ItemStack(GCItems.rocketTier1, 1, 2), input2);
-
-            input2 = new HashMap<>(input);
-            input2.put(15, woodChest);
-            input2.put(16, woodChest);
-            input2.put(17, woodChest);
-            RecipeUtil.addRocketBenchRecipe(new ItemStack(GCItems.rocketTier1, 1, 3), input2);
-        }
-
-        //
-
-        input = new HashMap<>();
         input.put(1, new ItemStack(GCItems.heavyPlatingTier1));
         input.put(2, new ItemStack(GCItems.heavyPlatingTier1));
         input.put(3, new ItemStack(GCItems.heavyPlatingTier1));
@@ -183,7 +112,7 @@ public class RecipeManagerGC {
         input.put(19, ItemStack.EMPTY);
         RecipeUtil.addBuggyBenchRecipe(new ItemStack(GCItems.buggy, 1, 0), input);
 
-        input2 = new HashMap<>(input);
+        HashMap<Integer, ItemStack> input2 = new HashMap<>(input);
         input2.put(17, new ItemStack(GCItems.partBuggy, 1, 2));
         input2.put(18, ItemStack.EMPTY);
         input2.put(19, ItemStack.EMPTY);
@@ -285,7 +214,6 @@ public class RecipeManagerGC {
         CompressorRecipes.addShapelessRecipe(new ItemStack(GCItems.basicItem, 1, 9), Items.COAL, new ItemStack(GCItems.basicItem, 1, 11), Items.COAL);
         CompressorRecipes.addShapelessRecipe(new ItemStack(GCItems.basicItem, 1, 10), new ItemStack(GCItems.basicItem, 1, 6), new ItemStack(GCItems.basicItem, 1, 7));
         CompressorRecipes.addShapelessRecipe(new ItemStack(GCItems.basicItem, 1, 11), Items.IRON_INGOT, Items.IRON_INGOT);
-        CompressorRecipes.addShapelessRecipe(new ItemStack(GCItems.itemBasicMoon, 1, 1), new ItemStack(GCItems.itemBasicMoon, 1, 0));
         CompressorRecipes.addRecipe(new ItemStack(GCItems.heavyPlatingTier1, 2, 0), "XYZ", "XYZ", 'X', new ItemStack(GCItems.basicItem, 1, 9), 'Y', new ItemStack(GCItems.basicItem, 1, 8), 'Z', new ItemStack(GCItems.basicItem, 1, 10));
 
         ItemStack solarPanels = new ItemStack(GCItems.basicItem, 9, 12);
@@ -309,8 +237,8 @@ public class RecipeManagerGC {
         boolean doQuickMode = ConfigManagerCore.difficulty.quickMode != configSaved_QuickMode;
         configSaved_QuickMode = ConfigManagerCore.difficulty.quickMode;
 
-        ItemStack meteoricIronIngot = new ItemStack(GCItems.itemBasicMoon, 1, 0);
-        ItemStack meteoricIronPlate = new ItemStack(GCItems.itemBasicMoon, 1, 1);
+        ItemStack meteoricIronIngot = new ItemStack(MoonItems.itemBasicMoon, 1, 0);
+        ItemStack meteoricIronPlate = new ItemStack(MoonItems.itemBasicMoon, 1, 1);
         boolean doMetalsToOreDict = configSaved_RequireGCmetals && !ConfigManagerCore.compatibility.recipesRequireGCAdvancedMetals;
         boolean doMetalsToGC = !configSaved_RequireGCmetals && ConfigManagerCore.compatibility.recipesRequireGCAdvancedMetals;
         configSaved_RequireGCmetals = ConfigManagerCore.compatibility.recipesRequireGCAdvancedMetals;
@@ -444,11 +372,11 @@ public class RecipeManagerGC {
         RecipeUtil.addRecipe(new ItemStack(GCBlocks.sealableBlock, 1, EnumEnclosedBlockType.ME_CABLE.getMeta()), new Object[]{"XYX", 'Y', AEApi.instance().definitions().parts().cableGlass().stack(AEColor.TRANSPARENT, 1), 'X', new ItemStack(GCBlocks.basicBlock, 1, 4)});
         IGrinderRegistry a = AEApi.instance().registries().grinder();
         a.addRecipe(a.builder().withInput(new ItemStack(GCBlocks.basicBlock, 1, 7)).withOutput(new ItemStack(GCItems.ic2compat, 1, 0)).withFirstOptional(new ItemStack(GCItems.ic2compat, 1, 0), 0.8F).withTurns(8).build());
-        a.addRecipe(a.builder().withInput(new ItemStack(AsteroidBlocks.blockBasic, 1, 3)).withOutput(new ItemStack(GCItems.ic2compat, 1, 0)).withFirstOptional(new ItemStack(GCItems.ic2compat, 1, 0), 0.9F).withTurns(8).build());
+        a.addRecipe(a.builder().withInput(new ItemStack(AsteroidsBlocks.blockBasic, 1, 3)).withOutput(new ItemStack(GCItems.ic2compat, 1, 0)).withFirstOptional(new ItemStack(GCItems.ic2compat, 1, 0), 0.9F).withTurns(8).build());
         a.addRecipe(a.builder().withInput(new ItemStack(VenusBlocks.venusBlock, 1, 4)).withOutput(new ItemStack(GCItems.ic2compat, 1, 0)).withFirstOptional(new ItemStack(GCItems.ic2compat, 1, 0), 1.0F).withTurns(8).build());
         // Grind Ilmenite Ore for 1 Titanium Dust, 1 Iron Dust
         Optional<ItemStack> ironDust = AEApi.instance().definitions().materials().ironDust().maybeStack(1);
-        ironDust.ifPresent(dustStack -> a.addRecipe(a.builder().withInput(new ItemStack(AsteroidBlocks.blockBasic, 1, 4)).withOutput(new ItemStack(AsteroidsItems.basicItem, 1, 9)).withFirstOptional(dustStack, 1.0F).withTurns(8).build()));
+        ironDust.ifPresent(dustStack -> a.addRecipe(a.builder().withInput(new ItemStack(AsteroidsBlocks.blockBasic, 1, 4)).withOutput(new ItemStack(AsteroidsItems.basicItem, 1, 9)).withFirstOptional(dustStack, 1.0F).withTurns(8).build()));
     }
 
     private static void addExNihiloHeatSource() {
