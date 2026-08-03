@@ -21,9 +21,12 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import micdoodle8.mods.galacticraft.core.inventory.*;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.tile.*;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
+import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.WorldUtilMisc;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.GuiScreen;
@@ -142,7 +145,7 @@ public class GuiHandler implements IGuiHandler {
 
     @Override
     public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
-        if (GCCoreUtil.getEffectiveSide() == Side.CLIENT) {
+        if (GCServerUtil.getEffectiveSide() == Side.CLIENT) {
             return this.getClientGuiElement(ID, player, world, new BlockPos(x, y, z));
         }
 
@@ -164,8 +167,8 @@ public class GuiHandler implements IGuiHandler {
         } else if (ID == GuiIdsCore.SPACE_RACE_JOIN) {
             return new GuiJoinSpaceRace(playerClient);
         } else if (ID == GuiIdsCore.PRE_LAUNCH_CHECKLIST) {
-            ItemStack checkList = GCCoreUtil.getMatchingItemEitherHand(playerClient, GCItems.prelaunchChecklist);
-            return new GuiPreLaunchChecklist(WorldUtil.getAllChecklistKeys(),
+            ItemStack checkList = GCItemHelper.getMatchingItemEitherHand(playerClient, GCItems.prelaunchChecklist);
+            return new GuiPreLaunchChecklist(WorldUtilMisc.getAllChecklistKeys(),
                     checkList != null && checkList.hasTagCompound() ? (NBTTagCompound) checkList.getTagCompound().getTag("checklistData") : null);
         }
 

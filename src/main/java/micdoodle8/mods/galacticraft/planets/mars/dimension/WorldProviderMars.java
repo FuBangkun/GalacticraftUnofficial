@@ -8,13 +8,13 @@
 package micdoodle8.mods.galacticraft.planets.mars.dimension;
 
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.MarsModule;
@@ -61,14 +61,13 @@ public class WorldProviderMars extends WorldProviderSpace implements IGalacticra
 
     @Override
     protected void init() {
-        BiomeAdaptive.setBody(MarsModule.nodeMars);
         super.init();
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public float getStarBrightness(float par1) {
-        float f1 = this.world.getCelestialAngle(par1);
+        float f1 = ((WorldProviderAccessor) this).getWorld().getCelestialAngle(par1);
         float f2 = 1.0F - (MathHelper.cos(f1 * Constants.twoPI) * 2.0F + 0.25F);
 
         if (f2 < 0.0F) {

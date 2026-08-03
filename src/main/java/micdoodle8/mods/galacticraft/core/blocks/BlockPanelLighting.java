@@ -41,6 +41,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.ArrayList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 
 public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBlock, IShiftDescription, IPaintable {
     public static final PropertyEnum<PanelType> TYPE = PropertyEnum.create("type", PanelType.class);
@@ -187,7 +188,7 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate("tile.panel_lighting.description");
+        return GCText.translate("tile.panel_lighting.description");
     }
 
     @Override

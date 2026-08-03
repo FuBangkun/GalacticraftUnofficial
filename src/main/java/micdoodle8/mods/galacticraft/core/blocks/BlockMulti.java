@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMars;
 import net.minecraft.block.Block;
@@ -91,7 +91,7 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
                 worldIn.setBlockToAir(pos);
 
                 if (!worldIn.isRemote && placer instanceof EntityPlayerMP player) {
-                    player.sendMessage(new TextComponentString(EnumColor.RED + GCCoreUtil.translate("gui.warning.noroom")));
+                    player.sendMessage(new TextComponentString(EnumColor.RED + GCText.translate("gui.warning.noroom")));
                     if (!player.capabilities.isCreativeMode) {
                         final ItemStack nasaWorkbench = new ItemStack(callingBlock, 1, 0);
                         final EntityItem entityitem = player.dropItem(nasaWorkbench, false);

@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class SpaceRaceManager {
 
@@ -127,12 +128,12 @@ public class SpaceRaceManager {
             objList.add(spaceRace.getPlayerNames().toArray(new String[0]));
 
             if (toPlayer != null) {
-                Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACE_RACE_DATA, GCCoreUtil.getDimensionID(toPlayer.world), objList), toPlayer);
+                Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACE_RACE_DATA, GCDimensionUtil.getDimensionID(toPlayer.world), objList), toPlayer);
                 spaceRace.updatePlayerSchematics(toPlayer);
             } else {
                 for (WorldServer server : theServer.worlds) {
-                    Galacticraft.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACE_RACE_DATA, GCCoreUtil.getDimensionID(server), objList),
-                            GCCoreUtil.getDimensionID(server));
+                    Galacticraft.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACE_RACE_DATA, GCDimensionUtil.getDimensionID(server), objList),
+                            GCDimensionUtil.getDimensionID(server));
                 }
             }
         }
@@ -147,7 +148,7 @@ public class SpaceRaceManager {
             EntityPlayerMP memberObj = PlayerUtil.getPlayerForUsernameVanilla(server, member);
 
             if (memberObj != null) {
-                memberObj.sendMessage(new TextComponentString(EnumColor.DARK_AQUA + GCCoreUtil.translateWithFormat("gui.space_race.chat.remove_success", EnumColor.RED + player + EnumColor.DARK_AQUA))
+                memberObj.sendMessage(new TextComponentString(EnumColor.DARK_AQUA + GCText.translateWithFormat("gui.space_race.chat.remove_success", EnumColor.RED + player + EnumColor.DARK_AQUA))
                         .setStyle(new Style().setColor(TextFormatting.DARK_AQUA)));
             }
         }

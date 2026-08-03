@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.network;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -36,7 +36,7 @@ public class PacketDynamic extends PacketBase {
     }
 
     public PacketDynamic(Entity entity) {
-        super(GCCoreUtil.getDimensionID(entity.world));
+        super(GCDimensionUtil.getDimensionID(entity.world));
         assert entity instanceof IPacketReceiver : "Entity does not implement " + IPacketReceiver.class.getSimpleName();
         this.type = 0;
         this.identifier = entity.getEntityId();
@@ -45,7 +45,7 @@ public class PacketDynamic extends PacketBase {
     }
 
     public PacketDynamic(TileEntity tile) {
-        super(GCCoreUtil.getDimensionID(tile.getWorld()));
+        super(GCDimensionUtil.getDimensionID(tile.getWorld()));
         assert tile instanceof IPacketReceiver : "TileEntity does not implement " + IPacketReceiver.class.getSimpleName();
         this.type = 1;
         this.identifier = tile.getPos();

@@ -10,7 +10,9 @@ package micdoodle8.mods.galacticraft.core.entities;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityHanging;
 import net.minecraft.entity.player.EntityPlayer;
@@ -120,8 +122,8 @@ public class EntityHangingSchematic extends EntityHanging {
     }
 
     public void sendToClient(World worldIn, BlockPos blockpos) {
-        int dimID = GCCoreUtil.getDimensionID(worldIn);
-        GCCoreUtil.sendToAllAround(new PacketSimple(EnumSimplePacket.C_SPAWN_HANGING_SCHEMATIC, dimID, new Object[]
+        int dimID = GCDimensionUtil.getDimensionID(worldIn);
+        GCNetworkUtil.sendToAllAround(new PacketSimple(EnumSimplePacket.C_SPAWN_HANGING_SCHEMATIC, dimID, new Object[]
                 {blockpos, this.getEntityId(), this.facingDirection.ordinal(), this.schematic}), worldIn, dimID, blockpos, 150D);
     }
 

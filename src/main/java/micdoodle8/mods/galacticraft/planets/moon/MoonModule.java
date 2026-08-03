@@ -12,7 +12,9 @@ import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.*;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.schematic.SchematicMoonBuggy;
+import micdoodle8.mods.galacticraft.core.util.GCEntityRegistry;
+import micdoodle8.mods.galacticraft.core.util.GCItemRegistry;
 import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
 import micdoodle8.mods.galacticraft.planets.IPlanetsItems;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModule;
@@ -22,10 +24,8 @@ import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteorChunk;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityTier1Rocket;
 import micdoodle8.mods.galacticraft.planets.moon.recipe.RecipeManagerMoon;
-import micdoodle8.mods.galacticraft.core.schematic.SchematicMoonBuggy;
 import micdoodle8.mods.galacticraft.planets.moon.schematic.SchematicRocketT1;
 import micdoodle8.mods.galacticraft.planets.moon.world.gen.BiomeMoon;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -94,19 +94,17 @@ public class MoonModule implements IPlanetsModule {
                     land.getProviderClass(),
                     land.shouldForceStaticLoad());
             if (type != null) {
-                Galacticraft.LOGGER.info("Moon DimensionType registered OK: id=%d typeName=%s",
-                        type.getId(), type.getName());
+                Galacticraft.LOGGER.info("Moon DimensionType registered OK: id={} typeName={}", type.getId(), type.getName());
             } else {
-                Galacticraft.LOGGER.error("FAILED to register Moon DimensionType! id=%d may be already registered",
-                        land.getDimensionId());
+                Galacticraft.LOGGER.error("FAILED to register Moon DimensionType! id={} may be already registered", land.getDimensionId());
             }
         }
     }
 
     public void registerOtherEntities() {
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityTier1Rocket.class, "rocket_t1", 150, 1, false);
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityMeteor.class, "meteor", 150, 5, true);
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityMeteorChunk.class, "meteor_chunk", 150, 5, true);
+        GCEntityRegistry.registerGalacticraftNonMobEntity(EntityTier1Rocket.class, "rocket_t1", 150, 1, false);
+        GCEntityRegistry.registerGalacticraftNonMobEntity(EntityMeteor.class, "meteor", 150, 5, true);
+        GCEntityRegistry.registerGalacticraftNonMobEntity(EntityMeteorChunk.class, "meteor_chunk", 150, 5, true);
     }
 
     @Override

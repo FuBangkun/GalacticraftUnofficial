@@ -20,7 +20,7 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -28,6 +28,7 @@ import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.Entity;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Type;
 import org.lwjgl.input.Keyboard;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class KeyHandlerClient extends KeyHandler {
 
@@ -45,9 +46,9 @@ public class KeyHandlerClient extends KeyHandler {
     public static KeyBinding leftShiftKey;
 
     static {
-        galaxyMap = new KeyBinding(GCCoreUtil.translate("keybind.map.name"), ConfigManagerCore.keyOverrideMapI == 0 ? Keyboard.KEY_M : ConfigManagerCore.keyOverrideMapI, Reference.MOD_NAME);
-        openFuelGui = new KeyBinding(GCCoreUtil.translate("keybind.spaceshipinv.name"), ConfigManagerCore.keyOverrideFuelLevelI == 0 ? Keyboard.KEY_F : ConfigManagerCore.keyOverrideFuelLevelI, Reference.MOD_NAME);
-        toggleAdvGoggles = new KeyBinding(GCCoreUtil.translate("keybind.sensortoggle.name"), ConfigManagerCore.keyOverrideToggleAdvGogglesI == 0 ? Keyboard.KEY_K : ConfigManagerCore.keyOverrideToggleAdvGogglesI, Reference.MOD_NAME);
+        galaxyMap = new KeyBinding(GCText.translate("keybind.map.name"), ConfigManagerCore.keyOverrideMapI == 0 ? Keyboard.KEY_M : ConfigManagerCore.keyOverrideMapI, Reference.MOD_NAME);
+        openFuelGui = new KeyBinding(GCText.translate("keybind.spaceshipinv.name"), ConfigManagerCore.keyOverrideFuelLevelI == 0 ? Keyboard.KEY_F : ConfigManagerCore.keyOverrideFuelLevelI, Reference.MOD_NAME);
+        toggleAdvGoggles = new KeyBinding(GCText.translate("keybind.sensortoggle.name"), ConfigManagerCore.keyOverrideToggleAdvGogglesI == 0 ? Keyboard.KEY_K : ConfigManagerCore.keyOverrideToggleAdvGogglesI, Reference.MOD_NAME);
         // See ConfigManagerCore.class for actual defaults. These do nothing
     }
 
@@ -90,7 +91,7 @@ public class KeyHandlerClient extends KeyHandler {
                 }
             } else if (kb.getKeyCode() == KeyHandlerClient.openFuelGui.getKeyCode()) {
                 if (playerBase.getRidingEntity() instanceof EntitySpaceshipBase || playerBase.getRidingEntity() instanceof EntityBuggy) {
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_OPEN_FUEL_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_OPEN_FUEL_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                             {PlayerUtil.getName(playerBase)}));
                 }
             } else if (kb.getKeyCode() == KeyHandlerClient.toggleAdvGoggles.getKeyCode()) {
@@ -128,13 +129,13 @@ public class KeyHandlerClient extends KeyHandler {
                 if (autoRocket.launchPhase == EnumLaunchPhase.LANDING.ordinal()) {
                     if (kb == KeyHandlerClient.leftShiftKey) {
                         autoRocket.motionY -= 0.02D;
-                        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_SHIP_MOTION_Y, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_SHIP_MOTION_Y, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                                 {autoRocket.getEntityId(), false}));
                     }
 
                     if (kb == KeyHandlerClient.spaceKey) {
                         autoRocket.motionY += 0.02D;
-                        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_SHIP_MOTION_Y, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_SHIP_MOTION_Y, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                                 {autoRocket.getEntityId(), true}));
                     }
                 }

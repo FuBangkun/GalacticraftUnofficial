@@ -36,7 +36,7 @@ import micdoodle8.mods.galacticraft.core.client.jei.tier1rocket.Tier1RocketRecip
 import micdoodle8.mods.galacticraft.core.client.jei.tier1rocket.Tier1RocketRecipeWrapper;
 import micdoodle8.mods.galacticraft.core.recipe.ShapedRecipeNBT;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.IRecipe;
 
@@ -109,9 +109,12 @@ public class GalacticraftJEI extends BlankModPlugin {
         registry.addRecipeCatalyst(new ItemStack(GCBlocks.machineBase2, 1, 4), RecipeCategories.CIRCUIT_FABRICATOR_ID);
         registry.addRecipeCatalyst(new ItemStack(GCBlocks.machineBase, 1, 12), RecipeCategories.INGOT_COMPRESSOR_ID);
         registry.addRecipeCatalyst(new ItemStack(GCBlocks.machineBase2, 1, 0), RecipeCategories.INGOT_COMPRESSOR_ID);
+        registry.addRecipeCatalyst(new ItemStack(GCBlocks.machineBase4, 1, 0), RecipeCategories.INGOT_COMPRESSOR_ID);
         registry.addRecipeCatalyst(new ItemStack(GCBlocks.oxygenCompressor), RecipeCategories.OXYGEN_COMPRESSOR_ID);
         registry.addRecipeCatalyst(new ItemStack(GCBlocks.refinery), RecipeCategories.REFINERY_ID);
         registry.addRecipeCatalyst(new ItemStack(GCBlocks.crafting), VanillaRecipeCategoryUid.CRAFTING);
+        registry.addRecipeCatalyst(new ItemStack(GCBlocks.machineTiered, 1, 4), VanillaRecipeCategoryUid.SMELTING);
+        registry.addRecipeCatalyst(new ItemStack(GCBlocks.machineTiered, 1, 12), VanillaRecipeCategoryUid.SMELTING);
         registry.getRecipeTransferRegistry().addRecipeTransferHandler(new MagneticCraftingTransferInfo());
 
         this.addInformationPages(registry);
@@ -127,19 +130,19 @@ public class GalacticraftJEI extends BlankModPlugin {
     }
 
     private void addInformationPages(IModRegistry registry) {
-        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenPipe), ItemStack.class, GCCoreUtil.translate("jei.fluid_pipe.info"));
-        registry.addIngredientInfo(new ItemStack(GCBlocks.fuelLoader), ItemStack.class, GCCoreUtil.translate("jei.fuel_loader.info"));
-        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenCollector), ItemStack.class, GCCoreUtil.translate("jei.oxygen_collector.info"));
-        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenDistributor), ItemStack.class, GCCoreUtil.translate("jei.oxygen_distributor.info"));
-        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenSealer), ItemStack.class, GCCoreUtil.translate("jei.oxygen_sealer.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenPipe), ItemStack.class, GCText.translate("jei.fluid_pipe.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.fuelLoader), ItemStack.class, GCText.translate("jei.fuel_loader.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenCollector), ItemStack.class, GCText.translate("jei.oxygen_collector.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenDistributor), ItemStack.class, GCText.translate("jei.oxygen_distributor.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.oxygenSealer), ItemStack.class, GCText.translate("jei.oxygen_sealer.info"));
         if (CompatibilityManager.isAppEngLoaded()) {
-            registry.addIngredientInfo(new ItemStack(GCBlocks.machineBase2), ItemStack.class, GCCoreUtil.translate("jei.electric_compressor.info"), GCCoreUtil.translate("jei.electric_compressor.appeng.info"));
+            registry.addIngredientInfo(new ItemStack(GCBlocks.machineBase2), ItemStack.class, GCText.translate("jei.electric_compressor.info"), GCText.translate("jei.electric_compressor.appeng.info"));
         } else {
-            registry.addIngredientInfo(new ItemStack(GCBlocks.machineBase2), ItemStack.class, GCCoreUtil.translate("jei.electric_compressor.info"));
+            registry.addIngredientInfo(new ItemStack(GCBlocks.machineBase2), ItemStack.class, GCText.translate("jei.electric_compressor.info"));
         }
-        registry.addIngredientInfo(new ItemStack(GCBlocks.crafting), ItemStack.class, GCCoreUtil.translate("jei.magnetic_crafting.info"));
-        registry.addIngredientInfo(new ItemStack(GCBlocks.brightLamp), ItemStack.class, GCCoreUtil.translate("jei.arc_lamp.info"));
-        registry.addIngredientInfo(new ItemStack(GCItems.wrench), ItemStack.class, GCCoreUtil.translate("jei.wrench.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.crafting), ItemStack.class, GCText.translate("jei.magnetic_crafting.info"));
+        registry.addIngredientInfo(new ItemStack(GCBlocks.brightLamp), ItemStack.class, GCText.translate("jei.arc_lamp.info"));
+        registry.addIngredientInfo(new ItemStack(GCItems.wrench), ItemStack.class, GCText.translate("jei.wrench.info"));
     }
 
     @Override

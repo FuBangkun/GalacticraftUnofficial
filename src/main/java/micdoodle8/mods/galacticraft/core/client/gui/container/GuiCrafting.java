@@ -11,7 +11,7 @@ import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerCrafting;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityCrafting;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -40,7 +40,7 @@ public class GuiCrafting extends GuiContainerGC {
         super.initGui();
         ItemStack mem = this.tile.getMemoryHeld();
         boolean memoryStored = !mem.isEmpty();
-        memorySlotDesc.add(GCCoreUtil.translate(memoryStored ? "gui.crafting_memory.desc.0" : "gui.crafting_memory.desc.1"));
+        memorySlotDesc.add(GCText.translate(memoryStored ? "gui.crafting_memory.desc.0" : "gui.crafting_memory.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 123, (this.height - this.ySize) / 2 + 59, 18, 18, memorySlotDesc, this.width, this.height, this));
     }
 
@@ -61,7 +61,7 @@ public class GuiCrafting extends GuiContainerGC {
         ItemStack mem = this.tile.getMemoryHeld();
         boolean memoryStored = !mem.isEmpty();
         memorySlotDesc.clear();
-        memorySlotDesc.add(GCCoreUtil.translate(memoryStored ? "gui.crafting_memory.desc.0" : "gui.crafting_memory.desc.1"));
+        memorySlotDesc.add(GCText.translate(memoryStored ? "gui.crafting_memory.desc.0" : "gui.crafting_memory.desc.1"));
         if (memoryStored) {
             this.itemRender.renderItemAndEffectIntoGUI(mem, i + 124, j + 59);
         }

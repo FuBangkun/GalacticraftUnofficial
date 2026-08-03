@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.planets.mars.items;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMachineBase;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMars;
 import net.minecraft.block.Block;
@@ -51,7 +51,7 @@ public class ItemBlockMachine extends ItemBlockDesc implements GCRarity {
                     if (!stateAt.getMaterial().isReplaceable()) {
                         if (world.isRemote) {
                             FMLClientHandler.instance().getClient().ingameGUI
-                                    .setOverlayMessage(new TextComponentString(GCCoreUtil.translate("gui.warning.noroom")).setStyle(new Style().setColor(TextFormatting.RED)).getFormattedText(), false);
+                                    .setOverlayMessage(new TextComponentString(GCText.translate("gui.warning.noroom")).setStyle(new Style().setColor(TextFormatting.RED)).getFormattedText(), false);
                         }
                         return false;
                     }

@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenDetector;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
@@ -86,7 +86,7 @@ public class BlockOxygenDetector extends BlockContainer implements ITileEntityPr
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override

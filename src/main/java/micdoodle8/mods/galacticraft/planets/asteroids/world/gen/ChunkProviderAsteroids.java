@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.world.gen;
 
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
@@ -15,6 +14,7 @@ import micdoodle8.mods.galacticraft.core.perlin.NoiseModule;
 import micdoodle8.mods.galacticraft.core.perlin.generator.Billowed;
 import micdoodle8.mods.galacticraft.core.perlin.generator.Gradient;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.mixin.early.ChunkAccessor;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.ConfigManagerAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
@@ -436,10 +436,10 @@ public class ChunkProviderAsteroids extends ChunkProviderBase {
         final Chunk var4 = new Chunk(this.world, primer, par1, par2);
         final byte[] biomesArray = var4.getBiomeArray();
 
-        final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
+        final byte b = (byte) Biome.getIdForBiome(BiomeAsteroids.asteroid);
         Arrays.fill(biomesArray, b);
 
-        this.generateSkylightMap(var4, par1, par2);
+        this.generateSkylightMap(var4);
         return var4;
     }
 
@@ -588,107 +588,119 @@ public class ChunkProviderAsteroids extends ChunkProviderBase {
     public void recreateStructures(Chunk chunk, int x, int z) {
     }
 
-    public void generateSkylightMap(Chunk chunk, int cx, int cz) {
-        boolean flag = world.provider.hasSkyLight();
+    public void generateSkylightMap(Chunk chunk) {
+        boolean hasSkyLight = world.provider.hasSkyLight();
+        ExtendedBlockStorage[] storageArray = chunk.getBlockStorageArray();
+
         for (int j = 0; j < 16; j++) {
-            if (chunk.getBlockStorageArray()[j] == null) {
-                chunk.getBlockStorageArray()[j] = new ExtendedBlockStorage(j << 4, flag);
+            if (storageArray[j] == null) {
+                storageArray[j] = new ExtendedBlockStorage(j << 4, hasSkyLight);
             }
         }
 
-        int i = chunk.getTopFilledSegment();
-        chunk.heightMapMinimum = Integer.MAX_VALUE;
+        int topFilledSegment = chunk.getTopFilledSegment();
 
+        ChunkAccessor accessor = (ChunkAccessor) chunk;
+        int[] precipitationHeightMap = accessor.getPrecipitationHeightMap();
+        int[] heightMap = accessor.getHeightMap();
+
+        int minHeight = Integer.MAX_VALUE;
+
+        BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         for (int j = 0; j < 16; ++j) {
-            int k = 0;
+            for (int k = 0; k < 16; ++k) {
+                int index = k << 4 | j;
 
-            while (k < 16) {
-                chunk.precipitationHeightMap[j + (k << 4)] = -999;
-                int y = i + 15;
+                if (precipitationHeightMap != null) {
+                    precipitationHeightMap[index] = -999;
+                }
 
-                while (true) {
-                    if (y > 0) {
-                        if (chunk.getBlockLightOpacity(new BlockPos(j, y - 1, k)) == 0) {
-                            --y;
-                            continue;
-                        }
+                int y = topFilledSegment + 15;
 
-                        chunk.heightMap[k << 4 | j] = y;
-
-                        if (y < chunk.heightMapMinimum) {
-                            chunk.heightMapMinimum = y;
-                        }
+                while (y > 0) {
+                    mutablePos.setPos(j, y - 1, k);
+                    if (chunk.getBlockLightOpacity(mutablePos) == 0) {
+                        --y;
+                    } else {
+                        break;
                     }
+                }
 
-                    ++k;
-                    break;
+                heightMap[index] = y;
+
+                if (y < minHeight) {
+                    minHeight = y;
                 }
             }
         }
 
+        accessor.setHeightMapMinimum(minHeight);
+
+        BlockPos.MutableBlockPos setPos = new BlockPos.MutableBlockPos();
+
         for (AsteroidData a : this.largeAsteroids) {
-            int yMin = a.asteroidYArray - a.asteroidSizeArray;
-            int yMax = a.asteroidYArray + a.asteroidSizeArray;
-            int xMin = a.xMinArray;
-            if (yMin < 0) {
-                yMin = 0;
-            }
-            if (yMax > 255) {
-                yMax = 255;
-            }
-            if (xMin == 0) {
-                xMin = 1;
-            }
+            int yMin = Math.max(0, a.asteroidYArray - a.asteroidSizeArray);
+            int yMax = Math.min(255, a.asteroidYArray + a.asteroidSizeArray);
+            int xMin = Math.max(1, a.xMinArray);
+
             for (int x = a.xMax - 1; x >= xMin; x--) {
                 for (int z = a.zMinArray; z < a.zMax; z++) {
                     for (int y = yMin; y < yMax; y++) {
-                        if (chunk.getBlockState(x - 1, y, z).getBlock() instanceof BlockAir && !(chunk.getBlockState(x, y, z).getBlock() instanceof BlockAir)) {
+
+                        Block blockSelf = chunk.getBlockState(x - 1, y, z).getBlock();
+                        Block blockEast = chunk.getBlockState(x, y, z).getBlock();
+
+                        if (blockSelf instanceof BlockAir && !(blockEast instanceof BlockAir)) {
                             int count = 2;
 
                             if (x > 1) {
-                                if ((chunk.getBlockState(x - 2, y, z).getBlock() instanceof BlockAir)) {
+                                if (chunk.getBlockState(x - 2, y, z).getBlock() instanceof BlockAir) {
                                     count += 2;
                                 }
                             }
                             if (x > 2) {
-                                if ((chunk.getBlockState(x - 3, y, z).getBlock() instanceof BlockAir)) {
+                                if (chunk.getBlockState(x - 3, y, z).getBlock() instanceof BlockAir) {
                                     count += 2;
                                 }
-                                if ((chunk.getBlockState(x - 3, y + 1, z).getBlock() instanceof BlockAir)) {
+                                if (chunk.getBlockState(x - 3, y + 1, z).getBlock() instanceof BlockAir) {
                                     count++;
                                 }
-                                if ((chunk.getBlockState(x - 3, y + 1, z).getBlock() instanceof BlockAir)) {
+                                if (chunk.getBlockState(x - 3, y - 1, z).getBlock() instanceof BlockAir) {
                                     count++;
                                 }
-                                if ((z > 0) && (chunk.getBlockState(x - 3, y, z - 1).getBlock() instanceof BlockAir)) {
+                                if (z > 0 && chunk.getBlockState(x - 3, y, z - 1).getBlock() instanceof BlockAir) {
                                     count++;
                                 }
-                                if ((z < 15) && (chunk.getBlockState(x - 3, y, z + 1).getBlock() instanceof BlockAir)) {
+                                if (z < 15 && chunk.getBlockState(x - 3, y, z + 1).getBlock() instanceof BlockAir) {
                                     count++;
                                 }
                             }
                             if (x > 3) {
-                                if ((chunk.getBlockState(x - 4, y, z).getBlock() instanceof BlockAir)) {
+                                if (chunk.getBlockState(x - 4, y, z).getBlock() instanceof BlockAir) {
                                     count += 2;
                                 }
-                                if ((chunk.getBlockState(x - 4, y + 1, z).getBlock() instanceof BlockAir)) {
+                                if (chunk.getBlockState(x - 4, y + 1, z).getBlock() instanceof BlockAir) {
                                     count++;
                                 }
-                                if ((chunk.getBlockState(x - 4, y + 1, z).getBlock() instanceof BlockAir)) {
+                                if (chunk.getBlockState(x - 4, y - 1, z).getBlock() instanceof BlockAir) {
                                     count++;
                                 }
-                                if ((z > 0) && !(chunk.getBlockState(x - 4, y, z - 1).getBlock() instanceof BlockAir)) {
+                                if (z > 0 && chunk.getBlockState(x - 4, y, z - 1).getBlock() instanceof BlockAir) {
                                     count++;
                                 }
-                                if ((z < 15) && !(chunk.getBlockState(x - 4, y, z + 1).getBlock() instanceof BlockAir)) {
+                                if (z < 15 && chunk.getBlockState(x - 4, y, z + 1).getBlock() instanceof BlockAir) {
                                     count++;
                                 }
                             }
+
                             if (count > 12) {
                                 count = 12;
                             }
-                            chunk.setBlockState(new BlockPos(x - 1, y, z), GCBlocks.brightAir.getStateFromMeta(13 - count));
-                            ExtendedBlockStorage extendedblockstorage = chunk.getBlockStorageArray()[y >> 4];
+
+                            setPos.setPos(x - 1, y, z);
+                            chunk.setBlockState(setPos, GCBlocks.brightAir.getStateFromMeta(13 - count));
+
+                            ExtendedBlockStorage extendedblockstorage = storageArray[y >> 4];
                             if (extendedblockstorage != null) {
                                 extendedblockstorage.setBlockLight(x - 1, y & 15, z, count + 2);
                             }

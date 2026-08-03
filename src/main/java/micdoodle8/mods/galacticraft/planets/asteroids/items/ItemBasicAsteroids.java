@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
@@ -64,7 +64,7 @@ public class ItemBasicAsteroids extends Item implements ISortableItem, GCRarity 
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
         if (par1ItemStack != null && par1ItemStack.getItemDamage() == 5) {
-            tooltip.add(GCCoreUtil.translate("item.tier3.desc"));
+            tooltip.add(GCText.translate("item.tier3.desc"));
         }
     }
 

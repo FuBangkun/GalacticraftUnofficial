@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.jei.GalacticraftJEI;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -43,7 +43,7 @@ public class IngotCompressorRecipeCategory implements IRecipeCategory {
     public IngotCompressorRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createDrawable(compressorTex, 18, 17, 137, 78);
         this.backgroundBlank = guiHelper.createDrawable(compressorTexBlank, 18, 17, 137, 78);
-        this.localizedName = GCCoreUtil.translate("tile.machine.3.name");
+        this.localizedName = GCText.translate("tile.machine.3.name");
 
         IDrawableStatic progressBarDrawable = guiHelper.createDrawable(compressorTex, 176, 13, 52, 17);
         this.progressBar = guiHelper.createAnimatedDrawable(progressBarDrawable, 70, IDrawableAnimated.StartDirection.LEFT, false);

@@ -14,7 +14,8 @@ import micdoodle8.mods.galacticraft.api.recipe.ShapelessOreRecipeGC;
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.core.inventory.PersistantInventoryCrafting;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
+import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
@@ -186,7 +187,7 @@ public class TileEntityIngotCompressor extends TileEntityAdvanced implements IIn
             } else if (this.getInventory().get(1).isItemEqual(resultItemStack)) {
                 if (this.getInventory().get(1).getCount() + resultItemStack.getCount() > 64) {
                     resultItemStack.grow(this.getInventory().get(1).getCount() - 64);
-                    GCCoreUtil.spawnItem(this.world, this.getPos(), resultItemStack);
+                    GCItemHelper.spawnItem(this.world, this.getPos(), resultItemStack);
                     this.getInventory().get(1).setCount(64);
                 } else {
                     this.getInventory().get(1).grow(resultItemStack.getCount());

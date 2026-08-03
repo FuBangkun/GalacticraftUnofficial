@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.planets.mars.world.gen;
 
 import com.google.common.collect.Lists;
 import jakarta.annotation.Nonnull;
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeDecoratorSpace;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.ChunkProviderSpace;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.MapGenBaseMeta;
@@ -36,7 +35,7 @@ public class ChunkProviderMars extends ChunkProviderSpace {
 
     @Override
     protected Biome[] getBiomesForGeneration() {
-        return new Biome[]{BiomeAdaptive.biomeDefault};
+        return new Biome[]{BiomeMars.marsFlat};
     }
 
     @Override

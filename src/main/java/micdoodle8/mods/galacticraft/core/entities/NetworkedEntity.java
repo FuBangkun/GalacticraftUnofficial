@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.entities;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint;
@@ -31,7 +31,7 @@ public abstract class NetworkedEntity extends Entity implements IPacketReceiver 
         PacketDynamic packet = new PacketDynamic(this);
         if (this.networkedDataChanged()) {
             if (!this.world.isRemote) {
-                Galacticraft.packetPipeline.sendToAllAround(packet, new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, this.getPacketRange()));
+                Galacticraft.packetPipeline.sendToAllAround(packet, new TargetPoint(GCDimensionUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, this.getPacketRange()));
             } else {
                 Galacticraft.packetPipeline.sendToServer(packet);
             }

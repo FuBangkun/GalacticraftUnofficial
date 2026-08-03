@@ -20,7 +20,8 @@ import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlock;
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.core.inventory.PersistantInventoryCrafting;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
+import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
@@ -162,7 +163,7 @@ public class TileEntityElectricIngotCompressor extends TileBaseElectricBlock imp
             } else if (this.getInventory().get(slot).isItemEqual(resultItemStack)) {
                 if (this.getInventory().get(slot).getCount() + resultItemStack.getCount() > resultItemStack.getMaxStackSize()) {
                     resultItemStack.grow(this.getInventory().get(slot).getCount() - resultItemStack.getMaxStackSize());
-                    GCCoreUtil.spawnItem(this.world, this.getPos(), resultItemStack);
+                    GCItemHelper.spawnItem(this.world, this.getPos(), resultItemStack);
                     this.getInventory().get(slot).setCount(resultItemStack.getMaxStackSize());
                 } else {
                     this.getInventory().get(slot).grow(resultItemStack.getCount());

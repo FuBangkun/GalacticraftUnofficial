@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.venus.inventory.ContainerGeothermal;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityGeothermalGenerator;
 import net.minecraft.client.gui.GuiButton;
@@ -25,6 +25,7 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiGeothermal extends GuiContainerGC {
 
@@ -45,7 +46,7 @@ public class GuiGeothermal extends GuiContainerGC {
     @Override
     protected void actionPerformed(GuiButton par1GuiButton) {
         if (par1GuiButton.id == 0) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
                     {this.geothermalGenerator.getPos(), 0}));
         }
     }
@@ -54,8 +55,8 @@ public class GuiGeothermal extends GuiContainerGC {
     public void initGui() {
         super.initGui();
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
-        electricityDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.energy_storage.desc.1")
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
+        electricityDesc.add(EnumColor.YELLOW + GCText.translate("gui.energy_storage.desc.1")
                 + ((int) Math.floor(this.geothermalGenerator.getEnergyStoredGC()) + " / " + (int) Math.floor(this.geothermalGenerator.getMaxEnergyStoredGC())));
         this.electricInfoRegion.tooltipStrings = electricityDesc;
         this.electricInfoRegion.xPosition = (this.width - this.xSize) / 2 + 96;
@@ -64,32 +65,32 @@ public class GuiGeothermal extends GuiContainerGC {
         this.electricInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.electricInfoRegion);
         List<String> batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 151, (this.height - this.ySize) / 2 + 82, 18, 18, batterySlotDesc, this.width, this.height, this));
 //        List<String> sunGenDesc = new ArrayList<String>();
 //        float sunVisible = Math.round(this.geothermalGenerator.solarStrength / 9.0F * 1000) / 10.0F;
-//        sunGenDesc.add(this.geothermalGenerator.solarStrength > 0 ? GCCoreUtil.translate("gui.status.sun_visible.name") + ": " + sunVisible + "%" : GCCoreUtil.translate("gui.status.blockedfully.name"));
+//        sunGenDesc.add(this.geothermalGenerator.solarStrength > 0 ? GCText.translate("gui.status.sun_visible.name") + ": " + sunVisible + "%" : GCText.translate("gui.status.blockedfully.name"));
 //        this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 47, (this.height - this.ySize) / 2 + 20, 18, 18, sunGenDesc, this.width, this.height, this));
-        this.buttonList.add(this.buttonEnableSolar = new GuiButton(0, this.width / 2 - 36, this.height / 2 - 19, 72, 20, GCCoreUtil.translate("gui.button.enable.name")));
+        this.buttonList.add(this.buttonEnableSolar = new GuiButton(0, this.width / 2 - 36, this.height / 2 - 19, 72, 20, GCText.translate("gui.button.enable.name")));
     }
 
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
         int offsetY = 35;
         this.buttonEnableSolar.enabled = this.geothermalGenerator.disableCooldown == 0;
-        this.buttonEnableSolar.displayString = !this.geothermalGenerator.getDisabled(0) ? GCCoreUtil.translate("gui.button.disable.name") : GCCoreUtil.translate("gui.button.enable.name");
+        this.buttonEnableSolar.displayString = !this.geothermalGenerator.getDisabled(0) ? GCText.translate("gui.button.disable.name") : GCText.translate("gui.button.enable.name");
         String displayString = this.geothermalGenerator.getName();
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 7, 4210752);
-        displayString = GCCoreUtil.translate("gui.message.status.name") + ": " + this.getStatus();
+        displayString = GCText.translate("gui.message.status.name") + ": " + this.getStatus();
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 45 + 23 - 46 + offsetY, 4210752);
         displayString = this.getStatus2();
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 56 + 23 - 46 + offsetY, 4210752);
-        displayString = GCCoreUtil.translate("gui.message.generating.name") + ": " + (this.geothermalGenerator.generateWatts > 0
-                ? EnergyDisplayHelper.getEnergyDisplayS(this.geothermalGenerator.generateWatts) + "/t" : GCCoreUtil.translate("gui.status.not_generating.name"));
+        displayString = GCText.translate("gui.message.generating.name") + ": " + (this.geothermalGenerator.generateWatts > 0
+                ? EnergyDisplayHelper.getEnergyDisplayS(this.geothermalGenerator.generateWatts) + "/t" : GCText.translate("gui.status.not_generating.name"));
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 34 + 23 - 46 + offsetY, 4210752);
 //        float boost = Math.round((this.geothermalGenerator.getSolarBoost() - 1) * 1000) / 10.0F;
-//        displayString = GCCoreUtil.translate("gui.message.environment.name") + ": " + boost + "%";
+//        displayString = GCText.translate("gui.message.environment.name") + ": " + boost + "%";
 //        this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 56 + 23 - 46 + offsetY, 4210752);
         // displayString =
         // ElectricityDisplay.getDisplay(this.geothermalGenerator.getVoltage(),
@@ -97,23 +98,23 @@ public class GuiGeothermal extends GuiContainerGC {
         // this.fontRenderer.drawString(displayString, this.xSize / 2 -
         // this.fontRenderer.getStringWidth(displayString) / 2, 68 + 23 - 46 +
         // offsetY, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 94, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, this.ySize - 94, 4210752);
     }
 
     private String getStatus() {
         if (this.geothermalGenerator.getDisabled(0)) {
-            return EnumColor.ORANGE + GCCoreUtil.translate("gui.status.disabled.name");
+            return EnumColor.ORANGE + GCText.translate("gui.status.disabled.name");
         }
 
         if (this.geothermalGenerator.generateWatts > 0) {
-            return EnumColor.DARK_GREEN + GCCoreUtil.translate("gui.status.collectingenergy.name");
+            return EnumColor.DARK_GREEN + GCText.translate("gui.status.collectingenergy.name");
         }
 
         if (!this.geothermalGenerator.hasValidSpout()) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.status.invalid_spout_1.name");
+            return EnumColor.RED + GCText.translate("gui.status.invalid_spout_1.name");
         }
 
-        return EnumColor.ORANGE + GCCoreUtil.translate("gui.status.unknown.name");
+        return EnumColor.ORANGE + GCText.translate("gui.status.unknown.name");
     }
 
     private String getStatus2() {
@@ -122,7 +123,7 @@ public class GuiGeothermal extends GuiContainerGC {
         }
 
         if (!this.geothermalGenerator.hasValidSpout()) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.status.invalid_spout_2.name");
+            return EnumColor.RED + GCText.translate("gui.status.invalid_spout_2.name");
         }
 
         return "";

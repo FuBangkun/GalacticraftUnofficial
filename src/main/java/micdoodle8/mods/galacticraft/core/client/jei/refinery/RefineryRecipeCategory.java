@@ -15,7 +15,7 @@ import mezz.jei.api.recipe.IRecipeCategory;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 
@@ -34,7 +34,7 @@ public class RefineryRecipeCategory implements IRecipeCategory {
 
     public RefineryRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createDrawable(refineryGuiTex, 3, 4, 168, 64);
-        this.localizedName = GCCoreUtil.translate("tile.refinery.name");
+        this.localizedName = GCText.translate("tile.refinery.name");
 
         IDrawableStatic progressBarDrawableOil = guiHelper.createDrawable(refineryGuiTex, 176, 0, 16, 38);
         this.oilBar = guiHelper.createAnimatedDrawable(progressBarDrawableOil, 70, IDrawableAnimated.StartDirection.TOP, true);

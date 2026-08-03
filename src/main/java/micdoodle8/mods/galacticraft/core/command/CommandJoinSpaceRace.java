@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
@@ -20,6 +20,7 @@ import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class CommandJoinSpaceRace extends CommandBase {
     @Override
@@ -53,7 +54,7 @@ public class CommandJoinSpaceRace extends CommandBase {
 
                     if (stats.getSpaceRaceInviteTeamID() > 0) {
                         SpaceRaceManager.sendSpaceRaceData(server, playerBase, SpaceRaceManager.getSpaceRaceFromID(stats.getSpaceRaceInviteTeamID()));
-                        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_OPEN_JOIN_RACE_GUI, GCCoreUtil.getDimensionID(playerBase.world), new Object[]
+                        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_OPEN_JOIN_RACE_GUI, GCDimensionUtil.getDimensionID(playerBase.world), new Object[]
                                 {stats.getSpaceRaceInviteTeamID()}), playerBase);
                     } else {
                         throw new Exception("You haven't been invited to a space race team!");
@@ -65,7 +66,7 @@ public class CommandJoinSpaceRace extends CommandBase {
                 throw new CommandException(var6.getMessage());
             }
         } else {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.joinrace.no_team", this.getUsage(sender)));
+            throw new WrongUsageException(GCText.translateWithFormat("commands.joinrace.no_team", this.getUsage(sender)));
         }
     }
 }

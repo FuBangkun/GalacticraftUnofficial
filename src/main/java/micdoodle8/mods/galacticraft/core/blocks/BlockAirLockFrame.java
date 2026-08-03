@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityAirLock;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityAirLockController;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -129,7 +129,7 @@ public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescri
 
     @Override
     public String getShiftDescription(int itemDamage) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override

@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.core.items;
 
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -38,7 +38,7 @@ public class ItemBlockNasaWorkbench extends ItemBlockDesc {
                                 if (!stateAt.getMaterial().isReplaceable()) {
                                     if (world.isRemote) {
                                         FMLClientHandler.instance().getClient().ingameGUI.setOverlayMessage(
-                                                new TextComponentString(GCCoreUtil.translate("gui.warning.noroom")).setStyle(new Style().setColor(TextFormatting.RED)).getFormattedText(), false);
+                                                new TextComponentString(GCText.translate("gui.warning.noroom")).setStyle(new Style().setColor(TextFormatting.RED)).getFormattedText(), false);
                                     }
                                     return false;
                                 }
@@ -46,7 +46,7 @@ public class ItemBlockNasaWorkbench extends ItemBlockDesc {
                                 if (!stateAt.getMaterial().isReplaceable()) {
                                     if (world.isRemote) {
                                         FMLClientHandler.instance().getClient().ingameGUI.setOverlayMessage(
-                                                new TextComponentString(GCCoreUtil.translate("gui.warning.noroom")).setStyle(new Style().setColor(TextFormatting.RED)).getFormattedText(), false);
+                                                new TextComponentString(GCText.translate("gui.warning.noroom")).setStyle(new Style().setColor(TextFormatting.RED)).getFormattedText(), false);
                                     }
                                     return false;
                                 }

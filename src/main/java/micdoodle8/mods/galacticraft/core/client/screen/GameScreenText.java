@@ -13,7 +13,10 @@ import micdoodle8.mods.galacticraft.api.entity.ITelemetry;
 import micdoodle8.mods.galacticraft.core.client.render.entities.RenderPlayerGC;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -51,21 +54,21 @@ public class GameScreenText implements IGameScreen {
     private Method renderLayersMethod;
 
     public GameScreenText() {
-        if (GCCoreUtil.getEffectiveSide().isClient()) {
+        if (GCServerUtil.getEffectiveSide().isClient()) {
             planes = BufferUtils.createDoubleBuffer(4 * Double.SIZE);
             try {
                 Class clazz = RenderLivingBase.class;
                 int count = 0;
                 for (Method m : clazz.getDeclaredMethods()) {
                     String s = m.getName();
-                    if (s.equals(GCCoreUtil.isDeobfuscated() ? "renderModel" : "func_77036_a")) {
+                    if (s.equals(GCServerUtil.isDeobfuscated() ? "renderModel" : "func_77036_a")) {
                         m.setAccessible(true);
                         this.renderModelMethod = m;
                         if (count == 1) {
                             break;
                         }
                         count = 1;
-                    } else if (s.equals(GCCoreUtil.isDeobfuscated() ? "renderLayers" : "func_177093_a")) {
+                    } else if (s.equals(GCServerUtil.isDeobfuscated() ? "renderLayers" : "func_177093_a")) {
                         m.setAccessible(true);
                         this.renderLayersMethod = m;
                         if (count == 1) {
@@ -82,9 +85,9 @@ public class GameScreenText implements IGameScreen {
     public static String makeSpeedString(int speed100) {
         int sp1 = speed100 / 100;
         int sp2 = (speed100 % 100);
-        String spstr1 = GCCoreUtil.translate("gui.rocket.speed") + ": " + sp1;
+        String spstr1 = GCText.translate("gui.rocket.speed") + ": " + sp1;
         String spstr2 = (sp2 > 9 ? "" : "0") + sp2;
-        return spstr1 + "." + spstr2 + " " + GCCoreUtil.translate("gui.lander.velocityu");
+        return spstr1 + "." + spstr2 + " " + GCText.translate("gui.lander.velocityu");
     }
 
     @Override
@@ -121,7 +124,7 @@ public class GameScreenText implements IGameScreen {
         // of the whole text box are correctly set here.
         String strName = "";
         String[] str =
-                {GCCoreUtil.translate("gui.display.nolink"), "", "", "", ""};
+                {GCText.translate("gui.display.nolink"), "", "", "", ""};
         Render renderEntity = null;
         Entity entity = null;
         float Xmargin = 0;
@@ -184,23 +187,23 @@ public class GameScreenText implements IGameScreen {
                 // data2 = pulse
                 // data3 = hunger (for player); horsetype (for horse)
                 // data4 = oxygen (for player); horsevariant (for horse)
-                str[0] = telemeter.clientData[0] > 0 ? GCCoreUtil.translate("gui.player.ouch") : "";
+                str[0] = telemeter.clientData[0] > 0 ? GCText.translate("gui.player.ouch") : "";
                 if (telemeter.clientData[1] >= 0) {
-                    str[1] = GCCoreUtil.translate("gui.player.health") + ": " + telemeter.clientData[1] + "%";
+                    str[1] = GCText.translate("gui.player.health") + ": " + telemeter.clientData[1] + "%";
                 } else {
                     str[1] = "";
                 }
-                str[2] = telemeter.clientData[2] + " " + GCCoreUtil.translate("gui.player.bpm");
+                str[2] = telemeter.clientData[2] + " " + GCText.translate("gui.player.bpm");
                 if (telemeter.clientData[3] > -1) {
-                    str[3] = GCCoreUtil.translate("gui.player.food") + ": " + telemeter.clientData[3] + "%";
+                    str[3] = GCText.translate("gui.player.food") + ": " + telemeter.clientData[3] + "%";
                 }
                 if (telemeter.clientData[4] > -1) {
                     int oxygen = telemeter.clientData[4];
                     oxygen = (oxygen % 4096) + (oxygen / 4096);
                     if (oxygen == 180 || oxygen == 90) {
-                        str[4] = GCCoreUtil.translate("gui.oxygen_storage.desc.1") + ": OK";
+                        str[4] = GCText.translate("gui.oxygen_storage.desc.1") + ": OK";
                     } else {
-                        str[4] = GCCoreUtil.translate("gui.oxygen_storage.desc.1") + ": " + this.makeOxygenString(oxygen) + GCCoreUtil.translate("gui.seconds");
+                        str[4] = GCText.translate("gui.oxygen_storage.desc.1") + ": " + this.makeOxygenString(oxygen) + GCText.translate("gui.seconds");
                     }
                 }
             } else

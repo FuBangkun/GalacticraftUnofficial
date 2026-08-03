@@ -13,7 +13,9 @@ import mezz.jei.api.recipe.IRecipeWrapper;
 import mezz.jei.api.recipe.IStackHelper;
 import micdoodle8.mods.galacticraft.api.recipe.ShapelessOreRecipeGC;
 import micdoodle8.mods.galacticraft.core.client.jei.GalacticraftJEI;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCRenderUtil;
+import micdoodle8.mods.galacticraft.core.util.GCOpenContainer;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.item.ItemStack;
@@ -45,9 +47,9 @@ public class IngotCompressorShapelessRecipeWrapper implements IRecipeWrapper {
         if (GalacticraftJEI.hidden.contains(this)) {
             FontRenderer fontRendererObj = mc.fontRenderer;
             String experienceString = "Asteroids Challenge";
-            GCCoreUtil.drawStringCentered(experienceString, 69, 8, Color.gray.getRGB(), fontRendererObj);
+            GCRenderUtil.drawStringCentered(experienceString, 69, 8, Color.gray.getRGB(), fontRendererObj);
             experienceString = "game mode only!";
-            GCCoreUtil.drawStringCentered(experienceString, 69, 20, Color.gray.getRGB(), fontRendererObj);
+            GCRenderUtil.drawStringCentered(experienceString, 69, 20, Color.gray.getRGB(), fontRendererObj);
             return;
         }
         FurnaceRecipes furnaceRecipes = FurnaceRecipes.instance();
@@ -59,7 +61,7 @@ public class IngotCompressorShapelessRecipeWrapper implements IRecipeWrapper {
         }
 
         if (experience > 0) {
-            String experienceString = GCCoreUtil.translateWithFormat("gui.jei.category.smelting.experience", experience);
+            String experienceString = GCText.translateWithFormat("gui.jei.category.smelting.experience", experience);
             FontRenderer fontRendererObj = mc.fontRenderer;
             int stringWidth = fontRendererObj.getStringWidth(experienceString);
             fontRendererObj.drawString(experienceString, recipeWidth + 6 - stringWidth, 8, Color.gray.getRGB());

@@ -17,7 +17,7 @@ import mezz.jei.api.recipe.IRecipeCategory;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.util.ResourceLocation;
 
 public class BuggyRecipeCategory implements IRecipeCategory {
@@ -31,7 +31,7 @@ public class BuggyRecipeCategory implements IRecipeCategory {
 
     public BuggyRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createDrawable(buggyGuiTexture, 3, 4, 168, 130);
-        this.localizedName = GCCoreUtil.translate("tile.rocket_workbench.name");
+        this.localizedName = GCText.translate("tile.rocket_workbench.name");
 
     }
 

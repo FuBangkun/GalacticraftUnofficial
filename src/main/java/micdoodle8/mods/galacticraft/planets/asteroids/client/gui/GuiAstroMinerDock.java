@@ -16,7 +16,7 @@ import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.ContainerAstroMinerDock;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityMinerBase;
@@ -31,6 +31,7 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiAstroMinerDock extends GuiContainerGC {
 
@@ -59,7 +60,7 @@ public class GuiAstroMinerDock extends GuiContainerGC {
                 this.recallButton.enabled = false;
             }
         }
-        this.recallButton.displayString = GCCoreUtil.translate("gui.button.recall.name");
+        this.recallButton.displayString = GCText.translate("gui.button.recall.name");
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 
@@ -69,9 +70,9 @@ public class GuiAstroMinerDock extends GuiContainerGC {
         int xPos = (this.width - this.xSize) / 2;
         int yPos = (this.height - this.ySize) / 2;
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
         electricityDesc
-                .add(EnumColor.YELLOW + GCCoreUtil.translate("gui.energy_storage.desc.1") + ((int) Math.floor(this.tile.getEnergyStoredGC()) + " / " + (int) Math.floor(this.tile.getMaxEnergyStoredGC())));
+                .add(EnumColor.YELLOW + GCText.translate("gui.energy_storage.desc.1") + ((int) Math.floor(this.tile.getEnergyStoredGC()) + " / " + (int) Math.floor(this.tile.getMaxEnergyStoredGC())));
         this.electricInfoRegion.tooltipStrings = electricityDesc;
         this.electricInfoRegion.xPosition = xPos + 233;
         this.electricInfoRegion.yPosition = yPos + 29;
@@ -79,17 +80,17 @@ public class GuiAstroMinerDock extends GuiContainerGC {
         this.electricInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.electricInfoRegion);
         List<String> batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion(xPos + 230, yPos + 108, 18, 18, batterySlotDesc, this.width, this.height, this));
-        this.buttonList.add(this.recallButton = new GuiButton(0, xPos + 173, yPos + 195, 76, 20, GCCoreUtil.translate("gui.button.recall.name")));
+        this.buttonList.add(this.recallButton = new GuiButton(0, xPos + 173, yPos + 195, 76, 20, GCText.translate("gui.button.recall.name")));
     }
 
     @Override
     protected void actionPerformed(GuiButton button) {
         if (button.enabled) {
             if (button.id == 0) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
                         {this.tile.getPos(), 0}));
             }
         }
@@ -114,9 +115,9 @@ public class GuiAstroMinerDock extends GuiContainerGC {
             this.fontRenderer.drawString("Δz: " + this.getDeltaString(this.tile.linkedMinerDataDZ), 186, 172, 2536735);
         }
         if (this.extraLines) {
-            this.fontRenderer.drawString(GCCoreUtil.translate("gui.miner.mined") + ": " + this.tile.linkedMinerDataCount, 177, 183, 2536735);
+            this.fontRenderer.drawString(GCText.translate("gui.miner.mined") + ": " + this.tile.linkedMinerDataCount, 177, 183, 2536735);
         }
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 7, this.ySize - 92, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 7, this.ySize - 92, 4210752);
     }
 
     private String getStatus() {
@@ -126,25 +127,25 @@ public class GuiAstroMinerDock extends GuiContainerGC {
             case -3: // no linked miner
                 return "";
             case -2:
-                return EnumColor.ORANGE + GCCoreUtil.translate("gui.miner.out_of_range");
+                return EnumColor.ORANGE + GCText.translate("gui.miner.out_of_range");
             case EntityAstroMiner.AISTATE_OFFLINE:
-                return EnumColor.ORANGE + GCCoreUtil.translate("gui.miner.offline");
+                return EnumColor.ORANGE + GCText.translate("gui.miner.offline");
             case EntityAstroMiner.AISTATE_STUCK:
                 this.extraLines = true;
-                return EnumColor.RED + GCCoreUtil.translate("gui.miner.stuck");
+                return EnumColor.RED + GCText.translate("gui.miner.stuck");
             case EntityAstroMiner.AISTATE_ATBASE:
-                return EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.miner.docked");
+                return EnumColor.BRIGHT_GREEN + GCText.translate("gui.miner.docked");
             case EntityAstroMiner.AISTATE_TRAVELLING:
                 this.extraLines = true;
-                return EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.miner.travelling");
+                return EnumColor.BRIGHT_GREEN + GCText.translate("gui.miner.travelling");
             case EntityAstroMiner.AISTATE_MINING:
                 this.extraLines = true;
-                return EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.miner.mining");
+                return EnumColor.BRIGHT_GREEN + GCText.translate("gui.miner.mining");
             case EntityAstroMiner.AISTATE_RETURNING:
                 this.extraLines = true;
-                return EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.miner.returning");
+                return EnumColor.BRIGHT_GREEN + GCText.translate("gui.miner.returning");
             case EntityAstroMiner.AISTATE_DOCKING:
-                return EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.miner.docking");
+                return EnumColor.BRIGHT_GREEN + GCText.translate("gui.miner.docking");
         }
         return "";
     }
@@ -157,7 +158,7 @@ public class GuiAstroMinerDock extends GuiContainerGC {
         this.mc.getTextureManager().bindTexture(GuiAstroMinerDock.dockGui);
         this.drawTexturedModalRect(xPos, yPos, 0, 0, this.xSize, this.ySize);
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
         EnergyDisplayHelper.getEnergyDisplayTooltip(this.tile.getEnergyStoredGC(), this.tile.getMaxEnergyStoredGC(), electricityDesc);
         this.electricInfoRegion.tooltipStrings = electricityDesc;
 

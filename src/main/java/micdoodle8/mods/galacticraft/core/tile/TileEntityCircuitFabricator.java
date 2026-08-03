@@ -17,7 +17,8 @@ import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlockWithInventory;
 import micdoodle8.mods.galacticraft.core.items.ItemBasic;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
+import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
@@ -120,7 +121,7 @@ public class TileEntityCircuitFabricator extends TileBaseElectricBlockWithInvent
             } else if (this.getInventory().get(6).isItemEqual(resultItemStack)) {
                 if (this.getInventory().get(6).getCount() + resultItemStack.getCount() > 64) {
                     resultItemStack.setCount(this.getInventory().get(6).getCount() + resultItemStack.getCount() - 64);
-                    GCCoreUtil.spawnItem(this.world, this.getPos(), resultItemStack);
+                    GCItemHelper.spawnItem(this.world, this.getPos(), resultItemStack);
                     this.getInventory().get(6).setCount(64);
                 } else {
                     this.getInventory().get(6).grow(resultItemStack.getCount());

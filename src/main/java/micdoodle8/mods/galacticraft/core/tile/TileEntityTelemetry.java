@@ -16,9 +16,10 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.DimensionLookup;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -68,7 +69,7 @@ public class TileEntityTelemetry extends TileEntity implements ITickable {
 
         int distSq = 1025;
         BlockVec3Dim nearest = null;
-        int dim = GCCoreUtil.getDimensionID(te.getWorld());
+        int dim = GCDimensionUtil.getDimensionID(te.getWorld());
         for (BlockVec3Dim telemeter : loadedList) {
             if (telemeter.dim != dim) {
                 continue;
@@ -106,12 +107,12 @@ public class TileEntityTelemetry extends TileEntity implements ITickable {
             int x = fmData.getInteger("teCoordX");
             int y = fmData.getInteger("teCoordY");
             int z = fmData.getInteger("teCoordZ");
-            WorldProvider wp = WorldUtil.getProviderForDimensionServer(dim);
+            WorldProvider wp = DimensionLookup.getProviderForDimensionServer(dim);
             // TODO
-            if (wp == null || wp.world == null) {
+            if (wp == null || ((WorldProviderAccessor) wp).getWorld() == null) {
                 Galacticraft.LOGGER.debug("Frequency module worn: world provider is null.  This is a bug. {}", dim);
             } else {
-                TileEntity te = wp.world.getTileEntity(new BlockPos(x, y, z));
+                TileEntity te = ((WorldProviderAccessor) wp).getWorld().getTileEntity(new BlockPos(x, y, z));
                 if (te instanceof TileEntityTelemetry) {
                     if (remove) {
                         if (((TileEntityTelemetry) te).linkedEntity == player) {

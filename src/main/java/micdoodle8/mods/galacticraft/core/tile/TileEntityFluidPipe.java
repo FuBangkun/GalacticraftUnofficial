@@ -22,7 +22,7 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockFluidPipe;
 import micdoodle8.mods.galacticraft.core.energy.EnergyUtil;
 import micdoodle8.mods.galacticraft.core.fluid.FluidNetwork;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FluidHandlerWrapper;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -108,7 +108,7 @@ public class TileEntityFluidPipe extends TileEntityFluidTransmitter implements I
     public void onLoad() {
         if (this.world.isRemote) {
             this.world.notifyLightSet(getPos());
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_DATA, GCCoreUtil.getDimensionID(this.world), new Object[]{GCCoreUtil.getDimensionID(this.world), this.getPos()}));
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_DATA, GCDimensionUtil.getDimensionID(this.world), new Object[]{GCDimensionUtil.getDimensionID(this.world), this.getPos()}));
         }
     }
 

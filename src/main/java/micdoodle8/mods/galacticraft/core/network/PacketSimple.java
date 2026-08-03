@@ -69,6 +69,8 @@ import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
 import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
 import micdoodle8.mods.galacticraft.core.wrappers.ScheduledDimensionChange;
+import micdoodle8.mods.galacticraft.mixin.early.NetHandlerPlayServerAccessor;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.multiplayer.WorldClient;
@@ -102,6 +104,12 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.*;
+import micdoodle8.mods.galacticraft.core.util.SpaceStationData;
+import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCOpenContainer;
 
 public class PacketSimple extends PacketBase implements Packet<INetHandler> {
     static private String spamCheckString;
@@ -117,7 +125,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
     }
 
     public PacketSimple(EnumSimplePacket packetType, World world, Object[] data) {
-        this(packetType, GCCoreUtil.getDimensionID(world), Arrays.asList(data));
+        this(packetType, GCDimensionUtil.getDimensionID(world), Arrays.asList(data));
     }
 
     public PacketSimple(EnumSimplePacket packetType, int dimID, List<Object> data) {
@@ -198,7 +206,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
 //                Map<String, Integer> spaceStationHomes = Maps.newHashMap();
 
                     for (String str : destinations) {
-                        CelestialNode celestialBody = WorldUtil.getReachableCelestialBodiesForName(str);
+                        CelestialNode celestialBody = DimensionLookup.getReachableCelestialBodiesForName(str);
 
                         if (celestialBody == null && str.contains("$")) {
                             String[] values = str.split("\\$");
@@ -340,17 +348,17 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                 FMLClientHandler.instance().getClient().gameSettings.thirdPersonView = stats.getThirdPersonView();
                 break;
             case C_UPDATE_SPACESTATION_LIST:
-                WorldUtil.decodeSpaceStationListClient(data);
+                SpaceStationData.decodeSpaceStationListClient(data);
                 break;
             case C_UPDATE_SPACESTATION_DATA:
                 SpaceStationWorldData var4 = SpaceStationWorldData.getMPSpaceStationData(player.world, (Integer) this.data.get(0), player);
                 var4.readFromNBT((NBTTagCompound) this.data.get(1));
                 break;
             case C_UPDATE_SPACESTATION_CLIENT_ID:
-                ClientProxyCore.clientSpaceStationID = WorldUtil.stringToSpaceStationData((String) this.data.getFirst());
+                ClientProxyCore.clientSpaceStationID = SpaceStationData.stringToSpaceStationData((String) this.data.getFirst());
                 break;
             case C_UPDATE_PLANETS_LIST:
-                WorldUtil.decodePlanetsListClient(data);
+                SpaceStationData.decodePlanetsListClient(data);
                 break;
             case C_UPDATE_CONFIGS:
                 ConfigManagerCore.saveClientConfigOverrideable();
@@ -404,7 +412,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                         player.openContainer.windowId = (Integer) this.data.getFirst();
                         break;
                 }
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_CONTAINER_SLOT_REFRESH, GCCoreUtil.getDimensionID(player.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_CONTAINER_SLOT_REFRESH, GCDimensionUtil.getDimensionID(player.world), new Object[]
                         {player.openContainer.windowId}));
                 break;
             case C_UPDATE_WIRE_BOUNDS:
@@ -494,27 +502,27 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                 stats.setThermalLevelNormalising((Boolean) this.data.get(1));
                 break;
             case C_DISPLAY_ROCKET_CONTROLS:
-                player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.spaceKey.getKeyCode()) + "  - " + GCCoreUtil.translate("gui.rocket.launch.name")));
+                player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.spaceKey.getKeyCode()) + "  - " + GCText.translate("gui.rocket.launch.name")));
                 player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.leftKey.getKeyCode()) + " / "
-                        + GameSettings.getKeyDisplayString(KeyHandlerClient.rightKey.getKeyCode()) + "  - " + GCCoreUtil.translate("gui.rocket.turn.name")));
+                        + GameSettings.getKeyDisplayString(KeyHandlerClient.rightKey.getKeyCode()) + "  - " + GCText.translate("gui.rocket.turn.name")));
                 player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.accelerateKey.getKeyCode()) + " / "
-                        + GameSettings.getKeyDisplayString(KeyHandlerClient.decelerateKey.getKeyCode()) + "  - " + GCCoreUtil.translate("gui.rocket.updown.name")));
-                player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.openFuelGui.getKeyCode()) + "       - " + GCCoreUtil.translate("gui.rocket.inv.name")));
+                        + GameSettings.getKeyDisplayString(KeyHandlerClient.decelerateKey.getKeyCode()) + "  - " + GCText.translate("gui.rocket.updown.name")));
+                player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.openFuelGui.getKeyCode()) + "       - " + GCText.translate("gui.rocket.inv.name")));
                 break;
             case C_GET_CELESTIAL_BODY_LIST:
                 String[] objKeys = GalaxyRegistry.getAllTransltionKeys();
                 Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_COMPLETE_CBODY_HANDSHAKE, getDimensionID(), new Object[]{objKeys}));
                 break;
             case C_RESPAWN_PLAYER:
-                final WorldProvider provider = WorldUtil.getProviderForNameClient((String) this.data.getFirst());
-                final int dimID = GCCoreUtil.getDimensionID(provider);
+                final WorldProvider provider = DimensionRegistry.getProviderForNameClient((String) this.data.getFirst());
+                final int dimID = GCDimensionUtil.getDimensionID(provider);
                 if (ConfigManagerCore.general.enableDebug) {
                     Galacticraft.LOGGER.info("DEBUG: Client receiving respawn packet for dim {}", dimID);
                 }
                 int par2 = (Integer) this.data.get(1);
                 String par3 = (String) this.data.get(2);
                 int par4 = (Integer) this.data.get(3);
-                WorldUtil.forceRespawnClient(dimID, par2, par3, par4);
+                EntityTransfer.forceRespawnClient(dimID, par2, par3, par4);
                 break;
             case C_UPDATE_STATS:
                 stats.setBuildFlags((Integer) this.data.getFirst());
@@ -608,12 +616,12 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                                 ship.igniteCheckingCooldown();
                                 stats.setLaunchAttempts(0);
                             } else if (stats.getChatCooldown() == 0 && stats.getLaunchAttempts() == 0) {
-                                player.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.rocket.warning.noparachute")));
+                                player.sendMessage(new TextComponentString(GCText.translate("gui.rocket.warning.noparachute")));
                                 stats.setChatCooldown(80);
                                 stats.setLaunchAttempts(1);
                             }
                         } else if (stats.getChatCooldown() == 0) {
-                            player.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.rocket.warning.nofuel")));
+                            player.sendMessage(new TextComponentString(GCText.translate("gui.rocket.warning.nofuel")));
                             stats.setChatCooldown(250);
                         }
                     }
@@ -624,7 +632,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                 break;
             case S_OPEN_FUEL_GUI:
                 if (player.getRidingEntity() instanceof EntityBuggy) {
-                    GCCoreUtil.openBuggyInv(playerBase, (EntityBuggy) player.getRidingEntity(), ((EntityBuggy) player.getRidingEntity()).getType());
+                    GCOpenContainer.openBuggyInv(playerBase, (EntityBuggy) player.getRidingEntity(), ((EntityBuggy) player.getRidingEntity()).getType());
                 } else if (player.getRidingEntity() instanceof EntitySpaceshipBase) {
                     player.openGui(Galacticraft.instance, GuiIdsCore.ROCKET_INVENTORY, player.world, (int) player.posX, (int) player.posY, (int) player.posZ);
                 }
@@ -652,8 +660,8 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                 int homeID = (Integer) this.data.getFirst();
                 if ((!stats.getSpaceStationDimensionData().containsKey(homeID) || stats.getSpaceStationDimensionData().get(homeID) == -1 || stats.getSpaceStationDimensionData().get(homeID) == 0)
                         && !ConfigManagerCore.server.disableSpaceStationCreation) {
-                    if (playerBase.capabilities.isCreativeMode || WorldUtil.getSpaceStationRecipe(homeID).matches(playerBase, true)) {
-                        WorldUtil.bindSpaceStationToNewDimension(playerBase.world, playerBase, homeID);
+                    if (playerBase.capabilities.isCreativeMode || SpaceStationData.getSpaceStationRecipe(homeID).matches(playerBase, true)) {
+                        SpaceStationData.bindSpaceStationToNewDimension(playerBase.world, playerBase, homeID);
                     }
                 }
                 break;
@@ -690,7 +698,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                 break;
             case S_ON_FAILED_CHEST_UNLOCK:
                 if (stats.getChatCooldown() == 0) {
-                    player.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("gui.chest.warning.wrongkey", this.data.getFirst())));
+                    player.sendMessage(new TextComponentString(GCText.translateWithFormat("gui.chest.warning.wrongkey", this.data.getFirst())));
                     stats.setChatCooldown(100);
                 }
                 break;
@@ -813,8 +821,8 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                         for (String teamNamePart : teamNameSplit) {
                             teamNameTotal = teamNameTotal.concat(dB + teamNamePart + " ");
                         }
-                        playerInvited.sendMessage(new TextComponentString(dA + GCCoreUtil.translateWithFormat("gui.space_race.chat.invite_received", bG + PlayerUtil.getName(player) + dA) + "  "
-                                + GCCoreUtil.translateWithFormat("gui.space_race.chat.to_join", teamNameTotal, EnumColor.AQUA + "/joinrace" + dA))
+                        playerInvited.sendMessage(new TextComponentString(dA + GCText.translateWithFormat("gui.space_race.chat.invite_received", bG + PlayerUtil.getName(player) + dA) + "  "
+                                + GCText.translateWithFormat("gui.space_race.chat.to_join", teamNameTotal, EnumColor.AQUA + "/joinrace" + dA))
                                 .setStyle(new Style().setColor(TextFormatting.DARK_AQUA)));
                     }
                 }
@@ -827,7 +835,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                     String playerToRemove = (String) this.data.getFirst();
 
                     if (!race.getPlayerNames().remove(playerToRemove)) {
-                        player.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("gui.space_race.chat.not_found", playerToRemove)));
+                        player.sendMessage(new TextComponentString(GCText.translateWithFormat("gui.space_race.chat.not_found", playerToRemove)));
                     } else {
                         SpaceRaceManager.onPlayerRemoval(server, playerToRemove, race);
                     }
@@ -854,12 +862,12 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
 
                             if (memberObj != null) {
                                 memberObj.sendMessage(new TextComponentString(
-                                        EnumColor.DARK_AQUA + GCCoreUtil.translateWithFormat("gui.space_race.chat.add_success", EnumColor.BRIGHT_GREEN + playerToAdd + EnumColor.DARK_AQUA))
+                                        EnumColor.DARK_AQUA + GCText.translateWithFormat("gui.space_race.chat.add_success", EnumColor.BRIGHT_GREEN + playerToAdd + EnumColor.DARK_AQUA))
                                         .setStyle(new Style().setColor(TextFormatting.DARK_AQUA)));
                             }
                         }
                     } else {
-                        player.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.space_race.chat.already_part")).setStyle(new Style().setColor(TextFormatting.DARK_RED)));
+                        player.sendMessage(new TextComponentString(GCText.translate("gui.space_race.chat.already_part")).setStyle(new Style().setColor(TextFormatting.DARK_RED)));
                     }
                 }
                 break;
@@ -903,7 +911,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                 int dim = (Integer) this.data.get(0);
                 int cx = (Integer) this.data.get(1);
                 int cz = (Integer) this.data.get(2);
-                MapUtil.sendOrCreateMap(WorldUtil.getProviderForDimensionServer(dim).world, cx, cz, playerBase);
+                MapUtil.sendOrCreateMap(((WorldProviderAccessor) DimensionLookup.getProviderForDimensionServer(dim)).getWorld(), cx, cz, playerBase);
                 break;
             case S_REQUEST_PLAYERSKIN:
                 String strName = (String) this.data.getFirst();
@@ -939,7 +947,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
 
                     if (!noClip) {
                         emp.fallDistance = 0.0F;
-                        emp.connection.floatingTickCount = 0;
+                        ((NetHandlerPlayServerAccessor) emp.connection).setFloatingTickCount(0);
                     }
                 }
                 break;
@@ -1013,7 +1021,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
             return;
         }
 
-        if (GCCoreUtil.getEffectiveSide() == Side.CLIENT) {
+        if (GCServerUtil.getEffectiveSide() == Side.CLIENT) {
             this.handleClientSide(FMLClientHandler.instance().getClientPlayerEntity());
         }
     }

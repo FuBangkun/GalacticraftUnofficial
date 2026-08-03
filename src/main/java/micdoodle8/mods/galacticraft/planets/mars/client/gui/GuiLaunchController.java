@@ -18,7 +18,7 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.ContainerLaunchController;
 import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
@@ -40,6 +40,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallback {
     private static final ResourceLocation launchControllerGui = new ResourceLocation(Reference.MOD_ID, "textures/gui/launch_controller.png");
@@ -71,8 +72,8 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
             this.hideDestinationFrequency.enabled = isOwner;
         }
 
-        this.enableControllerButton.displayString = this.launchController.getDisabled(0) ? GCCoreUtil.translate("gui.button.enable.name") : GCCoreUtil.translate("gui.button.disable.name");
-        this.hideDestinationFrequency.displayString = !this.launchController.getDisabled(2) ? GCCoreUtil.translate("gui.button.unhide_dest.name") : GCCoreUtil.translate("gui.button.hide_dest.name");
+        this.enableControllerButton.displayString = this.launchController.getDisabled(0) ? GCText.translate("gui.button.enable.name") : GCText.translate("gui.button.disable.name");
+        this.hideDestinationFrequency.displayString = !this.launchController.getDisabled(2) ? GCText.translate("gui.button.unhide_dest.name") : GCText.translate("gui.button.hide_dest.name");
         // Hacky way of rendering buttons properly, possibly bugs here:
         List<GuiButton> buttonList = new ArrayList<>(this.buttonList);
         List<GuiLabel> labelList = new ArrayList<>(this.labelList);
@@ -162,11 +163,11 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         this.buttonList.clear();
         final int xLeft = (this.width - this.xSize) / 2;
         final int yTop = (this.height - this.ySize) / 2;
-        this.enableControllerButton = new GuiButton(0, xLeft + 70 + 124 - 72, yTop + 16, 48, 20, GCCoreUtil.translate("gui.button.enable.name"));
+        this.enableControllerButton = new GuiButton(0, xLeft + 70 + 124 - 72, yTop + 16, 48, 20, GCText.translate("gui.button.enable.name"));
         this.frequency = new GuiElementTextBox(4, this, xLeft + 66, yTop + 16, 48, 20, "", true, 6, false);
         this.destinationFrequency = new GuiElementTextBox(5, this, xLeft + 45, yTop + 16 + 22, 48, 20, "", true, 6, false);
-        this.hideDestinationFrequency = new GuiButton(6, xLeft + 95, yTop + 16 + 22, 39, 20, GCCoreUtil.translate("gui.button.hide_dest.name"));
-        this.openAdvancedConfig = new GuiButton(7, xLeft + 48, yTop + 62, 80, 20, GCCoreUtil.translate("gui.launch_controller.advanced") + "...");
+        this.hideDestinationFrequency = new GuiButton(6, xLeft + 95, yTop + 16 + 22, 39, 20, GCText.translate("gui.button.hide_dest.name"));
+        this.openAdvancedConfig = new GuiButton(7, xLeft + 48, yTop + 62, 80, 20, GCText.translate("gui.launch_controller.advanced") + "...");
         this.buttonList.add(this.enableControllerButton);
         this.buttonList.add(this.frequency);
         this.buttonList.add(this.destinationFrequency);
@@ -179,14 +180,14 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         this.electricInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.electricInfoRegion);
         List<String> batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 151, yTop + 104, 18, 18, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.0"));
+        batterySlotDesc = new ArrayList<>(GCText.translateWithSplit("gui.launch_controller.desc.0"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 5, yTop + 20, 109, 13, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.1"));
+        batterySlotDesc = new ArrayList<>(GCText.translateWithSplit("gui.launch_controller.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 5, yTop + 42, 87, 13, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.4"));
+        batterySlotDesc = new ArrayList<>(GCText.translateWithSplit("gui.launch_controller.desc.4"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 95, yTop + 38, 38, 20, batterySlotDesc, this.width, this.height, this));
     }
 
@@ -213,7 +214,7 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
                             {this.launchController.getPos(), 2}));
                     break;
                 case 7:
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                    Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                             {this.launchController.getPos(), 0}));
                     break;
                 default:
@@ -233,7 +234,7 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
             this.cannotEditTimer--;
         }
 
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, 115, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, 115, 4210752);
         displayString = this.getStatus();
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 86, 4210752);
         // displayString =
@@ -246,24 +247,24 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         // ElectricUnit.VOLTAGE);
         // this.fontRenderer.drawString(displayString, this.xSize - 26 -
         // this.fontRenderer.getStringWidth(displayString), 104, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.frequency.name") + ":", 7, 22, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.dest_frequency.name") + ":", 7, 44, 4210752);
+        this.fontRenderer.drawString(GCText.translate("gui.message.frequency.name") + ":", 7, 22, 4210752);
+        this.fontRenderer.drawString(GCText.translate("gui.message.dest_frequency.name") + ":", 7, 44, 4210752);
     }
 
     private String getStatus() {
         if (!this.launchController.frequencyValid) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.invalid_freq.name");
+            return EnumColor.RED + GCText.translate("gui.message.invalid_freq.name");
         }
 
         if (this.launchController.getEnergyStoredGC() <= 0.0F) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.no_energy.name");
+            return EnumColor.RED + GCText.translate("gui.message.no_energy.name");
         }
 
         if (this.launchController.getDisabled(0)) {
-            return EnumColor.ORANGE + GCCoreUtil.translate("gui.status.disabled.name");
+            return EnumColor.ORANGE + GCText.translate("gui.status.disabled.name");
         }
 
-        return EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.status.active.name");
+        return EnumColor.BRIGHT_GREEN + GCText.translate("gui.status.active.name");
     }
 
     @Override
@@ -276,7 +277,7 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         this.drawTexturedModalRect(var5, var6, 0, 0, this.xSize, this.ySize);
 
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
         EnergyDisplayHelper.getEnergyDisplayTooltip(this.launchController.getEnergyStoredGC(), this.launchController.getMaxEnergyStoredGC(), electricityDesc);
         this.electricInfoRegion.tooltipStrings = electricityDesc;
 
@@ -300,11 +301,11 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         if (PlayerUtil.getName(this.mc.player).equals(this.launchController.getOwnerName())) {
             if (textBox.equals(this.frequency)) {
                 this.launchController.frequency = textBox.getIntegerValue();
-                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                         {0, this.launchController.getPos(), this.launchController.frequency}));
             } else if (textBox.equals(this.destinationFrequency)) {
                 this.launchController.destFrequency = textBox.getIntegerValue();
-                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                         {2, this.launchController.getPos(), this.launchController.destFrequency}));
             }
         }

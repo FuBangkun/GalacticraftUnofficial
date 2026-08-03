@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.dimension;
 
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraft.world.storage.WorldSavedData;
@@ -31,12 +31,12 @@ public class OrbitSpinSaveData extends WorldSavedData {
             worldData = new OrbitSpinSaveData("");
             world.setData(OrbitSpinSaveData.saveDataID, worldData);
             if (world.provider instanceof WorldProviderSpaceStation) {
-                worldData.dim = GCCoreUtil.getDimensionID(world);
+                worldData.dim = GCDimensionUtil.getDimensionID(world);
                 ((WorldProviderSpaceStation) world.provider).getSpinManager().writeToNBT(worldData.datacompound);
             }
             worldData.markDirty();
         } else if (world.provider instanceof WorldProviderSpaceStation) {
-            worldData.dim = GCCoreUtil.getDimensionID(world);
+            worldData.dim = GCDimensionUtil.getDimensionID(world);
 
             worldData.datacompound = null;
             if (worldData.alldata != null) {

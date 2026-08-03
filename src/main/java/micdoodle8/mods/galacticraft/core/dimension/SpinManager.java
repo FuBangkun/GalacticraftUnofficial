@@ -16,8 +16,10 @@ import micdoodle8.mods.galacticraft.core.entities.ITumblable;
 import micdoodle8.mods.galacticraft.core.entities.player.FreefallHandler;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDynamicLiquid;
 import net.minecraft.block.BlockLiquid;
@@ -35,13 +37,13 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.*;
 
 public class SpinManager {
-
     private static final float GFORCE = 9.81F / 400F; // gravity in metres per
     private final LinkedList<BlockPos> thrustersPlus = Lists.newLinkedList();
     private final LinkedList<BlockPos> thrustersMinus = Lists.newLinkedList();
@@ -85,7 +87,7 @@ public class SpinManager {
      * Called from WorldProviderOrbit when registering the worldObj
      */
     public void registerServerSide() {
-        if (!this.worldProvider.world.isRemote) {
+        if (!((WorldProviderAccessor) this.worldProvider).getWorld().isRemote) {
             this.clientSide = false;
         }
     }
@@ -103,7 +105,7 @@ public class SpinManager {
         this.angularVelocityRadians = angle;
         this.skyAngularVelocity = angle * 180F / 3.1415927F;
 
-        if (GCCoreUtil.getEffectiveSide() == Side.CLIENT) {
+        if (GCServerUtil.getEffectiveSide() == Side.CLIENT) {
             this.updateSkyProviderSpinRate();
         }
     }
@@ -159,8 +161,9 @@ public class SpinManager {
      * blocks in them or 1 block adjacent to those.
      */
     public boolean refresh(BlockPos baseBlock, boolean placingThruster) {
+        World world1 = ((WorldProviderAccessor) this.worldProvider).getWorld();
         if (this.oneSSBlock == null
-                || this.worldProvider.world.getBlockState(this.oneSSBlock).getBlock().isAir(this.worldProvider.world.getBlockState(this.oneSSBlock), this.worldProvider.world, this.oneSSBlock)) {
+                || world1.getBlockState(this.oneSSBlock).getBlock().isAir(world1.getBlockState(this.oneSSBlock), world1, this.oneSSBlock)) {
             this.oneSSBlock = Objects.requireNonNullElseGet(baseBlock, () -> new BlockPos(0, 64, 0));
         }
 
@@ -172,7 +175,7 @@ public class SpinManager {
         this.checked.clear();
         currentLayer.add(new BlockVec3(this.oneSSBlock));
         this.checked.add(new BlockVec3(this.oneSSBlock));
-        IBlockState bsStart = this.worldProvider.world.getBlockState(this.oneSSBlock);
+        IBlockState bsStart = world1.getBlockState(this.oneSSBlock);
         Block bStart = bsStart.getBlock();
         if (bStart instanceof BlockSpinThruster) {
             foundThrusters.add(this.oneSSBlock);
@@ -221,14 +224,14 @@ public class SpinManager {
 
                     if (sideVec != null && !this.checked.contains(sideVec)) {
                         this.checked.add(sideVec);
-                        IBlockState state = sideVec.getBlockState(this.worldProvider.world);
+                        IBlockState state = sideVec.getBlockState(world1);
                         if (state == null) {
                             continue;
                         }
                         Block b = state.getBlock();
-                        if (b != null && !b.isAir(state, this.worldProvider.world, sideVec.toBlockPos()) && !(b instanceof BlockDynamicLiquid)) {
+                        if (b != null && !b.isAir(state, world1, sideVec.toBlockPos()) && !(b instanceof BlockDynamicLiquid)) {
                             nextLayer.add(sideVec);
-                            if (bStart.isAir(bsStart, this.worldProvider.world, this.oneSSBlock)) {
+                            if (bStart.isAir(bsStart, world1, this.oneSSBlock)) {
                                 this.oneSSBlock = sideVec.toBlockPos();
                                 bStart = b;
                             }
@@ -238,7 +241,7 @@ public class SpinManager {
                             if (!(b instanceof BlockLiquid)) {
                                 // For most blocks, hardness gives a good idea
                                 // of mass
-                                m = b.getBlockHardness(state, this.worldProvider.world, sideVec.toBlockPos());
+                                m = b.getBlockHardness(state, world1, sideVec.toBlockPos());
                                 if (m < 0.1F) {
                                     m = 0.1F;
                                 } else if (m > 30F) {
@@ -260,7 +263,7 @@ public class SpinManager {
                             thismassCentreZ += m * sideVec.z;
                             thismass += m;
                             thismoment += m * (sideVec.x * sideVec.x + sideVec.z * sideVec.z);
-                            if (b instanceof BlockSpinThruster && !RedstoneUtil.isBlockReceivingRedstone(this.worldProvider.world, sideVec.toBlockPos())) {
+                            if (b instanceof BlockSpinThruster && !RedstoneUtil.isBlockReceivingRedstone(world1, sideVec.toBlockPos())) {
                                 foundThrusters.add(sideVec.toBlockPos());
                             }
                         }
@@ -289,7 +292,7 @@ public class SpinManager {
             // (This first check prevents an infinite loop)
             if (!this.oneSSBlock.equals(baseBlock)) {
                 this.oneSSBlock = baseBlock;
-                IBlockState state = this.worldProvider.world.getBlockState(this.oneSSBlock);
+                IBlockState state = world1.getBlockState(this.oneSSBlock);
                 if (state.getMaterial() != Material.AIR) {
                     return this.refresh(baseBlock, true);
                 }
@@ -303,7 +306,7 @@ public class SpinManager {
         this.thrustersPlus.clear();
         this.thrustersMinus.clear();
         for (BlockPos thruster : foundThrusters) {
-            IBlockState state = this.worldProvider.world.getBlockState(thruster);
+            IBlockState state = world1.getBlockState(thruster);
             boolean reversed = state.getValue(BlockSpinThruster.ORIENTATION);
             if (reversed) {
                 this.thrustersMinus.add(thruster);
@@ -346,8 +349,8 @@ public class SpinManager {
         List<Object> objList = new ArrayList<>();
         objList.add(this.spinCentreX);
         objList.add(this.spinCentreZ);
-        Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_DATA, GCCoreUtil.getDimensionID(this.worldProvider), objList),
-                GCCoreUtil.getDimensionID(this.worldProvider));
+        Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_DATA, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
+                GCDimensionUtil.getDimensionID(this.worldProvider));
 
         objList = new ArrayList<>();
         objList.add(this.ssBoundsMinX);
@@ -356,8 +359,8 @@ public class SpinManager {
         objList.add(this.ssBoundsMaxY);
         objList.add(this.ssBoundsMinZ);
         objList.add(this.ssBoundsMaxZ);
-        Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_BOX, GCCoreUtil.getDimensionID(this.worldProvider), objList),
-                GCCoreUtil.getDimensionID(this.worldProvider));
+        Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_BOX, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
+                GCDimensionUtil.getDimensionID(this.worldProvider));
 
         this.updateSpinSpeed();
 
@@ -430,9 +433,10 @@ public class SpinManager {
     }
 
     public void updateSpin() {
+        World world1 = ((WorldProviderAccessor) this.worldProvider).getWorld();
         if (!this.clientSide) {
             if (this.dataNotLoaded) {
-                this.savefile = OrbitSpinSaveData.initWorldData(this.worldProvider.world);
+                this.savefile = OrbitSpinSaveData.initWorldData(world1);
                 this.readFromNBT(this.savefile.datacompound);
                 if (ConfigManagerCore.general.enableDebug) {
                     Galacticraft.LOGGER.info("Loading data from save: {}", this.savefile.datacompound.getFloat("omegaSky"));
@@ -468,14 +472,14 @@ public class SpinManager {
                     List<Object> objList = new ArrayList<>();
                     objList.add(this.angularVelocityRadians);
                     objList.add(this.thrustersFiring);
-                    Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_SPIN, GCCoreUtil.getDimensionID(this.worldProvider), objList),
-                            GCCoreUtil.getDimensionID(this.worldProvider));
+                    Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_SPIN, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
+                            GCDimensionUtil.getDimensionID(this.worldProvider));
                 }
             }
 
             // Update entity positions if in freefall
             this.loadedEntities.clear();
-            this.loadedEntities.addAll(this.worldProvider.world.loadedEntityList);
+            this.loadedEntities.addAll(world1.loadedEntityList);
             for (Entity e : this.loadedEntities) {
                 // TODO: What about vehicles from GC (buggies) and other mods?
                 if ((e instanceof EntityItem || e instanceof EntityLivingBase && !(e instanceof EntityPlayer) || e instanceof EntityTNTPrimed || e instanceof EntityFallingBlock) && !e.onGround) {
@@ -483,7 +487,7 @@ public class SpinManager {
                     boolean outsideStation = entityBoundingBox.maxX < this.ssBoundsMinX || entityBoundingBox.minX > this.ssBoundsMaxX || entityBoundingBox.maxY < this.ssBoundsMinY
                             || entityBoundingBox.minY > this.ssBoundsMaxY || entityBoundingBox.maxZ < this.ssBoundsMinZ || entityBoundingBox.minZ > this.ssBoundsMaxZ;
 
-                    if (outsideStation || FreefallHandler.testEntityFreefall(this.worldProvider.world, entityBoundingBox)) {
+                    if (outsideStation || FreefallHandler.testEntityFreefall(world1, entityBoundingBox)) {
                         if (this.doSpinning) {
                             this.moveRotatedEntity(e, this.spinCentreX, this.spinCentreZ, this.angularVelocityRadians);
                         }
@@ -673,27 +677,27 @@ public class SpinManager {
     /**
      * Call this when player first login/transfer to this dimension <p> TODO
      * how can this code be called by other mods / plugins with teleports (e.g.
-     * Bukkit)? See WorldUtil.teleportEntity()
+     * Bukkit)? See EntityTransfer.teleportEntity()
      */
     public void sendPackets(EntityPlayerMP player) {
         List<Object> objList = new ArrayList<>();
         objList.add(this.angularVelocityRadians);
         objList.add(this.thrustersFiring);
         if (player == null) {
-            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_SPIN, GCCoreUtil.getDimensionID(this.worldProvider), objList),
-                    GCCoreUtil.getDimensionID(this.worldProvider));
+            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_SPIN, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
+                    GCDimensionUtil.getDimensionID(this.worldProvider));
         } else {
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_SPIN, GCCoreUtil.getDimensionID(player.world), objList), player);
+            Galacticraft.packetPipeline.sendTo(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_SPIN, GCDimensionUtil.getDimensionID(player.world), objList), player);
         }
 
         objList = new ArrayList<>();
         objList.add(this.spinCentreX);
         objList.add(this.spinCentreZ);
         if (player == null) {
-            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_DATA, GCCoreUtil.getDimensionID(this.worldProvider), objList),
-                    GCCoreUtil.getDimensionID(this.worldProvider));
+            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_DATA, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
+                    GCDimensionUtil.getDimensionID(this.worldProvider));
         } else {
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_DATA, GCCoreUtil.getDimensionID(player.world), objList), player);
+            Galacticraft.packetPipeline.sendTo(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_DATA, GCDimensionUtil.getDimensionID(player.world), objList), player);
         }
 
         objList = new ArrayList<>();
@@ -704,16 +708,16 @@ public class SpinManager {
         objList.add(this.ssBoundsMinZ);
         objList.add(this.ssBoundsMaxZ);
         if (player == null) {
-            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_BOX, GCCoreUtil.getDimensionID(this.worldProvider), objList),
-                    GCCoreUtil.getDimensionID(this.worldProvider));
+            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_BOX, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
+                    GCDimensionUtil.getDimensionID(this.worldProvider));
         } else {
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_BOX, GCCoreUtil.getDimensionID(player.world), objList), player);
+            Galacticraft.packetPipeline.sendTo(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_BOX, GCDimensionUtil.getDimensionID(player.world), objList), player);
         }
     }
 
     private void save() {
         if (this.savefile == null) {
-            this.savefile = OrbitSpinSaveData.initWorldData(this.worldProvider.world);
+            this.savefile = OrbitSpinSaveData.initWorldData(((WorldProviderAccessor) this.worldProvider).getWorld());
             this.dataNotLoaded = false;
         } else {
             this.writeToNBT(this.savefile.datacompound);

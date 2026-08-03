@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntitySolar;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -150,8 +150,8 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
     @Override
     public String getShiftDescription(int meta) {
         return switch (meta) {
-            case BASIC_METADATA -> GCCoreUtil.translate("tile.solar_basic.description");
-            case ADVANCED_METADATA -> GCCoreUtil.translate("tile.solar_adv.description");
+            case BASIC_METADATA -> GCText.translate("tile.solar_basic.description");
+            case ADVANCED_METADATA -> GCText.translate("tile.solar_adv.description");
             default -> "";
         };
     }

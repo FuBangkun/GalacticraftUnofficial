@@ -12,6 +12,7 @@ import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 
 /*
  * IInventory providing defaults for the eight methods
@@ -55,7 +56,7 @@ public interface IInventoryDefaults extends ISidedInventory {
 
     /**
      * Override this and return true IF the inventory .getName() is ALREADY a
-     * localized name e.g. by GCCoreUtil.translate()
+     * localized name e.g. by GCText.translate()
      *
      **/
     @Override

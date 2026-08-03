@@ -13,7 +13,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemStack;
@@ -50,8 +50,8 @@ public class ItemBatteryInfinite extends ItemElectricBase implements ISortableIt
 
     @Override
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-        tooltip.add(EnumColor.DARK_GREEN + GCCoreUtil.translate("gui.infinite_item.desc"));
-        tooltip.add(EnumColor.RED + GCCoreUtil.translate("gui.creative_only.desc"));
+        tooltip.add(EnumColor.DARK_GREEN + GCText.translate("gui.infinite_item.desc"));
+        tooltip.add(EnumColor.RED + GCText.translate("gui.creative_only.desc"));
     }
 
     @Override

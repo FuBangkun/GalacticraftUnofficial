@@ -17,7 +17,8 @@ import micdoodle8.mods.galacticraft.core.event.EventHandlerGC.OrientCameraEvent;
 import micdoodle8.mods.galacticraft.core.event.EventLandingPadRemoval;
 import micdoodle8.mods.galacticraft.core.event.EventWakePlayer;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.WorldUtilMisc;
+import micdoodle8.mods.galacticraft.mixin.early.EntityPlayerAccessor;
 import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMars;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMars.EnumMachineType;
@@ -56,7 +57,7 @@ public class EventHandlerMars {
                     WorldServer ws = (WorldServer) player.world;
                     ws.updateAllPlayersSleepingFlag();
                     if (ws.areAllPlayersAsleep() && ws.getGameRules().getBoolean("doDaylightCycle")) {
-                        WorldUtil.setNextMorning(ws);
+                        WorldUtilMisc.setNextMorning(ws);
                     }
                 }
             }
@@ -115,7 +116,7 @@ public class EventHandlerMars {
 
                 GL11.glRotatef(-180, 0.0F, 1.0F, 0.0F);
 
-                GL11.glRotatef(FMLClientHandler.instance().getClientPlayerEntity().sleepTimer - 50, 0.0F, 1.0F, 0.0F);
+                GL11.glRotatef(((EntityPlayerAccessor) FMLClientHandler.instance().getClientPlayerEntity()).getSleepTimer() - 50, 0.0F, 1.0F, 0.0F);
                 GL11.glTranslatef(0.0F, 0.3F, 0.0F);
             }
         }

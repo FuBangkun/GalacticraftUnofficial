@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.planets.moon.world.gen;
 
 import jakarta.annotation.Nonnull;
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.MapGenBaseMeta;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
 import micdoodle8.mods.galacticraft.core.perlin.generator.GradientNoise;
@@ -143,7 +142,7 @@ public class ChunkProviderMoon extends ChunkProviderBase {
 
         Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
         byte[] abyte = chunk.getBiomeArray();
-        final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
+        final byte b = (byte) Biome.getIdForBiome(BiomeMoon.moonFlat);
         Arrays.fill(abyte, b);
 
         chunk.generateSkylightMap();

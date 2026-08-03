@@ -28,6 +28,8 @@ import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.registries.IForgeRegistry;
 
 import java.util.*;
+import micdoodle8.mods.galacticraft.core.util.GCEntityRegistry;
+import micdoodle8.mods.galacticraft.core.util.GCItemRegistry;
 
 public class GCItems {
     public static Item oxTankLight;
@@ -307,7 +309,7 @@ public class GCItems {
         if (item.getRegistryName() == null) {
             item.setRegistryName(name);
         }
-        GCCoreUtil.registerGalacticraftItem(name, item);
+        GCItemRegistry.registerGalacticraftItem(name, item);
         Galacticraft.itemListTrue.add(item);
         Galacticraft.proxy.postRegisterItem(item);
     }

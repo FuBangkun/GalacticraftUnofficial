@@ -12,7 +12,8 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.ASMUtil;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.ShortRangeTelepadHandler;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityMinerBase;
@@ -77,10 +78,10 @@ public class AsteroidsTickHandlerServer {
         activeChunks.clear();
         if (!(AsteroidsTickHandlerServer.loadingSavedChunks.getAndSet(true))) {
             for (BlockVec3 data : copyList) {
-                WorldProvider p = WorldUtil.getProviderForDimensionServer(data.y);
-                if (p != null && p.world != null) {
+                WorldProvider p = GalacticraftDimensionUtil.getProviderForDimensionServer(data.y);
+                if (p != null && ((WorldProviderAccessor) p).getWorld() != null) {
                     Galacticraft.LOGGER.debug("Loading chunk {}: {},{} - should contain a miner!", data.y, data.x, data.z);
-                    WorldServer w = (WorldServer) p.world;
+                    WorldServer w = (WorldServer) ((WorldProviderAccessor) p).getWorld();
                     boolean previous = CompatibilityManager.forceLoadChunks(w);
                     w.getChunkProvider().loadChunk(data.x, data.z);
                     CompatibilityManager.forceLoadChunksEnd(w, previous);

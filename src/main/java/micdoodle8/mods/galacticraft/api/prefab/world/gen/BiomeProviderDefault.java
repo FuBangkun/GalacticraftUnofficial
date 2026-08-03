@@ -22,40 +22,41 @@ import java.util.Random;
  * A Biome Provider for Galacticraft planets (and other bodies!) which only have
  * 1 biome
  * <p>
- * Makes use of Galacticraft's BiomeAdaptive so that only one Biome is
- * registered in Forge (this BiomeProvider in combination with BiomeAdaptive
- * makes sure the correct actual biome is seen)
+ * Returns the actual registered biome for this body, so each body occupies its
+ * own unique biome ID in the Forge registry.
  */
 public class BiomeProviderDefault extends BiomeProviderSpace {
     private static final Biome[] biomeCache = new Biome[256];
 
     static {
-        for (int i = 0; i < 16; ++i) {
-            biomeCache[i] = BiomeAdaptive.biomeDefault;
+        // Default initializer - will be re-populated per-instance in constructor
+        for (int i = 0; i < 256; ++i) {
+            biomeCache[i] = null;
         }
-        System.arraycopy(biomeCache, 0, biomeCache, 16, 16);
-        System.arraycopy(biomeCache, 0, biomeCache, 32, 32);
-        System.arraycopy(biomeCache, 0, biomeCache, 64, 64);
-        System.arraycopy(biomeCache, 0, biomeCache, 128, 128);
     }
 
     private final List<Biome> biomesToSpawnIn;
-    private final BiomeGenBaseGC biomeTrue;
+    private final Biome biomeTrue;
     private final CelestialNode body;
 
     public BiomeProviderDefault(CelestialNode theBody) {
         body = theBody;
-        biomeTrue = BiomeAdaptive.getDefaultBiomeFor(body);
+        this.biomeTrue = theBody.getBiomesToGenerate().isEmpty()
+                ? null
+                : theBody.getBiomesToGenerate().get(0);
         this.biomesToSpawnIn = new ArrayList<>();
         this.biomesToSpawnIn.add(this.getBiome());
+        // Rebuild the static cache with this body's biome
+        if (this.biomeTrue != null) {
+            for (int i = 0; i < 256; ++i) {
+                biomeCache[i] = this.biomeTrue;
+            }
+        }
     }
 
     @Override
     public Biome getBiome() {
-        if (body != null) {
-            BiomeAdaptive.setBody(body);
-        }
-        return BiomeAdaptive.biomeDefault;
+        return biomeTrue;
     }
 
     public Biome getBiomeTrue() {
@@ -89,7 +90,6 @@ public class BiomeProviderDefault extends BiomeProviderSpace {
     @Override
     @Nonnull
     public Biome[] getBiomes(Biome[] listToReuse, int x, int z, int width, int length, boolean cacheFlag) {
-        BiomeAdaptive.setBody(body);
         IntCache.resetIntCache();
         int size = width * length;
 

@@ -62,10 +62,10 @@ public class SolModule implements IPlanetsModule {
                     land.getProviderClass(),
                     land.shouldForceStaticLoad());
             if (type != null) {
-                Galacticraft.LOGGER.info("Sun DimensionType registered: id=%d typeName=%s", type.getId(), type.getName());
+                Galacticraft.LOGGER.info("Sun DimensionType registered: id={} typeName={}", type.getId(), type.getName());
                 nodeSun.initialiseMobSpawns();
             } else {
-                Galacticraft.LOGGER.error("FAILED to register Sun DimensionType! id=%d may be already registered", land.getDimensionId());
+                Galacticraft.LOGGER.error("FAILED to register Sun DimensionType! id={} may be already registered", land.getDimensionId());
             }
         }
     }

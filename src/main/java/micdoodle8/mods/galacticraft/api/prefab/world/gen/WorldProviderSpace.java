@@ -15,8 +15,9 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
 import micdoodle8.mods.galacticraft.core.util.JavaUtil;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import net.minecraft.command.CommandTime;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -41,7 +42,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
 
     static {
         try {
-            tickCounter = VillageCollection.class.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "tickCounter" : "field_75553_e");
+            tickCounter = VillageCollection.class.getDeclaredField(GCServerUtil.isDeobfuscated() ? "tickCounter" : "field_75553_e");
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -95,9 +96,8 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
      * If possible you should not override this so that BiomeProviderDefault is
      * used (see Moon, Mars and Asteroids for examples)
      * <p>
-     * But this can be used for planets where you have multiple biomes In that
-     * case if using BiomeAdaptive (see Venus for example) this will need a
-     * BiomeAdaptive.setBodyMultiBiome() call;
+     * But this can be used for planets where you have multiple biomes
+     * (see Venus for example).
      */
     public Class<? extends BiomeProvider> getBiomeProviderClass() {
         return null;
@@ -110,15 +110,16 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
 
     @Override
     public void updateWeather() {
-        if (!this.world.isRemote) {
-            long newTime = world.getWorldInfo().getWorldTime();
+        World world1 = ((WorldProviderAccessor) this).getWorld();
+        if (!world1.isRemote) {
+            long newTime = world1.getWorldInfo().getWorldTime();
             if (this.preTickTime == Long.MIN_VALUE) {
                 // First tick: get the timeCurrentOffset from saved ticks in
                 // villages.dat :)
                 int savedTick = 0;
                 try {
                     tickCounter.setAccessible(true);
-                    savedTick = tickCounter.getInt(this.world.villageCollection);
+                    savedTick = tickCounter.getInt(world1.villageCollection);
                     if (savedTick < 0) {
                         savedTick = 0;
                     }
@@ -139,12 +140,12 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
         }
 
         if (this.shouldDisablePrecipitation()) {
-            this.world.getWorldInfo().setRainTime(0);
-            this.world.getWorldInfo().setRaining(false);
-            this.world.getWorldInfo().setThunderTime(0);
-            this.world.getWorldInfo().setThundering(false);
-            this.world.rainingStrength = 0.0F;
-            this.world.thunderingStrength = 0.0F;
+            world1.getWorldInfo().setRainTime(0);
+            world1.getWorldInfo().setRaining(false);
+            world1.getWorldInfo().setThunderTime(0);
+            world1.getWorldInfo().setThundering(false);
+            world1.rainingStrength = 0.0F;
+            world1.thunderingStrength = 0.0F;
         } else {
             this.updateWeatherOverride();
         }
@@ -308,7 +309,8 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
      */
     @Override
     public boolean isSurfaceWorld() {
-        return this.world != null && this.world.isRemote;
+        World world1 = ((WorldProviderAccessor) this).getWorld();
+        return world1 != null && world1.isRemote;
     }
 
     /**
@@ -375,12 +377,13 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
             Class<? extends IChunkGenerator> chunkProviderClass = this.getChunkProviderClass();
 
             Constructor<?>[] constructors = chunkProviderClass.getConstructors();
+            World world1 = ((WorldProviderAccessor) this).getWorld();
             for (Constructor<?> constr : constructors) {
                 if (Arrays.equals(constr.getParameterTypes(), new Object[]{World.class, long.class, boolean.class})) {
-                    return (IChunkGenerator) constr.newInstance(this.world, this.world.getSeed(), this.world.getWorldInfo().isMapFeaturesEnabled());
+                    return (IChunkGenerator) constr.newInstance(world1, world1.getSeed(), world1.getWorldInfo().isMapFeaturesEnabled());
                 }
                 if (Arrays.equals(constr.getParameterTypes(), new Object[]{World.class, long.class})) {
-                    return (IChunkGenerator) constr.newInstance(this.world, this.world.getSeed());
+                    return (IChunkGenerator) constr.newInstance(world1, world1.getSeed());
                 } else if (constr.getParameterTypes().length == 0) {
                     return (IChunkGenerator) constr.newInstance();
                 }
@@ -401,10 +404,11 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
                 Class<? extends BiomeProvider> biomeProviderClass = this.getBiomeProviderClass();
 
                 Constructor<?>[] constructors = biomeProviderClass.getConstructors();
+                World world1 = ((WorldProviderAccessor) this).getWorld();
                 for (Constructor<?> constr : constructors) {
                     Class<?>[] params = constr.getParameterTypes();
                     if (params.length == 1 && params[0] == World.class) {
-                        this.biomeProvider = (BiomeProvider) constr.newInstance(this.world);
+                        this.biomeProvider = (BiomeProvider) constr.newInstance(world1);
                         break;
                     } else if (params.length == 1 && params[0] == CelestialNode.class) {
                         this.biomeProvider = (BiomeProvider) constr.newInstance(this.getCelestialNode());
@@ -420,7 +424,6 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
         }
 
         if (this.biomeProvider == null) {
-            BiomeAdaptive.setBody(this.getCelestialNode());
             this.biomeProvider = new BiomeProviderDefault(this.getCelestialNode());
         }
     }
@@ -428,9 +431,6 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     @Override
     @Nonnull
     public BiomeProvider getBiomeProvider() {
-        if (this.getBiomeProviderClass() == null) {
-            BiomeAdaptive.setBody(this.getCelestialNode());
-        }
         return biomeProvider;
     }
 
@@ -444,7 +444,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
         if (JavaUtil.instance.isCalledBy(CommandTime.class)) {
             this.saveTCO = this.timeCurrentOffset;
         }
-        return world.getWorldInfo().getWorldTime() + this.timeCurrentOffset;
+        return ((WorldProviderAccessor) this).getWorld().getWorldInfo().getWorldTime() + this.timeCurrentOffset;
     }
 
     // Work around vanilla feature: worlds which are not the Overworld cannot
@@ -452,14 +452,15 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     // Therefore each Galacticraft dimension maintains its own timeCurrentOffset
     @Override
     public void setWorldTime(long time) {
-        world.getWorldInfo().setWorldTime(time);
-        if (!world.isRemote) {
+        World world1 = ((WorldProviderAccessor) this).getWorld();
+        world1.getWorldInfo().setWorldTime(time);
+        if (!world1.isRemote) {
             if (JavaUtil.instance.isCalledBy(CommandTime.class)) {
                 this.timeCurrentOffset = this.saveTCO;
                 this.saveTime();
                 this.preTickTime = time;
             } else {
-                long newTCO = time - world.getWorldInfo().getWorldTime();
+                long newTCO = time - world1.getWorldInfo().getWorldTime();
                 long diff = newTCO - this.timeCurrentOffset;
                 if (diff > 1L || diff < -1L) {
                     this.timeCurrentOffset = newTCO;
@@ -474,7 +475,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
     /**
      * Adjust time offset on Galacticraft worlds when the Overworld time jumps,
      * and you don't want the time on all the other Galacticraft worlds to jump
-     * also - see WorldUtil.setNextMorning() for example
+     * also - see WorldUtilMisc.setNextMorning() for example
      */
     public void adjustTimeOffset(long diff) {
         if (diff != 0L) {
@@ -499,7 +500,7 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
      */
     private void saveTime() {
         try {
-            VillageCollection vc = this.world.villageCollection;
+            VillageCollection vc = ((WorldProviderAccessor) this).getWorld().villageCollection;
             tickCounter.setAccessible(true);
             tickCounter.setInt(vc, (int) (this.getWorldTime()));
             vc.markDirty();

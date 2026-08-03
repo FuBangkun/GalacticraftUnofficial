@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.tile;
 
 import lombok.Getter;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.inventory.ItemStackHelper;
@@ -181,7 +181,7 @@ public abstract class TileEntityInventory extends TileEntity implements ISidedIn
 
     /**
      * Override this and return true IF the inventory .getName() is ALREADY a
-     * localized name e.g. by GCCoreUtil.translate()
+     * localized name e.g. by GCText.translate()
      *
      **/
     @Override
@@ -196,7 +196,7 @@ public abstract class TileEntityInventory extends TileEntity implements ISidedIn
 
     @Override
     public String getName() {
-        return GCCoreUtil.translate(tileName);
+        return GCText.translate(tileName);
     }
 
     @Override

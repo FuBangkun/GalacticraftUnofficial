@@ -29,6 +29,8 @@ import net.minecraft.world.WorldServer;
 
 import java.util.LinkedList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 
 public class CommandGCHouston extends CommandBase {
     private static final List<EntityPlayerMP> timerList = new LinkedList<>();
@@ -102,7 +104,7 @@ public class CommandGCHouston extends CommandBase {
                     } else {
                         timerList.add(playerBase);
                         TickHandlerServer.timerHoustonCommand = 250;
-                        String msg = EnumColor.YELLOW + GCCoreUtil.translate("commands.gchouston.confirm.1") + " " + EnumColor.WHITE + GCCoreUtil.translate("commands.gchouston.confirm.2");
+                        String msg = EnumColor.YELLOW + GCText.translate("commands.gchouston.confirm.1") + " " + EnumColor.WHITE + GCText.translate("commands.gchouston.confirm.2");
                         CommandBase.notifyCommandListener(sender, this, msg);
                         return;
                     }
@@ -145,7 +147,7 @@ public class CommandGCHouston extends CommandBase {
                     Vector3 spawnPos = new Vector3(spawnPoint.getX() + 0.5D, spawnPoint.getY() + 0.25D, spawnPoint.getZ() + 0.5D);
 
                     try {
-                        WorldUtil.teleportEntitySimple(worldserver, dimID, playerBase, spawnPos);
+                        EntityTransfer.teleportEntitySimple(worldserver, dimID, playerBase, spawnPos);
                     } catch (Exception e) {
                         e.printStackTrace();
                         throw e;
@@ -159,7 +161,7 @@ public class CommandGCHouston extends CommandBase {
                 throw new CommandException(var6.getMessage());
             }
         } else {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)));
+            throw new WrongUsageException(GCText.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)));
         }
     }
 }

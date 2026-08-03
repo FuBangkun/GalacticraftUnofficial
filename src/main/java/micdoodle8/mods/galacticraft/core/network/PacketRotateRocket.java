@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.network;
 
 import io.netty.buffer.ByteBuf;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 
@@ -22,7 +22,7 @@ public class PacketRotateRocket extends PacketBase {
     }
 
     public PacketRotateRocket(Entity rotateableEntity) {
-        super(GCCoreUtil.getDimensionID(rotateableEntity.world));
+        super(GCDimensionUtil.getDimensionID(rotateableEntity.world));
         this.entityID = rotateableEntity.getEntityId();
         this.entityPitch = rotateableEntity.rotationPitch;
         this.entityYaw = rotateableEntity.rotationYaw;

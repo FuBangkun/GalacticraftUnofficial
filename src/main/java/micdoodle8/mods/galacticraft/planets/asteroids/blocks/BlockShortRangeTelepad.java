@@ -16,7 +16,7 @@ import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
@@ -112,7 +112,7 @@ public class BlockShortRangeTelepad extends BlockTileGC implements IShiftDescrip
 
             if (placer instanceof EntityPlayer) {
                 if (!worldIn.isRemote) {
-                    placer.sendMessage(new TextComponentString(EnumColor.RED + GCCoreUtil.translate("gui.warning.noroom")));
+                    placer.sendMessage(new TextComponentString(EnumColor.RED + GCText.translate("gui.warning.noroom")));
                 }
                 ((EntityPlayer) placer).inventory.addItemStackToInventory(new ItemStack(Item.getItemFromBlock(this), 1, 0));
             }
@@ -180,7 +180,7 @@ public class BlockShortRangeTelepad extends BlockTileGC implements IShiftDescrip
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override

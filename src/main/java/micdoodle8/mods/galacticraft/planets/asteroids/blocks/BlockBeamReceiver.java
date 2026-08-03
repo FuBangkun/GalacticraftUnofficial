@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.core.energy.tile.EnergyStorageTile;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityBeamReceiver;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
@@ -159,7 +159,7 @@ public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription,
 
     @SideOnly(Side.CLIENT)
     private void sendIncorrectSideMessage() {
-        FMLClientHandler.instance().getClient().player.sendMessage(new TextComponentString(EnumColor.RED + GCCoreUtil.translate("gui.receiver.cannot_attach")));
+        FMLClientHandler.instance().getClient().player.sendMessage(new TextComponentString(EnumColor.RED + GCText.translate("gui.receiver.cannot_attach")));
     }
 
     @Override
@@ -211,7 +211,7 @@ public class BlockBeamReceiver extends BlockTileGC implements IShiftDescription,
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override

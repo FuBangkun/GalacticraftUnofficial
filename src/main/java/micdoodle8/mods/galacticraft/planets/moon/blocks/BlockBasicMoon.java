@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFlower;
@@ -168,7 +168,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, ITerra
         EnumBlockBasicMoon type = state.getValue(BASIC_TYPE_MOON);
 
         if (!worldIn.isRemote && type == EnumBlockBasicMoon.MOON_TURF) {
-            Map<Long, List<Footprint>> footprintChunkMap = TickHandlerServer.serverFootprintMap.get(GCCoreUtil.getDimensionID(worldIn));
+            Map<Long, List<Footprint>> footprintChunkMap = TickHandlerServer.serverFootprintMap.get(GCDimensionUtil.getDimensionID(worldIn));
 
             if (footprintChunkMap != null) {
                 long chunkKey = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
@@ -189,7 +189,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, ITerra
                 }
             }
 
-            TickHandlerServer.footprintBlockChanges.add(new BlockVec3Dim(pos, GCCoreUtil.getDimensionID(worldIn)));
+            TickHandlerServer.footprintBlockChanges.add(new BlockVec3Dim(pos, GCDimensionUtil.getDimensionID(worldIn)));
         }
     }
 

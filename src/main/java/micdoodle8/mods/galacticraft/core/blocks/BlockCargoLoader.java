@@ -14,8 +14,8 @@ import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityCargoLoader;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityCargoUnloader;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.core.util.WorldUtilMisc;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
@@ -103,13 +103,13 @@ public class BlockCargoLoader extends BlockAdvancedTile implements IShiftDescrip
 //        }
 
         worldIn.setBlockState(pos, state.withProperty(FACING, EnumFacing.byHorizontalIndex(angle).getOpposite()), 3);
-        WorldUtil.markAdjacentPadForUpdate(worldIn, pos);
+        WorldUtilMisc.markAdjacentPadForUpdate(worldIn, pos);
     }
 
     @Override
     public void onPlayerDestroy(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
         super.onPlayerDestroy(worldIn, pos, state);
-        WorldUtil.markAdjacentPadForUpdate(worldIn, pos);
+        WorldUtilMisc.markAdjacentPadForUpdate(worldIn, pos);
     }
 
     @Override
@@ -120,8 +120,8 @@ public class BlockCargoLoader extends BlockAdvancedTile implements IShiftDescrip
     @Override
     public String getShiftDescription(int meta) {
         return switch (meta) {
-            case METADATA_CARGO_LOADER -> GCCoreUtil.translate("tile.cargo_loader.description");
-            case METADATA_CARGO_UNLOADER -> GCCoreUtil.translate("tile.cargo_unloader.description");
+            case METADATA_CARGO_LOADER -> GCText.translate("tile.cargo_loader.description");
+            case METADATA_CARGO_UNLOADER -> GCText.translate("tile.cargo_unloader.description");
             default -> "";
         };
     }

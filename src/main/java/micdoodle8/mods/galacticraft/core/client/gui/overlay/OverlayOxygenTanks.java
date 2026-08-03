@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.client.gui.overlay;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -159,7 +159,7 @@ public class OverlayOxygenTanks extends Overlay {
         }
 
         if (invalid) {
-            String value = GCCoreUtil.translate("gui.warning.invalid_thermal");
+            String value = GCText.translate("gui.warning.invalid_thermal");
             mc.fontRenderer.drawString(value, minLeftX - 18 - mc.fontRenderer.getStringWidth(value), (int) bottomY - heatLevelScaled - mc.fontRenderer.FONT_HEIGHT / 2 - 1,
                     ColorUtil.to32BitColor(255, 255, 10, 10));
         }

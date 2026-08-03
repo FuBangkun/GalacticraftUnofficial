@@ -13,7 +13,7 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockTileGC;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityMinerBaseSingle;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -84,7 +84,7 @@ public class BlockMinerBase extends BlockTileGC implements IShiftDescription, IS
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override

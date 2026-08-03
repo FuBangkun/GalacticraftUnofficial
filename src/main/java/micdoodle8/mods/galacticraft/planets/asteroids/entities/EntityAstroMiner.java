@@ -13,12 +13,12 @@ import micdoodle8.mods.galacticraft.api.entity.IEntityNoisy;
 import micdoodle8.mods.galacticraft.api.entity.ITelemetry;
 import micdoodle8.mods.galacticraft.api.vector.BlockTuple;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSpaceGlass;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.*;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
@@ -26,6 +26,7 @@ import micdoodle8.mods.galacticraft.planets.asteroids.client.sounds.SoundUpdater
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.tick.AsteroidsTickHandlerServer;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityMinerBase;
+import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import net.minecraft.block.*;
 import net.minecraft.block.material.Material;
@@ -68,6 +69,8 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class EntityAstroMiner extends Entity implements IInventory, IPacketReceiver, IEntityNoisy, IAntiGrav, ITelemetry {
 
@@ -346,7 +349,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
 
     @Override
     public String getName() {
-        return GCCoreUtil.translate("entity.astro_miner.name");
+        return GCText.translate("entity.astro_miner.name");
     }
 
     @Override
@@ -516,7 +519,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
                     }
                 } else {
                     if (this.playerMP != null && (this.givenFailMessage & (1 << FAIL_BASEDESTROYED)) == 0) {
-                        this.playerMP.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner" + FAIL_BASEDESTROYED + ".fail")));
+                        this.playerMP.sendMessage(new TextComponentString(GCText.translate("gui.message.astro_miner" + FAIL_BASEDESTROYED + ".fail")));
                         this.givenFailMessage += (1 << FAIL_BASEDESTROYED);
                         // Continue mining even though base was destroyed -
                         // maybe it will be replaced
@@ -535,7 +538,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
                 this.motionX = 0;
                 this.motionY = 0;
                 this.motionZ = 0;
-                Galacticraft.packetPipeline.sendToDimension(new PacketDynamic(this), GCCoreUtil.getDimensionID(this.world));
+                Galacticraft.packetPipeline.sendToDimension(new PacketDynamic(this), GCDimensionUtil.getDimensionID(this.world));
             }
             return;
         }
@@ -621,7 +624,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
                 break;
         }
 
-        Galacticraft.packetPipeline.sendToDimension(new PacketDynamic(this), GCCoreUtil.getDimensionID(this.world));
+        Galacticraft.packetPipeline.sendToDimension(new PacketDynamic(this), GCDimensionUtil.getDimensionID(this.world));
 
         this.posX += this.motionX;
         this.posY += this.motionY;
@@ -656,7 +659,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         this.motionY = 0;
         this.motionZ = 0;
         if (this.playerMP != null && (this.givenFailMessage & (1 << i)) == 0) {
-            this.playerMP.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner" + i + ".fail")));
+            this.playerMP.sendMessage(new TextComponentString(GCText.translate("gui.message.astro_miner" + i + ".fail")));
             this.givenFailMessage += (1 << i);
         }
     }
@@ -759,7 +762,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
                 this.mineCount = 0;
             } else {
                 if (this.playerMP != null && (this.givenFailMessage & 64) == 0) {
-                    this.playerMP.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner6.fail")));
+                    this.playerMP.sendMessage(new TextComponentString(GCText.translate("gui.message.astro_miner6.fail")));
                     this.givenFailMessage += 64;
                 }
             }
@@ -1105,9 +1108,9 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         if (wayBarred) {
             if (this.playerMP != null && blockingBlock.block != Blocks.AIR) {
                 if (blockingBlock.block == Blocks.STONE) {
-                    this.playerMP.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner1_a.fail") + " " + GCCoreUtil.translate("gui.message.astro_miner1_b.fail")));
+                    this.playerMP.sendMessage(new TextComponentString(GCText.translate("gui.message.astro_miner1_a.fail") + " " + GCText.translate("gui.message.astro_miner1_b.fail")));
                 } else {
-                    this.playerMP.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner1_a.fail") + " " + GCCoreUtil.translate(EntityAstroMiner.blockingBlock.toString())));
+                    this.playerMP.sendMessage(new TextComponentString(GCText.translate("gui.message.astro_miner1_a.fail") + " " + GCText.translate(EntityAstroMiner.blockingBlock.toString())));
                 }
             }
             this.motionX = 0;
@@ -1323,7 +1326,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         }
 
         boolean gtFlag = false;
-        if (b != GCBlocks.fallenMeteor) {
+        if (b != MoonBlocks.fallenMeteor) {
             if (b instanceof IPlantable && b != Blocks.TALLGRASS && b != Blocks.DEADBUSH && b != Blocks.DOUBLE_PLANT && b != Blocks.WATERLILY && !(b instanceof BlockFlower) && b != Blocks.REEDS) {
                 blockingBlock.block = b;
                 blockingBlock.meta = b.getMetaFromState(state);
@@ -1446,7 +1449,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     }
 
     private ItemStack getPickBlock(World world, BlockPos pos, Block b) {
-        if (b == GCBlocks.fallenMeteor) {
+        if (b == MoonBlocks.fallenMeteor) {
             return new ItemStack(MoonItems.meteoricIronRaw);
         }
         if (b instanceof BlockSpaceGlass) {
@@ -1959,28 +1962,28 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         str[2] = "y: " + data[1];
         str[3] = "z: " + data[2];
         int energyPerCent = data[3] / 120;
-        str[4] = GCCoreUtil.translate("gui.energy_storage.desc.1") + ": " + energyPerCent + "%";
+        str[4] = GCText.translate("gui.energy_storage.desc.1") + ": " + energyPerCent + "%";
         switch (data[4]) {
             case EntityAstroMiner.AISTATE_STUCK:
-                str[0] = GCCoreUtil.translate("gui.message.no_energy.name");
+                str[0] = GCText.translate("gui.message.no_energy.name");
                 break;
             case EntityAstroMiner.AISTATE_ATBASE:
-                str[0] = GCCoreUtil.translate("gui.miner.docked");
+                str[0] = GCText.translate("gui.miner.docked");
                 break;
             case EntityAstroMiner.AISTATE_TRAVELLING:
-                str[0] = GCCoreUtil.translate("gui.miner.travelling");
+                str[0] = GCText.translate("gui.miner.travelling");
                 break;
             case EntityAstroMiner.AISTATE_MINING:
-                str[0] = GCCoreUtil.translate("gui.miner.mining");
+                str[0] = GCText.translate("gui.miner.mining");
                 break;
             case EntityAstroMiner.AISTATE_RETURNING:
-                str[0] = GCCoreUtil.translate("gui.miner.returning");
+                str[0] = GCText.translate("gui.miner.returning");
                 break;
             case EntityAstroMiner.AISTATE_DOCKING:
-                str[0] = GCCoreUtil.translate("gui.miner.docking");
+                str[0] = GCText.translate("gui.miner.docking");
                 break;
             case EntityAstroMiner.AISTATE_OFFLINE:
-                str[0] = GCCoreUtil.translate("gui.miner.offline");
+                str[0] = GCText.translate("gui.miner.offline");
                 break;
         }
     }
@@ -2072,7 +2075,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         if (nbt.hasKey("speedup")) {
             this.speedup = nbt.getDouble("speedup");
         } else {
-            this.speedup = (WorldUtil.getProviderForDimensionServer(this.dimension) instanceof WorldProviderAsteroids) ? SPEEDUP * 1.6D : SPEEDUP;
+            this.speedup = (GalacticraftDimensionUtil.getProviderForDimensionServer(this.dimension) instanceof WorldProviderAsteroids) ? SPEEDUP * 1.6D : SPEEDUP;
         }
 
         this.pathBlockedCount = nbt.getInteger("pathBlockedCount");

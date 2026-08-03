@@ -11,7 +11,7 @@ import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerOxygenStorageModule;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenStorageModule;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
@@ -37,8 +37,8 @@ public class GuiOxygenStorageModule extends GuiContainerGC {
     public void initGui() {
         super.initGui();
         List<String> oxygenSlotDesc = new ArrayList<>();
-        oxygenSlotDesc.add(GCCoreUtil.translate("gui.oxygen_slot.desc.0"));
-        oxygenSlotDesc.add(GCCoreUtil.translate("gui.oxygen_slot.desc.1"));
+        oxygenSlotDesc.add(GCText.translate("gui.oxygen_slot.desc.0"));
+        oxygenSlotDesc.add(GCText.translate("gui.oxygen_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 16, (this.height - this.ySize) / 2 + 21, 18, 18, oxygenSlotDesc, this.width, this.height, this));
     }
 
@@ -48,16 +48,16 @@ public class GuiOxygenStorageModule extends GuiContainerGC {
      */
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-        String guiTitle = GCCoreUtil.translate("tile.machine2.6.name");
+        String guiTitle = GCText.translate("tile.machine2.6.name");
         this.fontRenderer.drawString(guiTitle, this.xSize / 2 - this.fontRenderer.getStringWidth(guiTitle) / 2, 6, 4210752);
-        String displayJoules = (int) (this.tileEntity.getOxygenStored() + 0.5F) + " " + GCCoreUtil.translate("gui.message.of.name");
+        String displayJoules = (int) (this.tileEntity.getOxygenStored() + 0.5F) + " " + GCText.translate("gui.message.of.name");
         String displayMaxJoules = "" + this.tileEntity.getMaxOxygenStored();
-        String maxOutputLabel = GCCoreUtil.translate("gui.max_output.desc") + ": " + TileEntityOxygenStorageModule.OUTPUT_PER_TICK * 20 + GCCoreUtil.translate("gui.per_second");
+        String maxOutputLabel = GCText.translate("gui.max_output.desc") + ": " + TileEntityOxygenStorageModule.OUTPUT_PER_TICK * 20 + GCText.translate("gui.per_second");
 
         this.fontRenderer.drawString(displayJoules, 122 - this.fontRenderer.getStringWidth(displayJoules) / 2 - 35, 30, 4210752);
         this.fontRenderer.drawString(displayMaxJoules, 122 - this.fontRenderer.getStringWidth(displayMaxJoules) / 2 - 35, 40, 4210752);
         this.fontRenderer.drawString(maxOutputLabel, 122 - this.fontRenderer.getStringWidth(maxOutputLabel) / 2 - 35, 60, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
     }
 
     /**

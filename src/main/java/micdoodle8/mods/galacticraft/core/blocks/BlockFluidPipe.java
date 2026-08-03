@@ -18,7 +18,10 @@ import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidPipe;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
+import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
@@ -317,8 +320,8 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
 
                     worldIn.setBlockState(pos, state.withProperty(COLOR, EnumDyeColor.byDyeDamage(dyeColor)));
 
-                    Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(PacketSimple.EnumSimplePacket.C_RECOLOR_PIPE, GCCoreUtil.getDimensionID(worldIn), new Object[]
-                            {pos}), new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(worldIn), pos.getX(), pos.getY(), pos.getZ(), 40.0));
+                    Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(PacketSimple.EnumSimplePacket.C_RECOLOR_PIPE, GCDimensionUtil.getDimensionID(worldIn), new Object[]
+                            {pos}), new NetworkRegistry.TargetPoint(GCDimensionUtil.getDimensionID(worldIn), pos.getX(), pos.getY(), pos.getZ(), 40.0));
 
                     if (colorBefore != (byte) dyeColor && !playerIn.capabilities.isCreativeMode) {
                         playerIn.inventory.getCurrentItem().shrink(1);
@@ -351,7 +354,7 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
 
     private void spawnItem(World worldIn, BlockPos pos, int colorBefore) {
         final float f = 0.7F;
-        Random syncRandom = GCCoreUtil.getRandom(pos);
+        Random syncRandom = GCBlockPosHelper.getRandom(pos);
         final double d0 = syncRandom.nextFloat() * f + (1.0F - f) * 0.5D;
         final double d1 = syncRandom.nextFloat() * f + (1.0F - f) * 0.2D + 0.6D;
         final double d2 = syncRandom.nextFloat() * f + (1.0F - f) * 0.5D;
@@ -400,7 +403,7 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override

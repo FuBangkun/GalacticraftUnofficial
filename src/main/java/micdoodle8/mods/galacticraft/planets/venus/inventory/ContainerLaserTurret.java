@@ -18,47 +18,42 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
 public class ContainerLaserTurret extends Container {
-
     private final TileEntityLaserTurret tileEntity;
 
-    public ContainerLaserTurret(InventoryPlayer par1InventoryPlayer, TileEntityLaserTurret laserTurret) {
+    public ContainerLaserTurret(InventoryPlayer playerInventory, TileEntityLaserTurret laserTurret) {
         this.tileEntity = laserTurret;
+
         this.addSlotToContainer(new SlotSpecific(laserTurret, 0, 82, 103, IItemElectric.class));
 
-        int var6;
-        int var7;
-
-        // Player inv:
-
-        for (var6 = 0; var6 < 3; ++var6) {
-            for (var7 = 0; var7 < 9; ++var7) {
-                this.addSlotToContainer(new Slot(par1InventoryPlayer, var7 + var6 * 9 + 9, 8 + var7 * 18, 69 + 68 + var6 * 18));
+        for (int row = 0; row < 3; ++row) {
+            for (int col = 0; col < 9; ++col) {
+                this.addSlotToContainer(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 137 + row * 18));
             }
         }
 
-        for (var6 = 0; var6 < 9; ++var6) {
-            this.addSlotToContainer(new Slot(par1InventoryPlayer, var6, 8 + var6 * 18, 79 + 116));
+        for (int col = 0; col < 9; ++col) {
+            this.addSlotToContainer(new Slot(playerInventory, col, 8 + col * 18, 195));
         }
     }
 
     @Override
-    public boolean canInteractWith(EntityPlayer var1) {
-        return this.tileEntity.isUsableByPlayer(var1);
+    public boolean canInteractWith(EntityPlayer player) {
+        return this.tileEntity.isUsableByPlayer(player);
     }
 
     @Override
-    public ItemStack transferStackInSlot(EntityPlayer entityPlayer, int par1) {
-        ItemStack var2 = ItemStack.EMPTY;
-        final Slot slot = this.inventorySlots.get(par1);
-        final int b = this.inventorySlots.size();
+    public ItemStack transferStackInSlot(EntityPlayer player, int slotIndex) {
+        ItemStack itemStackResult = ItemStack.EMPTY;
+        final Slot slot = this.inventorySlots.get(slotIndex);
+        final int totalSlots = this.inventorySlots.size();
 
         if (slot != null && slot.getHasStack()) {
             final ItemStack stack = slot.getStack();
-            var2 = stack.copy();
+            itemStackResult = stack.copy();
             boolean movedToMachineSlot = false;
 
-            if (par1 == 0) {
-                if (!this.mergeItemStack(stack, b - 36, b, true)) {
+            if (slotIndex == 0) {
+                if (!this.mergeItemStack(stack, totalSlots - 36, totalSlots, true)) {
                     return ItemStack.EMPTY;
                 }
             } else {
@@ -68,20 +63,19 @@ public class ContainerLaserTurret extends Container {
                     }
                     movedToMachineSlot = true;
                 } else {
-                    if (par1 < b - 9) {
-                        if (!this.mergeItemStack(stack, b - 9, b, false)) {
+                    if (slotIndex < totalSlots - 9) {
+                        if (!this.mergeItemStack(stack, totalSlots - 9, totalSlots, false)) {
                             return ItemStack.EMPTY;
                         }
-                    } else if (!this.mergeItemStack(stack, b - 36, b - 9, false)) {
+                    } else if (!this.mergeItemStack(stack, totalSlots - 36, totalSlots - 9, false)) {
                         return ItemStack.EMPTY;
                     }
                 }
             }
 
             if (stack.isEmpty()) {
-                // Needed where tile has inventoryStackLimit of 1
-                if (movedToMachineSlot && var2.getCount() > 1) {
-                    ItemStack remainder = var2.copy();
+                if (movedToMachineSlot && itemStackResult.getCount() > 1) {
+                    ItemStack remainder = itemStackResult.copy();
                     remainder.shrink(1);
                     slot.putStack(remainder);
                 } else {
@@ -91,13 +85,13 @@ public class ContainerLaserTurret extends Container {
                 slot.onSlotChanged();
             }
 
-            if (stack.getCount() == var2.getCount()) {
+            if (stack.getCount() == itemStackResult.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(entityPlayer, stack);
+            slot.onTake(player, stack);
         }
 
-        return var2;
+        return itemStackResult;
     }
 }

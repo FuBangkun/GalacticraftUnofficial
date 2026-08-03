@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.world;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -46,7 +46,7 @@ public class ChunkLoadingCallback implements LoadingCallback {
         }
 
         chunkLoaders.add(new BlockPos(x, y, z));
-        dimensionMap.put(GCCoreUtil.getDimensionID(world), chunkLoaders);
+        dimensionMap.put(GCDimensionUtil.getDimensionID(world), chunkLoaders);
         ChunkLoadingCallback.chunkLoaderList.put(playerName, dimensionMap);
         ChunkLoadingCallback.dirtyData = true;
     }

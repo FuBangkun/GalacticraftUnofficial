@@ -21,7 +21,7 @@ import micdoodle8.mods.galacticraft.core.inventory.InventoryExtended;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityPanelLight;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.SpaceStationData;
 import micdoodle8.mods.galacticraft.planets.asteroids.tick.AsteroidsTickHandlerServer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -835,7 +835,7 @@ public class StatsCapability extends GCPlayerStats {
         nbt.setDouble("coordsTeleportedFromX", this.coordsTeleportedFromX);
         nbt.setDouble("coordsTeleportedFromZ", this.coordsTeleportedFromZ);
         nbt.setString("startDimension", this.startDimension);
-        nbt.setString("spaceStationDimensionInfo", WorldUtil.spaceStationDataToString(this.spaceStationDimensionData));
+        nbt.setString("spaceStationDimensionInfo", SpaceStationData.spaceStationDataToString(this.spaceStationDimensionData));
         nbt.setInteger("thermalLevel", this.thermalLevel);
 
         Collections.sort(this.unlockedSchematics);
@@ -967,9 +967,9 @@ public class StatsCapability extends GCPlayerStats {
             if (nbt.hasKey("spaceStationDimensionID")) {
                 // If loading from an old save file, the home space station is
                 // always the overworld, so use 0 as home planet
-                this.spaceStationDimensionData = WorldUtil.stringToSpaceStationData("0$" + nbt.getInteger("spaceStationDimensionID"));
+                this.spaceStationDimensionData = SpaceStationData.stringToSpaceStationData("0$" + nbt.getInteger("spaceStationDimensionID"));
             } else {
-                this.spaceStationDimensionData = WorldUtil.stringToSpaceStationData(nbt.getString("spaceStationDimensionInfo"));
+                this.spaceStationDimensionData = SpaceStationData.stringToSpaceStationData(nbt.getString("spaceStationDimensionInfo"));
             }
 
             if (nbt.getBoolean("usingPlanetSelectionGui")) {

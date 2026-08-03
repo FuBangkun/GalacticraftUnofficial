@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.inventory.IInventorySettable;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamicInventory;
 import micdoodle8.mods.galacticraft.core.util.FluidUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -345,7 +345,7 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
                         if (e != null) {
                             if (e.dimension != this.dimension) {
                                 if (e instanceof EntityPlayer) {
-                                    e = WorldUtil.forceRespawnClient(this.dimension, e.world.getDifficulty().getId(), e.world.getWorldInfo().getTerrainType().getName(),
+                                    e = EntityTransfer.forceRespawnClient(this.dimension, e.world.getDifficulty().getId(), e.world.getWorldInfo().getTerrainType().getName(),
                                             ((EntityPlayerMP) e).interactionManager.getGameType().getID());
                                     e.startRiding(this);
                                     this.syncAdjustFlag = true;
@@ -364,7 +364,7 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
                         if (e != null) {
                             if (e.dimension != this.dimension) {
                                 if (e instanceof EntityPlayer) {
-                                    e = WorldUtil.forceRespawnClient(this.dimension, e.world.getDifficulty().getId(), e.world.getWorldInfo().getTerrainType().getName(),
+                                    e = EntityTransfer.forceRespawnClient(this.dimension, e.world.getDifficulty().getId(), e.world.getWorldInfo().getTerrainType().getName(),
                                             ((EntityPlayerMP) e).interactionManager.getGameType().getID());
                                     e.startRiding(this, true);
                                     this.syncAdjustFlag = true;

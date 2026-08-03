@@ -21,7 +21,7 @@ public class BiomeAsteroids extends BiomeGenBaseGC {
     public static final Biome asteroid = new BiomeAsteroids(BiomeData.builder().biomeName("Asteroids").build());
 
     private BiomeAsteroids(BiomeData properties) {
-        super(properties, true);
+        super(properties);
         this.spawnableMonsterList.clear();
         this.spawnableWaterCreatureList.clear();
         this.spawnableCreatureList.clear();

@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.venus.client;
 
 import micdoodle8.mods.galacticraft.Reference;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -51,7 +51,7 @@ public class WeatherRendererVenus extends IRenderHandler {
         if (strength > 0.0F) {
             int rendererUpdateCount = 0;
             try {
-                Field fieldRUC = mc.entityRenderer.getClass().getDeclaredField(GCCoreUtil.isDeobfuscated() ? "rendererUpdateCount" : "field_78529_t");
+                Field fieldRUC = mc.entityRenderer.getClass().getDeclaredField(GCServerUtil.isDeobfuscated() ? "rendererUpdateCount" : "field_78529_t");
                 fieldRUC.setAccessible(true);
                 rendererUpdateCount = fieldRUC.getInt(mc.entityRenderer);
             } catch (Exception _) {

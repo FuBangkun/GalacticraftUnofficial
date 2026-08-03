@@ -14,7 +14,8 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockMulti.EnumBlockMultiType;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.mixin.early.EntityPlayerAccessor;
 import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
 import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars.EnumSimplePacketMars;
 import net.minecraft.block.state.IBlockState;
@@ -33,6 +34,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.LinkedList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class TileEntityCryogenicChamber extends TileEntityMulti implements IMultiBlock {
 
@@ -60,12 +62,12 @@ public class TileEntityCryogenicChamber extends TileEntityMulti implements IMult
         switch (enumstatus) {
             case OK:
                 ((EntityPlayerMP) entityPlayer).connection.setPlayerLocation(entityPlayer.posX, entityPlayer.posY, entityPlayer.posZ, entityPlayer.rotationYaw, entityPlayer.rotationPitch);
-                Galacticraft.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_BEGIN_CRYOGENIC_SLEEP, GCCoreUtil.getDimensionID(entityPlayer.world), new Object[]
+                Galacticraft.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_BEGIN_CRYOGENIC_SLEEP, GCDimensionUtil.getDimensionID(entityPlayer.world), new Object[]
                         {this.getPos()}), (EntityPlayerMP) entityPlayer);
                 return true;
             case NOT_POSSIBLE_NOW:
                 GCPlayerStats stats = GCPlayerStats.get(entityPlayer);
-                entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("gui.cryogenic.chat.cant_use", stats.getCryogenicChamberCooldown() / 20)));
+                entityPlayer.sendMessage(new TextComponentString(GCText.translateWithFormat("gui.cryogenic.chat.cant_use", stats.getCryogenicChamberCooldown() / 20)));
                 return false;
             default:
                 return false;
@@ -94,8 +96,8 @@ public class TileEntityCryogenicChamber extends TileEntityMulti implements IMult
 
         entityPlayer.setPosition(this.getPos().getX() + 0.5F, this.getPos().getY() + 1.9F, this.getPos().getZ() + 0.5F);
 
-        entityPlayer.sleeping = true;
-        entityPlayer.sleepTimer = 0;
+        ((EntityPlayerAccessor) entityPlayer).setSleeping(true);
+        ((EntityPlayerAccessor) entityPlayer).setSleepTimer(0);
         entityPlayer.bedLocation = new BlockPos(this.getPos().getX(), this.getPos().getY(), this.getPos().getZ());
         entityPlayer.motionX = entityPlayer.motionZ = entityPlayer.motionY = 0.0D;
 

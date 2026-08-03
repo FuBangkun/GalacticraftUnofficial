@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityAluminumWire;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidPipe;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityNull;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
@@ -129,11 +129,11 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
     @Override
     public String getShiftDescription(int meta) {
         if (meta == EnumWalkwayType.WALKWAY.getMeta()) {
-            return GCCoreUtil.translate("tile.walkway.walkway.description");
+            return GCText.translate("tile.walkway.walkway.description");
         } else if (meta == EnumWalkwayType.WALKWAY_WIRE.getMeta()) {
-            return GCCoreUtil.translate("tile.walkway.walkway_wire.description");
+            return GCText.translate("tile.walkway.walkway_wire.description");
         } else if (meta == EnumWalkwayType.WALKWAY_PIPE.getMeta()) {
-            return GCCoreUtil.translate("tile.walkway.walkway_pipe.description");
+            return GCText.translate("tile.walkway.walkway_pipe.description");
         }
 
         return "";

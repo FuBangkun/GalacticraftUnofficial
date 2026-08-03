@@ -3,7 +3,6 @@ package micdoodle8.mods.galacticraft.planets.sol.world.gen;
 import micdoodle8.mods.galacticraft.api.world.BiomeData;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import micdoodle8.mods.galacticraft.planets.sol.SolFluids;
-import micdoodle8.mods.galacticraft.planets.sol.SolModule;
 import micdoodle8.mods.galacticraft.planets.sol.helper.SolHelper;
 import net.minecraft.world.biome.Biome;
 
@@ -20,6 +19,6 @@ public class BiomeSol extends BiomeGenBaseGC {
     );
 
     BiomeSol(BiomeData var1) {
-        super(var1, true);
+        super(var1);
     }
 }

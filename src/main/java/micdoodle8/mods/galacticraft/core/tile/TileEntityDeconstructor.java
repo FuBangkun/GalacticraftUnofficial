@@ -19,7 +19,8 @@ import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlock;
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
+import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
@@ -356,7 +357,7 @@ public class TileEntityDeconstructor extends TileBaseElectricBlock implements II
             this.getInventory().get(i).setCount(this.getInventoryStackLimit());
             stack.shrink(this.getInventoryStackLimit() - size);
         }
-        GCCoreUtil.spawnItem(this.world, this.getPos(), stack);
+        GCItemHelper.spawnItem(this.world, this.getPos(), stack);
     }
 
     @Override

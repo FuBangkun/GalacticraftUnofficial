@@ -14,8 +14,8 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
 public class SlotExtendedInventory extends Slot {
-    public SlotExtendedInventory(IInventory par2IInventory, int par3, int par4, int par5) {
-        super(par2IInventory, par3, par4, par5);
+    public SlotExtendedInventory(IInventory inventoryIn, int index, int xPosition, int yPosition) {
+        super(inventoryIn, index, xPosition, yPosition);
     }
 
     @Override
@@ -24,10 +24,13 @@ public class SlotExtendedInventory extends Slot {
     }
 
     @Override
-    public boolean isItemValid(ItemStack itemstack) {
-        int gearID = GalacticraftRegistry.findMatchingGearID(itemstack, getTypeFromSlot());
+    public int getItemStackLimit(ItemStack stack) {
+        return 1;
+    }
 
-        return gearID >= 0;
+    @Override
+    public boolean isItemValid(ItemStack itemstack) {
+        return GalacticraftRegistry.findMatchingGearID(itemstack, getTypeFromSlot()) >= 0;
     }
 
     private EnumExtendedInventorySlot getTypeFromSlot() {
@@ -45,6 +48,5 @@ public class SlotExtendedInventory extends Slot {
             case 10 -> EnumExtendedInventorySlot.SHIELD_CONTROLLER;
             default -> null;
         };
-
     }
 }

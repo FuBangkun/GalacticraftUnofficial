@@ -19,8 +19,8 @@ import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.core.util.WorldUtilMisc;
 import micdoodle8.mods.galacticraft.core.world.IChunkLoader;
 import micdoodle8.mods.galacticraft.planets.GalacticraftPlanets;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
@@ -97,7 +97,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
                 break;
 
             case BlockMachineMars.LAUNCH_CONTROLLER_METADATA:
-                WorldUtil.markAdjacentPadForUpdate(worldIn, pos);
+                WorldUtilMisc.markAdjacentPadForUpdate(worldIn, pos);
                 TileEntity var8 = worldIn.getTileEntity(pos);
                 if (var8 instanceof IChunkLoader && !worldIn.isRemote && ConfigManagerMars.general.launchControllerChunkLoad && placer instanceof EntityPlayer) {
                     ((IChunkLoader) var8).setOwnerName(placer.getName());
@@ -157,7 +157,7 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
     @Override
     public boolean removedByPlayer(@Nonnull IBlockState state, @Nonnull World world, @Nonnull BlockPos pos, @Nonnull EntityPlayer player, boolean willHarvest) {
         if (getMetaFromState(state) >= BlockMachineMars.LAUNCH_CONTROLLER_METADATA) {
-            WorldUtil.markAdjacentPadForUpdate(world, pos);
+            WorldUtilMisc.markAdjacentPadForUpdate(world, pos);
         }
 
         return super.removedByPlayer(state, world, pos, player, willHarvest);
@@ -222,9 +222,9 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
     @Override
     public String getShiftDescription(int meta) {
         return switch (meta) {
-            case CRYOGENIC_CHAMBER_METADATA -> GCCoreUtil.translate("tile.cryo_chamber.description");
-            case LAUNCH_CONTROLLER_METADATA -> GCCoreUtil.translate("tile.launch_controller.description");
-            case TERRAFORMER_METADATA -> GCCoreUtil.translate("tile.terraformer.description");
+            case CRYOGENIC_CHAMBER_METADATA -> GCText.translate("tile.cryo_chamber.description");
+            case LAUNCH_CONTROLLER_METADATA -> GCText.translate("tile.launch_controller.description");
+            case TERRAFORMER_METADATA -> GCText.translate("tile.terraformer.description");
             default -> "";
         };
     }

@@ -40,7 +40,6 @@ public final class CelestialNode implements Comparable<CelestialNode> {
     private String unlocalizedGalaxyName;
     @Getter
     private CelestialNode parent;
-    private BiomeGenBaseGC[] biomesToAdapt;
 
     public CelestialNode(ResourceLocation registryName) {
         this.registryName = registryName;
@@ -324,14 +323,6 @@ public final class CelestialNode implements Comparable<CelestialNode> {
         return new LinkedList<>();
     }
 
-    public BiomeGenBaseGC[] getBiomesToAdapt() {
-        if (this.biomesToAdapt != null) {
-            return this.biomesToAdapt;
-        }
-        BiomeSpawnTrait b = this.getTrait(BiomeSpawnTrait.class);
-        return b != null ? b.getBiomesToAdapt() : new BiomeGenBaseGC[0];
-    }
-
     public LinkedList<Biome.SpawnListEntry> getMobInfo() {
         BiomeSpawnTrait b = this.getTrait(BiomeSpawnTrait.class);
         if (b != null && b.getMobInfo() != null) {
@@ -383,7 +374,6 @@ public final class CelestialNode implements Comparable<CelestialNode> {
         biomeTrait.setSingleBiome(true);
         biomeTrait.setBiomeInfo(biome);
         this.biomesToGenerate = biomeTrait.getBiomesToGenerate() != null ? new LinkedList<>(biomeTrait.getBiomesToGenerate()) : null;
-        this.biomesToAdapt = biomeTrait.getBiomesToAdapt();
     }
 
     public Class<? extends net.minecraft.world.WorldProvider> getWorldProvider() {

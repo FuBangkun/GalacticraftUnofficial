@@ -36,7 +36,6 @@ import micdoodle8.mods.galacticraft.core.client.render.item.ItemModelFlag;
 import micdoodle8.mods.galacticraft.core.client.render.item.ItemModelWorkbench;
 import micdoodle8.mods.galacticraft.core.client.render.tile.*;
 import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
-import micdoodle8.mods.galacticraft.core.client.sounds.MusicTickerGC;
 import micdoodle8.mods.galacticraft.core.entities.*;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerBaseSP;
 import micdoodle8.mods.galacticraft.core.entities.player.IPlayerClient;
@@ -106,6 +105,8 @@ import javax.vecmath.Quat4f;
 import javax.vecmath.Vector3f;
 import java.util.*;
 import java.util.function.Predicate;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
 
 public class ClientProxyCore extends CommonProxyCore implements ISelectiveResourceReloadListener {
     public static final ResourceLocation saturnRingTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/celestialbodies/saturn_rings.png");
@@ -284,7 +285,6 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ClientUtil.registerBlockJson(GCBlocks.nasaWorkbench);
         ClientUtil.registerBlockJson(GCBlocks.compactNasaWorkbench);
         ClientUtil.registerBlockJson(GCBlocks.radioTelescope);
-        ClientUtil.registerBlockJson(GCBlocks.fallenMeteor);
         ClientUtil.registerBlockJson(GCBlocks.basicBlock, 3, "deco_block_0");
         ClientUtil.registerBlockJson(GCBlocks.basicBlock, 4, "deco_block_1");
         ClientUtil.registerBlockJson(GCBlocks.basicBlock, 5, "ore_copper_gc");
@@ -450,9 +450,6 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ClientProxyCore.registerInventoryJsons();
 
         Minecraft.getMinecraft().getBlockColors().registerBlockColorHandler((state, world, pos, tintIndex) ->
-                BlockFallenMeteor.colorMultiplier(world, pos), GCBlocks.fallenMeteor);
-
-        Minecraft.getMinecraft().getBlockColors().registerBlockColorHandler((state, world, pos, tintIndex) ->
         {
             Block b = state.getBlock();
             return (b instanceof BlockSpaceGlass) ? ((BlockSpaceGlass) b).color : 0xFFFFFF;
@@ -492,12 +489,6 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         }
 
         ((IReloadableResourceManager) Minecraft.getMinecraft().getResourceManager()).registerReloadListener(this);
-
-        try {
-            ASMUtil.setPrivateValue(Minecraft.class, Minecraft.getMinecraft(), new MusicTickerGC(Minecraft.getMinecraft()), "musicTicker", "field_147126_aw");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
     @Override
@@ -573,13 +564,13 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 
     @Override
     public World getWorldForID(int dimensionID) {
-        if (GCCoreUtil.getEffectiveSide() == Side.SERVER) {
-            return WorldUtil.getWorldForDimensionServer(dimensionID);
+        if (GCServerUtil.getEffectiveSide() == Side.SERVER) {
+            return DimensionLookup.getWorldForDimensionServer(dimensionID);
         }
 
         World world = ClientProxyCore.mc.world;
 
-        if (world != null && GCCoreUtil.getDimensionID(world) == dimensionID) {
+        if (world != null && GCDimensionUtil.getDimensionID(world) == dimensionID) {
             return world;
         }
 
@@ -598,7 +589,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
     public void unregisterNetwork(FluidNetwork fluidNetwork) {
         super.unregisterNetwork(fluidNetwork);
 
-        if (!GCCoreUtil.getEffectiveSide().isServer()) {
+        if (!GCServerUtil.getEffectiveSide().isServer()) {
             TickHandlerClient.removeFluidNetwork(fluidNetwork);
         }
     }
@@ -607,7 +598,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
     public void registerNetwork(FluidNetwork fluidNetwork) {
         super.registerNetwork(fluidNetwork);
 
-        if (!GCCoreUtil.getEffectiveSide().isServer()) {
+        if (!GCServerUtil.getEffectiveSide().isServer()) {
             TickHandlerClient.addFluidNetwork(fluidNetwork);
         }
     }
@@ -706,7 +697,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
             UUID id = player.getUniqueID();
 
             if (!ClientProxyCore.gearDataRequests.contains(id)) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_GEAR_DATA2, GCCoreUtil.getDimensionID(player.world), new Object[]{id}));
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_GEAR_DATA2, GCDimensionUtil.getDimensionID(player.world), new Object[]{id}));
                 ClientProxyCore.gearDataRequests.add(id);
             }
         }

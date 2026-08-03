@@ -8,7 +8,8 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import micdoodle8.mods.galacticraft.api.tile.ILockable;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
+import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -52,7 +53,7 @@ public abstract class BlockAdvancedTile extends BlockAdvanced implements ITileEn
         if (tileEntity != null) {
             if (tileEntity instanceof IInventory inventory) {
 
-                Random syncRandom = GCCoreUtil.getRandom(pos);
+                Random syncRandom = GCBlockPosHelper.getRandom(pos);
 
                 for (int var6 = 0; var6 < inventory.getSizeInventory(); ++var6) {
                     ItemStack var7 = inventory.getStackInSlot(var6);

@@ -13,7 +13,9 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.items.ItemCanisterGeneric;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -52,7 +54,7 @@ public class ItemCanisterLiquidOxygen extends ItemCanisterGeneric implements IIt
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
         if (ItemCanisterGeneric.EMPTY - par1ItemStack.getItemDamage() > 0) {
-            tooltip.add(GCCoreUtil.translate("item.canister.lox.name") + ": " + (ItemCanisterGeneric.EMPTY - par1ItemStack.getItemDamage()));
+            tooltip.add(GCText.translate("item.canister.lox.name") + ": " + (ItemCanisterGeneric.EMPTY - par1ItemStack.getItemDamage()));
         }
     }
 
@@ -67,7 +69,7 @@ public class ItemCanisterLiquidOxygen extends ItemCanisterGeneric implements IIt
             }
             return new ItemStack(this.getContainerItem(), 1, ItemCanisterGeneric.EMPTY);
         }
-        if (GCCoreUtil.getEffectiveSide() == Side.CLIENT) {
+        if (GCServerUtil.getEffectiveSide() == Side.CLIENT) {
             return itemstack.copy();
         }
         return super.getContainerItem(itemstack);

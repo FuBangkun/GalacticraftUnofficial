@@ -4,7 +4,7 @@ import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
@@ -81,7 +81,7 @@ public abstract class ChunkMixin {
                 GameRegistry.generateWorld(chunkX, chunkZ, world, chunkGenerator, chunkProvider);
             } catch (Exception e) {
                 Galacticraft.LOGGER.error("Error in another mod's worldgen.  This is *NOT* a Galacticraft bug, report it to the other mod please.");
-                Galacticraft.LOGGER.error("Details:- Dimension:{}  Chunk cx,cz:{},{}  Seed:{}", GCCoreUtil.getDimensionID(world), chunkX, chunkZ, world.getSeed());
+                Galacticraft.LOGGER.error("Details:- Dimension:{}  Chunk cx,cz:{},{}  Seed:{}", GCDimensionUtil.getDimensionID(world), chunkX, chunkZ, world.getSeed());
                 e.printStackTrace();
             }
             return;

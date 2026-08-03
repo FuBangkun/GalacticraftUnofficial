@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion
 import micdoodle8.mods.galacticraft.core.inventory.ContainerIngotCompressor;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityIngotCompressor;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
@@ -54,20 +54,20 @@ public class GuiIngotCompressor extends GuiContainerGC {
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
         this.fontRenderer.drawString(this.tileEntity.getName(), 10, 6, 4210752);
-        String displayText = GCCoreUtil.translate("gui.message.fuel.name") + ":";
+        String displayText = GCText.translate("gui.message.fuel.name") + ":";
         this.fontRenderer.drawString(displayText, 50 - this.fontRenderer.getStringWidth(displayText), 79, 4210752);
 
         if (this.tileEntity.processTicks > 0) {
-            displayText = EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.status.compressing.name");
+            displayText = EnumColor.BRIGHT_GREEN + GCText.translate("gui.status.compressing.name");
         } else {
-            displayText = EnumColor.ORANGE + GCCoreUtil.translate("gui.status.idle.name");
+            displayText = EnumColor.ORANGE + GCText.translate("gui.status.idle.name");
         }
 
-        String str = GCCoreUtil.translate("gui.message.status.name") + ":";
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.status.name") + ":", 120 - this.fontRenderer.getStringWidth(str) / 2, 70, 4210752);
+        String str = GCText.translate("gui.message.status.name") + ":";
+        this.fontRenderer.drawString(GCText.translate("gui.message.status.name") + ":", 120 - this.fontRenderer.getStringWidth(str) / 2, 70, 4210752);
         str = displayText;
         this.fontRenderer.drawString(displayText, 120 - this.fontRenderer.getStringWidth(str) / 2, 80, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
     }
 
     /**
@@ -91,7 +91,7 @@ public class GuiIngotCompressor extends GuiContainerGC {
         }
 
         List<String> processDesc = new ArrayList<>();
-        processDesc.add(GCCoreUtil.translate("gui.electric_compressor.desc.0") + ": " + process + "%");
+        processDesc.add(GCText.translate("gui.electric_compressor.desc.0") + ": " + process + "%");
         this.processInfoRegion.tooltipStrings = processDesc;
 
         if (this.tileEntity.processTicks > 0) {

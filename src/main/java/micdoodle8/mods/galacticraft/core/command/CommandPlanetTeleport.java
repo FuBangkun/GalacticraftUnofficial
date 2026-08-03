@@ -10,9 +10,9 @@ package micdoodle8.mods.galacticraft.core.command;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.CelestialSelectionUtil;
 import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
@@ -24,6 +24,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class CommandPlanetTeleport extends CommandBase {
     @Override
@@ -54,7 +55,7 @@ public class CommandPlanetTeleport extends CommandBase {
                 }
 
                 if (playerBase != null) {
-                    WorldServer worldserver = server.getWorld(GCCoreUtil.getDimensionID(server.worlds[0]));
+                    WorldServer worldserver = server.getWorld(GCDimensionUtil.getDimensionID(server.worlds[0]));
                     BlockPos spawnPoint = worldserver.getSpawnPoint();
                     GCPlayerStats stats = GCPlayerStats.get(playerBase);
                     stats.setRocketStacks(NonNullList.withSize(2, ItemStack.EMPTY));
@@ -65,7 +66,7 @@ public class CommandPlanetTeleport extends CommandBase {
                     stats.setCoordsTeleportedFromZ(spawnPoint.getZ());
 
                     try {
-                        WorldUtil.toCelestialSelection(playerBase, stats, Integer.MAX_VALUE);
+                        CelestialSelectionUtil.toCelestialSelection(playerBase, stats, Integer.MAX_VALUE);
                     } catch (Exception e) {
                         e.printStackTrace();
                         throw e;
@@ -79,7 +80,7 @@ public class CommandPlanetTeleport extends CommandBase {
                 throw new CommandException(var6.getMessage());
             }
         } else {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)));
+            throw new WrongUsageException(GCText.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)));
         }
     }
 }

@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.items.ISortableVehicle;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryVehicle;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.ConfigManagerAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
@@ -77,12 +77,12 @@ public class ItemAstroMiner extends Item implements IHoldableItem, ISortableVehi
                 }
 
                 if (worldIn.provider instanceof WorldProviderSpaceStation) {
-                    playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner7.fail")));
+                    playerIn.sendMessage(new TextComponentString(GCText.translate("gui.message.astro_miner7.fail")));
                     return EnumActionResult.FAIL;
                 }
 
                 if (((TileEntityMinerBase) tile).getLinkedMiner() != null) {
-                    playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner.fail")));
+                    playerIn.sendMessage(new TextComponentString(GCText.translate("gui.message.astro_miner.fail")));
                     return EnumActionResult.FAIL;
                 }
 
@@ -96,12 +96,12 @@ public class ItemAstroMiner extends Item implements IHoldableItem, ISortableVehi
 
                 int astroCount = stats.getAstroMinerCount();
                 if (astroCount >= ConfigManagerAsteroids.general.maximumAstroMiners && (!playerIn.capabilities.isCreativeMode)) {
-                    playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner2.fail")));
+                    playerIn.sendMessage(new TextComponentString(GCText.translate("gui.message.astro_miner2.fail")));
                     return EnumActionResult.FAIL;
                 }
 
                 if (!((TileEntityMinerBase) tile).spawnMiner(playerMP)) {
-                    playerIn.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.astro_miner1.fail") + " " + GCCoreUtil.translate(EntityAstroMiner.blockingBlock.toString())));
+                    playerIn.sendMessage(new TextComponentString(GCText.translate("gui.message.astro_miner1.fail") + " " + GCText.translate(EntityAstroMiner.blockingBlock.toString())));
                     return EnumActionResult.FAIL;
                 }
 

@@ -231,7 +231,7 @@ public class GalacticraftRegistry {
         try {
             return GalacticraftRegistry.dimensionTypeIDs.get(index);
         } catch (IndexOutOfBoundsException e) {
-            Galacticraft.LOGGER.error("Attempted to get index[%d] while 'dimensionTypeIDs' size was %d", index, GalacticraftRegistry.dimensionTypeIDs.size());
+            Galacticraft.LOGGER.error("Attempted to get index[{}] while 'dimensionTypeIDs' size was {}", index, GalacticraftRegistry.dimensionTypeIDs.size());
             return 0;
         }
     }

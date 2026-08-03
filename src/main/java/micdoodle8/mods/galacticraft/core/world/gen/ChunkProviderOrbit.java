@@ -7,10 +7,10 @@
 
 package micdoodle8.mods.galacticraft.core.world.gen;
 
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
+import micdoodle8.mods.galacticraft.core.world.gen.BiomeOrbit;
 import net.minecraft.block.BlockFalling;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.tileentity.TileEntity;
@@ -41,7 +41,7 @@ public class ChunkProviderOrbit extends ChunkProviderBase {
 
         final Chunk var4 = new Chunk(this.world, chunkprimer, par1, par2);
 
-        final byte b = (byte) Biome.getIdForBiome(BiomeAdaptive.biomeDefault);
+        final byte b = (byte) Biome.getIdForBiome(BiomeOrbit.space);
         final byte[] biomesArray = var4.getBiomeArray();
         Arrays.fill(biomesArray, b);
 

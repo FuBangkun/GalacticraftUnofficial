@@ -16,7 +16,7 @@ import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.EntityHangingSchematic;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
@@ -80,10 +80,10 @@ public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, 
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
         switch (par1ItemStack.getItemDamage()) {
             case 0:
-                tooltip.add(GCCoreUtil.translate("schematic.moonbuggy.name"));
+                tooltip.add(GCText.translate("schematic.moonbuggy.name"));
                 break;
             case 1:
-                tooltip.add(GCCoreUtil.translate("schematic.rocket_t2.name"));
+                tooltip.add(GCText.translate("schematic.rocket_t2.name"));
                 break;
         }
     }

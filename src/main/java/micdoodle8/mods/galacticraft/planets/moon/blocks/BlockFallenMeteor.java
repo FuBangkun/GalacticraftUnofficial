@@ -5,16 +5,17 @@
  * See LICENSE file in the project root for details.
  */
 
-package micdoodle8.mods.galacticraft.core.blocks;
+package micdoodle8.mods.galacticraft.planets.moon.blocks;
 
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityFallenMeteor;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
@@ -235,7 +236,7 @@ public class BlockFallenMeteor extends Block implements ITileEntityProvider, ISh
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override

@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.core.event;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.entity.IEntityBreathable;
 import micdoodle8.mods.galacticraft.api.event.oxygen.GCCoreOxygenSuffocationEvent;
+import micdoodle8.mods.galacticraft.api.item.IHoldableItem;
 import micdoodle8.mods.galacticraft.api.item.IKeyItem;
 import micdoodle8.mods.galacticraft.api.item.IKeyable;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket;
@@ -28,7 +29,6 @@ import micdoodle8.mods.galacticraft.core.client.gui.container.GuiPositionedConta
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedZombie;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
-import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
@@ -39,8 +39,10 @@ import micdoodle8.mods.galacticraft.core.util.*;
 import micdoodle8.mods.galacticraft.core.world.ChunkLoadingCallback;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
+import micdoodle8.mods.galacticraft.mixin.early.BiomeAccessor;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
 import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
+import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockGravel;
 import net.minecraft.block.BlockLiquid;
@@ -63,7 +65,10 @@ import net.minecraft.init.MobEffects;
 import net.minecraft.item.*;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.DamageSource;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumParticleTypes;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -106,6 +111,8 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.*;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class EventHandlerGC {
     public static Map<Block, Item> bucketList = new HashMap<>(4, 1F);
@@ -116,7 +123,7 @@ public class EventHandlerGC {
         boolean doGen2 = false;
 
         for (Integer dim : ConfigManagerCore.worldgen.externalOilGen) {
-            if (dim == GCCoreUtil.getDimensionID(world)) {
+            if (dim == GCDimensionUtil.getDimensionID(world)) {
                 doGen2 = true;
                 break;
             }
@@ -139,10 +146,10 @@ public class EventHandlerGC {
 
         double randMod = Math.min(0.2D, 0.05D * ConfigManagerCore.worldgen.oilGenFactor);
 
-        if (biome.getBaseHeight() >= 0.45F) {
+        if (((BiomeAccessor) biome).invokeGetBaseHeight() >= 0.45F) {
             randMod /= 2;
         }
-        if (biome.getBaseHeight() < -0.5F) {
+        if (((BiomeAccessor) biome).invokeGetBaseHeight() < -0.5F) {
             randMod *= 1.8;
         }
         if (biome instanceof BiomeDesert) {
@@ -365,7 +372,7 @@ public class EventHandlerGC {
 
     @SubscribeEvent
     public void playerJoinWorld(EntityJoinWorldEvent event) {
-        TickHandlerServer.markWorldNeedsUpdate(GCCoreUtil.getDimensionID(event.getWorld()));
+        TickHandlerServer.markWorldNeedsUpdate(GCDimensionUtil.getDimensionID(event.getWorld()));
     }
 
     @SubscribeEvent
@@ -460,7 +467,7 @@ public class EventHandlerGC {
         if (idClicked == Blocks.BED && worldObj.provider instanceof IGalacticraftWorldProvider && !worldObj.isRemote && !((IGalacticraftWorldProvider) worldObj.provider).hasBreathableAtmosphere()) {
             GCPlayerStats stats = GCPlayerStats.get(event.getEntityPlayer());
             if (!stats.hasReceivedBedWarning()) {
-                event.getEntityPlayer().sendMessage(new TextComponentString(GCCoreUtil.translate("gui.bed_fail.message")));
+                event.getEntityPlayer().sendMessage(new TextComponentString(GCText.translate("gui.bed_fail.message")));
                 stats.setReceivedBedWarning(true);
             }
 
@@ -479,7 +486,7 @@ public class EventHandlerGC {
 
                 // On planets allow the bed to be used to designate a player
                 // spawn point
-                event.getEntityPlayer().setSpawnChunk(event.getPos(), false, GCCoreUtil.getDimensionID(event.getWorld()));
+                event.getEntityPlayer().setSpawnChunk(event.getPos(), false, GCDimensionUtil.getDimensionID(event.getWorld()));
             } else {
                 EventHandlerGC.bedActivated = false;
             }
@@ -510,6 +517,45 @@ public class EventHandlerGC {
             }
         } else if (tileClicked instanceof IKeyable) {
             event.setCanceled(((IKeyable) tileClicked).onActivatedWithoutKey(event.getEntityPlayer(), event.getFace()));
+        }
+    }
+
+    /**
+     * Server-side enforcement: a player holding a two-handed item (rocket, flag, buggy, ...)
+     * in either hand cannot keep an item in the other hand. Any such item is moved back into
+     * the main inventory (or dropped at the player's feet if the inventory is full) via
+     * {@link ItemHandlerHelper#giveItemToPlayer}. This also prevents the rendering glitch
+     * caused by a rocket sitting in the offhand slot.
+     */
+    @SubscribeEvent
+    public void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.side != Side.SERVER) {
+            return;
+        }
+
+        EntityPlayer player = event.player;
+        ItemStack main = player.getHeldItemMainhand();
+        ItemStack off = player.getHeldItemOffhand();
+
+        boolean mainHoldable = !main.isEmpty() && main.getItem() instanceof IHoldableItem;
+        boolean offHoldable = !off.isEmpty() && off.getItem() instanceof IHoldableItem;
+
+        // Offhand holding a two-handed item -> always illegal (rendering bug). Move it.
+        if (offHoldable) {
+            ItemStack stack = off.copy();
+            player.setHeldItem(EnumHand.OFF_HAND, ItemStack.EMPTY);
+            ItemHandlerHelper.giveItemToPlayer(player, stack);
+            // Re-read main in case giveItemToPlayer changed nothing but we still need a tidy state
+            main = player.getHeldItemMainhand();
+            off = ItemStack.EMPTY;
+            mainHoldable = !main.isEmpty() && main.getItem() instanceof IHoldableItem;
+        }
+
+        // Two-handed item in main hand -> offhand must be empty.
+        if (mainHoldable && !off.isEmpty()) {
+            ItemStack stack = off.copy();
+            player.setHeldItem(EnumHand.OFF_HAND, ItemStack.EMPTY);
+            ItemHandlerHelper.giveItemToPlayer(player, stack);
         }
     }
 
@@ -626,7 +672,7 @@ public class EventHandlerGC {
                 List<Object> objList = new ArrayList<>();
                 objList.add(iArray);
 
-                Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SCHEMATIC_LIST, GCCoreUtil.getDimensionID(event.player.world), objList), event.player);
+                Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SCHEMATIC_LIST, GCDimensionUtil.getDimensionID(event.player.world), objList), event.player);
             }
         }
     }
@@ -656,7 +702,7 @@ public class EventHandlerGC {
                 benchY = ((GuiPositionedContainer) cs).getY();
                 benchZ = ((GuiPositionedContainer) cs).getZ();
             }
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_OPEN_SCHEMATIC_PAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]{page.getPageID(), benchX, benchY, benchZ}));
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_OPEN_SCHEMATIC_PAGE, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]{page.getPageID(), benchX, benchY, benchZ}));
             FMLClientHandler.instance().getClient().player.openGui(Galacticraft.instance, page.getGuiID(), FMLClientHandler.instance().getClient().player.world, benchX, benchY, benchZ);
         }
     }
@@ -693,7 +739,7 @@ public class EventHandlerGC {
             player.wakeUpPlayer(true, true, false);
 
             if (player.world.isRemote) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(PacketSimpleMars.EnumSimplePacketMars.S_WAKE_PLAYER, GCCoreUtil.getDimensionID(player.world), new Object[]{}));
+                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(PacketSimpleMars.EnumSimplePacketMars.S_WAKE_PLAYER, GCDimensionUtil.getDimensionID(player.world), new Object[]{}));
             }
         }
     }

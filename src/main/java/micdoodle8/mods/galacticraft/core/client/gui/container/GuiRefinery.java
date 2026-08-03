@@ -16,7 +16,10 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityRefinery;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCRenderUtil;
+import micdoodle8.mods.galacticraft.core.util.GCOpenContainer;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
@@ -52,11 +55,11 @@ public class GuiRefinery extends GuiContainerGC {
     public void initGui() {
         super.initGui();
         List<String> oilTankDesc = new ArrayList<>();
-        oilTankDesc.add(GCCoreUtil.translate("gui.oil_tank.desc.0"));
-        oilTankDesc.add(GCCoreUtil.translate("gui.oil_tank.desc.1"));
+        oilTankDesc.add(GCText.translate("gui.oil_tank.desc.0"));
+        oilTankDesc.add(GCText.translate("gui.oil_tank.desc.1"));
         int oilLevel = this.tileEntity.oilTank != null && this.tileEntity.oilTank.getFluid() != null ? this.tileEntity.oilTank.getFluid().amount : 0;
         int oilCapacity = this.tileEntity.oilTank != null ? this.tileEntity.oilTank.getCapacity() : 0;
-        oilTankDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.message.oil.name") + ": " + oilLevel + " / " + oilCapacity);
+        oilTankDesc.add(EnumColor.YELLOW + GCText.translate("gui.message.oil.name") + ": " + oilLevel + " / " + oilCapacity);
         this.oilTankRegion.tooltipStrings = oilTankDesc;
         this.oilTankRegion.xPosition = (this.width - this.xSize) / 2 + 7;
         this.oilTankRegion.yPosition = (this.height - this.ySize) / 2 + 28;
@@ -64,14 +67,14 @@ public class GuiRefinery extends GuiContainerGC {
         this.oilTankRegion.parentHeight = this.height;
         this.infoRegions.add(this.oilTankRegion);
         List<String> batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 37, (this.height - this.ySize) / 2 + 50, 18, 18, batterySlotDesc, this.width, this.height, this));
         List<String> fuelTankDesc = new ArrayList<>();
-        fuelTankDesc.add(GCCoreUtil.translate("gui.fuel_tank.desc.4"));
+        fuelTankDesc.add(GCText.translate("gui.fuel_tank.desc.4"));
         int fuelLevel = this.tileEntity.fuelTank != null && this.tileEntity.fuelTank.getFluid() != null ? this.tileEntity.fuelTank.getFluid().amount : 0;
         int fuelCapacity = this.tileEntity.fuelTank != null ? this.tileEntity.fuelTank.getCapacity() : 0;
-        fuelTankDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.message.fuel.name") + ": " + fuelLevel + " / " + fuelCapacity);
+        fuelTankDesc.add(EnumColor.YELLOW + GCText.translate("gui.message.fuel.name") + ": " + fuelLevel + " / " + fuelCapacity);
         this.fuelTankRegion.tooltipStrings = fuelTankDesc;
         this.fuelTankRegion.xPosition = (this.width - this.xSize) / 2 + 153;
         this.fuelTankRegion.yPosition = (this.height - this.ySize) / 2 + 28;
@@ -79,13 +82,13 @@ public class GuiRefinery extends GuiContainerGC {
         this.fuelTankRegion.parentHeight = this.height;
         this.infoRegions.add(this.fuelTankRegion);
         List<String> fuelSlotDesc = new ArrayList<>();
-        fuelSlotDesc.add(GCCoreUtil.translate("gui.fuel_output.desc.0"));
-        fuelSlotDesc.add(GCCoreUtil.translate("gui.fuel_output.desc.1"));
-        fuelSlotDesc.add(GCCoreUtil.translate("gui.fuel_output.desc.2"));
+        fuelSlotDesc.add(GCText.translate("gui.fuel_output.desc.0"));
+        fuelSlotDesc.add(GCText.translate("gui.fuel_output.desc.1"));
+        fuelSlotDesc.add(GCText.translate("gui.fuel_output.desc.2"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 152, (this.height - this.ySize) / 2 + 6, 18, 18, fuelSlotDesc, this.width, this.height, this));
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
-        electricityDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.energy_storage.desc.1")
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
+        electricityDesc.add(EnumColor.YELLOW + GCText.translate("gui.energy_storage.desc.1")
                 + ((int) Math.floor(this.tileEntity.getEnergyStoredGC()) + " / " + (int) Math.floor(this.tileEntity.getMaxEnergyStoredGC())));
         this.electricInfoRegion.tooltipStrings = electricityDesc;
         this.electricInfoRegion.xPosition = (this.width - this.xSize) / 2 + 62;
@@ -93,39 +96,39 @@ public class GuiRefinery extends GuiContainerGC {
         this.electricInfoRegion.parentWidth = this.width;
         this.electricInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.electricInfoRegion);
-        this.buttonList.add(this.buttonDisable = new GuiButton(0, this.width / 2 - 39, this.height / 2 - 56, 76, 20, GCCoreUtil.translate("gui.button.refine.name")));
+        this.buttonList.add(this.buttonDisable = new GuiButton(0, this.width / 2 - 39, this.height / 2 - 56, 76, 20, GCText.translate("gui.button.refine.name")));
     }
 
     @Override
     protected void actionPerformed(GuiButton par1GuiButton) {
         if (par1GuiButton.id == 0) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
                     {this.tileEntity.getPos(), 0}));
         }
     }
 
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-        GCCoreUtil.drawStringCentered(this.tileEntity.getName(), this.xSize / 2, 5, 4210752, this.fontRenderer);
+        GCRenderUtil.drawStringCentered(this.tileEntity.getName(), this.xSize / 2, 5, 4210752, this.fontRenderer);
         String displayText;
         int yOffset = -18;
 
         String missingInput = null;
         if (this.tileEntity.oilTank.getFluid() == null || this.tileEntity.oilTank.getFluidAmount() == 0) {
-            missingInput = EnumColor.RED + GCCoreUtil.translate("gui.status.nooil.name");
+            missingInput = EnumColor.RED + GCText.translate("gui.status.nooil.name");
         }
-        String activeString = this.tileEntity.canProcess() ? EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.status.refining.name") : null;
+        String activeString = this.tileEntity.canProcess() ? EnumColor.BRIGHT_GREEN + GCText.translate("gui.status.refining.name") : null;
         displayText = this.tileEntity.getGUIstatus(missingInput, activeString, false);
 
         this.buttonDisable.enabled = this.tileEntity.disableCooldown == 0;
-        this.buttonDisable.displayString = this.tileEntity.processTicks == 0 ? GCCoreUtil.translate("gui.button.refine.name") : GCCoreUtil.translate("gui.button.stoprefine.name");
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.status.name") + ": ", 60, 45 + 23 + yOffset, 4210752);
+        this.buttonDisable.displayString = this.tileEntity.processTicks == 0 ? GCText.translate("gui.button.refine.name") : GCText.translate("gui.button.stoprefine.name");
+        this.fontRenderer.drawString(GCText.translate("gui.message.status.name") + ": ", 60, 45 + 23 + yOffset, 4210752);
         this.fontRenderer.drawString(displayText, 60, 45 + 34 + yOffset, 4210752);
         // this.fontRenderer.drawString(ElectricityDisplay.getDisplay(this.tileEntity.ueWattsPerTick
         // * 20, ElectricUnit.WATT), 72, 56 + 23 + yOffset, 4210752);
         // this.fontRenderer.drawString(ElectricityDisplay.getDisplay(this.tileEntity.getVoltage(),
         // ElectricUnit.VOLTAGE), 72, 68 + 23 + yOffset, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 118 + 2 + 23, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, this.ySize - 118 + 2 + 23, 4210752);
     }
 
     @Override
@@ -144,23 +147,23 @@ public class GuiRefinery extends GuiContainerGC {
         this.drawTexturedModalRect((this.width - this.xSize) / 2 + 153, (this.height - this.ySize) / 2 + 17 + 49 - displayInt, 176 + 16, 38 - displayInt, 16, displayInt);
 
         List<String> oilTankDesc = new ArrayList<>();
-        oilTankDesc.add(GCCoreUtil.translate("gui.oil_tank.desc.0"));
-        oilTankDesc.add(GCCoreUtil.translate("gui.oil_tank.desc.1"));
+        oilTankDesc.add(GCText.translate("gui.oil_tank.desc.0"));
+        oilTankDesc.add(GCText.translate("gui.oil_tank.desc.1"));
         int oilLevel = this.tileEntity.oilTank != null && this.tileEntity.oilTank.getFluid() != null ? this.tileEntity.oilTank.getFluid().amount : 0;
         int oilCapacity = this.tileEntity.oilTank != null ? this.tileEntity.oilTank.getCapacity() : 0;
-        oilTankDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.message.oil.name") + ": " + oilLevel + " / " + oilCapacity);
+        oilTankDesc.add(EnumColor.YELLOW + GCText.translate("gui.message.oil.name") + ": " + oilLevel + " / " + oilCapacity);
         this.oilTankRegion.tooltipStrings = oilTankDesc;
 
         List<String> fuelTankDesc = new ArrayList<>();
-        fuelTankDesc.add(GCCoreUtil.translate("gui.fuel_tank.desc.4"));
+        fuelTankDesc.add(GCText.translate("gui.fuel_tank.desc.4"));
         int fuelLevel = this.tileEntity.fuelTank != null && this.tileEntity.fuelTank.getFluid() != null ? this.tileEntity.fuelTank.getFluid().amount : 0;
         int fuelCapacity = this.tileEntity.fuelTank != null ? this.tileEntity.fuelTank.getCapacity() : 0;
-        fuelTankDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.message.fuel.name") + ": " + fuelLevel + " / " + fuelCapacity);
+        fuelTankDesc.add(EnumColor.YELLOW + GCText.translate("gui.message.fuel.name") + ": " + fuelLevel + " / " + fuelCapacity);
         this.fuelTankRegion.tooltipStrings = fuelTankDesc;
 
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
-//		electricityDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.energy_storage.desc.1") + ((int) Math.floor(this.tileEntity.getEnergyStoredGC()) + " / " + (int) Math.floor(this.tileEntity.getMaxEnergyStoredGC())));
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
+//		electricityDesc.add(EnumColor.YELLOW + GCText.translate("gui.energy_storage.desc.1") + ((int) Math.floor(this.tileEntity.getEnergyStoredGC()) + " / " + (int) Math.floor(this.tileEntity.getMaxEnergyStoredGC())));
         EnergyDisplayHelper.getEnergyDisplayTooltip(this.tileEntity.getEnergyStoredGC(), this.tileEntity.getMaxEnergyStoredGC(), electricityDesc);
         this.electricInfoRegion.tooltipStrings = electricityDesc;
 

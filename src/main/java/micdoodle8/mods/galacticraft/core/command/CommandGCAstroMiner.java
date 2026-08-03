@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.core.command;
 
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
@@ -57,10 +57,10 @@ public class CommandGCAstroMiner extends CommandBase {
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
         if (args.length > 2) {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)));
+            throw new WrongUsageException(GCText.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)));
         }
         if (args.length < 1) {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)));
+            throw new WrongUsageException(GCText.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)));
         }
 
         int type = 0;
@@ -94,15 +94,15 @@ public class CommandGCAstroMiner extends CommandBase {
                     GCPlayerStats stats = GCPlayerStats.get(playerBase);
                     switch (type) {
                         case 1:
-                            sender.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("commands.gcastrominer.count", PlayerUtil.getName(playerBase), "" + stats.getAstroMinerCount())));
+                            sender.sendMessage(new TextComponentString(GCText.translateWithFormat("commands.gcastrominer.count", PlayerUtil.getName(playerBase), "" + stats.getAstroMinerCount())));
                             break;
                         case 2:
                             stats.setAstroMinerCount(0);
-                            sender.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("commands.gcastrominer.count", PlayerUtil.getName(playerBase), "" + 0)));
+                            sender.sendMessage(new TextComponentString(GCText.translateWithFormat("commands.gcastrominer.count", PlayerUtil.getName(playerBase), "" + 0)));
                             break;
                         case 3:
                             stats.setAstroMinerCount(newvalue);
-                            sender.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("commands.gcastrominer.count", PlayerUtil.getName(playerBase), "" + newvalue)));
+                            sender.sendMessage(new TextComponentString(GCText.translateWithFormat("commands.gcastrominer.count", PlayerUtil.getName(playerBase), "" + newvalue)));
                             break;
                     }
                 } else {

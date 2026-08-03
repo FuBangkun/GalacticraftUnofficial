@@ -7,34 +7,33 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.client.gui;
 
-import com.google.common.collect.Lists;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementGradientList;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementTextBox;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.venus.network.PacketSimpleVenus;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityLaserTurret;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
+import java.util.stream.Stream;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiLaserTurretEditList extends GuiScreen implements GuiElementTextBox.ITextBoxCallback, GuiElementCheckbox.ICheckBoxCallback {
-
-    private static final ResourceLocation backgroundTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/laser_turret_edit.png");
+    private static final ResourceLocation BACKGROUND_TEXTURE = new ResourceLocation(Reference.MOD_ID, "textures/gui/laser_turret_edit.png");
 
     private final TileEntityLaserTurret laserTurret;
     private GuiElementGradientList entityListElement;
@@ -52,117 +51,129 @@ public class GuiLaserTurretEditList extends GuiScreen implements GuiElementTextB
     @Override
     protected void actionPerformed(GuiButton button) {
         switch (button.id) {
-            case 0:
-                mode = EnumMode.ADD_PLAYER;
-                initGui();
-                break;
-            case 1:
-                mode = EnumMode.ADD_ENTITY;
-                initGui();
-                break;
-            case 2:
-                GuiElementGradientList.ListElement selected = entityListElement.getSelectedElement();
+            case 0 -> {
+                this.mode = EnumMode.ADD_PLAYER;
+                this.initGui();
+            }
+            case 1 -> {
+                this.mode = EnumMode.ADD_ENTITY;
+                this.initGui();
+            }
+            case 2 -> {
+                GuiElementGradientList.ListElement selected = this.entityListElement.getSelectedElement();
                 if (selected != null) {
-                    boolean isPlayer = selected.value.contains(GCCoreUtil.translate("gui.message.player.name") + ": ");
-                    String toSend = isPlayer ? selected.value.substring(8) : selected.value;
-                    Galacticraft.packetPipeline
-                            .sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_MODIFY_LASER_TARGET, GCCoreUtil.getDimensionID(laserTurret.getWorld()), new Object[]
-                                    {isPlayer ? 2 : 3, laserTurret.getPos(), toSend}));
+                    String prefix = GCText.translate("gui.message.player.name") + ": ";
+                    boolean isPlayer = selected.value.contains(prefix);
+                    String toSend = isPlayer ? selected.value.substring(prefix.length()) : selected.value;
+
+                    Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
+                            PacketSimpleVenus.EnumSimplePacketVenus.S_MODIFY_LASER_TARGET,
+                            GCDimensionUtil.getDimensionID(this.laserTurret.getWorld()),
+                            new Object[]{isPlayer ? 2 : 3, this.laserTurret.getPos(), toSend}
+                    ));
+
                     if (isPlayer) {
-                        laserTurret.removePlayer(toSend);
+                        this.laserTurret.removePlayer(toSend);
                     } else {
-                        laserTurret.removeEntity(new ResourceLocation(toSend));
+                        this.laserTurret.removeEntity(new ResourceLocation(toSend));
                     }
-                    initGui();
+                    this.initGui();
                 }
-                break;
-            case 4:
-                if (mode == EnumMode.ADD_ENTITY) {
-                    EntityEntry entry = getEntityEntry();
-                    if (entry != null) {
-                        Galacticraft.packetPipeline
-                                .sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_MODIFY_LASER_TARGET, GCCoreUtil.getDimensionID(laserTurret.getWorld()), new Object[]
-                                        {1, laserTurret.getPos(), entry.getRegistryName().toString()}));
-                        laserTurret.addEntity(entry.getRegistryName());
+            }
+            case 4 -> {
+                if (this.mode == EnumMode.ADD_ENTITY) {
+                    EntityEntry entry = this.getEntityEntry();
+                    if (entry != null && entry.getRegistryName() != null) {
+                        Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
+                                PacketSimpleVenus.EnumSimplePacketVenus.S_MODIFY_LASER_TARGET,
+                                GCDimensionUtil.getDimensionID(this.laserTurret.getWorld()),
+                                new Object[]{1, this.laserTurret.getPos(), entry.getRegistryName().toString()}
+                        ));
+                        this.laserTurret.addEntity(entry.getRegistryName());
                     }
-                } else if (mode == EnumMode.ADD_PLAYER) {
-                    if (name.text != null && !name.text.isEmpty()) {
-                        Galacticraft.packetPipeline
-                                .sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_MODIFY_LASER_TARGET, GCCoreUtil.getDimensionID(laserTurret.getWorld()), new Object[]
-                                        {0, laserTurret.getPos(), name.text}));
-                        laserTurret.addPlayer(name.text);
+                } else if (this.mode == EnumMode.ADD_PLAYER) {
+                    if (this.name.text != null && !this.name.text.isEmpty()) {
+                        Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
+                                PacketSimpleVenus.EnumSimplePacketVenus.S_MODIFY_LASER_TARGET,
+                                GCDimensionUtil.getDimensionID(this.laserTurret.getWorld()),
+                                new Object[]{0, this.laserTurret.getPos(), this.name.text}
+                        ));
+                        this.laserTurret.addPlayer(this.name.text);
                     }
                 }
-                name.text = null;
-                mode = EnumMode.MAIN;
-                initGui();
-                break;
+                this.name.text = null;
+                this.mode = EnumMode.MAIN;
+                this.initGui();
+            }
+            default -> {}
         }
     }
 
     @Override
     public void initGui() {
-        int yTop;
         this.buttonList.clear();
         super.initGui();
-        switch (mode) {
-            case MAIN:
+
+        switch (this.mode) {
+            case MAIN -> {
                 this.ySize = 144;
                 this.xSize = 222;
-                yTop = (this.height - this.ySize) / 2;
-                this.buttonList.add(new GuiButton(0, (this.width - this.xSize) / 2 + 4, yTop + 5, 62, 20, GCCoreUtil.translate("gui.button.add_player.name")));
-                this.buttonList.add(new GuiButton(1, (this.width - this.xSize) / 2 + 66, yTop + 5, 62, 20, GCCoreUtil.translate("gui.button.add_entity.name")));
-                this.buttonList.add(new GuiButton(2, (this.width - this.xSize) / 2 + 128, yTop + 5, 90, 20, GCCoreUtil.translate("gui.button.remove_selected.name")));
-                this.entityListElement = new GuiElementGradientList((this.width - this.xSize) / 2 + 4, yTop + 26, xSize - 8, ySize - 45);
-                List<String> alphabeticalList = Lists.newArrayList();
-                alphabeticalList.addAll(laserTurret.getPlayers());
-                for (ResourceLocation res : laserTurret.getEntities()) {
-                    alphabeticalList.add(res.toString());
-                }
-                Collections.sort(alphabeticalList);
-                for (int i = 0; i < alphabeticalList.size(); ++i) {
-                    if (laserTurret.getPlayers().contains(alphabeticalList.get(i))) {
-                        alphabeticalList.set(i, GCCoreUtil.translate("gui.message.player.name") + ": " + alphabeticalList.get(i));
-                    }
-                }
-                List<GuiElementGradientList.ListElement> list = Lists.newArrayList();
-                for (String str : alphabeticalList) {
-                    list.add(new GuiElementGradientList.ListElement(str, ColorUtil.to32BitColor(255, 240, 240, 240)));
-                }
-                this.entityListElement.updateListContents(list);
-                this.neverAttackSpaceRace = new GuiElementCheckbox(5, this, this.width / 2 - 106, yTop + 126, GCCoreUtil.translate("gui.button.never_fire_team.name"), 4210752);
+                int yTop = (this.height - this.ySize) / 2;
+                int xTop = (this.width - this.xSize) / 2;
+
+                this.buttonList.add(new GuiButton(0, xTop + 4, yTop + 5, 62, 20, GCText.translate("gui.button.add_player.name")));
+                this.buttonList.add(new GuiButton(1, xTop + 66, yTop + 5, 62, 20, GCText.translate("gui.button.add_entity.name")));
+                this.buttonList.add(new GuiButton(2, xTop + 128, yTop + 5, 90, 20, GCText.translate("gui.button.remove_selected.name")));
+
+                this.entityListElement = new GuiElementGradientList(xTop + 4, yTop + 26, this.xSize - 8, this.ySize - 45);
+
+                String playerPrefix = GCText.translate("gui.message.player.name") + ": ";
+                int itemColor = ColorUtil.to32BitColor(255, 240, 240, 240);
+
+                List<GuiElementGradientList.ListElement> elements = Stream.concat(
+                                this.laserTurret.getPlayers().stream().map(player -> playerPrefix + player),
+                                this.laserTurret.getEntities().stream().map(ResourceLocation::toString)
+                        )
+                        .sorted()
+                        .map(entry -> new GuiElementGradientList.ListElement(entry, itemColor))
+                        .toList();
+
+                this.entityListElement.updateListContents(elements);
+                this.neverAttackSpaceRace = new GuiElementCheckbox(5, this, this.width / 2 - 106, yTop + 126, GCText.translate("gui.button.never_fire_team.name"), 0x404040);
                 this.buttonList.add(this.neverAttackSpaceRace);
-                break;
-            case ADD_PLAYER:
-            case ADD_ENTITY:
+            }
+            case ADD_PLAYER, ADD_ENTITY -> {
                 this.ySize = 70;
                 this.xSize = 148;
-                yTop = (this.height - this.ySize) / 2;
-                this.name = new GuiElementTextBox(3, this, (this.width - this.xSize) / 2 + 4, yTop + 16, 140, 20, "", false, 64, false);
+                int yTop = (this.height - this.ySize) / 2;
+                int xTop = (this.width - this.xSize) / 2;
+
+                this.name = new GuiElementTextBox(3, this, xTop + 4, yTop + 16, 140, 20, "", false, 64, false);
                 this.name.resetOnClick = false;
                 this.addButton(this.name);
-                this.buttonList.add(new GuiButton(4, (this.width - this.xSize) / 2 + this.xSize / 2 - 31, yTop + 40, 62, 20,
-                        GCCoreUtil.translate(laserTurret.blacklistMode ? "gui.button.add_blacklist.name" : "gui.button.add_whitelist.name")));
-                break;
+
+                String addButtonKey = this.laserTurret.blacklistMode ? "gui.button.add_blacklist.name" : "gui.button.add_whitelist.name";
+                this.buttonList.add(new GuiButton(4, xTop + this.xSize / 2 - 31, yTop + 40, 62, 20, GCText.translate(addButtonKey)));
+            }
         }
     }
 
     @Override
     protected void keyTyped(char keyChar, int keyID) throws IOException {
-        if (this.mode != EnumMode.MAIN && keyID != Keyboard.KEY_ESCAPE) {
-            if (this.name.keyTyped(keyChar, keyID)) {
-                return;
-            }
+        if (this.mode != EnumMode.MAIN && keyID != Keyboard.KEY_ESCAPE && this.name.keyTyped(keyChar, keyID)) {
+            return;
         }
 
-        if (keyID == 1) {
-            if (Objects.requireNonNull(mode) == EnumMode.MAIN) {
-                Galacticraft.packetPipeline
-                        .sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_OPEN_LASER_TURRET_GUI, GCCoreUtil.getDimensionID(laserTurret.getWorld()), new Object[]
-                                {laserTurret.getPos()}));
+        if (keyID == Keyboard.KEY_ESCAPE) {
+            if (this.mode == EnumMode.MAIN) {
+                Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
+                        PacketSimpleVenus.EnumSimplePacketVenus.S_OPEN_LASER_TURRET_GUI,
+                        GCDimensionUtil.getDimensionID(this.laserTurret.getWorld()),
+                        new Object[]{this.laserTurret.getPos()}
+                ));
             } else {
-                mode = EnumMode.MAIN;
-                initGui();
+                this.mode = EnumMode.MAIN;
+                this.initGui();
             }
         } else {
             super.keyTyped(keyChar, keyID);
@@ -184,55 +195,44 @@ public class GuiLaserTurretEditList extends GuiScreen implements GuiElementTextB
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         this.drawDefaultBackground();
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.getTextureManager().bindTexture(GuiLaserTurretEditList.backgroundTexture);
-        final int var5 = (this.width - this.xSize) / 2;
-        final int var6 = (this.height - this.ySize) / 2;
-        this.drawTexturedModalRect(var5, var6, 0, mode == EnumMode.MAIN ? 0 : 144, this.xSize, this.ySize);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        this.mc.getTextureManager().bindTexture(GuiLaserTurretEditList.BACKGROUND_TEXTURE);
+
+        final int xTop = (this.width - this.xSize) / 2;
+        final int yTop = (this.height - this.ySize) / 2;
+        this.drawTexturedModalRect(xTop, yTop, 0, this.mode == EnumMode.MAIN ? 0 : 144, this.xSize, this.ySize);
 
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        if (this.mode == EnumMode.MAIN) {
-            this.entityListElement.draw(mouseX, mouseY);
-        } else if (this.mode == EnumMode.ADD_PLAYER) {
-            String displayString = GCCoreUtil.translate("gui.message.enter_player.name");
-            this.fontRenderer.drawString(displayString, var5 + this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, var6 + 5, 4210752);
-        } else if (this.mode == EnumMode.ADD_ENTITY) {
-            String displayString = GCCoreUtil.translate("gui.message.enter_entity.name");
-            this.fontRenderer.drawString(displayString, var5 + this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, var6 + 5, 4210752);
+        switch (this.mode) {
+            case MAIN -> this.entityListElement.draw(mouseX, mouseY);
+            case ADD_PLAYER -> drawCenteredText(xTop, yTop, "gui.message.enter_player.name");
+            case ADD_ENTITY -> drawCenteredText(xTop, yTop, "gui.message.enter_entity.name");
         }
     }
 
+    private void drawCenteredText(int xTop, int yTop, String langKey) {
+        String text = GCText.translate(langKey);
+        this.fontRenderer.drawString(text, xTop + this.xSize / 2 - this.fontRenderer.getStringWidth(text) / 2, yTop + 5, 0x404040);
+    }
+
     private EntityEntry getEntityEntry() {
-        if (this.name.text != null) {
-            // Check all full entity names first
-            for (ResourceLocation loc : ForgeRegistries.ENTITIES.getKeys()) {
-                if (this.name.text.equalsIgnoreCase(loc.toString())) {
-                    return ForgeRegistries.ENTITIES.getValue(loc);
-                }
+        if (this.name.text == null || this.name.text.isEmpty()) {
+            return null;
+        }
+
+        String query = this.name.text;
+
+        for (Map.Entry<ResourceLocation, EntityEntry> entry : ForgeRegistries.ENTITIES.getEntries()) {
+            ResourceLocation loc = entry.getKey();
+            if (query.equalsIgnoreCase(loc.toString()) || query.equalsIgnoreCase(loc.getPath())) {
+                return entry.getValue();
             }
-            // Then check without domain
-            for (ResourceLocation loc : ForgeRegistries.ENTITIES.getKeys()) {
-                if (this.name.text.equalsIgnoreCase(loc.getPath())) {
-                    return ForgeRegistries.ENTITIES.getValue(loc);
-                }
-            }
-            // Then check names
-            for (ResourceLocation loc : ForgeRegistries.ENTITIES.getKeys()) {
-                EntityEntry entry = ForgeRegistries.ENTITIES.getValue(loc);
-                if (entry != null) {
-                    if (this.name.text.equalsIgnoreCase(entry.getName())) {
-                        return entry;
-                    }
-                }
-            }
-            for (ResourceLocation loc : ForgeRegistries.ENTITIES.getKeys()) {
-                EntityEntry entry = ForgeRegistries.ENTITIES.getValue(loc);
-                if (entry != null) {
-                    if (this.name.text.equalsIgnoreCase(I18n.format("entity." + entry.getName() + ".name"))) {
-                        return entry;
-                    }
-                }
+        }
+
+        for (EntityEntry entry : ForgeRegistries.ENTITIES.getValuesCollection()) {
+            if (query.equalsIgnoreCase(entry.getName()) || query.equalsIgnoreCase(I18n.format("entity." + entry.getName() + ".name"))) {
+                return entry;
             }
         }
 
@@ -246,7 +246,6 @@ public class GuiLaserTurretEditList extends GuiScreen implements GuiElementTextB
 
     @Override
     public void onTextChanged(GuiElementTextBox textBox, String newText) {
-
     }
 
     @Override
@@ -257,26 +256,25 @@ public class GuiLaserTurretEditList extends GuiScreen implements GuiElementTextB
     @Override
     public int getTextColor(GuiElementTextBox textBox) {
         if (this.mode == EnumMode.ADD_ENTITY) {
-            if (getEntityEntry() != null) {
-                return ColorUtil.to32BitColor(255, 80, 200, 80);
-            } else {
-                return ColorUtil.to32BitColor(255, 200, 80, 80);
-            }
+            return getEntityEntry() != null
+                    ? ColorUtil.to32BitColor(255, 80, 200, 80)
+                    : ColorUtil.to32BitColor(255, 200, 80, 80);
         }
-
         return ColorUtil.to32BitColor(255, 200, 200, 200);
     }
 
     @Override
     public void onIntruderInteraction(GuiElementTextBox textBox) {
-
     }
 
     @Override
     public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected) {
         this.laserTurret.alwaysIgnoreSpaceRace = newSelected;
-        Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
-                {2, this.laserTurret.getPos(), this.laserTurret.alwaysIgnoreSpaceRace ? 1 : 0}));
+        Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
+                PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI,
+                GCDimensionUtil.getDimensionID(this.mc.world),
+                new Object[]{2, this.laserTurret.getPos(), this.laserTurret.alwaysIgnoreSpaceRace ? 1 : 0}
+        ));
     }
 
     @Override
@@ -286,12 +284,11 @@ public class GuiLaserTurretEditList extends GuiScreen implements GuiElementTextB
 
     @Override
     public boolean getInitiallySelected(GuiElementCheckbox checkbox) {
-        return laserTurret.alwaysIgnoreSpaceRace;
+        return this.laserTurret.alwaysIgnoreSpaceRace;
     }
 
     @Override
     public void onIntruderInteraction() {
-
     }
 
     private enum EnumMode {

@@ -20,7 +20,7 @@ import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.MapColor;
@@ -58,14 +58,14 @@ public class TileEntityPainter extends TileEntityInventory implements IDisableab
     }
 
     private static Set<BlockVec3> getLoadedTiles(World world) {
-        int dimID = GCCoreUtil.getDimensionID(world);
+        int dimID = GCDimensionUtil.getDimensionID(world);
 
         return loadedTilesForDim.computeIfAbsent(dimID, k -> new HashSet<>());
     }
 
     public static void onServerTick(World world) {
         Set<BlockVec3> loaded = getLoadedTiles(world);
-        int dimID = GCCoreUtil.getDimensionID(world);
+        int dimID = GCDimensionUtil.getDimensionID(world);
         List<EntityPlayerMP> allPlayers = PlayerUtil.getPlayersOnline();
         for (final EntityPlayerMP player : allPlayers) {
             if (player.dimension != dimID) {

@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.command;
 
 import micdoodle8.mods.galacticraft.core.dimension.SpaceStationWorldData;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
@@ -59,19 +59,19 @@ public class CommandSpaceStationAddOwner extends CommandBase {
                     GCPlayerStats stats = GCPlayerStats.get(playerBase);
 
                     if (stats.getSpaceStationDimensionData().isEmpty()) {
-                        throw new WrongUsageException(GCCoreUtil.translate("commands.ssinvite.not_found"));
+                        throw new WrongUsageException(GCText.translate("commands.ssinvite.not_found"));
                     } else {
                         for (Map.Entry<Integer, Integer> ownedStations : stats.getSpaceStationDimensionData().entrySet()) {
                             final SpaceStationWorldData data = SpaceStationWorldData.getStationData(playerBase.world, ownedStations.getValue(), playerBase);
 
                             if ("+all".equalsIgnoreCase(var3)) {
                                 data.setAllowedAll(true);
-                                playerBase.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("gui.spacestation.allow_all_true")));
+                                playerBase.sendMessage(new TextComponentString(GCText.translateWithFormat("gui.spacestation.allow_all_true")));
                                 return;
                             }
                             if ("-all".equalsIgnoreCase(var3)) {
                                 data.setAllowedAll(false);
-                                playerBase.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("gui.spacestation.allow_all_false", var3)));
+                                playerBase.sendMessage(new TextComponentString(GCText.translateWithFormat("gui.spacestation.allow_all_false", var3)));
                                 return;
                             }
 
@@ -85,7 +85,7 @@ public class CommandSpaceStationAddOwner extends CommandBase {
                     final EntityPlayerMP playerToAdd = PlayerUtil.getPlayerBaseServerFromPlayerUsername(var3, true);
 
                     if (playerToAdd != null) {
-                        playerToAdd.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("gui.spacestation.added", PlayerUtil.getName(playerBase))));
+                        playerToAdd.sendMessage(new TextComponentString(GCText.translateWithFormat("gui.spacestation.added", PlayerUtil.getName(playerBase))));
                     }
                 }
             } catch (final Exception var6) {
@@ -93,11 +93,11 @@ public class CommandSpaceStationAddOwner extends CommandBase {
             }
 
         } else {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)));
+            throw new WrongUsageException(GCText.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)));
         }
 
         if (playerBase != null) {
-            playerBase.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("gui.spacestation.addsuccess", var3)));
+            playerBase.sendMessage(new TextComponentString(GCText.translateWithFormat("gui.spacestation.addsuccess", var3)));
         }
     }
 

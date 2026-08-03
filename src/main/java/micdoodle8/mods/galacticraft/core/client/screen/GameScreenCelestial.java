@@ -16,7 +16,8 @@ import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.render.RenderPlanet;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -46,7 +47,7 @@ public class GameScreenCelestial implements IGameScreen {
     private DoubleBuffer planes;
 
     public GameScreenCelestial() {
-        if (GCCoreUtil.getEffectiveSide().isClient()) {
+        if (GCServerUtil.getEffectiveSide().isClient()) {
             renderEngine = FMLClientHandler.instance().getClient().renderEngine;
             planes = BufferUtils.createDoubleBuffer(4 * Double.SIZE);
         }

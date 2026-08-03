@@ -12,7 +12,7 @@ import io.netty.buffer.Unpooled;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.SpaceStationData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.NetHandlerPlayServer;
@@ -75,14 +75,14 @@ public class ConnectionPacket {
                 for (int i = 0; i < length; i++) {
                     data.add(payload.readInt());
                 }
-                WorldUtil.decodePlanetsListClient(data);
+                SpaceStationData.decodePlanetsListClient(data);
                 break;
             case 102:
                 int llength = payload.readInt();
                 for (int i = 0; i < llength; i++) {
                     data.add(payload.readInt());
                 }
-                WorldUtil.decodeSpaceStationListClient(data);
+                SpaceStationData.decodeSpaceStationListClient(data);
                 break;
             case 103:
                 try {

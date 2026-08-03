@@ -11,7 +11,7 @@ import io.netty.buffer.ByteBuf;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.inventory.IInventorySettable;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityCrafting;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -30,7 +30,7 @@ public class PacketDynamicInventory extends PacketBase {
     }
 
     public PacketDynamicInventory(Entity entity) {
-        super(GCCoreUtil.getDimensionID(entity.world));
+        super(GCDimensionUtil.getDimensionID(entity.world));
         assert entity instanceof IInventory : "Entity does not implement " + IInventory.class.getSimpleName();
         this.type = 0;
         this.identifier = entity.getEntityId();
@@ -42,7 +42,7 @@ public class PacketDynamicInventory extends PacketBase {
     }
 
     public PacketDynamicInventory(TileEntity tile) {
-        super(GCCoreUtil.getDimensionID(tile.getWorld()));
+        super(GCDimensionUtil.getDimensionID(tile.getWorld()));
         assert tile instanceof IInventory : "Tile does not implement " + IInventory.class.getSimpleName();
         IInventory chest = ((IInventory) tile);
         this.type = 1;

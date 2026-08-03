@@ -20,6 +20,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.CloudRenderer;
 import micdoodle8.mods.galacticraft.core.client.SkyProviderOrbit;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
@@ -63,7 +64,7 @@ public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation imple
 
     @Override
     public boolean isDaytime() {
-        final float a = this.world.getCelestialAngle(0F);
+        final float a = ((WorldProviderAccessor) this).getWorld().getCelestialAngle(0F);
         // TODO: adjust this according to size of planet below
         return a < 0.42F || a > 0.58F;
     }
@@ -71,7 +72,7 @@ public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation imple
     @Override
     @SideOnly(Side.CLIENT)
     public float getStarBrightness(float par1) {
-        final float var2 = this.world.getCelestialAngle(par1);
+        final float var2 = ((WorldProviderAccessor) this).getWorld().getCelestialAngle(par1);
         float var3 = 1.0F - (MathHelper.cos(var2 * Constants.twoPI) * 2.0F + 0.25F);
 
         if (var3 < 0.0F) {

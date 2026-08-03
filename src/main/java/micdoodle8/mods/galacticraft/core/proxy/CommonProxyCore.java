@@ -16,8 +16,9 @@ import micdoodle8.mods.galacticraft.core.entities.player.IPlayerServer;
 import micdoodle8.mods.galacticraft.core.entities.player.PlayerServer;
 import micdoodle8.mods.galacticraft.core.fluid.FluidNetwork;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.DimensionLookup;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.PartialCanister;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
 import net.minecraft.entity.player.EntityPlayer;
@@ -61,7 +62,7 @@ public class CommonProxyCore {
     }
 
     public World getWorldForID(int dimensionID) {
-        return WorldUtil.getWorldForDimensionServer(dimensionID);
+        return DimensionLookup.getWorldForDimensionServer(dimensionID);
     }
 
     public EntityPlayer getPlayerFromNetHandler(INetHandler handler) {
@@ -76,13 +77,13 @@ public class CommonProxyCore {
     }
 
     public void unregisterNetwork(FluidNetwork fluidNetwork) {
-        if (GCCoreUtil.getEffectiveSide().isServer()) {
+        if (GCServerUtil.getEffectiveSide().isServer()) {
             TickHandlerServer.removeFluidNetwork(fluidNetwork);
         }
     }
 
     public void registerNetwork(FluidNetwork fluidNetwork) {
-        if (GCCoreUtil.getEffectiveSide().isServer()) {
+        if (GCServerUtil.getEffectiveSide().isServer()) {
             TickHandlerServer.addFluidNetwork(fluidNetwork);
         }
     }

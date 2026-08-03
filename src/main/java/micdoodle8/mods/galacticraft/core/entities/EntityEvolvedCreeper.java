@@ -11,7 +11,7 @@ import micdoodle8.mods.galacticraft.api.entity.IEntityBreathable;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.WorldUtilMisc;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.*;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
@@ -143,7 +143,7 @@ public class EntityEvolvedCreeper extends EntityCreeper implements IEntityBreath
 
     @Override
     protected void jump() {
-        this.motionY = 0.45D / WorldUtil.getGravityFactor(this);
+        this.motionY = 0.45D / WorldUtilMisc.getGravityFactor(this);
         if (this.motionY < 0.22D) {
             this.motionY = 0.22D;
         }

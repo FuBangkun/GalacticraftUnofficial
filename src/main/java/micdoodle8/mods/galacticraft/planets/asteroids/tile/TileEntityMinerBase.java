@@ -21,9 +21,10 @@ import micdoodle8.mods.galacticraft.core.tile.IMachineSides;
 import micdoodle8.mods.galacticraft.core.tile.IMachineSidesProperties;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
@@ -99,7 +100,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
                 continue;
             }
 
-            World w = WorldUtil.getWorldForDimensionServer(entry.getKey());
+            World w = GalacticraftDimensionUtil.getWorldForDimensionServer(entry.getKey());
             if (w == null) {
                 Galacticraft.LOGGER.error("Astro Miner Base placement: Unable to find server world for dim {}", entry.getKey());
                 entries.remove();
@@ -284,7 +285,7 @@ public class TileEntityMinerBase extends TileBaseElectricBlockWithInventory impl
     public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
         this.facing = EnumFacing.byHorizontalIndex(nbt.getInteger("facing"));
-        if (GCCoreUtil.getEffectiveSide() == Side.SERVER) {
+        if (GCServerUtil.getEffectiveSide() == Side.SERVER) {
             this.isMaster = nbt.getBoolean("isMaster");
             if (this.isMaster) {
                 this.updateClientFlag = true;

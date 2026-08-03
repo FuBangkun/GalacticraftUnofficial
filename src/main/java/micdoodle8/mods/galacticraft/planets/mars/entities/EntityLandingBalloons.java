@@ -12,9 +12,9 @@ import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
 import micdoodle8.mods.galacticraft.api.entity.IIgnoreShift;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCOpenContainer;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
@@ -29,21 +29,32 @@ import java.util.Map;
 import java.util.Random;
 
 public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreShift, ICameraZoomEntity {
+    private static final int MAX_GROUND_HITS = 8;
+    private static final double INITIAL_BOUNCE_ENERGY = 2.2D;
+    private static final double RESTITUTION_COEFF = 0.62D;
+    private static final double HORIZONTAL_RATIO = 0.45D;
+    private static final double MIN_BOUNCE_THRESHOLD = 0.15D;
+
+    private static final float BALLOON_SIZE = 2.0F;
+    private static final Vector3 ZERO_VECTOR = new Vector3(0, 0, 0);
 
     private int groundHitCount;
     private float rotationPitchSpeed;
     private float rotationYawSpeed;
 
+    public float rollPitch;
+    public float rollYaw;
+    public float prevRollPitch;
+    public float prevRollYaw;
+
     public EntityLandingBalloons(World world) {
         super(world);
-        this.setSize(2.0F, 2.0F);
-        this.rotationPitchSpeed = this.rand.nextFloat();
-        this.rotationYawSpeed = this.rand.nextFloat();
+        this.setSize(BALLOON_SIZE, BALLOON_SIZE);
     }
 
     public EntityLandingBalloons(EntityPlayerMP player) {
         super(player, 0F);
-        this.setSize(2.0F, 2.0F);
+        this.setSize(BALLOON_SIZE, BALLOON_SIZE);
     }
 
     @Override
@@ -53,29 +64,42 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
 
     @Override
     public float getRotateOffset() {
-        // Signal no rotate
         return -20.0F;
     }
 
     @Override
     public void onUpdate() {
-        if (!this.getPassengers().isEmpty()) {
-            for (Entity entity : this.getPassengers()) {
-                entity.onGround = false;
-            }
-        }
+        this.clearPassengersOnGroundFlag();
+
+        this.prevRollPitch = this.rollPitch;
+        this.prevRollYaw = this.rollYaw;
 
         super.onUpdate();
+        this.clearPassengersOnGroundFlag();
 
-        if (!this.getPassengers().isEmpty()) {
-            for (Entity entity : this.getPassengers()) {
-                entity.onGround = false;
-            }
+        var speedSq = this.motionX * this.motionX + this.motionY * this.motionY + this.motionZ * this.motionZ;
+        var currentSpeed = Math.sqrt(speedSq);
+
+        if (this.groundHitCount == 0) {
+            var aerodynamicWobble = (float) Math.sin(this.ticks * 0.1D) * 1.5F;
+            this.rollPitch = aerodynamicWobble;
+            this.rollYaw = aerodynamicWobble * 0.5F;
+        } else if (!this.onGround) {
+            this.rollPitch += this.rotationPitchSpeed;
+            this.rollYaw += this.rotationYawSpeed;
+
+            this.rotationPitchSpeed *= 0.98F;
+            this.rotationYawSpeed *= 0.98F;
+        } else if (this.shouldMove() && currentSpeed > 0.01D) {
+            var groundRollDegrees = (float) (currentSpeed * (180.0D / Math.PI));
+            this.rollPitch += groundRollDegrees * 1.2F;
+            this.rollYaw += groundRollDegrees * 0.3F;
         }
+    }
 
-        if (!this.onGround) {
-            this.rotationPitch += this.rotationPitchSpeed;
-            this.rotationYaw += this.rotationYawSpeed;
+    private void clearPassengersOnGroundFlag() {
+        for (var entity : this.getPassengers()) {
+            entity.onGround = false;
         }
     }
 
@@ -93,7 +117,7 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
 
     @Override
     public String getName() {
-        return GCCoreUtil.translate("container.mars_lander.name");
+        return GCText.translate("container.mars_lander.name");
     }
 
     @Override
@@ -107,48 +131,28 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
             if (!this.onGround) {
                 return false;
             }
-
             this.removePassengers();
+            return true;
+        }
 
-            return true;
-        } else if (this.getPassengers().isEmpty() && this.groundHitCount >= 14 && player instanceof EntityPlayerMP) {
-            GCCoreUtil.openParachestInv((EntityPlayerMP) player, this);
-            return true;
-        } else if (player instanceof EntityPlayerMP) {
+        if (player instanceof EntityPlayerMP playerMP) {
+            if (this.getPassengers().isEmpty() && this.groundHitCount >= MAX_GROUND_HITS) {
+                GCOpenContainer.openParachestInv(playerMP, this);
+                return true;
+            }
+
             if (!this.onGround) {
                 return false;
             }
-
             this.removePassengers();
             return true;
-        } else {
-            return true;
         }
+
+        return true;
     }
 
     @Override
     public boolean pressKey(int key) {
-
-//        switch (key)
-//        {
-//            case 0: // Accelerate
-//            {
-//                this.rotationPitchSpeed -= 0.5F * TURN_FACTOR;
-//                return true;
-//            }
-//            case 1: // Deccelerate
-//            {
-//                this.rotationPitchSpeed += 0.5F * TURN_FACTOR;
-//                return true;
-//            }
-//            case 2: // Left
-//                this.rotationYawSpeed -= 0.5F * TURN_FACTOR;
-//                return true;
-//            case 3: // Right
-//                this.rotationYawSpeed += 0.5F * TURN_FACTOR;
-//                return true;
-//        }
-
         return false;
     }
 
@@ -157,8 +161,7 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
         if (this.ticks < 40 || !this.hasReceivedPacket) {
             return false;
         }
-
-        return ((!this.getPassengers().isEmpty() && this.groundHitCount < 14) || !this.onGround);
+        return (!this.getPassengers().isEmpty() && this.groundHitCount < MAX_GROUND_HITS) || !this.onGround;
     }
 
     @Override
@@ -179,17 +182,20 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
 
     @Override
     public void tickInAir() {
-        if (this.world.isRemote) {
-            if (this.groundHitCount == 0) {
-                this.motionY = -this.posY / 50.0D;
-            } else if (this.groundHitCount < 14 || this.shouldMove()) {
-                this.motionY *= 0.95D;
-                this.motionY -= 0.08D;
-            } else {
-                if (!this.shouldMove()) {
-                    this.motionY = this.motionX = this.motionZ = this.rotationPitchSpeed = this.rotationYawSpeed = 0.0F;
-                }
-            }
+        if (!this.world.isRemote) {
+            return;
+        }
+
+        if (this.groundHitCount == 0) {
+            this.motionY = -this.posY / 50.0D;
+        } else if (this.groundHitCount < MAX_GROUND_HITS || this.shouldMove()) {
+            this.motionY = (this.motionY * 0.95D) - 0.08D;
+        } else if (!this.shouldMove()) {
+            this.motionY = 0.0D;
+            this.motionX = 0.0D;
+            this.motionZ = 0.0D;
+            this.rotationPitchSpeed = 0.0F;
+            this.rotationYawSpeed = 0.0F;
         }
     }
 
@@ -203,18 +209,31 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
 
     @Override
     public Vector3 getMotionVec() {
-        if (this.onGround) {
-            if (this.groundHitCount < 14) {
-                this.groundHitCount++;
-                double mag = (1.0D / this.groundHitCount) * 4.0D;
-                double mX = this.rand.nextDouble() - 0.5;
-                double mY = 1.0D;
-                double mZ = this.rand.nextDouble() - 0.5;
-                mX *= mag / 3.0D;
-                mY *= mag;
-                mZ *= mag / 3.0D;
-                return new Vector3(mX, mY, mZ);
+        if (this.onGround && this.groundHitCount < MAX_GROUND_HITS) {
+            this.groundHitCount++;
+
+            var bounceEnergy = INITIAL_BOUNCE_ENERGY * Math.pow(RESTITUTION_COEFF, this.groundHitCount - 1);
+
+            if (bounceEnergy < MIN_BOUNCE_THRESHOLD) {
+                this.groundHitCount = MAX_GROUND_HITS;
+                return ZERO_VECTOR;
             }
+
+            var currentHeading = Math.atan2(this.motionZ, this.motionX);
+            var isStatic = (Math.abs(this.motionX) < 0.001D && Math.abs(this.motionZ) < 0.001D);
+
+            var scatterOffset = (this.rand.nextDouble() - 0.5D) * (Math.PI / 2.5D);
+            var newHeading = isStatic ? (this.rand.nextDouble() * Math.PI * 2.0D) : (currentHeading + scatterOffset);
+
+            var horizontalSpeed = bounceEnergy * HORIZONTAL_RATIO;
+            var mX = Math.cos(newHeading) * horizontalSpeed;
+            var mY = bounceEnergy;
+            var mZ = Math.sin(newHeading) * horizontalSpeed;
+
+            this.rotationPitchSpeed = (float) (horizontalSpeed * 50.0D + bounceEnergy * 12.0D);
+            this.rotationYawSpeed = (float) ((this.rand.nextDouble() - 0.5D) * 25.0D);
+
+            return new Vector3(mX, mY, mZ);
         }
 
         if (this.ticks >= 40 && this.ticks < 45) {
@@ -222,7 +241,7 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
         }
 
         if (!this.shouldMove()) {
-            return new Vector3(0, 0, 0);
+            return ZERO_VECTOR;
         }
 
         return new Vector3(this.motionX, this.ticks < 40 ? 0 : this.motionY, this.motionZ);
@@ -230,8 +249,9 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
 
     @Override
     public ArrayList<Object> getNetworkedData() {
-        ArrayList<Object> objList = new ArrayList<>(super.getNetworkedData());
-        if ((this.world.isRemote && this.hasReceivedPacket && this.groundHitCount <= 14) || (!this.world.isRemote && this.groundHitCount == 14)) {
+        var objList = new ArrayList<>(super.getNetworkedData());
+        if ((this.world.isRemote && this.hasReceivedPacket && this.groundHitCount <= MAX_GROUND_HITS)
+                || (!this.world.isRemote && this.groundHitCount == MAX_GROUND_HITS)) {
             objList.add(this.groundHitCount);
         }
         return objList;
@@ -251,12 +271,10 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
     public void readNetworkedData(ByteBuf buffer) {
         try {
             super.readNetworkedData(buffer);
-
             if (buffer.readableBytes() > 0) {
                 this.groundHitCount = buffer.readInt();
             }
-        } catch (final Exception e) {
-            e.printStackTrace();
+        } catch (Exception _) {
         }
     }
 
@@ -282,6 +300,6 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
 
     @Override
     public boolean shouldIgnoreShiftExit() {
-        return this.groundHitCount < 14 || !this.onGround;
+        return this.groundHitCount < MAX_GROUND_HITS || !this.onGround;
     }
 }

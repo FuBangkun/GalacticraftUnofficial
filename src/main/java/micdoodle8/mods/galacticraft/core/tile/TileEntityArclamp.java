@@ -15,7 +15,11 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
+import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAir;
@@ -440,7 +444,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
         super.readFromNBT(nbt);
 
         this.facing = nbt.getInteger("Facing");
-        if (GCCoreUtil.getEffectiveSide() == Side.SERVER) {
+        if (GCServerUtil.getEffectiveSide() == Side.SERVER) {
             this.airToRestore.clear();
             NBTTagList airBlocks = nbt.getTagList("AirBlocks", 10);
             if (airBlocks.tagCount() > 0) {
@@ -599,7 +603,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
 
                         range = MathHelper.abs(xx - testx) + MathHelper.abs(yy - testy) + MathHelper.abs(zz - testz);
                         if (range < 17) {
-                            GCCoreUtil.getPositionsAdjoining(xx, yy, zz, result);
+                            GCBlockPosHelper.getPositionsAdjoining(xx, yy, zz, result);
                             for (BlockPos vec : result) {
                                 savedLight = world.getLightFor(lightType, vec);
                                 if (savedLight == 0) {
@@ -647,7 +651,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                 if (rawLight > savedLight) {
                     range = MathHelper.abs(xx - testx) + MathHelper.abs(yy - testy) + MathHelper.abs(zz - testz);
                     if (range < 17 && index < SIZELIST - 6) {
-                        GCCoreUtil.getPositionsAdjoining(xx, yy, zz, result);
+                        GCBlockPosHelper.getPositionsAdjoining(xx, yy, zz, result);
                         for (BlockPos vec : result) {
                             if (world.getLightFor(lightType, vec) < rawLight - 1) // -1
                             // here
@@ -717,7 +721,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                 range = MathHelper.abs(xx - testx) + MathHelper.abs(yy - testy) + MathHelper.abs(zz - testz);
                 if (range < 17) {
                     arraylight = value >> 21 & 15;
-                    GCCoreUtil.getPositionsAdjoiningLoaded(xx, yy, zz, neighbours, world);
+                    GCBlockPosHelper.getPositionsAdjoiningLoaded(xx, yy, zz, neighbours, world);
                     for (BlockPos vec : neighbours) {
                         savedLight = world.getLightFor(lightType, vec);
                         if (savedLight == 0) {
@@ -783,7 +787,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                 if (rawLight > savedLight) {
                     range = MathHelper.abs(xx - testx) + MathHelper.abs(yy - testy) + MathHelper.abs(zz - testz);
                     if (range < 34 && index < SIZELIST - 6) {
-                        GCCoreUtil.getPositionsAdjoiningLoaded(xx, yy, zz, neighbours, world);
+                        GCBlockPosHelper.getPositionsAdjoiningLoaded(xx, yy, zz, neighbours, world);
                         for (BlockPos vec : neighbours) {
                             if (world.getLightFor(lightType, vec) < rawLight - 1) // -1
                             // here
@@ -836,7 +840,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
                 }
             }
 
-            for (BlockPos blockpos : GCCoreUtil.getPositionsAdjoining(pos)) {
+            for (BlockPos blockpos : GCBlockPosHelper.getPositionsAdjoining(pos)) {
                 int neighbourLight = this.world.getLightFor(lightType, blockpos) - opacity; // Easily
                 // picks
                 // up

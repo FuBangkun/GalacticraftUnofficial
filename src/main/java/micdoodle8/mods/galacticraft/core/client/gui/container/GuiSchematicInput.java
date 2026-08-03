@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion
 import micdoodle8.mods.galacticraft.core.inventory.ContainerSchematic;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
@@ -24,6 +24,7 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiSchematicInput extends GuiPositionedContainer implements ISchematicResultPage {
 
@@ -40,14 +41,14 @@ public class GuiSchematicInput extends GuiPositionedContainer implements ISchema
         super.initGui();
         List<String> schematicSlotDesc = new ArrayList<>();
         GuiButton nextButton;
-        schematicSlotDesc.add(GCCoreUtil.translate("gui.new_schematic.slot.desc.0"));
-        schematicSlotDesc.add(GCCoreUtil.translate("gui.new_schematic.slot.desc.1"));
-        schematicSlotDesc.add(GCCoreUtil.translate("gui.new_schematic.slot.desc.2"));
-        schematicSlotDesc.add(GCCoreUtil.translate("gui.new_schematic.slot.desc.3"));
+        schematicSlotDesc.add(GCText.translate("gui.new_schematic.slot.desc.0"));
+        schematicSlotDesc.add(GCText.translate("gui.new_schematic.slot.desc.1"));
+        schematicSlotDesc.add(GCText.translate("gui.new_schematic.slot.desc.2"));
+        schematicSlotDesc.add(GCText.translate("gui.new_schematic.slot.desc.3"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 79, (this.height - this.ySize) / 2, 18, 18, schematicSlotDesc, this.width, this.height, this));
-        this.buttonList.add(new GuiButton(0, this.width / 2 - 130, this.height / 2 - 110, 40, 20, GCCoreUtil.translate("gui.button.back.name")));
-        this.buttonList.add(nextButton = new GuiButton(1, this.width / 2 - 130, this.height / 2 - 110 + 25, 40, 20, GCCoreUtil.translate("gui.button.next.name")));
-        this.buttonList.add(new GuiButton(2, this.width / 2 - 92 / 2, this.height / 2 - 52, 92, 20, GCCoreUtil.translate("gui.button.unlockschematic.name")));
+        this.buttonList.add(new GuiButton(0, this.width / 2 - 130, this.height / 2 - 110, 40, 20, GCText.translate("gui.button.back.name")));
+        this.buttonList.add(nextButton = new GuiButton(1, this.width / 2 - 130, this.height / 2 - 110 + 25, 40, 20, GCText.translate("gui.button.next.name")));
+        this.buttonList.add(new GuiButton(2, this.width / 2 - 92 / 2, this.height / 2 - 52, 92, 20, GCText.translate("gui.button.unlockschematic.name")));
         nextButton.enabled = false;
     }
 
@@ -62,7 +63,7 @@ public class GuiSchematicInput extends GuiPositionedContainer implements ISchema
                     SchematicRegistry.flipToNextPage(this, this.pageIndex);
                     break;
                 case 2:
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UNLOCK_NEW_SCHEMATIC, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UNLOCK_NEW_SCHEMATIC, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                             {}));
                     break;
             }
@@ -71,8 +72,8 @@ public class GuiSchematicInput extends GuiPositionedContainer implements ISchema
 
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.addnewsch.name"), 7, -22, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, 56, 4210752);
+        this.fontRenderer.drawString(GCText.translate("gui.message.addnewsch.name"), 7, -22, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, 56, 4210752);
     }
 
     @Override

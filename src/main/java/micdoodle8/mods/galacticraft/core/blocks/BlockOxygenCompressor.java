@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenCompressor;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenDecompressor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.properties.PropertyDirection;
@@ -102,8 +102,8 @@ public class BlockOxygenCompressor extends BlockAdvancedTile implements IShiftDe
     @Override
     public String getShiftDescription(int meta) {
         return switch (meta) {
-            case OXYGEN_COMPRESSOR_METADATA -> GCCoreUtil.translate("tile.oxygen_compressor.description");
-            case OXYGEN_DECOMPRESSOR_METADATA -> GCCoreUtil.translate("tile.oxygen_decompressor.description");
+            case OXYGEN_COMPRESSOR_METADATA -> GCText.translate("tile.oxygen_compressor.description");
+            case OXYGEN_DECOMPRESSOR_METADATA -> GCText.translate("tile.oxygen_decompressor.description");
             default -> "";
         };
     }

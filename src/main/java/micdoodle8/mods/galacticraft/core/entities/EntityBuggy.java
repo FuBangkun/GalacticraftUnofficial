@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.core.network.PacketEntityUpdate.IEntityFullS
 import micdoodle8.mods.galacticraft.core.tick.KeyHandlerClient;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityBuggyFueler;
 import micdoodle8.mods.galacticraft.core.util.FluidUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.settings.GameSettings;
@@ -54,6 +54,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, IDockable, IControllableEntity, IEntityFullSync {
 
@@ -377,8 +378,8 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
         if (this.world.isRemote) {
             Galacticraft.packetPipeline.sendToServer(new PacketEntityUpdate(this));
         } else if (this.ticks % 5 == 0) {
-            Galacticraft.packetPipeline.sendToAllAround(new PacketEntityUpdate(this), new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 50.0D));
-            Galacticraft.packetPipeline.sendToAllAround(new PacketDynamic(this), new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 50.0D));
+            Galacticraft.packetPipeline.sendToAllAround(new PacketEntityUpdate(this), new TargetPoint(GCDimensionUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 50.0D));
+            Galacticraft.packetPipeline.sendToAllAround(new PacketDynamic(this), new TargetPoint(GCDimensionUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 50.0D));
         }
     }
 
@@ -513,10 +514,10 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
         if (this.world.isRemote) {
             if (this.getPassengers().isEmpty()) {
                 player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.leftKey.getKeyCode()) + " / "
-                        + GameSettings.getKeyDisplayString(KeyHandlerClient.rightKey.getKeyCode()) + "  - " + GCCoreUtil.translate("gui.buggy.turn.name")));
-                player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.accelerateKey.getKeyCode()) + "       - " + GCCoreUtil.translate("gui.buggy.accel.name")));
-                player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.decelerateKey.getKeyCode()) + "       - " + GCCoreUtil.translate("gui.buggy.decel.name")));
-                player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.openFuelGui.getKeyCode()) + "       - " + GCCoreUtil.translate("gui.buggy.inv.name")));
+                        + GameSettings.getKeyDisplayString(KeyHandlerClient.rightKey.getKeyCode()) + "  - " + GCText.translate("gui.buggy.turn.name")));
+                player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.accelerateKey.getKeyCode()) + "       - " + GCText.translate("gui.buggy.accel.name")));
+                player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.decelerateKey.getKeyCode()) + "       - " + GCText.translate("gui.buggy.decel.name")));
+                player.sendMessage(new TextComponentString(GameSettings.getKeyDisplayString(KeyHandlerClient.openFuelGui.getKeyCode()) + "       - " + GCText.translate("gui.buggy.inv.name")));
             }
         } else {
             if (this.getPassengers().contains(player)) {
@@ -531,7 +532,7 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
     @Override
     public boolean pressKey(int key) {
         if (this.world.isRemote && (key == 6 || key == 8 || key == 9)) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_CONTROL_ENTITY, GCCoreUtil.getDimensionID(this.world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_CONTROL_ENTITY, GCDimensionUtil.getDimensionID(this.world), new Object[]
                     {key}));
             return true;
         }

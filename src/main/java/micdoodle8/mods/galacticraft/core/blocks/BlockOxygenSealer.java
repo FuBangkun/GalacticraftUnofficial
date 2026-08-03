@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenSealer;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -30,6 +30,7 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class BlockOxygenSealer extends BlockAdvancedTile implements IShiftDescription, ISortableBlock {
     public static final PropertyDirection FACING = PropertyDirection.create("facing", EnumFacing.Plane.HORIZONTAL);
@@ -66,7 +67,7 @@ public class BlockOxygenSealer extends BlockAdvancedTile implements IShiftDescri
         BlockPos ventSide = pos.up(1);
         Block testBlock = worldIn.getBlockState(ventSide).getBlock();
         if (testBlock == GCBlocks.breatheableAir || testBlock == GCBlocks.brightBreatheableAir) {
-            TickHandlerServer.scheduleNewEdgeCheck(GCCoreUtil.getDimensionID(worldIn), pos);
+            TickHandlerServer.scheduleNewEdgeCheck(GCDimensionUtil.getDimensionID(worldIn), pos);
         }
 
         super.breakBlock(worldIn, pos, state);
@@ -74,7 +75,7 @@ public class BlockOxygenSealer extends BlockAdvancedTile implements IShiftDescri
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override

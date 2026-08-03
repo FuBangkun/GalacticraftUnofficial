@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.ContainerTerraformer;
 import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityTerraformer;
@@ -30,6 +30,7 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback {
 
@@ -58,9 +59,9 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
         }
 
         this.enableTreesButton.displayString =
-                GCCoreUtil.translate(this.terraformer.treesDisabled ? "gui.button.enable.name" : "gui.button.disable.name") + " " + GCCoreUtil.translate("gui.message.trees.name");
+                GCText.translate(this.terraformer.treesDisabled ? "gui.button.enable.name" : "gui.button.disable.name") + " " + GCText.translate("gui.message.trees.name");
         this.enableGrassButton.displayString =
-                GCCoreUtil.translate(this.terraformer.grassDisabled ? "gui.button.enable.name" : "gui.button.disable.name") + " " + GCCoreUtil.translate("gui.message.grass.name");
+                GCText.translate(this.terraformer.grassDisabled ? "gui.button.enable.name" : "gui.button.disable.name") + " " + GCText.translate("gui.message.grass.name");
 
         super.drawScreen(par1, par2, par3);
     }
@@ -75,11 +76,11 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
         this.electricInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.electricInfoRegion);
         List<String> batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 24, (this.height - this.ySize) / 2 + 38, 18, 18, batterySlotDesc, this.width, this.height, this));
         batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.show_bubble.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.show_bubble.desc.0"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 85, (this.height - this.ySize) / 2 + 132, 85, 13, batterySlotDesc, this.width, this.height, this));
         this.waterTankInfoRegion.tooltipStrings = new ArrayList<>();
         this.waterTankInfoRegion.xPosition = (this.width - this.xSize) / 2 + 55;
@@ -90,11 +91,11 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
         this.buttonList.clear();
         final int var5 = (this.width - this.xSize) / 2;
         final int var6 = (this.height - this.ySize) / 2;
-        this.enableTreesButton = new GuiButton(0, var5 + 98, var6 + 85, 72, 20, GCCoreUtil.translate("gui.message.enable_trees.name"));
-        this.enableGrassButton = new GuiButton(1, var5 + 98, var6 + 109, 72, 20, GCCoreUtil.translate("gui.message.enable_grass.name"));
+        this.enableTreesButton = new GuiButton(0, var5 + 98, var6 + 85, 72, 20, GCText.translate("gui.message.enable_trees.name"));
+        this.enableGrassButton = new GuiButton(1, var5 + 98, var6 + 109, 72, 20, GCText.translate("gui.message.enable_grass.name"));
         this.buttonList.add(this.enableTreesButton);
         this.buttonList.add(this.enableGrassButton);
-        this.checkboxRenderBubble = new GuiElementCheckbox(2, this, var5 + 85, var6 + 132, GCCoreUtil.translate("gui.message.bubble_visible.name"));
+        this.checkboxRenderBubble = new GuiElementCheckbox(2, this, var5 + 85, var6 + 132, GCText.translate("gui.message.bubble_visible.name"));
         this.buttonList.add(this.checkboxRenderBubble);
     }
 
@@ -103,11 +104,11 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
         if (par1GuiButton.enabled) {
             switch (par1GuiButton.id) {
                 case 0:
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                             {this.terraformer.getPos(), 0}));
                     break;
                 case 1:
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                             {this.terraformer.getPos(), 1}));
                     break;
                 default:
@@ -120,7 +121,7 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
         String displayString = terraformer.getName();
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 5, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, 144, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, 144, 4210752);
         this.fontRenderer.drawSplitString(this.getStatus(), 105, 24, this.xSize - 105, 4210752);
         // this.fontRenderer.drawString(ElectricityDisplay.getDisplay(this.terraformer.ueWattsPerTick
         // * 20, ElectricUnit.WATT), 105, 56, 4210752);
@@ -130,44 +131,44 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
 
     private String getStatus() {
         if (RedstoneUtil.isBlockReceivingRedstone(this.terraformer.getWorld(), this.terraformer.getPos())) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.status.off.name");
+            return EnumColor.RED + GCText.translate("gui.status.off.name");
         }
 
         if (this.terraformer.getEnergyStoredGC() <= 0.0F) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.no_energy.name");
+            return EnumColor.RED + GCText.translate("gui.message.no_energy.name");
         }
 
         if (this.terraformer.grassDisabled && this.terraformer.treesDisabled) {
-            return EnumColor.ORANGE + GCCoreUtil.translate("gui.status.disabled.name");
+            return EnumColor.ORANGE + GCText.translate("gui.status.disabled.name");
         }
 
         if (this.terraformer.waterTank.getFluid() == null || this.terraformer.waterTank.getFluid().amount <= 0) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.no_water.name");
+            return EnumColor.RED + GCText.translate("gui.message.no_water.name");
         }
 
         if (this.terraformer.getFirstBonemealStack().isEmpty()) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.no_bonemeal.name");
+            return EnumColor.RED + GCText.translate("gui.message.no_bonemeal.name");
         }
 
         if (!this.terraformer.grassDisabled && this.terraformer.getFirstSeedStack().isEmpty()) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.no_seeds.name");
+            return EnumColor.RED + GCText.translate("gui.message.no_seeds.name");
         }
 
         if (!this.terraformer.treesDisabled && this.terraformer.getFirstSaplingStack().isEmpty()) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.no_saplings.name");
+            return EnumColor.RED + GCText.translate("gui.message.no_saplings.name");
         }
 
         if (this.terraformer.getBubbleSize() < this.terraformer.MAX_SIZE - 0.5) {
-            return EnumColor.YELLOW + GCCoreUtil.translate("gui.message.bubble_exp.name");
+            return EnumColor.YELLOW + GCText.translate("gui.message.bubble_exp.name");
         }
 
         if (!this.terraformer.treesDisabled && this.terraformer.grassBlocksListSize <= 0) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.trees.name") + ": " + GCCoreUtil.translate("gui.message.no_valid_blocks.name");
+            return EnumColor.RED + GCText.translate("gui.message.trees.name") + ": " + GCText.translate("gui.message.no_valid_blocks.name");
         } else if (!this.terraformer.grassDisabled && this.terraformer.terraformableBlocksListSize <= 0) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.grass.name") + ": " + GCCoreUtil.translate("gui.message.no_valid_blocks.name");
+            return EnumColor.RED + GCText.translate("gui.message.grass.name") + ": " + GCText.translate("gui.message.no_valid_blocks.name");
         }
 
-        return EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.message.terraforming.name");
+        return EnumColor.BRIGHT_GREEN + GCText.translate("gui.message.terraforming.name");
     }
 
     @Override
@@ -183,14 +184,14 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
         this.drawTexturedModalRect(var5 + 45, var6 + 48, 176, 26, Math.min(scale, 54), 7);
 
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
         EnergyDisplayHelper.getEnergyDisplayTooltip(this.terraformer.getEnergyStoredGC(), this.terraformer.getMaxEnergyStoredGC(), electricityDesc);
         this.electricInfoRegion.tooltipStrings = electricityDesc;
 
         int waterLevel = this.terraformer.getScaledWaterLevel(100);
         List<String> processDesc = new ArrayList<>();
         processDesc.clear();
-        processDesc.add(GCCoreUtil.translate("gui.terraformer.desc.0") + ": " + waterLevel + "%");
+        processDesc.add(GCText.translate("gui.terraformer.desc.0") + ": " + waterLevel + "%");
         this.waterTankInfoRegion.tooltipStrings = processDesc;
 
         waterLevel = this.terraformer.getScaledWaterLevel(26);
@@ -202,7 +203,7 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
     @Override
     public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected) {
         this.terraformer.shouldRenderBubble = newSelected;
-        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCCoreUtil.getDimensionID(mc.world), new Object[]
+        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                 {6, this.terraformer.getPos(), newSelected ? 1 : 0}));
     }
 

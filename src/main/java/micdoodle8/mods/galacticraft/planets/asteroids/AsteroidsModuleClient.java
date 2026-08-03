@@ -11,8 +11,8 @@ import com.google.common.collect.ImmutableList;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType.EnumRocketType;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
-import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModuleClient;
+import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.FluidTexturesGC;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.fx.EntityFXTeleport;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.gui.GuiAstroMinerDock;
@@ -54,7 +54,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.List;
 
 public class AsteroidsModuleClient implements IPlanetsModuleClient {
-    public static void registerBlockRenderers() {
+    public static void registerInventoryJsons() {
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 0, "asteroids_block");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 1, "asteroid_rock_1");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 2, "asteroid_rock_2");
@@ -167,7 +167,7 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient {
     public void init(FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(new EventHandlerClientAsteroids());
         FluidTexturesGC.init();
-        registerBlockRenderers();
+        registerInventoryJsons();
     }
 
     @Override

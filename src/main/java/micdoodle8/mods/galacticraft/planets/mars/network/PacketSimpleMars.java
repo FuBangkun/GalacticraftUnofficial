@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.event.EventWakePlayer;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
 import micdoodle8.mods.galacticraft.core.network.PacketBase;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.mars.client.gui.GuiCargoRocket;
@@ -102,7 +102,7 @@ public class PacketSimpleMars extends PacketBase {
                         break;
                 }
 
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_CONTAINER_SLOT_REFRESH, GCCoreUtil.getDimensionID(player.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_CONTAINER_SLOT_REFRESH, GCDimensionUtil.getDimensionID(player.world), new Object[]
                         {player.openContainer.windowId}));
                 break;
             case C_OPEN_CUSTOM_GUI_TILE:
@@ -116,7 +116,7 @@ public class PacketSimpleMars extends PacketBase {
 
                     player.openContainer.windowId = (Integer) this.data.getFirst();
                 }
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_CONTAINER_SLOT_REFRESH, GCCoreUtil.getDimensionID(player.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_CONTAINER_SLOT_REFRESH, GCDimensionUtil.getDimensionID(player.world), new Object[]
                         {player.openContainer.windowId}));
                 break;
             case C_BEGIN_CRYOGENIC_SLEEP:

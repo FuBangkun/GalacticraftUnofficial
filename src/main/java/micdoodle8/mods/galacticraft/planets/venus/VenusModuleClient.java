@@ -12,8 +12,8 @@ import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.client.IItemMeshDefinitionCustom;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
-import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModuleClient;
+import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.venus.client.fx.ParticleAcidExhaust;
 import micdoodle8.mods.galacticraft.planets.venus.client.fx.ParticleAcidVapor;
 import micdoodle8.mods.galacticraft.planets.venus.client.gui.GuiCrashedProbe;
@@ -56,7 +56,7 @@ import java.util.List;
 public class VenusModuleClient implements IPlanetsModuleClient {
     private static final ModelResourceLocation sulphuricAcidLocation = new ModelResourceLocation(new ResourceLocation(Reference.MOD_ID, "sulphuric_acid"), "fluid");
 
-    public static void registerBlockRenderers() {
+    public static void registerInventoryJsons() {
         ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 0, "venus_rock_0");
         ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 1, "venus_rock_1");
         ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 2, "venus_rock_2");
@@ -116,7 +116,7 @@ public class VenusModuleClient implements IPlanetsModuleClient {
     @Override
     public void init(FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(new EventHandlerClientVenus());
-        registerBlockRenderers();
+        registerInventoryJsons();
     }
 
     @SubscribeEvent

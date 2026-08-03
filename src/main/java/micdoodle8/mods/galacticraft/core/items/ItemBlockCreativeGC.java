@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.items;
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.Block;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.item.ItemBlock;
@@ -26,6 +26,6 @@ public class ItemBlockCreativeGC extends ItemBlock implements GCRarity {
 
     @Override
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-        tooltip.add(EnumColor.RED + GCCoreUtil.translate("gui.creative_only.desc"));
+        tooltip.add(EnumColor.RED + GCText.translate("gui.creative_only.desc"));
     }
 }

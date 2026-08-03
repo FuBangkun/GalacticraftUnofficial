@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.tile;
 
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ITickable;
@@ -48,7 +48,7 @@ public class TileEntityMinerBaseSingle extends TileEntity implements ITickable {
             }
 
             if (success) {
-                TileEntityMinerBase.addNewMinerBase(GCCoreUtil.getDimensionID(this), this.getPos());
+                TileEntityMinerBase.addNewMinerBase(GCDimensionUtil.getDimensionID(this), this.getPos());
                 for (final TileEntity tile : attachedBaseBlocks) {
                     ((TileEntityMinerBaseSingle) tile).corner = 1;
                     this.world.setBlockToAir(this.getPos());

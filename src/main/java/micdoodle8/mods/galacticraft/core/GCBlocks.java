@@ -35,6 +35,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import micdoodle8.mods.galacticraft.core.util.GCEntityRegistry;
+import micdoodle8.mods.galacticraft.core.util.GCItemRegistry;
 
 public class GCBlocks {
     public static final Material machine = new Material(MapColor.IRON);
@@ -54,7 +56,6 @@ public class GCBlocks {
     public static Block oxygenDetector;
     public static Block nasaWorkbench;
     public static Block compactNasaWorkbench;
-    public static Block fallenMeteor;
     public static Block basicBlock;
     public static Block airLockFrame;
     public static Block airLockSeal;
@@ -125,7 +126,6 @@ public class GCBlocks {
         GCBlocks.oxygenCollector = new BlockOxygenCollector("collector");
         GCBlocks.nasaWorkbench = new BlockNasaWorkbench("rocket_workbench");
         GCBlocks.compactNasaWorkbench = new BlockCompactNasaWorkbench("compact_workbench");
-        GCBlocks.fallenMeteor = new BlockFallenMeteor("fallen_meteor");
         GCBlocks.basicBlock = new BlockBasic("basic_block_core");
         GCBlocks.airLockFrame = new BlockAirLockFrame("air_lock_frame");
         GCBlocks.airLockSeal = new BlockAirLockWall("air_lock_seal");
@@ -284,7 +284,6 @@ public class GCBlocks {
         setHarvestLevel(GCBlocks.basicBlock, "pickaxe", 1, 6); // Tin ore
         setHarvestLevel(GCBlocks.basicBlock, "pickaxe", 1, 7); // Aluminum ore
         setHarvestLevel(GCBlocks.basicBlock, "pickaxe", 2, 8); // Silicon ore
-        setHarvestLevel(GCBlocks.fallenMeteor, "pickaxe", 3, 0);
 
         setHarvestLevel(GCBlocks.slabGCHalf, "pickaxe", 1, 0);
         setHarvestLevel(GCBlocks.slabGCHalf, "pickaxe", 1, 1);
@@ -314,7 +313,7 @@ public class GCBlocks {
         if (block.getRegistryName() == null) {
             block.setRegistryName(resourceLocation);
         }
-        GCCoreUtil.registerGalacticraftBlock(key, block);
+        GCItemRegistry.registerGalacticraftBlock(key, block);
 
         if (itemClass != null) {
             ItemBlock item = null;
@@ -332,7 +331,7 @@ public class GCBlocks {
             }
 
             if (item != null) {
-                GCCoreUtil.registerGalacticraftItem(key, item);
+                GCItemRegistry.registerGalacticraftItem(key, item);
                 if (item.getRegistryName() == null) {
                     item.setRegistryName(resourceLocation);
                 }
@@ -345,7 +344,7 @@ public class GCBlocks {
         if (block.getRegistryName() == null) {
             block.setRegistryName(name);
         }
-        GCCoreUtil.registerGalacticraftBlock(name, block);
+        GCItemRegistry.registerGalacticraftBlock(name, block);
 
         if (itemClass != null) {
             ItemBlock item = null;
@@ -363,7 +362,7 @@ public class GCBlocks {
             }
 
             if (item != null) {
-                GCCoreUtil.registerGalacticraftItem(name, item);
+                GCItemRegistry.registerGalacticraftItem(name, item);
                 if (item.getRegistryName() == null) {
                     item.setRegistryName(name);
                 }
@@ -453,7 +452,6 @@ public class GCBlocks {
         registerBlock(GCBlocks.machineBase4, ItemBlockMachine.class);
         registerBlock(GCBlocks.panelLighting, ItemBlockPanel.class);
         registerBlock(GCBlocks.glowstoneTorch, ItemBlockDesc.class);
-        registerBlock(GCBlocks.fallenMeteor, ItemBlockDesc.class);
         registerBlock(GCBlocks.spinThruster, ItemBlockDesc.class);
         registerBlock(GCBlocks.screen, ItemBlockDesc.class);
         registerBlock(GCBlocks.telemetry, ItemBlockDesc.class);

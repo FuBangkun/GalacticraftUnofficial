@@ -84,6 +84,8 @@ import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 import java.util.*;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class TickHandlerClient {
     private static final List<GalacticraftPacketHandler> packetHandlers = Lists.newCopyOnWriteArrayList();
@@ -212,11 +214,11 @@ public class TickHandlerClient {
 
                 this.drawGradientRect(minecraft.currentScreen.width - 100, minecraft.currentScreen.height - 35, minecraft.currentScreen.width, minecraft.currentScreen.height,
                         ColorUtil.to32BitColor(150, 10 + deltaColor, 10 + deltaColor, 10 + deltaColor), ColorUtil.to32BitColor(250, 10 + deltaColor, 10 + deltaColor, 10 + deltaColor));
-                minecraft.fontRenderer.drawString(GCCoreUtil.translate("gui.space_race.create.title.name.0"),
-                        minecraft.currentScreen.width - 50 - minecraft.fontRenderer.getStringWidth(GCCoreUtil.translate("gui.space_race.create.title.name.0")) / 2, minecraft.currentScreen.height - 26,
+                minecraft.fontRenderer.drawString(GCText.translate("gui.space_race.create.title.name.0"),
+                        minecraft.currentScreen.width - 50 - minecraft.fontRenderer.getStringWidth(GCText.translate("gui.space_race.create.title.name.0")) / 2, minecraft.currentScreen.height - 26,
                         ColorUtil.to32BitColor(255, 240, 240, 240));
-                minecraft.fontRenderer.drawString(GCCoreUtil.translate("gui.space_race.create.title.name.1"),
-                        minecraft.currentScreen.width - 50 - minecraft.fontRenderer.getStringWidth(GCCoreUtil.translate("gui.space_race.create.title.name.1")) / 2, minecraft.currentScreen.height - 16,
+                minecraft.fontRenderer.drawString(GCText.translate("gui.space_race.create.title.name.1"),
+                        minecraft.currentScreen.width - 50 - minecraft.fontRenderer.getStringWidth(GCText.translate("gui.space_race.create.title.name.1")) / 2, minecraft.currentScreen.height - 16,
                         ColorUtil.to32BitColor(255, 240, 240, 240));
                 Gui.drawRect(minecraft.currentScreen.width - 100, minecraft.currentScreen.height - 35, minecraft.currentScreen.width - 99, minecraft.currentScreen.height,
                         ColorUtil.to32BitColor(255, 0, 0, 0));
@@ -270,23 +272,6 @@ public class TickHandlerClient {
             if (playerBaseClient != null && player.world.provider instanceof IGalacticraftWorldProvider && !stats.isOxygenSetupValid() && OxygenUtil.noAtmosphericCombustion(player.world.provider)
                     && minecraft.currentScreen == null && !minecraft.gameSettings.hideGUI && (!playerBaseClient.isCreative() && !playerBaseClient.isSpectator())) {
                 OverlayOxygenWarning.renderOxygenWarningOverlay(minecraft, TickHandlerClient.tickCount);
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public void onPreGuiRender(RenderGameOverlayEvent.Pre event) {
-        final Minecraft minecraft = FMLClientHandler.instance().getClient();
-        final EntityPlayerSP player = minecraft.player;
-
-        if (event.getType() == RenderGameOverlayEvent.ElementType.ALL) {
-            if (player != null && player.getRidingEntity() != null && player.getRidingEntity() instanceof IIgnoreShift && ((IIgnoreShift) player.getRidingEntity()).shouldIgnoreShiftExit()) {
-                // Remove "Press shift to dismount" message when shift-exiting
-                // is disabled (not ideal, but the only option)
-                String str = I18n.format("mount.onboard", GameSettings.getKeyDisplayString(minecraft.gameSettings.keyBindSneak.getKeyCode()));
-                if (minecraft.ingameGUI.overlayMessage.equals(str)) {
-                    minecraft.ingameGUI.overlayMessage = "";
-                }
             }
         }
     }
@@ -510,7 +495,7 @@ public class TickHandlerClient {
             }
 
             if (player.getRidingEntity() != null && isPressed && !ClientProxyCore.lastSpacebarDown) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_IGNITE_ROCKET, GCCoreUtil.getDimensionID(player.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_IGNITE_ROCKET, GCDimensionUtil.getDimensionID(player.world), new Object[]
                         {}));
                 ClientProxyCore.lastSpacebarDown = true;
             }

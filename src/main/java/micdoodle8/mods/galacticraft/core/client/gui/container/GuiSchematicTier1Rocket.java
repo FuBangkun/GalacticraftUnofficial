@@ -11,7 +11,7 @@ import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicResultPage;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerSchematicTier1Rocket;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
@@ -33,8 +33,8 @@ public class GuiSchematicTier1Rocket extends GuiPositionedContainer implements I
     public void initGui() {
         super.initGui();
         GuiButton backButton;
-        this.buttonList.add(backButton = new GuiButton(0, this.width / 2 - 130, this.height / 2 - 110, 40, 20, GCCoreUtil.translate("gui.button.back.name")));
-        this.buttonList.add(new GuiButton(1, this.width / 2 - 130, this.height / 2 - 110 + 25, 40, 20, GCCoreUtil.translate("gui.button.next.name")));
+        this.buttonList.add(backButton = new GuiButton(0, this.width / 2 - 130, this.height / 2 - 110, 40, 20, GCText.translate("gui.button.back.name")));
+        this.buttonList.add(new GuiButton(1, this.width / 2 - 130, this.height / 2 - 110 + 25, 40, 20, GCText.translate("gui.button.next.name")));
         backButton.enabled = false;
     }
 
@@ -54,8 +54,8 @@ public class GuiSchematicTier1Rocket extends GuiPositionedContainer implements I
 
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-        this.fontRenderer.drawString(GCCoreUtil.translate("schematic.rocket_t1.name"), 7, -20 + 27, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, 202 - 104 + 2 + 27, 4210752);
+        this.fontRenderer.drawString(GCText.translate("schematic.rocket_t1.name"), 7, -20 + 27, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, 202 - 104 + 2 + 27, 4210752);
     }
 
     @Override

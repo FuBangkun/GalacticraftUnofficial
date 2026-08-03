@@ -16,7 +16,7 @@ import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.Item;
@@ -52,7 +52,7 @@ public class GasLiquefierRecipeCategory implements IRecipeCategory {
 
     public GasLiquefierRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createDrawable(refineryGuiTex, 3, 4, 168, 64);
-        this.localizedName = GCCoreUtil.translate("tile.mars_machine.4.name");
+        this.localizedName = GCText.translate("tile.mars_machine.4.name");
 
         IDrawableStatic methaneBar = guiHelper.createDrawable(gasesTex, 1, 0, 16, 38);
         this.methaneBarInput = guiHelper.createAnimatedDrawable(methaneBar, 70, IDrawableAnimated.StartDirection.TOP, true);

@@ -24,6 +24,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 
 public class PlayerUtil {
 
@@ -34,7 +36,7 @@ public class PlayerUtil {
     }
 
     public static EntityPlayerMP getPlayerBaseServerFromPlayerUsername(String username, boolean ignoreCase) {
-        MinecraftServer server = GCCoreUtil.getServer();
+        MinecraftServer server = GCServerUtil.getServer();
         return getPlayerBaseServerFromPlayerUsername(server, username, ignoreCase);
     }
 
@@ -142,7 +144,7 @@ public class PlayerUtil {
     }
 
     public static List<EntityPlayerMP> getPlayersOnline() {
-        return GCCoreUtil.getServer().getPlayerList().getPlayers();
+        return GCServerUtil.getServer().getPlayerList().getPlayers();
     }
 
     public static boolean isPlayerOnline(EntityPlayerMP player) {

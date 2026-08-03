@@ -13,7 +13,7 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.EntityFlag;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.block.SoundType;
 import net.minecraft.creativetab.CreativeTabs;
@@ -76,7 +76,7 @@ public class ItemFlag extends Item implements IHoldableItemCustom, ISortableItem
                     worldIn.playSound(null, pos.getX(), pos.getY(), pos.getZ(), SoundType.METAL.getBreakSound(), SoundCategory.BLOCKS, SoundType.METAL.getVolume(), SoundType.METAL.getPitch() + 2.0F);
                     placed = true;
                 } else {
-                    entity.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.flag.already_placed")));
+                    entity.sendMessage(new TextComponentString(GCText.translate("gui.flag.already_placed")));
                 }
             }
 

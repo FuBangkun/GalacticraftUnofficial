@@ -11,7 +11,7 @@ import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.client.gui.overlay.OverlaySensorGlasses;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
@@ -34,7 +34,7 @@ public class FootprintRenderer {
     public static Map<Long, List<Footprint>> footprints = new ConcurrentHashMap<>();
 
     public static void renderFootprints(EntityPlayer player, float partialTicks) {
-        int dimActive = GCCoreUtil.getDimensionID(player.world);
+        int dimActive = GCDimensionUtil.getDimensionID(player.world);
         List<Footprint> footprintsToDraw = new LinkedList<>();
 
         for (List<Footprint> footprintList : footprints.values()) {

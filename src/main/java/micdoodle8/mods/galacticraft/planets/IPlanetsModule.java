@@ -9,7 +9,8 @@ package micdoodle8.mods.galacticraft.planets;
 
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCEntityRegistry;
+import micdoodle8.mods.galacticraft.core.util.GCItemRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -48,7 +49,7 @@ public interface IPlanetsModule {
 
     default void registerGalacticraftNonMobEntity(Class<? extends Entity> entityClass, String name, int trackingDistance, int updateFreq, boolean sendVel) {
         var registryName = new ResourceLocation(Reference.MOD_ID, name);
-        EntityRegistry.registerModEntity(registryName, entityClass, name, GCCoreUtil.nextInternalID(), Galacticraft.instance, trackingDistance, updateFreq, sendVel);
+        EntityRegistry.registerModEntity(registryName, entityClass, name, GCEntityRegistry.nextInternalID(), Galacticraft.instance, trackingDistance, updateFreq, sendVel);
     }
 
     default void registerMicroBlock(Block block, int meta, String name) {

@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityPainter;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.Tessellator;
@@ -24,6 +24,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 @SideOnly(Side.CLIENT)
 public class GuiPainter extends GuiContainerGC {
@@ -41,14 +42,14 @@ public class GuiPainter extends GuiContainerGC {
     @Override
     public void initGui() {
         super.initGui();
-        this.buttonList.add(new GuiButton(0, this.width / 2 + 4, this.height / 2 - 48, 76, 20, GCCoreUtil.translate("gui.button.paintapply.name")));
-        this.buttonList.add(new GuiButton(1, this.width / 2 - 80, this.height / 2 - 48, 76, 20, GCCoreUtil.translate("gui.button.paintmix.name")));
-        this.buttonList.add(new GuiButton(2, this.width / 2 - 80, this.height / 2 - 48 + 22, 76, 20, GCCoreUtil.translate("gui.button.paintreset.name")));
+        this.buttonList.add(new GuiButton(0, this.width / 2 + 4, this.height / 2 - 48, 76, 20, GCText.translate("gui.button.paintapply.name")));
+        this.buttonList.add(new GuiButton(1, this.width / 2 - 80, this.height / 2 - 48, 76, 20, GCText.translate("gui.button.paintmix.name")));
+        this.buttonList.add(new GuiButton(2, this.width / 2 - 80, this.height / 2 - 48 + 22, 76, 20, GCText.translate("gui.button.paintreset.name")));
     }
 
     @Override
     protected void actionPerformed(GuiButton par1GuiButton) {
-        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
+        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
                 {this.tileEntity.getPos(), par1GuiButton.id}));
         tileEntity.buttonPressed(par1GuiButton.id, this.mc.player, Side.CLIENT);
     }
@@ -61,7 +62,7 @@ public class GuiPainter extends GuiContainerGC {
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
         this.fontRenderer.drawString(this.tileEntity.getName(), 39, 6, 4210752);
 
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
     }
 
     /**

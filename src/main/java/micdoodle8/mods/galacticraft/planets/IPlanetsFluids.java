@@ -7,7 +7,7 @@ import net.minecraft.util.SoundEvent;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 
-import java.awt.Color;
+import java.awt.*;
 
 public interface IPlanetsFluids {
     void registerFluids();

@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementDropdown;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementDropdown.IDropboxCallback;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.ContainerLaunchController;
 import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
@@ -35,6 +35,7 @@ import org.lwjgl.opengl.GL12;
 
 import java.util.ArrayList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDropboxCallback, ICheckBoxCallback {
 
@@ -107,8 +108,8 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
         this.buttonList.clear();
         final int xLeft = (this.width - this.xSize) / 2;
         final int yTop = (this.height - this.ySize) / 2;
-        this.enablePadRemovalButton = new GuiElementCheckbox(1, this, this.width / 2 - 61, yTop + 20, GCCoreUtil.translate("gui.message.remove_pad.name"));
-        this.launchWhenCheckbox = new GuiElementCheckbox(2, this, this.width / 2 - 61, yTop + 38, GCCoreUtil.translate("gui.message.launch_when.name") + ": ");
+        this.enablePadRemovalButton = new GuiElementCheckbox(1, this, this.width / 2 - 61, yTop + 20, GCText.translate("gui.message.remove_pad.name"));
+        this.launchWhenCheckbox = new GuiElementCheckbox(2, this, this.width / 2 - 61, yTop + 38, GCText.translate("gui.message.launch_when.name") + ": ");
         this.dropdownTest = new GuiElementDropdown(3, this, xLeft + 52, yTop + 52, EnumAutoLaunch.CARGO_IS_UNLOADED.getTitle(), EnumAutoLaunch.CARGO_IS_FULL.getTitle(),
                 EnumAutoLaunch.ROCKET_IS_FUELED.getTitle(), EnumAutoLaunch.INSTANT.getTitle(), EnumAutoLaunch.TIME_10_SECONDS.getTitle(), EnumAutoLaunch.TIME_30_SECONDS.getTitle(),
                 EnumAutoLaunch.TIME_1_MINUTE.getTitle(), EnumAutoLaunch.REDSTONE_SIGNAL.getTitle());
@@ -118,12 +119,12 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
         this.buttonList.add(this.dropdownTest);
         this.buttonList.add(this.closeAdvancedConfig);
         List<String> batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 151, yTop + 104, 18, 18, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.2"));
+        batterySlotDesc = new ArrayList<>(GCText.translateWithSplit("gui.launch_controller.desc.2"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 27, yTop + 20, 13, 13, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.launch_controller.desc.3"));
+        batterySlotDesc = new ArrayList<>(GCText.translateWithSplit("gui.launch_controller.desc.3"));
         this.infoRegions.add(new GuiElementInfoRegion(xLeft + 52, yTop + 53, 99, 13, batterySlotDesc, this.width, this.height, this));
     }
 
@@ -136,7 +137,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
 
         if (button.enabled) {
             if (button.id == 4) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                         {this.launchController.getPos(), 1}));
             }
         }
@@ -144,7 +145,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
 
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-        String displayString = GCCoreUtil.translate("gui.launch_controller.owner") + ": " + this.launchController.getOwnerName();
+        String displayString = GCText.translate("gui.launch_controller.owner") + ": " + this.launchController.getOwnerName();
         this.fontRenderer.drawString(displayString, this.xSize - this.fontRenderer.getStringWidth(displayString) - 5, 5, 4210752);
 
         if (this.cannotEditTimer > 0) {
@@ -153,7 +154,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
             this.cannotEditTimer--;
         }
 
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, 115, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, 115, 4210752);
     }
 
     @Override
@@ -188,7 +189,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
     public void onSelectionChanged(GuiElementDropdown dropdown, int selection) {
         if (dropdown.equals(this.dropdownTest)) {
             this.launchController.launchDropdownSelection = selection;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                     {1, this.launchController.getPos(), this.launchController.launchDropdownSelection}));
         }
     }
@@ -206,11 +207,11 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
     public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected) {
         if (checkbox.equals(this.enablePadRemovalButton)) {
             this.launchController.launchPadRemovalDisabled = !newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                     {3, this.launchController.getPos(), this.launchController.launchPadRemovalDisabled ? 1 : 0}));
         } else if (checkbox.equals(this.launchWhenCheckbox)) {
             this.launchController.launchSchedulingEnabled = newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(mc.world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                     {4, this.launchController.getPos(), this.launchController.launchSchedulingEnabled ? 1 : 0}));
         }
     }

@@ -18,7 +18,7 @@ import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.*;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
 import micdoodle8.mods.galacticraft.planets.*;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.TeleportTypeVenus;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.WorldProviderVenus;
@@ -122,23 +122,17 @@ public class VenusModule implements IPlanetsModule {
                     land.getProviderClass(),
                     land.shouldForceStaticLoad());
             if (type != null) {
-                Galacticraft.LOGGER.info("Venus DimensionType registered OK: id=%d typeName=%s",
-                        type.getId(), type.getName());
+                Galacticraft.LOGGER.info("Venus DimensionType registered OK: id={} typeName={}", type.getId(), type.getName());
             } else {
-                Galacticraft.LOGGER.error("FAILED to register Venus DimensionType! id=%d may be already registered",
-                        land.getDimensionId());
+                Galacticraft.LOGGER.error("FAILED to register Venus DimensionType! id={} may be already registered", land.getDimensionId());
             }
         }
 
-        PlanetsDimensions.VENUS = WorldUtil.getDimensionTypeById(ConfigManagerVenus.dimensions.dimensionIDVenus);
+        PlanetsDimensions.VENUS = GalacticraftDimensionUtil.getDimensionTypeById(ConfigManagerVenus.dimensions.dimensionIDVenus);
         if (PlanetsDimensions.VENUS != null) {
-            Galacticraft.LOGGER.info("PlanetsDimensions.VENUS set OK: id=%d typeName=%s expectedProvider=%s",
-                    PlanetsDimensions.VENUS.getId(),
-                    PlanetsDimensions.VENUS.getName(),
-                    WorldProviderVenus.class.getName());
+            Galacticraft.LOGGER.info("PlanetsDimensions.VENUS set OK: id={} typeName={} expectedProvider={}", PlanetsDimensions.VENUS.getId(), PlanetsDimensions.VENUS.getName(), WorldProviderVenus.class.getName());
         } else {
-            Galacticraft.LOGGER.error("FATAL: PlanetsDimensions.VENUS is NULL! Venus dimension ID %d not registered correctly!",
-                    ConfigManagerVenus.dimensions.dimensionIDVenus);
+            Galacticraft.LOGGER.error("FATAL: PlanetsDimensions.VENUS is NULL! Venus dimension ID {} not registered correctly!", ConfigManagerVenus.dimensions.dimensionIDVenus);
         }
     }
 

@@ -22,8 +22,8 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityAdvanced;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
+import micdoodle8.mods.galacticraft.core.util.WorldUtilMisc;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
 import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockBasicMoon;
@@ -274,11 +274,11 @@ public class PlayerClient implements IPlayerClient {
                                 break;
                         }
 
-                        pos = WorldUtil.getFootprintPosition(player.world, player.rotationYaw - 180, pos, new BlockVec3(player));
+                        pos = WorldUtilMisc.getFootprintPosition(player.world, player.rotationYaw - 180, pos, new BlockVec3(player));
 
                         long chunkKey = ChunkPos.asLong(pos.intX() >> 4, pos.intZ() >> 4);
                         int lightmapVal = player.world.getCombinedLight(new BlockPos(pos.intX(), pos.intY(), pos.intZ()), 0);
-                        FootprintRenderer.addFootprint(chunkKey, GCCoreUtil.getDimensionID(player.world), pos, player.rotationYaw, player.getName(), lightmapVal);
+                        FootprintRenderer.addFootprint(chunkKey, GCDimensionUtil.getDimensionID(player.world), pos, player.rotationYaw, player.getName(), lightmapVal);
 
                         // Increment and cap step counter at 1
                         stats.setLastStep((stats.getLastStep() + 1) % 2);
@@ -325,6 +325,6 @@ public class PlayerClient implements IPlayerClient {
         }
         flag |= 1 << i;
         stats.setBuildFlags((flag & 511) + (repeatCount << 9));
-        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_BUILDFLAGS_UPDATE, GCCoreUtil.getDimensionID(player.world), new Object[]{stats.getBuildFlags()}));
+        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_BUILDFLAGS_UPDATE, GCDimensionUtil.getDimensionID(player.world), new Object[]{stats.getBuildFlags()}));
     }
 }

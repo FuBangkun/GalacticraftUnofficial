@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.planets.moon.dimension;
 
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
@@ -17,6 +16,7 @@ import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.dimension.GCDimensions;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import micdoodle8.mods.galacticraft.planets.moon.MoonModule;
 import micdoodle8.mods.galacticraft.planets.moon.world.gen.ChunkProviderMoon;
@@ -64,14 +64,13 @@ public class WorldProviderMoon extends WorldProviderSpace implements IGalacticra
 
     @Override
     protected void init() {
-        BiomeAdaptive.setBody(MoonModule.nodeMoon);
         super.init();
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public float getStarBrightness(float par1) {
-        final float var2 = this.world.getCelestialAngle(par1);
+        final float var2 = ((WorldProviderAccessor) this).getWorld().getCelestialAngle(par1);
         float var3 = 1.0F - (MathHelper.cos(var2 * Constants.twoPI) * 2.0F + 0.25F);
 
         if (var3 < 0.0F) {

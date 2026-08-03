@@ -17,11 +17,9 @@ import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.*;
 import micdoodle8.mods.galacticraft.core.world.ChunkLoadingCallback;
+import micdoodle8.mods.galacticraft.mixin.early.EnumConnectionStateAccessor;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.EnumConnectionState;
 import net.minecraft.network.EnumPacketDirection;
@@ -33,31 +31,15 @@ import net.minecraftforge.fml.common.network.FMLNetworkEvent.ClientConnectedToSe
 import net.minecraftforge.fml.common.network.FMLNetworkEvent.ClientDisconnectionFromServerEvent;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent.ServerConnectionFromClientEvent;
 import org.apache.logging.log4j.LogManager;
+import micdoodle8.mods.galacticraft.core.util.SpaceStationData;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class ConnectionEvents {
     private static boolean clientConnected = false;
 
     static {
-        EnumConnectionState.STATES_BY_CLASS.put(PacketSimple.class, EnumConnectionState.PLAY);
-        registerPacket(EnumPacketDirection.CLIENTBOUND, PacketSimple.class);
-    }
-
-    protected static EnumConnectionState registerPacket(EnumPacketDirection direction, Class<? extends Packet<? extends INetHandler>> packetClass) {
-        BiMap<Integer, Class<? extends Packet<?>>> bimap = EnumConnectionState.PLAY.directionMaps.get(direction);
-
-        if (bimap == null) {
-            bimap = HashBiMap.create();
-            EnumConnectionState.PLAY.directionMaps.put(direction, bimap);
-        }
-
-        if (bimap.containsValue(packetClass)) {
-            String s = direction + " packet " + packetClass + " is already known to ID " + bimap.inverse().get(packetClass);
-            LogManager.getLogger().fatal(s);
-            throw new IllegalArgumentException(s);
-        } else {
-            bimap.put(bimap.size(), packetClass);
-            return EnumConnectionState.PLAY;
-        }
+        EnumConnectionStateAccessor.getStatesByClass().put(PacketSimple.class, EnumConnectionState.PLAY);
+        ((EnumConnectionStateAccessor) EnumConnectionState.PLAY).invokeRegisterPacket(EnumPacketDirection.CLIENTBOUND, PacketSimple.class);
     }
 
     @SubscribeEvent
@@ -67,8 +49,8 @@ public class ConnectionEvents {
         if (event.player instanceof EntityPlayerMP thePlayer) {
             GCPlayerStats stats = GCPlayerStats.get(thePlayer);
             SpaceStationWorldData.checkAllStations(thePlayer, stats);
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_CLIENT_ID, GCCoreUtil.getDimensionID(thePlayer.world), new Object[]
-                    {WorldUtil.spaceStationDataToString(stats.getSpaceStationDimensionData())}), thePlayer);
+            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_CLIENT_ID, GCDimensionUtil.getDimensionID(thePlayer.world), new Object[]
+                    {SpaceStationData.spaceStationDataToString(stats.getSpaceStationDimensionData())}), thePlayer);
             SpaceRace raceForPlayer = SpaceRaceManager.getSpaceRaceFromPlayer(PlayerUtil.getName(thePlayer));
             if (raceForPlayer != null) {
                 SpaceRaceManager.sendSpaceRaceData(thePlayer.server, thePlayer, raceForPlayer);
@@ -83,15 +65,15 @@ public class ConnectionEvents {
     @SubscribeEvent
     public void onConnectionReceived(ServerConnectionFromClientEvent event) {
         if (ConfigManagerCore.general.enableDebug) {
-            Integer[] idList = (Integer[]) WorldUtil.getPlanetList().getFirst();
+            Integer[] idList = (Integer[]) SpaceStationData.getPlanetList().getFirst();
             StringBuilder ids = new StringBuilder();
             for (Integer integer : idList) {
                 ids.append(integer.toString()).append(" ");
             }
             Galacticraft.LOGGER.info("Galacticraft server sending dimension IDs to connecting client: {}", ids);
         }
-        event.getManager().sendPacket(ConnectionPacket.createDimPacket(WorldUtil.getPlanetListInts()));
-        event.getManager().sendPacket(ConnectionPacket.createSSPacket(WorldUtil.getSpaceStationListInts()));
+        event.getManager().sendPacket(ConnectionPacket.createDimPacket(SpaceStationData.getPlanetListInts()));
+        event.getManager().sendPacket(ConnectionPacket.createSSPacket(SpaceStationData.getSpaceStationListInts()));
         event.getManager().sendPacket(ConnectionPacket.createConfigPacket(ConfigManagerCore.getServerConfigOverride()));
     }
 
@@ -107,8 +89,8 @@ public class ConnectionEvents {
         TickHandlerClient.menuReset = true;
         if (ConnectionEvents.clientConnected) {
             ConnectionEvents.clientConnected = false;
-            WorldUtil.unregisterPlanets();
-            WorldUtil.unregisterSpaceStations();
+            DimensionRegistry.unregisterPlanets();
+            DimensionRegistry.unregisterSpaceStations();
             ConfigManagerCore.restoreClientConfigOverrideable();
         }
     }

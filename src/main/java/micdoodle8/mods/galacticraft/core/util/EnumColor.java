@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.util;
 
 import lombok.Getter;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 
 /**
  * Simple color enum for adding colors to in-game GUI strings of text.
@@ -53,7 +54,7 @@ public enum EnumColor {
     }
 
     public String getLocalizedName() {
-        return GCCoreUtil.translate("color." + this.unlocalizedName);
+        return GCText.translate("color." + this.unlocalizedName);
     }
 
     public String getName() {

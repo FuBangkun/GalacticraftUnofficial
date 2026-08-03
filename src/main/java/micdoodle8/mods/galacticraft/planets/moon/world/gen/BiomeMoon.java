@@ -21,7 +21,7 @@ public class BiomeMoon extends BiomeGenBaseGC {
     public static final Biome moonFlat = new BiomeFlatMoon(BiomeData.builder().biomeName("Moon Flat").baseHeight(1.5F).heightVariation(0.4F).build());
 
     BiomeMoon(BiomeData properties) {
-        super(properties, true);
+        super(properties);
     }
 
     @Override

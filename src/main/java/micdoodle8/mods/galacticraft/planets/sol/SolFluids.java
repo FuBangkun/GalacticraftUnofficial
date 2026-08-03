@@ -6,7 +6,7 @@ import net.minecraft.init.SoundEvents;
 import net.minecraft.item.EnumRarity;
 import net.minecraftforge.fluids.Fluid;
 
-import java.awt.Color;
+import java.awt.*;
 
 public class SolFluids implements IPlanetsFluids {
     public static final SolFluids INSTANCE = new SolFluids();

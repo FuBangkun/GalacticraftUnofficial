@@ -1,9 +1,11 @@
 package micdoodle8.mods.galacticraft.planets.moon;
 
 import micdoodle8.mods.galacticraft.core.blocks.BlockStairsGC;
+import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockGC;
 import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
 import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockBasicMoon;
+import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockFallenMeteor;
 import micdoodle8.mods.galacticraft.planets.moon.items.ItemBlockMoon;
 import net.minecraft.block.Block;
 
@@ -12,17 +14,20 @@ public class MoonBlocks implements IPlanetsBlocks {
 
     public static Block blockMoon;
     public static Block moonStoneStairs;
+    public static Block fallenMeteor;
 
     @Override
     public void initBlocks() {
         blockMoon = new BlockBasicMoon("basic_block_moon");
         moonStoneStairs = new BlockStairsGC("moon_stairs_stone", blockMoon.getDefaultState().withProperty(BlockBasicMoon.BASIC_TYPE_MOON, BlockBasicMoon.EnumBlockBasicMoon.MOON_STONE)).setHardness(1.5F);
+        fallenMeteor = new BlockFallenMeteor("fallen_meteor");
     }
 
     @Override
     public void registerBlocks() {
         registerBlock(blockMoon, ItemBlockMoon.class);
         registerBlock(moonStoneStairs, ItemBlockGC.class);
+        registerBlock(fallenMeteor, ItemBlockDesc.class);
     }
 
     @Override
@@ -33,6 +38,8 @@ public class MoonBlocks implements IPlanetsBlocks {
         setHarvestLevel(blockMoon, "pickaxe", 0, 3); // Moon rock
 
         setHarvestLevel(moonStoneStairs, "pickaxe", 1, 0);
+
+        setHarvestLevel(fallenMeteor, "pickaxe", 3, 0);
     }
 
     @Override

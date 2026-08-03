@@ -12,7 +12,9 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityParaChest;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
+import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.ITileEntityProvider;
@@ -144,7 +146,7 @@ public class BlockParaChest extends BlockContainer implements ITileEntityProvide
         TileEntityParaChest tileentitychest = (TileEntityParaChest) worldIn.getTileEntity(pos);
 
         if (tileentitychest != null) {
-            Random syncRandom = GCCoreUtil.getRandom(pos);
+            Random syncRandom = GCBlockPosHelper.getRandom(pos);
             for (int j1 = 0; j1 < tileentitychest.getSizeInventory(); ++j1) {
                 ItemStack itemstack = tileentitychest.getStackInSlot(j1);
 
@@ -188,7 +190,7 @@ public class BlockParaChest extends BlockContainer implements ITileEntityProvide
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override

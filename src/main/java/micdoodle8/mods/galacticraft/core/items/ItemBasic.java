@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -75,8 +75,8 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, @Nonnull List<String> tooltip, @Nonnull ITooltipFlag flagIn) {
         if (par1ItemStack.getItemDamage() == 15) {
-            tooltip.add(EnumColor.AQUA + GCCoreUtil.translate("gui.frequency_module.desc.0"));
-            tooltip.add(EnumColor.AQUA + GCCoreUtil.translate("gui.frequency_module.desc.1"));
+            tooltip.add(EnumColor.AQUA + GCText.translate("gui.frequency_module.desc.0"));
+            tooltip.add(EnumColor.AQUA + GCText.translate("gui.frequency_module.desc.1"));
         }
     }
 
@@ -114,7 +114,7 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
             itemStack.getTagCompound().setLong("linkedUUIDMost", entity.getUniqueID().getMostSignificantBits());
             itemStack.getTagCompound().setLong("linkedUUIDLeast", entity.getUniqueID().getLeastSignificantBits());
 
-            player.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.tracking.message")));
+            player.sendMessage(new TextComponentString(GCText.translate("gui.tracking.message")));
             return true;
         }
         return false;

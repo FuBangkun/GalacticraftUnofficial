@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.client.model.ModelPlayerGC;
 import micdoodle8.mods.galacticraft.core.client.render.entities.layer.*;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
 import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMars;
 import net.minecraft.block.state.IBlockState;
@@ -77,7 +77,7 @@ public class RenderPlayerGC extends RenderPlayer {
         Field f = null;
         do {
             try {
-                f = clazz.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "layerRenderers" : "field_177097_h");
+                f = clazz.getDeclaredField(GCServerUtil.isDeobfuscated() ? "layerRenderers" : "field_177097_h");
                 f.setAccessible(true);
             } catch (Exception ignore) {
             }
@@ -136,7 +136,7 @@ public class RenderPlayerGC extends RenderPlayer {
         Field f2 = null;
         Field f3 = null;
         try {
-            f1 = LayerArmorBase.class.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "renderer" : "field_177190_a");
+            f1 = LayerArmorBase.class.getDeclaredField(GCServerUtil.isDeobfuscated() ? "renderer" : "field_177190_a");
             f1.setAccessible(true);
         } catch (Exception ignore) {
         }

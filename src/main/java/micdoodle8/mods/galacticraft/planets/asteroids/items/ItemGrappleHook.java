@@ -11,7 +11,7 @@ import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityGrapple;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -91,7 +91,7 @@ public class ItemGrappleHook extends ItemBow implements ISortableItem, GCRarity 
                 }
             }
         } else if (worldIn.isRemote) {
-            player.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.grapple.fail")));
+            player.sendMessage(new TextComponentString(GCText.translate("gui.message.grapple.fail")));
         }
     }
 

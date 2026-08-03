@@ -16,8 +16,9 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.core.util.DimensionLookup;
+import micdoodle8.mods.galacticraft.core.util.DimensionRegistry;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
@@ -149,7 +150,7 @@ public class SpaceStationWorldData extends WorldSavedData {
     public static SpaceStationWorldData getMPSpaceStationData(World var0, int var1, EntityPlayer player) {
         final String var2 = SpaceStationWorldData.getSpaceStationID(var1);
         if (var0 == null) {
-            var0 = WorldUtil.getWorldForDimensionServer(0);
+            var0 = DimensionLookup.getWorldForDimensionServer(0);
         }
         SpaceStationWorldData var3 = null;
 
@@ -213,7 +214,7 @@ public class SpaceStationWorldData extends WorldSavedData {
 
     public static void checkAllStations(EntityPlayerMP thePlayer, GCPlayerStats stats) {
         String name = PlayerUtil.getName(thePlayer).replace(".", "");
-        for (int id : WorldUtil.registeredSpaceStations.keySet()) {
+        for (int id : DimensionRegistry.getRegisteredSpaceStations().keySet()) {
             SpaceStationWorldData.updateSSOwnership(thePlayer, name, stats, id, null);
         }
     }

@@ -14,7 +14,9 @@ import micdoodle8.mods.galacticraft.core.inventory.ContainerOxygenCompressor;
 import micdoodle8.mods.galacticraft.core.items.ItemOxygenTank;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenCompressor;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCRenderUtil;
+import micdoodle8.mods.galacticraft.core.util.GCOpenContainer;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.FMLClientHandler;
@@ -44,20 +46,20 @@ public class GuiOxygenCompressor extends GuiContainerGC {
     public void initGui() {
         super.initGui();
         List<String> batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 46, (this.height - this.ySize) / 2 + 26, 18, 18, batterySlotDesc, this.width, this.height, this));
         List<String> oxygenSlotDesc = new ArrayList<>();
-        oxygenSlotDesc.add(GCCoreUtil.translate("gui.oxygen_slot.desc.0"));
-        oxygenSlotDesc.add(GCCoreUtil.translate("gui.oxygen_slot.desc.1"));
+        oxygenSlotDesc.add(GCText.translate("gui.oxygen_slot.desc.0"));
+        oxygenSlotDesc.add(GCText.translate("gui.oxygen_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 16, (this.height - this.ySize) / 2 + 26, 18, 18, oxygenSlotDesc, this.width, this.height, this));
         List<String> compressorSlotDesc = new ArrayList<>();
-        compressorSlotDesc.add(GCCoreUtil.translate("gui.oxygen_compressor.slot.desc.0"));
-        compressorSlotDesc.add(GCCoreUtil.translate("gui.oxygen_compressor.slot.desc.1"));
+        compressorSlotDesc.add(GCText.translate("gui.oxygen_compressor.slot.desc.0"));
+        compressorSlotDesc.add(GCText.translate("gui.oxygen_compressor.slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 132, (this.height - this.ySize) / 2 + 70, 18, 18, compressorSlotDesc, this.width, this.height, this));
         List<String> oxygenDesc = new ArrayList<>();
-        oxygenDesc.add(GCCoreUtil.translate("gui.oxygen_storage.desc.0"));
-        oxygenDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.oxygen_storage.desc.1") + ": "
+        oxygenDesc.add(GCText.translate("gui.oxygen_storage.desc.0"));
+        oxygenDesc.add(EnumColor.YELLOW + GCText.translate("gui.oxygen_storage.desc.1") + ": "
                 + ((int) (double) this.compressor.getOxygenStored() + " / " + (int) (double) this.compressor.getMaxOxygenStored()));
         this.oxygenInfoRegion.tooltipStrings = oxygenDesc;
         this.oxygenInfoRegion.xPosition = (this.width - this.xSize) / 2 + 112;
@@ -66,8 +68,8 @@ public class GuiOxygenCompressor extends GuiContainerGC {
         this.oxygenInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.oxygenInfoRegion);
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
-        electricityDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.energy_storage.desc.1")
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
+        electricityDesc.add(EnumColor.YELLOW + GCText.translate("gui.energy_storage.desc.1")
                 + ((int) Math.floor(this.compressor.getEnergyStoredGC()) + " / " + (int) Math.floor(this.compressor.getMaxEnergyStoredGC())));
         this.electricInfoRegion.tooltipStrings = electricityDesc;
         this.electricInfoRegion.xPosition = (this.width - this.xSize) / 2 + 112;
@@ -80,11 +82,11 @@ public class GuiOxygenCompressor extends GuiContainerGC {
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
         this.fontRenderer.drawString(this.compressor.getName(), 8, 10, 4210752);
-        GCCoreUtil.drawStringRightAligned(GCCoreUtil.translate("gui.message.in.name") + ":", 99, 26, 4210752, this.fontRenderer);
-        GCCoreUtil.drawStringRightAligned(GCCoreUtil.translate("gui.message.in.name") + ":", 99, 38, 4210752, this.fontRenderer);
-        String status = GCCoreUtil.translate("gui.message.status.name") + ": " + this.getStatus();
+        GCRenderUtil.drawStringRightAligned(GCText.translate("gui.message.in.name") + ":", 99, 26, 4210752, this.fontRenderer);
+        GCRenderUtil.drawStringRightAligned(GCText.translate("gui.message.in.name") + ":", 99, 38, 4210752, this.fontRenderer);
+        String status = GCText.translate("gui.message.status.name") + ": " + this.getStatus();
         this.fontRenderer.drawString(status, this.xSize / 2 - this.fontRenderer.getStringWidth(status) / 2, 50, 4210752);
-        status = GCCoreUtil.translate("gui.oxygen_use.desc") + ": " + TileEntityOxygenCompressor.TANK_TRANSFER_SPEED * 20 + GCCoreUtil.translate("gui.per_second");
+        status = GCText.translate("gui.oxygen_use.desc") + ": " + TileEntityOxygenCompressor.TANK_TRANSFER_SPEED * 20 + GCText.translate("gui.per_second");
         this.fontRenderer.drawString(status, this.xSize / 2 - this.fontRenderer.getStringWidth(status) / 2, 60, 4210752);
         // status = ElectricityDisplay.getDisplay(this.compressor.ueWattsPerTick
         // * 20, ElectricUnit.WATT);
@@ -94,20 +96,20 @@ public class GuiOxygenCompressor extends GuiContainerGC {
         // ElectricUnit.VOLTAGE);
         // this.fontRenderer.drawString(status, this.xSize / 2 -
         // this.fontRenderer.getStringWidth(status) / 2, 80, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 104 + 17, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, this.ySize - 104 + 17, 4210752);
     }
 
     private String getStatus() {
         if (this.compressor.getStackInSlot(0) == null || !(this.compressor.getStackInSlot(0).getItem() instanceof ItemOxygenTank)) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate("gui.status.missingtank.name");
+            return EnumColor.DARK_RED + GCText.translate("gui.status.missingtank.name");
         }
 
         if (this.compressor.getStackInSlot(0) != null && this.compressor.getStackInSlot(0).getItemDamage() == 0) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate("gui.status.fulltank.name");
+            return EnumColor.DARK_RED + GCText.translate("gui.status.fulltank.name");
         }
 
         if (this.compressor.getOxygenStored() < 1.0D) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate("gui.status.missingoxygen.name");
+            return EnumColor.DARK_RED + GCText.translate("gui.status.missingoxygen.name");
         }
 
         return this.compressor.getGUIstatus();
@@ -136,15 +138,15 @@ public class GuiOxygenCompressor extends GuiContainerGC {
             }
 
             List<String> oxygenDesc = new ArrayList<>();
-            oxygenDesc.add(GCCoreUtil.translate("gui.oxygen_storage.desc.0"));
-            oxygenDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.oxygen_storage.desc.1") + ": "
+            oxygenDesc.add(GCText.translate("gui.oxygen_storage.desc.0"));
+            oxygenDesc.add(EnumColor.YELLOW + GCText.translate("gui.oxygen_storage.desc.1") + ": "
                     + ((int) (double) this.compressor.getOxygenStored() + " / " + (int) (double) this.compressor.getMaxOxygenStored()));
             this.oxygenInfoRegion.tooltipStrings = oxygenDesc;
 
             List<String> electricityDesc = new ArrayList<>();
-            electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
+            electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
             EnergyDisplayHelper.getEnergyDisplayTooltip(this.compressor.getEnergyStoredGC(), this.compressor.getMaxEnergyStoredGC(), electricityDesc);
-//			electricityDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.energy_storage.desc.1") + ((int) Math.floor(this.compressor.getEnergyStoredGC()) + " / " + (int) Math.floor(this.compressor.getMaxEnergyStoredGC())));
+//			electricityDesc.add(EnumColor.YELLOW + GCText.translate("gui.energy_storage.desc.1") + ((int) Math.floor(this.compressor.getEnergyStoredGC()) + " / " + (int) Math.floor(this.compressor.getMaxEnergyStoredGC())));
             this.electricInfoRegion.tooltipStrings = electricityDesc;
         }
     }

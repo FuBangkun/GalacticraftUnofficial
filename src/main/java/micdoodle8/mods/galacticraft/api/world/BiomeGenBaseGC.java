@@ -21,38 +21,21 @@ import java.util.LinkedList;
  * called on CelestialBody registration to register mob spawn data
  */
 public abstract class BiomeGenBaseGC extends Biome implements IMobSpawnBiome {
-    public final boolean isAdaptiveBiome;
 
     protected BiomeGenBaseGC(BiomeData data) {
         super(data.toBiomeProperties());
         this.setRegistryName(data.getBiomeName());
         Galacticraft.biomesList.add(this);
-        this.isAdaptiveBiome = false;
-    }
-
-    protected BiomeGenBaseGC(BiomeData data, boolean adaptive) {
-        super(data.toBiomeProperties());
-        this.setRegistryName(data.getBiomeName());
-        this.isAdaptiveBiome = adaptive;
-    }
-
-    protected BiomeGenBaseGC(BiomeProperties properties, boolean adaptive) {
-        super(properties);
-        this.setRegistryName(ASMUtil.getBiomeName(properties));
-        this.isAdaptiveBiome = adaptive;
     }
 
     protected BiomeGenBaseGC(BiomeProperties properties) {
         super(properties);
         this.setRegistryName(ASMUtil.getBiomeName(properties));
         Galacticraft.biomesList.add(this);
-        this.isAdaptiveBiome = false;
     }
 
     /**
-     * Override this in your biomes <br> (Note: if adaptive biomes, only the
-     * FIRST to register the adaptive biome will have its types registered in
-     * the BiomeDictionary - sorry, that's a Forge limitation.)
+     * Override this in your biomes to register BiomeDictionary types.
      */
     public void registerTypes(Biome registering) {
     }

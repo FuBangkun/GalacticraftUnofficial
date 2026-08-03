@@ -15,7 +15,7 @@ import mezz.jei.api.recipe.BlankRecipeCategory;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 
@@ -33,7 +33,7 @@ public class OxygenCompressorRecipeCategory extends BlankRecipeCategory {
 
     public OxygenCompressorRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createDrawable(compressorTexture, 3, 4, 168, 80);
-        this.localizedName = GCCoreUtil.translate("tile.oxygen_compressor.0.name");
+        this.localizedName = GCText.translate("tile.oxygen_compressor.0.name");
 
         IDrawableStatic progressBarDrawableO2 = guiHelper.createDrawable(compressorTexture, 197, 7, 54, 7);
         this.oxygenBar = guiHelper.createAnimatedDrawable(progressBarDrawableO2, 70, IDrawableAnimated.StartDirection.RIGHT, true);

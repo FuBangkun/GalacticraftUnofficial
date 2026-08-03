@@ -20,7 +20,7 @@ import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.*;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
 import micdoodle8.mods.galacticraft.planets.*;
 import micdoodle8.mods.galacticraft.planets.mars.dimension.TeleportTypeMars;
 import micdoodle8.mods.galacticraft.planets.mars.dimension.WorldProviderMars;
@@ -119,23 +119,17 @@ public class MarsModule implements IPlanetsModule {
                     land.getProviderClass(),
                     land.shouldForceStaticLoad());
             if (type != null) {
-                Galacticraft.LOGGER.info("Mars DimensionType registered OK: id=%d typeName=%s",
-                        type.getId(), type.getName());
+                Galacticraft.LOGGER.info("Mars DimensionType registered OK: id={} typeName={}", type.getId(), type.getName());
             } else {
-                Galacticraft.LOGGER.error("FAILED to register Mars DimensionType! id=%d may be already registered",
-                        land.getDimensionId());
+                Galacticraft.LOGGER.error("FAILED to register Mars DimensionType! id={} may be already registered", land.getDimensionId());
             }
         }
 
-        PlanetsDimensions.MARS = WorldUtil.getDimensionTypeById(ConfigManagerMars.dimensions.dimensionIDMars);
+        PlanetsDimensions.MARS = GalacticraftDimensionUtil.getDimensionTypeById(ConfigManagerMars.dimensions.dimensionIDMars);
         if (PlanetsDimensions.MARS != null) {
-            Galacticraft.LOGGER.info("PlanetsDimensions.MARS set OK: id=%d typeName=%s expectedProvider=%s",
-                    PlanetsDimensions.MARS.getId(),
-                    PlanetsDimensions.MARS.getName(),
-                    WorldProviderMars.class.getName());
+            Galacticraft.LOGGER.info("PlanetsDimensions.MARS set OK: id={} typeName={} expectedProvider={}", PlanetsDimensions.MARS.getId(), PlanetsDimensions.MARS.getName(), WorldProviderMars.class.getName());
         } else {
-            Galacticraft.LOGGER.error("FATAL: PlanetsDimensions.MARS is NULL! Mars dimension ID %d not registered correctly!",
-                    ConfigManagerMars.dimensions.dimensionIDMars);
+            Galacticraft.LOGGER.error("FATAL: PlanetsDimensions.MARS is NULL! Mars dimension ID {} not registered correctly!", ConfigManagerMars.dimensions.dimensionIDMars);
         }
         ItemSchematicTier2.registerSchematicItems();
     }

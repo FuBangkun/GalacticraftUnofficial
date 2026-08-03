@@ -106,6 +106,10 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.LinkedList;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCEntityRegistry;
+import micdoodle8.mods.galacticraft.core.util.GCItemRegistry;
 
 @Mod(
         modid = Reference.MOD_ID,
@@ -155,7 +159,7 @@ public class Galacticraft {
     }
 
     private static void registerCoreGameScreens() {
-        if (GCCoreUtil.getEffectiveSide() == Side.CLIENT) {
+        if (GCServerUtil.getEffectiveSide() == Side.CLIENT) {
             IGameScreen rendererBasic = new GameScreenBasic();
             IGameScreen rendererCelest = new GameScreenCelestial();
             // Type 0 - blank
@@ -177,7 +181,7 @@ public class Galacticraft {
     public void preInit(FMLPreInitializationEvent event) {
         GCCapabilities.register();
 
-        GCCoreUtil.nextID = 0;
+        GCEntityRegistry.resetNextID();
 
         if (CompatibilityManager.isSmartMovingLoaded || CompatibilityManager.isWitcheryLoaded || CompatibilityManager.isAquaAcrobaticsLoaded) {
             isHeightConflictingModInstalled = true;
@@ -382,17 +386,13 @@ public class Galacticraft {
 
             int dimId = land.getDimensionId();
             if (GalacticraftRegistry.isDimensionTypeIDRegistered(dimId)) {
-                Galacticraft.LOGGER.info("DimensionType already registered: node=%s id=%d - skipping",
-                        node.getTranslationKey(), dimId);
+                Galacticraft.LOGGER.info("DimensionType already registered: node={} id={} - skipping", node.getTranslationKey(), dimId);
                 continue;
             }
 
             int id = Arrays.binarySearch(ConfigManagerCore.dimensions.staticLoadDimensions, dimId);
             Class<? extends net.minecraft.world.WorldProvider> providerClass = land.getProviderClass();
-            Galacticraft.LOGGER.info("Registering DimensionType: node=%s id=%d provider=%s suffix=%s",
-                    node.getTranslationKey(), dimId,
-                    providerClass != null ? providerClass.getName() : "NULL",
-                    land.getDimensionSuffix());
+            Galacticraft.LOGGER.info("Registering DimensionType: node={} id={} provider={} suffix={}", node.getTranslationKey(), dimId, providerClass != null ? providerClass.getName() : "NULL", land.getDimensionSuffix());
             DimensionType type = GalacticraftRegistry.registerDimension(
                     node.getTranslationKey(),
                     land.getDimensionSuffix(),
@@ -400,27 +400,27 @@ public class Galacticraft {
                     providerClass,
                     land.shouldForceStaticLoad() || id < 0);
             if (type != null) {
-                Galacticraft.LOGGER.info("DimensionType REGISTERED OK: node=%s id=%d typeId=%d expectedProvider=%s",
+                Galacticraft.LOGGER.info("DimensionType REGISTERED OK: node={} id={} typeId={} expectedProvider={}",
                         node.getTranslationKey(), dimId, type.getId(),
                         providerClass != null ? providerClass.getName() : "NULL");
                 node.initialiseMobSpawns();
             } else {
-                DimensionType conflictType = WorldUtil.getDimensionTypeById(dimId);
-                Galacticraft.LOGGER.error("DIMENSION ID CONFLICT: node=%s id=%d expectedProvider=%s EXISTING typeName=%s",
+                DimensionType conflictType = DimensionLookup.getDimensionTypeById(dimId);
+                Galacticraft.LOGGER.error("DIMENSION ID CONFLICT: node={} id={} expectedProvider={} EXISTING typeName={}",
                         node.getTranslationKey(), dimId,
                         providerClass != null ? providerClass.getName() : "NULL",
                         conflictType != null ? conflictType.getName() : "N/A");
             }
         }
 
-        GCDimensions.MOON = WorldUtil.getDimensionTypeById(ConfigManagerMoon.dimensions.idDimensionMoon);
+        GCDimensions.MOON = DimensionLookup.getDimensionTypeById(ConfigManagerMoon.dimensions.idDimensionMoon);
         if (GCDimensions.MOON != null) {
-            Galacticraft.LOGGER.info("GCDimensions.MOON set OK: id=%d typeName=%s expectedProvider=%s",
+            Galacticraft.LOGGER.info("GCDimensions.MOON set OK: id={} typeName={} expectedProvider={}",
                     GCDimensions.MOON.getId(),
                     GCDimensions.MOON.getName(),
                     WorldProviderMoon.class.getName());
         } else {
-            Galacticraft.LOGGER.error("FATAL: GCDimensions.MOON is NULL! Moon dimension ID %d not found!",
+            Galacticraft.LOGGER.error("FATAL: GCDimensions.MOON is NULL! Moon dimension ID {} not found!",
                     ConfigManagerMoon.dimensions.idDimensionMoon);
         }
 
@@ -464,7 +464,7 @@ public class Galacticraft {
 
     @EventHandler
     public void onServerStarting(FMLServerStartingEvent event) {
-        GCCoreUtil.notifyStarted(event.getServer());
+        GCServerUtil.notifyStarted(event.getServer());
         File worldFolder = DimensionManager.getCurrentSaveRootDirectory();
         moveLegacyGCFileLocations(worldFolder);
 
@@ -478,13 +478,13 @@ public class Galacticraft {
         event.registerServerCommand(new CommandGCHouston());
         event.registerServerCommand(new CommandJoinSpaceRace());
 
-        WorldUtil.initialiseDimensionNames();
-        WorldUtil.registerSpaceStations(event.getServer(), new File(worldFolder, Reference.MOD_ID));
+        DimensionRegistry.initialiseDimensionNames();
+        DimensionRegistry.registerSpaceStations(event.getServer(), new File(worldFolder, Reference.MOD_ID));
 
         for (CelestialNode node : UniversalRegistry.getAllReachableNodes()) {
             LandableTrait land = node.getTrait(LandableTrait.class);
             if (land != null && land.shouldAutoRegisterDimension()) {
-                if (!WorldUtil.registerPlanet(land.getDimensionId(), true, 0)) {
+                if (!DimensionRegistry.registerPlanet(land.getDimensionId(), true, 0)) {
                     // unreachable state tracked internally
                 }
             }
@@ -541,9 +541,9 @@ public class Galacticraft {
     @EventHandler
     public void onServerStop(FMLServerStoppedEvent var1) {
         // Unregister dimensions
-        WorldUtil.unregisterPlanets();
-        WorldUtil.unregisterSpaceStations();
-        GCCoreUtil.notifyStarted(null);
+        DimensionRegistry.unregisterPlanets();
+        DimensionRegistry.unregisterSpaceStations();
+        GCServerUtil.notifyStarted(null);
     }
 
     private void registerTileEntities() {
@@ -604,21 +604,21 @@ public class Galacticraft {
     }
 
     private void registerCreatures() {
-        GCCoreUtil.registerGalacticraftCreature(EntityEvolvedSpider.class, "evolved_spider", 3419431, 11013646);
-        GCCoreUtil.registerGalacticraftCreature(EntityEvolvedZombie.class, "evolved_zombie", 44975, 7969893);
-        GCCoreUtil.registerGalacticraftCreature(EntityEvolvedCreeper.class, "evolved_creeper", 894731, 0);
-        GCCoreUtil.registerGalacticraftCreature(EntityEvolvedSkeleton.class, "evolved_skeleton", 12698049, 4802889);
-        GCCoreUtil.registerGalacticraftCreature(EntityEvolvedEnderman.class, "evolved_enderman", 1447446, 0);
-        GCCoreUtil.registerGalacticraftCreature(EntityEvolvedWitch.class, "evolved_witch", 3407872, 5349438);
+        GCEntityRegistry.registerGalacticraftCreature(EntityEvolvedSpider.class, "evolved_spider", 3419431, 11013646);
+        GCEntityRegistry.registerGalacticraftCreature(EntityEvolvedZombie.class, "evolved_zombie", 44975, 7969893);
+        GCEntityRegistry.registerGalacticraftCreature(EntityEvolvedCreeper.class, "evolved_creeper", 894731, 0);
+        GCEntityRegistry.registerGalacticraftCreature(EntityEvolvedSkeleton.class, "evolved_skeleton", 12698049, 4802889);
+        GCEntityRegistry.registerGalacticraftCreature(EntityEvolvedEnderman.class, "evolved_enderman", 1447446, 0);
+        GCEntityRegistry.registerGalacticraftCreature(EntityEvolvedWitch.class, "evolved_witch", 3407872, 5349438);
     }
 
     private void registerOtherEntities() {
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityBuggy.class, "buggy", 150, 5, true);
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityFlag.class, "gcflag", 150, 5, true);
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityParachest.class, "para_chest", 150, 5, true);
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityLander.class, "lander", 150, 5, false);
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityCelestialFake.class, "celestial_screen", 150, 5, false);
-        GCCoreUtil.registerGalacticraftNonMobEntity(EntityHangingSchematic.class, "hanging_schematic", 150, 5, false);
+        GCEntityRegistry.registerGalacticraftNonMobEntity(EntityBuggy.class, "buggy", 150, 5, true);
+        GCEntityRegistry.registerGalacticraftNonMobEntity(EntityFlag.class, "gcflag", 150, 5, true);
+        GCEntityRegistry.registerGalacticraftNonMobEntity(EntityParachest.class, "para_chest", 150, 5, true);
+        GCEntityRegistry.registerGalacticraftNonMobEntity(EntityLander.class, "lander", 150, 5, false);
+        GCEntityRegistry.registerGalacticraftNonMobEntity(EntityCelestialFake.class, "celestial_screen", 150, 5, false);
+        GCEntityRegistry.registerGalacticraftNonMobEntity(EntityHangingSchematic.class, "hanging_schematic", 150, 5, false);
     }
 
     private CelestialNode makeDummyNode(String name, float ringR, float ringG, float ringB, float phaseShift, float distUnscaled, float distScaled, float orbitTime) {
@@ -659,7 +659,7 @@ public class Galacticraft {
 
             // RegisterSorted for blocks cannot be run until all the items have
             // been registered
-            if (GCCoreUtil.getEffectiveSide() == Side.CLIENT) {
+            if (GCServerUtil.getEffectiveSide() == Side.CLIENT) {
                 for (Item item : Galacticraft.itemListTrue) {
                     GCItems.registerSorted(item);
                     GCItems.registerSortedVehicle(item);
@@ -706,7 +706,7 @@ public class Galacticraft {
 
         @SubscribeEvent
         public static void registerSounds(RegistryEvent.Register<SoundEvent> event) {
-            if (GCCoreUtil.getEffectiveSide() == Side.CLIENT) {
+            if (GCServerUtil.getEffectiveSide() == Side.CLIENT) {
                 GCSounds.registerSounds(event.getRegistry());
             }
         }

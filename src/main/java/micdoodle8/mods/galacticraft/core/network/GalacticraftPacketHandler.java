@@ -18,7 +18,9 @@ import lombok.Setter;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.network.INetHandler;
 import net.minecraft.world.World;
@@ -42,7 +44,7 @@ public class GalacticraftPacketHandler extends SimpleChannelInboundHandler<IPack
         }
 
         packetMap = ImmutableMap.copyOf(map);
-        if (GCCoreUtil.getEffectiveSide() == Side.CLIENT) {
+        if (GCServerUtil.getEffectiveSide() == Side.CLIENT) {
             TickHandlerClient.addPacketHandler(this);
         }
         TickHandlerServer.addPacketHandler(this);
@@ -50,7 +52,7 @@ public class GalacticraftPacketHandler extends SimpleChannelInboundHandler<IPack
 
     public void unload(World world) {
         Side side = world.isRemote ? Side.CLIENT : Side.SERVER;
-        int dimId = GCCoreUtil.getDimensionID(world);
+        int dimId = GCDimensionUtil.getDimensionID(world);
         Queue<PacketPlayerPair> queue = getQueue(side, dimId);
         queue.clear();
     }
@@ -58,7 +60,7 @@ public class GalacticraftPacketHandler extends SimpleChannelInboundHandler<IPack
     public void tick(World world) {
         PacketPlayerPair pair;
         Side side = world.isRemote ? Side.CLIENT : Side.SERVER;
-        int dimID = GCCoreUtil.getDimensionID(world);
+        int dimID = GCDimensionUtil.getDimensionID(world);
         Queue<PacketPlayerPair> queue = getQueue(side, dimID);
         while ((pair = queue.poll()) != null) {
             switch (side) {

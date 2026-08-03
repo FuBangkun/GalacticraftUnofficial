@@ -28,7 +28,7 @@ public class BiomeVenus extends BiomeGenBaseGC {
     public static final Biome venusValley = new BiomeGenVenusValley(BiomeData.builder().biomeName("Venus Valley").baseHeight(-0.4F).heightVariation(0.2F).temperature(4.0F).build());
 
     BiomeVenus(BiomeData properties) {
-        super(properties, true);
+        super(properties);
     }
 
     @Override

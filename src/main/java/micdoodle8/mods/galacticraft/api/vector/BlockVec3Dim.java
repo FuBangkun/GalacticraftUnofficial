@@ -7,8 +7,9 @@
 
 package micdoodle8.mods.galacticraft.api.vector;
 
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.crash.CrashReport;
@@ -346,8 +347,8 @@ public class BlockVec3Dim implements Cloneable {
     }
 
     private World getWorldForId(int dimensionID) {
-        if (GCCoreUtil.getEffectiveSide() == Side.SERVER) {
-            return WorldUtil.getWorldForDimensionServer(dimensionID);
+        if (GCServerUtil.getEffectiveSide() == Side.SERVER) {
+            return GalacticraftDimensionUtil.getWorldForDimensionServer(dimensionID);
         } else {
             return getWorldForIdClient(dimensionID);
         }

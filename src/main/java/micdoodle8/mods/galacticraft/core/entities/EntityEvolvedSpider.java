@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.WorldUtilMisc;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -105,7 +105,7 @@ public class EntityEvolvedSpider extends EntitySpider implements IEntityBreathab
 
     @Override
     protected void jump() {
-        this.motionY = 0.52D / WorldUtil.getGravityFactor(this);
+        this.motionY = 0.52D / WorldUtilMisc.getGravityFactor(this);
 
         if (this.motionY < 0.26D) {
             this.motionY = 0.26D;

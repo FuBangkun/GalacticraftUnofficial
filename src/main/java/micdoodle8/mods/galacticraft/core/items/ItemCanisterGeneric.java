@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
 import micdoodle8.mods.galacticraft.core.util.JavaUtil;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -174,7 +174,7 @@ public abstract class ItemCanisterGeneric extends ItemFluidContainer implements 
     private void replaceEmptyCanisterItem(ItemStack container, Item newItem) {
         try {
             Class itemStack = container.getClass();
-            Field itemId = itemStack.getDeclaredField(GCCoreUtil.isDeobfuscated() ? "item" : "field_151002_e");
+            Field itemId = itemStack.getDeclaredField(GCServerUtil.isDeobfuscated() ? "item" : "field_151002_e");
             itemId.setAccessible(true);
             itemId.set(container, newItem);
             Method forgeInit = itemStack.getDeclaredMethod("forgeInit");

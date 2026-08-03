@@ -23,7 +23,10 @@ import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.blocks.BlockTelepadFake;
@@ -144,8 +147,8 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
                                         ((EntityPlayerMP) e).connection.setPlayerLocation(finalPos.x, finalPos.y, finalPos.z, e.rotationYaw, e.rotationPitch);
                                     }
                                     Galacticraft.packetPipeline
-                                            .sendToDimension(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.C_TELEPAD_SEND, GCCoreUtil.getDimensionID(this.world), new Object[]
-                                                    {finalPos, e.getEntityId()}), GCCoreUtil.getDimensionID(this.world));
+                                            .sendToDimension(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.C_TELEPAD_SEND, GCDimensionUtil.getDimensionID(this.world), new Object[]
+                                                    {finalPos, e.getEntityId()}), GCDimensionUtil.getDimensionID(this.world));
                                 }
 
                                 if (!containedEntities.isEmpty()) {
@@ -187,7 +190,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
                                     case 2:
                                         for (EntityLivingBase e : containedEntities) {
                                             if (e instanceof EntityPlayer) {
-                                                e.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.message.target_no_energy.name")));
+                                                e.sendMessage(new TextComponentString(GCText.translate("gui.message.target_no_energy.name")));
                                             }
                                         }
                                         break;
@@ -214,7 +217,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
         this.inventory = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
         ItemStackHelper.loadAllItems(nbt, this.getInventory());
 
-        if (GCCoreUtil.getEffectiveSide() == Side.SERVER) {
+        if (GCServerUtil.getEffectiveSide() == Side.SERVER) {
             this.setAddress(nbt.getInteger("Address"));
         }
         this.targetAddress = nbt.getInteger("TargetAddress");
@@ -402,7 +405,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
 
         if (this.address >= 0) {
             ShortRangeTelepadHandler.TelepadEntry entry = ShortRangeTelepadHandler.getLocationFromAddress(this.address);
-            this.addressValid = entry == null || (this.world != null && (entry.dimensionID == GCCoreUtil.getDimensionID(this.world) && entry.position.x == this.getPos().getX()
+            this.addressValid = entry == null || (this.world != null && (entry.dimensionID == GCDimensionUtil.getDimensionID(this.world) && entry.position.x == this.getPos().getX()
                     && entry.position.y == this.getPos().getY() && entry.position.z == this.getPos().getZ()));
         } else {
             this.addressValid = false;
@@ -420,7 +423,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
             ShortRangeTelepadHandler.TelepadEntry addressResult = ShortRangeTelepadHandler.getLocationFromAddress(this.targetAddress);
 
             if (addressResult != null) {
-                if (GCCoreUtil.getDimensionID(this.world) == addressResult.dimensionID) {
+                if (GCDimensionUtil.getDimensionID(this.world) == addressResult.dimensionID) {
                     double distance = this.getDistanceSq(addressResult.position.x + 0.5F, addressResult.position.y + 0.5F, addressResult.position.z + 0.5F);
 
                     if (distance < Math.pow(TELEPORTER_RANGE, 2)) {
@@ -457,59 +460,59 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     @SideOnly(Side.CLIENT)
     public String getReceivingStatus() {
         if (!this.addressValid) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.invalid_address.name");
+            return EnumColor.RED + GCText.translate("gui.message.invalid_address.name");
         }
 
         if (this.getEnergyStoredGC() <= 0.0F) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.no_energy.name");
+            return EnumColor.RED + GCText.translate("gui.message.no_energy.name");
         }
 
         if (this.getEnergyStoredGC() <= ENERGY_USE_ON_TELEPORT) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.not_enough_energy.name");
+            return EnumColor.RED + GCText.translate("gui.message.not_enough_energy.name");
         }
 
         if (this.getDisabled(0)) {
-            return EnumColor.ORANGE + GCCoreUtil.translate("gui.status.disabled.name");
+            return EnumColor.ORANGE + GCText.translate("gui.status.disabled.name");
         }
 
-        return EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.message.receiving_active.name");
+        return EnumColor.BRIGHT_GREEN + GCText.translate("gui.message.receiving_active.name");
     }
 
     @SideOnly(Side.CLIENT)
     public String getSendingStatus() {
         if (!this.addressValid) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.invalid_target_address.name");
+            return EnumColor.RED + GCText.translate("gui.message.invalid_target_address.name");
         }
 
         if (this.targetAddressResult == EnumTelepadSearchResult.TOO_FAR) {
-            return EnumColor.RED + GCCoreUtil.translateWithFormat("gui.message.telepad_too_far.name", TELEPORTER_RANGE);
+            return EnumColor.RED + GCText.translateWithFormat("gui.message.telepad_too_far.name", TELEPORTER_RANGE);
         }
 
         if (this.targetAddressResult == EnumTelepadSearchResult.WRONG_DIM) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.telepad_wrong_dim.name");
+            return EnumColor.RED + GCText.translate("gui.message.telepad_wrong_dim.name");
         }
 
         if (this.targetAddressResult == EnumTelepadSearchResult.NOT_FOUND) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.telepad_not_found.name");
+            return EnumColor.RED + GCText.translate("gui.message.telepad_not_found.name");
         }
 
         if (this.targetAddressResult == EnumTelepadSearchResult.TARGET_DISABLED) {
-            return EnumColor.ORANGE + GCCoreUtil.translate("gui.message.telepad_target_disabled.name");
+            return EnumColor.ORANGE + GCText.translate("gui.message.telepad_target_disabled.name");
         }
 
         if (this.getEnergyStoredGC() <= 0.0F) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.no_energy.name");
+            return EnumColor.RED + GCText.translate("gui.message.no_energy.name");
         }
 
         if (this.getEnergyStoredGC() <= ENERGY_USE_ON_TELEPORT) {
-            return EnumColor.RED + GCCoreUtil.translate("gui.message.not_enough_energy.name");
+            return EnumColor.RED + GCText.translate("gui.message.not_enough_energy.name");
         }
 
         if (this.getDisabled(0)) {
-            return EnumColor.ORANGE + GCCoreUtil.translate("gui.status.disabled.name");
+            return EnumColor.ORANGE + GCText.translate("gui.status.disabled.name");
         }
 
-        return EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("gui.message.sending_active.name");
+        return EnumColor.BRIGHT_GREEN + GCText.translate("gui.message.sending_active.name");
     }
 
     @SideOnly(Side.CLIENT)

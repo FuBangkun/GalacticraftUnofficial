@@ -16,7 +16,7 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.JavaUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
@@ -876,9 +876,9 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
     @Override
     public String getShiftDescription(int meta) {
         return switch (this.type) {
-            case CLEAR -> GCCoreUtil.translate("tile.space_glass.clear.description");
-            case VANILLA -> GCCoreUtil.translate("tile.space_glass.description");
-            default -> GCCoreUtil.translate("tile.space_glass.strong.description");
+            case CLEAR -> GCText.translate("tile.space_glass.clear.description");
+            case VANILLA -> GCText.translate("tile.space_glass.description");
+            default -> GCText.translate("tile.space_glass.strong.description");
         };
     }
 

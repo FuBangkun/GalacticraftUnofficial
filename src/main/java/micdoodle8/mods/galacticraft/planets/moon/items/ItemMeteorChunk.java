@@ -10,10 +10,10 @@ package micdoodle8.mods.galacticraft.planets.moon.items;
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteorChunk;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteorChunk;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -103,7 +103,7 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity {
                 burnTime = 45.0F;
             }
 
-            tooltip.add(GCCoreUtil.translate("item.hot_description.name") + " " + burnTime + GCCoreUtil.translate("gui.seconds"));
+            tooltip.add(GCText.translate("item.hot_description.name") + " " + burnTime + GCText.translate("gui.seconds"));
         }
     }
 

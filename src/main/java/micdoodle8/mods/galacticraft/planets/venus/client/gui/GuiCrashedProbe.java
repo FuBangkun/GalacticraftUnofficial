@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.planets.venus.client.gui;
 
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.venus.inventory.ContainerCrashedProbe;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityCrashedProbe;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -47,6 +47,6 @@ public class GuiCrashedProbe extends GuiContainerGC {
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
         String displayString = this.geothermalGenerator.getName();
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 7, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 94, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, this.ySize - 94, 4210752);
     }
 }

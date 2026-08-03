@@ -15,7 +15,7 @@ import mezz.jei.api.recipe.IRecipeCategory;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 
@@ -32,7 +32,7 @@ public class CircuitFabricatorRecipeCategory implements IRecipeCategory {
 
     public CircuitFabricatorRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createDrawable(circuitFabTex, 3, 4, 168, 101);
-        this.localizedName = GCCoreUtil.translate("tile.machine2.5.name");
+        this.localizedName = GCText.translate("tile.machine2.5.name");
 
         IDrawableStatic progressBarDrawable = guiHelper.createDrawable(circuitFabTex, 176, 17, 51, 10);
         this.progressBar = guiHelper.createAnimatedDrawable(progressBarDrawable, 70, IDrawableAnimated.StartDirection.LEFT, false);

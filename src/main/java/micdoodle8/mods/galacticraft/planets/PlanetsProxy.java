@@ -1,6 +1,7 @@
 package micdoodle8.mods.galacticraft.planets;
 
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.planets.venus.tick.VenusTickHandlerServer;
 import micdoodle8.mods.galacticraft.planets.venus.tile.SolarModuleNetwork;
 import net.minecraft.entity.player.EntityPlayer;
@@ -101,13 +102,13 @@ public class PlanetsProxy implements IGuiHandler {
     }
 
     public void unregisterNetwork(SolarModuleNetwork solarNetwork) {
-        if (GCCoreUtil.getEffectiveSide().isServer()) {
+        if (GCServerUtil.getEffectiveSide().isServer()) {
             VenusTickHandlerServer.removeSolarNetwork(solarNetwork);
         }
     }
 
     public void registerNetwork(SolarModuleNetwork solarNetwork) {
-        if (GCCoreUtil.getEffectiveSide().isServer()) {
+        if (GCServerUtil.getEffectiveSide().isServer()) {
             VenusTickHandlerServer.addSolarNetwork(solarNetwork);
         }
     }

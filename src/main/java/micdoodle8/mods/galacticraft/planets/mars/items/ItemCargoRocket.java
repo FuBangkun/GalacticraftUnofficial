@@ -18,7 +18,7 @@ import micdoodle8.mods.galacticraft.core.items.ISortableVehicle;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryVehicle;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityCargoRocket;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -154,14 +154,14 @@ public class ItemCargoRocket extends Item implements IHoldableItem, ISortableVeh
         }
 
         if (type.getPreFueled()) {
-            tooltip.add(EnumColor.RED + "§o" + GCCoreUtil.translate("gui.creative_only.desc"));
+            tooltip.add(EnumColor.RED + "§o" + GCText.translate("gui.creative_only.desc"));
         }
 
         EntityCargoRocket rocket = new EntityCargoRocket(FMLClientHandler.instance().getWorldClient(), 0, 0, 0, EnumRocketType.values()[par1ItemStack.getItemDamage()]);
         int fuel = par1ItemStack.hasTagCompound() ? par1ItemStack.getTagCompound().getInteger("RocketFuel") : 0;
-        tooltip.add(GCCoreUtil.translate("gui.message.fuel.name") + ": " + fuel + " / " + rocket.fuelTank.getCapacity());
+        tooltip.add(GCText.translate("gui.message.fuel.name") + ": " + fuel + " / " + rocket.fuelTank.getCapacity());
 
-        tooltip.add(EnumColor.AQUA + GCCoreUtil.translate("gui.requires_controller.desc"));
+        tooltip.add(EnumColor.AQUA + GCText.translate("gui.requires_controller.desc"));
     }
 
     @Override

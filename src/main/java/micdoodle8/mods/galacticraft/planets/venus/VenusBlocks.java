@@ -10,7 +10,6 @@ package micdoodle8.mods.galacticraft.planets.venus;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockGC;
 import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
-import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemBlockLaser;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.*;
 import micdoodle8.mods.galacticraft.planets.venus.items.ItemBlockBasicVenus;
 import net.minecraft.block.Block;
@@ -67,7 +66,7 @@ public class VenusBlocks implements IPlanetsBlocks {
         registerBlock(scorchedRock, ItemBlockGC.class);
         registerBlock(solarArrayModule, ItemBlockDesc.class);
         registerBlock(solarArrayController, ItemBlockDesc.class);
-        registerBlock(laserTurret, ItemBlockLaser.class);
+        registerBlock(laserTurret, ItemBlockDesc.class);
         registerBlock(sulphuricAcid, ItemBlockDesc.class);
         VenusFluids.sulphuricAcid.setBlock(sulphuricAcid);
         FluidRegistry.addBucketForFluid(VenusFluids.sulphuricAcid);

@@ -13,7 +13,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.IMachineSides;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.IBlockState;
@@ -101,7 +101,7 @@ public abstract class BlockMachineBase extends BlockTileGC implements IShiftDesc
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.typeBase.fromMetadata(meta).getShiftDescriptionKey());
+        return GCText.translate(this.typeBase.fromMetadata(meta).getShiftDescriptionKey());
     }
 
     @Override

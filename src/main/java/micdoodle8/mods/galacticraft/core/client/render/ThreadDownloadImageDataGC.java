@@ -78,7 +78,7 @@ public class ThreadDownloadImageDataGC extends SimpleTexture {
 
         if (this.imageThread == null) {
             if (this.field_152434_e != null && this.field_152434_e.isFile()) {
-                Galacticraft.LOGGER.debug("Loading http texture from local cache (%s)", this.field_152434_e);
+                Galacticraft.LOGGER.debug("Loading http texture from local cache ({})", this.field_152434_e);
 
                 try {
                     this.bufferedImage = ImageIO.read(this.field_152434_e);
@@ -102,7 +102,7 @@ public class ThreadDownloadImageDataGC extends SimpleTexture {
             @Override
             public void run() {
                 HttpURLConnection httpurlconnection = null;
-                Galacticraft.LOGGER.debug("Downloading http texture from %s to %s", ThreadDownloadImageDataGC.this.imageUrl, ThreadDownloadImageDataGC.this.field_152434_e);
+                Galacticraft.LOGGER.debug("Downloading http texture from {} to {}", ThreadDownloadImageDataGC.this.imageUrl, ThreadDownloadImageDataGC.this.field_152434_e);
 
                 try {
                     httpurlconnection = (HttpURLConnection) (new URL(ThreadDownloadImageDataGC.this.imageUrl)).openConnection();

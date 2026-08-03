@@ -7,10 +7,10 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.world.gen;
 
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.MapGenBaseMeta;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
 import micdoodle8.mods.galacticraft.core.perlin.generator.GradientNoise;
+import micdoodle8.mods.galacticraft.mixin.early.BiomeAccessor;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockBasicVenus;
 import net.minecraft.block.BlockFalling;
@@ -156,7 +156,7 @@ public class ChunkProviderVenus extends ChunkProviderBase {
             for (int j = 0; j < 16; ++j) {
                 Biome biomegenbase = biomes[j + i * 16];
                 if (biomegenbase == null) {
-                    biomegenbase = BiomeAdaptive.biomeDefault;
+                    biomegenbase = BiomeVenus.venusFlat;
                 }
                 biomegenbase.genTerrainBlocks(this.world, this.rand, primer, x * 16 + i, z * 16 + j, this.stoneNoise[j + i * 16]);
             }
@@ -205,8 +205,8 @@ public class ChunkProviderVenus extends ChunkProviderBase {
                 for (int j1 = -i1; j1 <= i1; ++j1) {
                     for (int k1 = -i1; k1 <= i1; ++k1) {
                         Biome biomegenbase1 = this.biomesForGeneration[k + j1 + 2 + (l + k1 + 2) * 10];
-                        float f5 = biomegenbase1.getBaseHeight();
-                        float f6 = biomegenbase1.getHeightVariation();
+                        float f5 = ((BiomeAccessor) biomegenbase1).invokeGetBaseHeight();
+                        float f6 = ((BiomeAccessor) biomegenbase1).invokeGetHeightVariation();
 
                         if (this.worldType == WorldType.AMPLIFIED && f5 > 0.0F) {
                             f5 = 1.0F + f5 * 2.0F;
@@ -215,7 +215,7 @@ public class ChunkProviderVenus extends ChunkProviderBase {
 
                         float f7 = this.parabolicField[j1 + 2 + (k1 + 2) * 5] / (f5 + 2.0F);
 
-                        if (biomegenbase1.getBaseHeight() > biomegenbase.getBaseHeight()) {
+                        if (((BiomeAccessor) biomegenbase1).invokeGetBaseHeight() > ((BiomeAccessor) biomegenbase).invokeGetBaseHeight()) {
                             f7 /= 2.0F;
                         }
 
@@ -294,7 +294,7 @@ public class ChunkProviderVenus extends ChunkProviderBase {
         long k = this.rand.nextLong() / 2L * 2L + 1L;
         long l = this.rand.nextLong() / 2L * 2L + 1L;
         this.rand.setSeed(x * k + z * l ^ this.world.getSeed());
-        boolean isValley = biomegenbase instanceof BiomeAdaptive && ((BiomeAdaptive) biomegenbase).isInstance(BiomeGenVenusValley.class);
+        boolean isValley = biomegenbase instanceof BiomeGenVenusValley;
         ForgeEventFactory.onChunkPopulate(true, this, this.world, this.rand, x, z, false);
         if (this.rand.nextInt(isValley ? 3 : 10) == 0) {
             int i2 = this.rand.nextInt(16) + 8;

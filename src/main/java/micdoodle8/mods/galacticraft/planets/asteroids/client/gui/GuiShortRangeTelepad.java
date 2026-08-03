@@ -18,7 +18,7 @@ import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.ContainerShortRangeTelepad;
 import micdoodle8.mods.galacticraft.planets.asteroids.network.PacketSimpleAsteroids;
@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCallback {
 
@@ -57,7 +58,7 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
     public void drawScreen(int par1, int par2, float par3) {
         this.enableControllerButton.enabled = this.telepad.disableCooldown <= 0;
 
-        this.enableControllerButton.displayString = this.telepad.getDisabled(0) ? GCCoreUtil.translate("gui.button.enable.name") : GCCoreUtil.translate("gui.button.disable.name");
+        this.enableControllerButton.displayString = this.telepad.getDisabled(0) ? GCText.translate("gui.button.enable.name") : GCText.translate("gui.button.disable.name");
 
         super.drawScreen(par1, par2, par3);
     }
@@ -83,7 +84,7 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
         this.buttonList.clear();
         final int var5 = (this.width - this.xSize) / 2;
         final int var6 = (this.height - this.ySize) / 2;
-        this.enableControllerButton = new GuiButton(0, var5 + 70 + 124 - 72, var6 + 16, 48, 20, GCCoreUtil.translate("gui.button.enable.name"));
+        this.enableControllerButton = new GuiButton(0, var5 + 70 + 124 - 72, var6 + 16, 48, 20, GCText.translate("gui.button.enable.name"));
         this.address = new GuiElementTextBox(1, this, var5 + 66, var6 + 16, 48, 20, "", true, 6, false);
         this.targetAddress = new GuiElementTextBox(2, this, var5 + 122, var6 + 16 + 22, 48, 20, "", true, 6, false);
         this.buttonList.add(this.enableControllerButton);
@@ -96,12 +97,12 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
         this.electricInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.electricInfoRegion);
         List<String> batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 151, (this.height - this.ySize) / 2 + 104, 18, 18, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.telepad.desc.0"));
+        batterySlotDesc = new ArrayList<>(GCText.translateWithSplit("gui.telepad.desc.0"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 5, (this.height - this.ySize) / 2 + 20, 59, 13, batterySlotDesc, this.width, this.height, this));
-        batterySlotDesc = new ArrayList<>(GCCoreUtil.translateWithSplit("gui.telepad.desc.1"));
+        batterySlotDesc = new ArrayList<>(GCText.translateWithSplit("gui.telepad.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 5, (this.height - this.ySize) / 2 + 42, 117, 13, batterySlotDesc, this.width, this.height, this));
     }
 
@@ -109,7 +110,7 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
     protected void actionPerformed(GuiButton par1GuiButton) {
         if (par1GuiButton.enabled) {
             if (par1GuiButton.id == 0) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                         {this.telepad.getPos(), 0}));
             }
         }
@@ -120,9 +121,9 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
         String displayString = this.telepad.getName();
         this.fontRenderer.drawString(displayString, this.xSize / 2 - this.fontRenderer.getStringWidth(displayString) / 2, 5, 4210752);
 
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, 115, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.address.name") + ":", 7, 22, 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.dest_address.name") + ":", 7, 44, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, 115, 4210752);
+        this.fontRenderer.drawString(GCText.translate("gui.message.address.name") + ":", 7, 22, 4210752);
+        this.fontRenderer.drawString(GCText.translate("gui.message.dest_address.name") + ":", 7, 44, 4210752);
         this.fontRenderer.drawString(this.telepad.getReceivingStatus(), 7, 66, 4210752);
         if (!this.telepad.getReceivingStatus().equals(this.telepad.getSendingStatus())) {
             this.fontRenderer.drawString(this.telepad.getSendingStatus(), 7, 88, 4210752);
@@ -139,7 +140,7 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
         this.drawTexturedModalRect(var5, var6, 0, 0, this.xSize, this.ySize);
 
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
         EnergyDisplayHelper.getEnergyDisplayTooltip(this.telepad.getEnergyStoredGC(), this.telepad.getMaxEnergyStoredGC(), electricityDesc);
         this.electricInfoRegion.tooltipStrings = electricityDesc;
 
@@ -163,12 +164,12 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
         if (textBox.equals(this.address)) {
             this.telepad.address = textBox.getIntegerValue();
             Galacticraft.packetPipeline
-                    .sendToServer(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
+                    .sendToServer(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
                             {0, this.telepad.getPos(), this.telepad.address}));
         } else if (textBox.equals(this.targetAddress)) {
             this.telepad.targetAddress = textBox.getIntegerValue();
             Galacticraft.packetPipeline
-                    .sendToServer(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
+                    .sendToServer(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
                             {1, this.telepad.getPos(), this.telepad.targetAddress}));
         }
     }

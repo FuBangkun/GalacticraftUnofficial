@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityDish;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -118,7 +118,7 @@ public class BlockDish extends BlockTileGC implements IShiftDescription, IPartia
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate("tile.radio_telescope.description");
+        return GCText.translate("tile.radio_telescope.description");
     }
 
     @Override

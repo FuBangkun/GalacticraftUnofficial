@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion
 import micdoodle8.mods.galacticraft.core.entities.EntityBuggy;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerBuggy;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.client.FMLClientHandler;
@@ -48,22 +48,22 @@ public class GuiBuggy extends GuiContainerGC {
     public void initGui() {
         super.initGui();
         List<String> oxygenDesc = new ArrayList<>();
-        oxygenDesc.add(GCCoreUtil.translate("gui.fuel_tank.desc.0"));
-        oxygenDesc.add(GCCoreUtil.translate("gui.fuel_tank.desc.1"));
+        oxygenDesc.add(GCText.translate("gui.fuel_tank.desc.0"));
+        oxygenDesc.add(GCText.translate("gui.fuel_tank.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 71, (this.height - this.ySize) / 2 + 6, 36, 40, oxygenDesc, this.width, this.height, this));
     }
 
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.fuel.name"), 8, 2 + 3, 4210752);
+        this.fontRenderer.drawString(GCText.translate("gui.message.fuel.name"), 8, 2 + 3, 4210752);
 
-        this.fontRenderer.drawString(GCCoreUtil.translate(this.upperChestInventory.getName()), 8, this.type == 0 ? 50 : 39, 4210752);
+        this.fontRenderer.drawString(GCText.translate(this.upperChestInventory.getName()), 8, this.type == 0 ? 50 : 39, 4210752);
 
         if (this.mc.player != null && this.mc.player.getRidingEntity() != null && this.mc.player.getRidingEntity() instanceof EntityBuggy) {
-            this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.fuel.name") + ":", 125, 15 + 3, 4210752);
+            this.fontRenderer.drawString(GCText.translate("gui.message.fuel.name") + ":", 125, 15 + 3, 4210752);
             final double percentage = ((EntityBuggy) this.mc.player.getRidingEntity()).getScaledFuelLevel(100);
             final String color = percentage > 80.0D ? EnumColor.BRIGHT_GREEN.getCode() : percentage > 40.0D ? EnumColor.ORANGE.getCode() : EnumColor.RED.getCode();
-            final String str = percentage + "% " + GCCoreUtil.translate("gui.message.full.name");
+            final String str = percentage + "% " + GCText.translate("gui.message.full.name");
             this.fontRenderer.drawString(color + str, 117 - str.length() / 2, 20 + 8, 4210752);
         }
     }

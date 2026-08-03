@@ -16,7 +16,7 @@ import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityBuggyFuelerSingle;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPadSingle;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.Block;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -129,9 +129,9 @@ public class BlockLandingPad extends BlockAdvancedTile implements IPartialSealab
     @Override
     public String getShiftDescription(int meta) {
         if (meta == 0) {
-            return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+            return GCText.translate(this.getTranslationKey() + ".description");
         }
-        return GCCoreUtil.translate("tile.buggy_pad.description");
+        return GCText.translate("tile.buggy_pad.description");
     }
 
     @Override

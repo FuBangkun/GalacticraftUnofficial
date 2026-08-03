@@ -13,7 +13,9 @@ import micdoodle8.mods.galacticraft.api.entity.IIgnoreShift;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
 import micdoodle8.mods.galacticraft.core.entities.IScaleableFuelLevel;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCRenderUtil;
+import micdoodle8.mods.galacticraft.core.util.GCOpenContainer;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -143,7 +145,7 @@ public class EntityEntryPodVenus extends EntityLanderBase implements IScaleableF
 
     @Override
     public String getName() {
-        return GCCoreUtil.translate("container.entry_pod.name");
+        return GCText.translate("container.entry_pod.name");
     }
 
     @Override
@@ -176,7 +178,7 @@ public class EntityEntryPodVenus extends EntityLanderBase implements IScaleableF
         }
 
         if (this.getPassengers().isEmpty() && player instanceof EntityPlayerMP) {
-            GCCoreUtil.openParachestInv((EntityPlayerMP) player, this);
+            GCOpenContainer.openParachestInv((EntityPlayerMP) player, this);
             return true;
         } else if (player instanceof EntityPlayerMP) {
             if (!this.onGround) {

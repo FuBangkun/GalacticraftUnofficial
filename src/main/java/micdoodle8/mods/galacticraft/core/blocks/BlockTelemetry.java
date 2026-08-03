@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -31,6 +31,7 @@ import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
 
 import java.util.UUID;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class BlockTelemetry extends BlockAdvancedTile implements IShiftDescription, ISortableBlock {
     // Metadata: 0-3 = orientation; bits 2,3 = reserved for future use
@@ -91,9 +92,9 @@ public class BlockTelemetry extends BlockAdvancedTile implements IShiftDescripti
                     if (fmData != null && fmData.hasKey("linkedUUIDMost") && fmData.hasKey("linkedUUIDLeast")) {
                         UUID uuid = new UUID(fmData.getLong("linkedUUIDMost"), fmData.getLong("linkedUUIDLeast"));
                         ((TileEntityTelemetry) tile).addTrackedEntity(uuid);
-                        entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_succeed.message")));
+                        entityPlayer.sendMessage(new TextComponentString(GCText.translate("gui.telemetry_succeed.message")));
                     } else {
-                        entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_fail.message")));
+                        entityPlayer.sendMessage(new TextComponentString(GCText.translate("gui.telemetry_fail.message")));
 
                         if (fmData == null) {
                             fmData = new NBTTagCompound();
@@ -103,7 +104,7 @@ public class BlockTelemetry extends BlockAdvancedTile implements IShiftDescripti
                     fmData.setInteger("teCoordX", pos.getX());
                     fmData.setInteger("teCoordY", pos.getY());
                     fmData.setInteger("teCoordZ", pos.getZ());
-                    fmData.setInteger("teDim", GCCoreUtil.getDimensionID(world));
+                    fmData.setInteger("teDim", GCDimensionUtil.getDimensionID(world));
                     return true;
                 }
 
@@ -112,9 +113,9 @@ public class BlockTelemetry extends BlockAdvancedTile implements IShiftDescripti
                     if (wearing.hasTagCompound() && wearing.getTagCompound().hasKey("teDim")) {
                         return false;
                     }
-                    entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_fail_wearing_it.message")));
+                    entityPlayer.sendMessage(new TextComponentString(GCText.translate("gui.telemetry_fail_wearing_it.message")));
                 } else {
-                    entityPlayer.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.telemetry_fail_no_frequency_module.message")));
+                    entityPlayer.sendMessage(new TextComponentString(GCText.translate("gui.telemetry_fail_no_frequency_module.message")));
                 }
             }
         }
@@ -123,7 +124,7 @@ public class BlockTelemetry extends BlockAdvancedTile implements IShiftDescripti
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override

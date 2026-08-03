@@ -24,7 +24,9 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.IPacket;
 import micdoodle8.mods.galacticraft.core.network.PacketFluidNetworkUpdate;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -216,7 +218,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
             }
         }
 
-        if (doTransfer && totalSend > 0 && GCCoreUtil.getEffectiveSide().isServer()) {
+        if (doTransfer && totalSend > 0 && GCServerUtil.getEffectiveSide().isServer()) {
             this.didTransfer = true;
             this.transferDelay = 2;
         }
@@ -255,11 +257,11 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
 
     private IPacket getAddTransmitterUpdate() {
         BlockPos pos = ((TileEntity) this.pipes.iterator().next()).getPos();
-        return PacketFluidNetworkUpdate.getAddTransmitterUpdate(GCCoreUtil.getDimensionID(this.world), pos, this.firstUpdate, this.pipesAdded);
+        return PacketFluidNetworkUpdate.getAddTransmitterUpdate(GCDimensionUtil.getDimensionID(this.world), pos, this.firstUpdate, this.pipesAdded);
     }
 
     public void onUpdate() {
-        if (GCCoreUtil.getEffectiveSide().isServer()) {
+        if (GCServerUtil.getEffectiveSide().isServer()) {
             Iterator<DelayQueue> iterator = this.updateQueue.iterator();
 
             try {
@@ -284,7 +286,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
                 if (this.updateDelay == 0) {
                     BlockPos pos = ((TileEntity) this.pipes.iterator().next()).getPos();
                     Galacticraft.packetPipeline.sendToAllAround(this.getAddTransmitterUpdate(),
-                            new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(this.world), pos.getX(), pos.getY(), pos.getZ(), 30.0));
+                            new NetworkRegistry.TargetPoint(GCDimensionUtil.getDimensionID(this.world), pos.getX(), pos.getY(), pos.getZ(), 30.0));
                     this.firstUpdate = false;
                     this.pipesAdded.clear();
                     this.needsUpdate = true;
@@ -309,8 +311,8 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
 
             if (this.didTransfer != this.prevTransfer || this.needsUpdate) {
                 BlockPos pos = ((TileEntity) this.pipes.iterator().next()).getPos();
-                Galacticraft.packetPipeline.sendToAllAround(PacketFluidNetworkUpdate.getFluidUpdate(GCCoreUtil.getDimensionID(this.world), pos, this.buffer, this.didTransfer),
-                        new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(this.world), pos.getX(), pos.getY(), pos.getZ(), 20.0));
+                Galacticraft.packetPipeline.sendToAllAround(PacketFluidNetworkUpdate.getFluidUpdate(GCDimensionUtil.getDimensionID(this.world), pos, this.buffer, this.didTransfer),
+                        new NetworkRegistry.TargetPoint(GCDimensionUtil.getDimensionID(this.world), pos.getX(), pos.getY(), pos.getZ(), 20.0));
                 this.needsUpdate = false;
             }
 
@@ -354,7 +356,7 @@ public class FluidNetwork implements IGridNetwork<FluidNetwork, IBufferTransmitt
     public List<Pair<BlockPos, Map<EnumFacing, IFluidHandler>>> getAcceptors(FluidStack toSend) {
         List<Pair<BlockPos, Map<EnumFacing, IFluidHandler>>> toReturn = new LinkedList<>();
 
-        if (GCCoreUtil.getEffectiveSide() == Side.CLIENT) {
+        if (GCServerUtil.getEffectiveSide() == Side.CLIENT) {
             return toReturn;
         }
 

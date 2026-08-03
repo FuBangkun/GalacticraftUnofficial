@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckboxPreLaunch;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -27,6 +27,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 import java.util.Map;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiPreLaunchChecklist extends GuiScreen implements GuiElementCheckboxPreLaunch.ICheckBoxCallback {
     private static final ResourceLocation bookGuiTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/checklist_book.png");
@@ -65,13 +66,13 @@ public class GuiPreLaunchChecklist extends GuiScreen implements GuiElementCheckb
             }
             String title = e.getFirst();
             List<String> checkboxes = e.subList(1, e.size());
-            GuiElementCheckboxPreLaunch element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 11, yPos, GCCoreUtil.translate(title), 0);
+            GuiElementCheckboxPreLaunch element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 11, yPos, GCText.translate(title), 0);
             int size = element.willFit(152 - yPos);
             if (size < 0) {
                 page++;
                 yPos = 25;
                 size = element.willFit(152 - yPos);
-                element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 11, yPos, GCCoreUtil.translate(title), 0);
+                element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 11, yPos, GCText.translate(title), 0);
 
             }
             if (page == this.currPage) {
@@ -82,13 +83,13 @@ public class GuiPreLaunchChecklist extends GuiScreen implements GuiElementCheckb
             yPos += size + mc.fontRenderer.FONT_HEIGHT / 2;
 
             for (String checkbox : checkboxes) {
-                element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 16, yPos, GCCoreUtil.translate("checklist." + checkbox + ".key"), 0);
+                element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 16, yPos, GCText.translate("checklist." + checkbox + ".key"), 0);
                 size = element.willFit(152 - yPos);
                 if (size < 0) {
                     page++;
                     yPos = 25;
                     size = element.willFit(152 - yPos);
-                    element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 16, yPos, GCCoreUtil.translate("checklist." + checkbox + ".key"), 0);
+                    element = new GuiElementCheckboxPreLaunch(index, this, this.width / 2 - 73 + 16, yPos, GCText.translate("checklist." + checkbox + ".key"), 0);
 
                 }
                 if (page == this.currPage) {
@@ -117,7 +118,7 @@ public class GuiPreLaunchChecklist extends GuiScreen implements GuiElementCheckb
         }
 
         // Send changed tag compound to server
-        Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_UPDATE_CHECKLIST, GCCoreUtil.getDimensionID(mc.player.world), new Object[]
+        Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_UPDATE_CHECKLIST, GCDimensionUtil.getDimensionID(mc.player.world), new Object[]
                 {this.tagCompound}));
 
         // Update client item

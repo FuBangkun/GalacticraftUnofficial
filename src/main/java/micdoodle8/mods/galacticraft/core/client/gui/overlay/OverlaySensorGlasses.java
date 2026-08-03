@@ -13,7 +13,7 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -109,7 +109,7 @@ public class OverlaySensorGlasses extends Overlay {
             }
 
             OverlaySensorGlasses.minecraft.fontRenderer.drawString(
-                    GCCoreUtil.translate("gui.sensor.advanced") + ": " + (var2 ? GCCoreUtil.translate("gui.sensor.advancedon") : GCCoreUtil.translate("gui.sensor.advancedoff")), var6 / 2 - 50, 4,
+                    GCText.translate("gui.sensor.advanced") + ": " + (var2 ? GCText.translate("gui.sensor.advancedon") : GCText.translate("gui.sensor.advancedoff")), var6 / 2 - 50, 4,
                     0x03b88f);
 
             try {

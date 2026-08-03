@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.planets.venus.dimension;
 
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
@@ -16,6 +15,7 @@ import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.api.world.IWeatherProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
 import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
@@ -91,14 +91,13 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
 
     @Override
     public Class<? extends BiomeProvider> getBiomeProviderClass() {
-        BiomeAdaptive.setBodyMultiBiome(VenusModule.nodeVenus);
         return BiomeProviderVenus.class;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public float getStarBrightness(float par1) {
-        float f1 = this.world.getCelestialAngle(par1);
+        float f1 = ((WorldProviderAccessor) this).getWorld().getCelestialAngle(par1);
         float f2 = 1.0F - (MathHelper.cos(f1 * Constants.twoPI) * 2.0F + 0.25F);
 
         if (f2 < 0.0F) {
@@ -211,29 +210,30 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
 
     @Override
     protected void updateWeatherOverride() {
-        if (!this.world.isRemote) {
+        World world1 = ((WorldProviderAccessor) this).getWorld();
+        if (!world1.isRemote) {
             if (--this.rainTime <= 0) {
                 this.raining = !this.raining;
                 if (this.raining) {
-                    this.rainTime = (this.world.rand.nextInt(3600) + 1000);
+                    this.rainTime = (world1.rand.nextInt(3600) + 1000);
                 } else {
-                    this.rainTime = (this.world.rand.nextInt(2000) + 1000);
+                    this.rainTime = (world1.rand.nextInt(2000) + 1000);
                 }
             }
 
             if (--this.rainChange <= 0) {
-                this.targetRain = 0.15F + this.world.rand.nextFloat() * 0.45F;
-                this.rainChange = (this.world.rand.nextInt(200) + 100);
+                this.targetRain = 0.15F + world1.rand.nextFloat() * 0.45F;
+                this.rainChange = (world1.rand.nextInt(200) + 100);
             }
 
-            float strength = this.world.rainingStrength;
-            this.world.prevRainingStrength = strength;
+            float strength = world1.rainingStrength;
+            world1.prevRainingStrength = strength;
             if (this.raining && strength < this.targetRain) {
                 strength += 0.004F;
             } else if (!this.raining || strength > this.targetRain) {
                 strength -= 0.004F;
             }
-            this.world.rainingStrength = MathHelper.clamp(strength, 0.0F, 0.6F);
+            world1.rainingStrength = MathHelper.clamp(strength, 0.0F, 0.6F);
         }
     }
 

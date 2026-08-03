@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -170,7 +170,7 @@ public class SpaceRace {
     public String getTeamName() {
         String ret = this.teamName;
         if (SpaceRace.DEFAULT_NAME.equals(ret)) {
-            ret = GCCoreUtil.translate(SpaceRace.DEFAULT_NAME);
+            ret = GCText.translate(SpaceRace.DEFAULT_NAME);
         }
         return ret;
     }

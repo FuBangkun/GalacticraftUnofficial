@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.command;
 import com.google.common.collect.Sets;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceStationWorldData;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
@@ -60,7 +60,7 @@ public class CommandSpaceStationRemoveOwner extends CommandBase {
                     GCPlayerStats stats = GCPlayerStats.get(playerBase);
 
                     if (stats.getSpaceStationDimensionData().isEmpty()) {
-                        throw new WrongUsageException(GCCoreUtil.translate("commands.ssinvite.not_found"));
+                        throw new WrongUsageException(GCText.translate("commands.ssinvite.not_found"));
                     } else {
                         for (Map.Entry<Integer, Integer> e : stats.getSpaceStationDimensionData().entrySet()) {
                             final SpaceStationWorldData data = SpaceStationWorldData.getStationData(playerBase.world, e.getValue(), playerBase);
@@ -77,7 +77,7 @@ public class CommandSpaceStationRemoveOwner extends CommandBase {
                                 data.getAllowedPlayers().remove(str);
                                 data.markDirty();
                             } else {
-                                throw new CommandException(GCCoreUtil.translateWithFormat("commands.ssuninvite.no_player", "\"" + var3 + "\""));
+                                throw new CommandException(GCText.translateWithFormat("commands.ssuninvite.no_player", "\"" + var3 + "\""));
                             }
                         }
                     }
@@ -87,11 +87,11 @@ public class CommandSpaceStationRemoveOwner extends CommandBase {
             }
 
         } else {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)));
+            throw new WrongUsageException(GCText.translateWithFormat("commands.ssinvite.wrong_usage", this.getUsage(sender)));
         }
 
         if (playerBase != null) {
-            playerBase.sendMessage(new TextComponentString(GCCoreUtil.translateWithFormat("gui.spacestation.removesuccess", var3)));
+            playerBase.sendMessage(new TextComponentString(GCText.translateWithFormat("gui.spacestation.removesuccess", var3)));
         }
     }
 

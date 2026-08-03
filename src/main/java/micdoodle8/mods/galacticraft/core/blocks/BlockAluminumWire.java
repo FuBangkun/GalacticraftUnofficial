@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityAluminumWire;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityAluminumWireSwitch;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.SoundType;
 import net.minecraft.block.material.Material;
@@ -276,10 +276,10 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
     @Override
     public String getShiftDescription(int itemDamage) {
         return switch (itemDamage) {
-            case 0 -> GCCoreUtil.translate("tile.aluminum_wire.alu_wire.description");
-            case 1 -> GCCoreUtil.translate("tile.aluminum_wire.alu_wire_heavy.description");
-            case 2 -> GCCoreUtil.translate("tile.aluminum_wire.alu_wire_switch.description");
-            case 3 -> GCCoreUtil.translate("tile.aluminum_wire.alu_wire_switch_heavy.description");
+            case 0 -> GCText.translate("tile.aluminum_wire.alu_wire.description");
+            case 1 -> GCText.translate("tile.aluminum_wire.alu_wire_heavy.description");
+            case 2 -> GCText.translate("tile.aluminum_wire.alu_wire_switch.description");
+            case 3 -> GCText.translate("tile.aluminum_wire.alu_wire_switch_heavy.description");
             default -> "";
         };
     }

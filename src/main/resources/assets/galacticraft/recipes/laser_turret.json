@@ -1,0 +1,36 @@
+{
+  "result": {
+    "item": "galacticraft:laser_turret",
+    "count": 1
+  },
+  "pattern": [
+    "UVU",
+    "WXW",
+    "YZY"
+  ],
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "U": {
+      "item": "galacticraft:sensor_lens"
+    },
+    "V": {
+      "item": "galacticraft:item_basic_asteroids",
+      "data": 8
+    },
+    "W": {
+      "item": "galacticraft:item_basic_asteroids",
+      "data": 5
+    },
+    "X": {
+      "item": "galacticraft:telemetry"
+    },
+    "Y": {
+      "item": "galacticraft:item_basic_asteroids",
+      "data": 6
+    },
+    "Z": {
+      "item": "galacticraft:basic_item",
+      "data": 14
+    }
+  }
+}

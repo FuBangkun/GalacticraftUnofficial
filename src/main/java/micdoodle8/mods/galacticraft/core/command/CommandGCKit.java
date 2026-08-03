@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.command;
 
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
@@ -69,7 +69,7 @@ public class CommandGCKit extends CommandBase {
                 throw new CommandException(var6.getMessage());
             }
         } else {
-            throw new WrongUsageException(GCCoreUtil.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)));
+            throw new WrongUsageException(GCText.translateWithFormat("commands.dimensiontp.too_many", this.getUsage(sender)));
         }
     }
 }

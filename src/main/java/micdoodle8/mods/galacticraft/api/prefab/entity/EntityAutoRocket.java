@@ -7,7 +7,6 @@
 
 package micdoodle8.mods.galacticraft.api.prefab.entity;
 
-import com.google.common.base.Predicate;
 import io.netty.buffer.ByteBuf;
 import jakarta.annotation.Nonnull;
 import lombok.Getter;
@@ -16,6 +15,7 @@ import micdoodle8.mods.galacticraft.api.entity.IEntityNoisy;
 import micdoodle8.mods.galacticraft.api.entity.ILandable;
 import micdoodle8.mods.galacticraft.api.tile.IFuelDock;
 import micdoodle8.mods.galacticraft.api.tile.ILandingPadAttachable;
+import micdoodle8.mods.galacticraft.api.tile.ILaunchController;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
@@ -31,12 +31,10 @@ import micdoodle8.mods.galacticraft.core.event.EventLandingPadRemoval;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
 import micdoodle8.mods.galacticraft.core.util.*;
-import micdoodle8.mods.galacticraft.api.tile.ILaunchController;
 import net.minecraft.block.Block;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.SoundEvents;
@@ -62,6 +60,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 /**
  * Do not include this prefab class in your released mod download.
@@ -109,28 +110,35 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     public boolean checkLaunchValidity() {
         this.statusMessageCooldown = 40;
 
-        if (this.hasValidFuel()) {
-            if (this.launchPhase == EnumLaunchPhase.UNIGNITED.ordinal() && !this.world.isRemote) {
-                if (!this.setFrequency()) {
-                    this.destinationFrequency = -1;
-                    this.statusMessage = "%s#%s".formatted(I18n.format("gui.message.frequency.name"), I18n.format("gui.message.not_set.name"));
-                    this.statusColour = "§c";
-                    return false;
-                } else {
-                    this.statusMessage = I18n.format("gui.message.success.name");
-                    this.statusColour = "§a";
-                    return true;
-                }
-            }
-        } else {
-            this.destinationFrequency = -1;
-            this.statusMessage = "%s#%s".formatted(I18n.format("gui.message.not_enough.name"), I18n.format("gui.message.fuel.name"));
-            this.statusColour = "§c";
+        if (!this.hasValidFuel()) {
+            setLaunchStatus(I18n.format("gui.message.not_enough.name") + "#" + I18n.format("gui.message.fuel.name"), "§c");
             return false;
         }
 
-        this.destinationFrequency = -1;
+        if (this.launchPhase == EnumLaunchPhase.UNIGNITED.ordinal() && !this.world.isRemote) {
+            if (!this.setFrequency()) {
+                setLaunchStatus(I18n.format("gui.message.frequency.name") + "#" + I18n.format("gui.message.not_set.name"), "§c");
+                return false;
+            }
+
+            setLaunchStatus(I18n.format("gui.message.success.name"), "§a");
+            return true;
+        }
+
+        resetDestination();
         return false;
+    }
+
+    private void setLaunchStatus(String message, String colour) {
+        this.statusMessage = message;
+        this.statusColour = colour;
+        if (!"§a".equals(colour)) {
+            this.destinationFrequency = -1;
+        }
+    }
+
+    private void resetDestination() {
+        this.destinationFrequency = -1;
     }
 
     public boolean setFrequency() {
@@ -153,7 +161,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     }
 
     protected boolean setTarget(boolean doSet, int destFreq) {
-        WorldServer[] servers = GCCoreUtil.getWorldServerList(this.world);
+        WorldServer[] servers = GCDimensionUtil.getWorldServerList(this.world);
         for (var serverWorld : servers) {
             List<TileEntity> tileEntities = serverWorld.loadedTileEntityList;
             for (int i = 0; i < tileEntities.size(); i++) {
@@ -569,7 +577,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
                     var entity = FMLClientHandler.instance().getWorldClient().getEntityByID(shouldBeMountedId);
                     if (entity != null) {
                         if (entity.dimension != this.dimension && entity instanceof EntityPlayerMP playerMP) {
-                            entity = WorldUtil.forceRespawnClient(this.dimension, entity.world.getDifficulty().getId(), entity.world.getWorldInfo().getTerrainType().getName(), playerMP.interactionManager.getGameType().getID());
+                            entity = EntityTransfer.forceRespawnClient(this.dimension, entity.world.getDifficulty().getId(), entity.world.getWorldInfo().getTerrainType().getName(), playerMP.interactionManager.getGameType().getID());
                         }
                         entity.startRiding(this);
                     }
@@ -581,7 +589,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
                     var entity = FMLClientHandler.instance().getWorldClient().getEntityByID(shouldBeMountedId);
                     if (entity != null) {
                         if (entity.dimension != this.dimension && entity instanceof EntityPlayerMP playerMP) {
-                            entity = WorldUtil.forceRespawnClient(this.dimension, entity.world.getDifficulty().getId(), entity.world.getWorldInfo().getTerrainType().getName(), playerMP.interactionManager.getGameType().getID());
+                            entity = EntityTransfer.forceRespawnClient(this.dimension, entity.world.getDifficulty().getId(), entity.world.getWorldInfo().getTerrainType().getName(), playerMP.interactionManager.getGameType().getID());
                         }
                         entity.startRiding(this);
                     }
@@ -677,19 +685,19 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         this.setLaunchPhase(EnumLaunchPhase.UNIGNITED);
         this.timeUntilLaunch = 0;
         if (!this.world.isRemote && !this.getPassengers().isEmpty() && this.getPassengers().getFirst() instanceof EntityPlayerMP playerMP) {
-            playerMP.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.rocket.warning.nogyroscope")));
+            playerMP.sendMessage(new TextComponentString(GCText.translate("gui.rocket.warning.nogyroscope")));
         }
     }
 
     public void failMessageLaunchController() {
         if (!this.world.isRemote && !this.getPassengers().isEmpty() && this.getPassengers().getFirst() instanceof EntityPlayerMP playerMP) {
-            playerMP.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.rocket.warning.launchcontroller")));
+            playerMP.sendMessage(new TextComponentString(GCText.translate("gui.rocket.warning.launchcontroller")));
         }
     }
 
     public void failMessageInsufficientFuel() {
         if (!this.world.isRemote && !this.getPassengers().isEmpty() && this.getPassengers().getFirst() instanceof EntityPlayerMP playerMP) {
-            playerMP.sendMessage(new TextComponentString(GCCoreUtil.translate("gui.rocket.warning.fuelinsufficient")));
+            playerMP.sendMessage(new TextComponentString(GCText.translate("gui.rocket.warning.fuelinsufficient")));
         }
     }
 
@@ -1095,7 +1103,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         }
 
         public String getTitle() {
-            return GCCoreUtil.translate("gui.message.%s.name".formatted(this.title));
+            return GCText.translate("gui.message." + this.title + ".name");
         }
     }
 }

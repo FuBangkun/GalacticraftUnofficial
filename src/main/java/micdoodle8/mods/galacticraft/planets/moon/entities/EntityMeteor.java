@@ -9,16 +9,14 @@ package micdoodle8.mods.galacticraft.planets.moon.entities;
 
 import micdoodle8.mods.galacticraft.api.entity.ILaserTrackableFast;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
+import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import net.minecraft.block.BlockAir;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.MoverType;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
@@ -29,7 +27,6 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 
@@ -59,11 +56,8 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast {
         this.setSize(size);
     }
 
-    public static DamageSource causeMeteorDamage(EntityMeteor par0EntityMeteor, Entity par1Entity) {
-        if (par1Entity instanceof EntityPlayer) {
-            I18n.translateToLocalFormatted("death." + "meteor", PlayerUtil.getName(((EntityPlayer) par1Entity)) + " was hit by a meteor! That's gotta hurt!");
-        }
-        return new EntityDamageSourceIndirect("explosion", par0EntityMeteor, par1Entity).setProjectile();
+    public static DamageSource causeMeteorDamage(EntityMeteor entityMeteor, Entity entity) {
+        return new EntityDamageSourceIndirect("meteor", entityMeteor, entity).setProjectile();
     }
 
     @Override
@@ -145,7 +139,7 @@ public class EntityMeteor extends Entity implements ILaserTrackableFast {
                 }
                 BlockPos above = pos.up();
                 if (this.world.getBlockState(above).getBlock() instanceof BlockAir) {
-                    this.world.setBlockState(above, GCBlocks.fallenMeteor.getDefaultState(), 3);
+                    this.world.setBlockState(above, MoonBlocks.fallenMeteor.getDefaultState(), 3);
                 }
 
                 if (movingObjPos.entityHit != null) {

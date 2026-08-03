@@ -13,7 +13,9 @@ import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerOxygenCollector;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenCollector;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCRenderUtil;
+import micdoodle8.mods.galacticraft.core.util.GCOpenContainer;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
@@ -42,8 +44,8 @@ public class GuiOxygenCollector extends GuiContainerGC {
     public void initGui() {
         super.initGui();
         List<String> batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 31, (this.height - this.ySize) / 2 + 26, 18, 18, batterySlotDesc, this.width, this.height, this));
         this.oxygenInfoRegion.xPosition = (this.width - this.xSize) / 2 + 112;
         this.oxygenInfoRegion.yPosition = (this.height - this.ySize) / 2 + 24;
@@ -60,20 +62,20 @@ public class GuiOxygenCollector extends GuiContainerGC {
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
         this.fontRenderer.drawString(this.collector.getName(), 8, 10, 4210752);
-        GCCoreUtil.drawStringRightAligned(GCCoreUtil.translate("gui.message.out.name") + ":", 99, 25, 4210752, this.fontRenderer);
-        GCCoreUtil.drawStringRightAligned(GCCoreUtil.translate("gui.message.in.name") + ":", 99, 37, 4210752, this.fontRenderer);
-        GCCoreUtil.drawStringCentered(GCCoreUtil.translate("gui.message.status.name") + ": " + this.getStatus(), this.xSize / 2, 50, 4210752, this.fontRenderer);
-        String status = GCCoreUtil.translate("gui.status.collecting.name") + ": " + (int) (0.5F + Math.min(this.collector.lastOxygenCollected * 20F, TileEntityOxygenCollector.OUTPUT_PER_TICK * 20F))
-                + GCCoreUtil.translate("gui.per_second");
-        GCCoreUtil.drawStringCentered(status, this.xSize / 2, 60, 4210752, this.fontRenderer);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 90 + 2, 4210752);
+        GCRenderUtil.drawStringRightAligned(GCText.translate("gui.message.out.name") + ":", 99, 25, 4210752, this.fontRenderer);
+        GCRenderUtil.drawStringRightAligned(GCText.translate("gui.message.in.name") + ":", 99, 37, 4210752, this.fontRenderer);
+        GCRenderUtil.drawStringCentered(GCText.translate("gui.message.status.name") + ": " + this.getStatus(), this.xSize / 2, 50, 4210752, this.fontRenderer);
+        String status = GCText.translate("gui.status.collecting.name") + ": " + (int) (0.5F + Math.min(this.collector.lastOxygenCollected * 20F, TileEntityOxygenCollector.OUTPUT_PER_TICK * 20F))
+                + GCText.translate("gui.per_second");
+        GCRenderUtil.drawStringCentered(status, this.xSize / 2, 60, 4210752, this.fontRenderer);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, this.ySize - 90 + 2, 4210752);
     }
 
     private String getStatus() {
         String returnValue = this.collector.getGUIstatus();
 
-        if (returnValue.equals(EnumColor.DARK_GREEN + GCCoreUtil.translate("gui.status.active.name")) && this.collector.lastOxygenCollected <= 0.0F) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate("gui.status.missingleaves.name");
+        if (returnValue.equals(EnumColor.DARK_GREEN + GCText.translate("gui.status.active.name")) && this.collector.lastOxygenCollected <= 0.0F) {
+            return EnumColor.DARK_RED + GCText.translate("gui.status.missingleaves.name");
         }
 
         return returnValue;
@@ -102,15 +104,15 @@ public class GuiOxygenCollector extends GuiContainerGC {
             }
 
             List<String> oxygenDesc = new ArrayList<>();
-            oxygenDesc.add(GCCoreUtil.translate("gui.oxygen_storage.desc.0"));
-            oxygenDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.oxygen_storage.desc.1") + ": "
+            oxygenDesc.add(GCText.translate("gui.oxygen_storage.desc.0"));
+            oxygenDesc.add(EnumColor.YELLOW + GCText.translate("gui.oxygen_storage.desc.1") + ": "
                     + ((int) (double) this.collector.getOxygenStored() + " / " + (int) (double) this.collector.getMaxOxygenStored()));
             this.oxygenInfoRegion.tooltipStrings = oxygenDesc;
 
             List<String> electricityDesc = new ArrayList<>();
-            electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
+            electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
             EnergyDisplayHelper.getEnergyDisplayTooltip(this.collector.getEnergyStoredGC(), this.collector.getMaxEnergyStoredGC(), electricityDesc);
-//			electricityDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.energy_storage.desc.1") + ((int) Math.floor(this.collector.getEnergyStoredGC()) + " / " + (int) Math.floor(this.collector.getMaxEnergyStoredGC())));
+//			electricityDesc.add(EnumColor.YELLOW + GCText.translate("gui.energy_storage.desc.1") + ((int) Math.floor(this.collector.getEnergyStoredGC()) + " / " + (int) Math.floor(this.collector.getMaxEnergyStoredGC())));
             this.electricInfoRegion.tooltipStrings = electricityDesc;
         }
     }

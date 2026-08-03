@@ -19,7 +19,7 @@ public class BiomeOrbit extends BiomeGenBaseGC {
     public static final Biome space = new BiomeOrbit(BiomeData.builder().biomeName("Space").build());
 
     private BiomeOrbit(BiomeData properties) {
-        super(properties, true);
+        super(properties);
         this.spawnableMonsterList.clear();
         this.spawnableWaterCreatureList.clear();
         this.spawnableCreatureList.clear();

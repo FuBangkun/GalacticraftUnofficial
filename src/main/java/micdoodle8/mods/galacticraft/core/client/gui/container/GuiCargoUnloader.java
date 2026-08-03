@@ -16,7 +16,7 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityCargoUnloader;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.ResourceLocation;
@@ -24,6 +24,7 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiCargoUnloader extends GuiContainerGC {
     private static final ResourceLocation unloaderTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/cargo_loader.png");
@@ -42,7 +43,7 @@ public class GuiCargoUnloader extends GuiContainerGC {
     @Override
     protected void actionPerformed(GuiButton par1GuiButton) {
         if (par1GuiButton.id == 0) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCCoreUtil.getDimensionID(this.mc.world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
                     {this.cargoUnloader.getPos(), 0}));
         }
     }
@@ -51,8 +52,8 @@ public class GuiCargoUnloader extends GuiContainerGC {
     public void initGui() {
         super.initGui();
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
-        electricityDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.energy_storage.desc.1")
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
+        electricityDesc.add(EnumColor.YELLOW + GCText.translate("gui.energy_storage.desc.1")
                 + ((int) Math.floor(this.cargoUnloader.getEnergyStoredGC()) + " / " + (int) Math.floor(this.cargoUnloader.getMaxEnergyStoredGC())));
         this.electricInfoRegion.tooltipStrings = electricityDesc;
         this.electricInfoRegion.xPosition = (this.width - this.xSize) / 2 + 107;
@@ -61,10 +62,10 @@ public class GuiCargoUnloader extends GuiContainerGC {
         this.electricInfoRegion.parentHeight = this.height;
         this.infoRegions.add(this.electricInfoRegion);
         List<String> batterySlotDesc = new ArrayList<>();
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.0"));
-        batterySlotDesc.add(GCCoreUtil.translate("gui.battery_slot.desc.1"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.0"));
+        batterySlotDesc.add(GCText.translate("gui.battery_slot.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + 9, (this.height - this.ySize) / 2 + 26, 18, 18, batterySlotDesc, this.width, this.height, this));
-        this.buttonList.add(this.buttonLoadItems = new GuiButton(0, this.width / 2 - 1, this.height / 2 - 23, 76, 20, GCCoreUtil.translate("gui.button.unloaditems.name")));
+        this.buttonList.add(this.buttonLoadItems = new GuiButton(0, this.width / 2 - 1, this.height / 2 - 23, 76, 20, GCText.translate("gui.button.unloaditems.name")));
     }
 
     @Override
@@ -73,28 +74,28 @@ public class GuiCargoUnloader extends GuiContainerGC {
         int offsetY = 45;
         this.fontRenderer.drawString(this.cargoUnloader.getName(), 60, 12, 4210752);
         this.buttonLoadItems.enabled = this.cargoUnloader.disableCooldown == 0;
-        this.buttonLoadItems.displayString = !this.cargoUnloader.getDisabled(0) ? GCCoreUtil.translate("gui.button.stopunloading.name") : GCCoreUtil.translate("gui.button.unloaditems.name");
-        this.fontRenderer.drawString(GCCoreUtil.translate("gui.message.status.name") + ": " + this.getStatus(), 28 + offsetX, 45 + 23 - 46 + offsetY, 4210752);
+        this.buttonLoadItems.displayString = !this.cargoUnloader.getDisabled(0) ? GCText.translate("gui.button.stopunloading.name") : GCText.translate("gui.button.unloaditems.name");
+        this.fontRenderer.drawString(GCText.translate("gui.message.status.name") + ": " + this.getStatus(), 28 + offsetX, 45 + 23 - 46 + offsetY, 4210752);
         // this.fontRenderer.drawString("" +
         // this.cargoUnloader.storage.getMaxExtract(), 28 + offsetX, 56 + 23 -
         // 46 + offsetY, 4210752);
         // this.fontRenderer.drawString(ElectricityDisplay.getDisplay(this.cargoUnloader.getVoltage(),
         // ElectricUnit.VOLTAGE), 28 + offsetX, 68 + 23 - 46 + offsetY,
         // 4210752);
-        this.fontRenderer.drawString(GCCoreUtil.translate("container.inventory"), 8, this.ySize - 90, 4210752);
+        this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, this.ySize - 90, 4210752);
     }
 
     private String getStatus() {
         if (this.cargoUnloader.noTarget) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate("gui.status.notargetunload.name");
+            return EnumColor.DARK_RED + GCText.translate("gui.status.notargetunload.name");
         }
 
         if (this.cargoUnloader.targetEmpty) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate("gui.status.targetempty.name");
+            return EnumColor.DARK_RED + GCText.translate("gui.status.targetempty.name");
         }
 
         if (this.cargoUnloader.targetNoInventory) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate("gui.status.noinvtarget.name");
+            return EnumColor.DARK_RED + GCText.translate("gui.status.noinvtarget.name");
         }
 
         return this.cargoUnloader.getGUIstatus();
@@ -109,9 +110,9 @@ public class GuiCargoUnloader extends GuiContainerGC {
         this.drawTexturedModalRect(var5, var6 + 5, 0, 0, this.xSize, this.ySize);
 
         List<String> electricityDesc = new ArrayList<>();
-        electricityDesc.add(GCCoreUtil.translate("gui.energy_storage.desc.0"));
+        electricityDesc.add(GCText.translate("gui.energy_storage.desc.0"));
         EnergyDisplayHelper.getEnergyDisplayTooltip(this.cargoUnloader.getEnergyStoredGC(), this.cargoUnloader.getMaxEnergyStoredGC(), electricityDesc);
-//		electricityDesc.add(EnumColor.YELLOW + GCCoreUtil.translate("gui.energy_storage.desc.1") + ((int) Math.floor(this.cargoUnloader.getEnergyStoredGC()) + " / " + (int) Math.floor(this.cargoUnloader.getMaxEnergyStoredGC())));
+//		electricityDesc.add(EnumColor.YELLOW + GCText.translate("gui.energy_storage.desc.1") + ((int) Math.floor(this.cargoUnloader.getEnergyStoredGC()) + " / " + (int) Math.floor(this.cargoUnloader.getMaxEnergyStoredGC())));
         this.electricInfoRegion.tooltipStrings = electricityDesc;
 
         if (this.cargoUnloader.getEnergyStoredGC() > 0) {

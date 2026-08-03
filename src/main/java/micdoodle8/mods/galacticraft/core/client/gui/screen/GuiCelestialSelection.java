@@ -58,6 +58,9 @@ import org.lwjgl.util.vector.Vector4f;
 import java.io.IOException;
 import java.nio.FloatBuffer;
 import java.util.*;
+import micdoodle8.mods.galacticraft.core.util.SpaceStationData;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiCelestialSelection extends GuiScreen {
 
@@ -505,7 +508,7 @@ public class GuiCelestialSelection extends GuiScreen {
                             return;
                         }
                         dimensionID = mapping;
-                        WorldProvider spacestation = WorldUtil.getProviderForDimensionClient(dimensionID);
+                        WorldProvider spacestation = DimensionLookup.getProviderForDimensionClient(dimensionID);
                         if (spacestation != null) {
                             dimension = "Space Station " + mapping;
                         } else {
@@ -514,13 +517,13 @@ public class GuiCelestialSelection extends GuiScreen {
                         }
                     } else {
                         dimensionID = this.selectedBody.getDimensionID();
-                        dimension = WorldUtil.getDimensionName(WorldUtil.getProviderForDimensionClient(dimensionID));
+                        dimension = DimensionLookup.getDimensionName(DimensionLookup.getProviderForDimensionClient(dimensionID));
                     }
 
                     if (dimension.contains("$")) {
                         this.mc.gameSettings.thirdPersonView = 0;
                     }
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_TELEPORT_ENTITY, GCCoreUtil.getDimensionID(mc.world), new Object[]{dimensionID}));
+                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_TELEPORT_ENTITY, GCDimensionUtil.getDimensionID(mc.world), new Object[]{dimensionID}));
 
                     mc.displayGuiScreen(new GuiTeleporting(dimensionID));
                 } catch (Exception e) {
@@ -591,10 +594,10 @@ public class GuiCelestialSelection extends GuiScreen {
         if (!this.mapMode) {
             if (x >= RHS - 95 && x < RHS && y > LHS + 181 + canCreateOffset && y < LHS + 182 + 12 + canCreateOffset) {
                 if (this.selectedBody != null) {
-                    SpaceStationRecipe recipe = WorldUtil.getSpaceStationRecipe(this.selectedBody.getDimensionID());
+                    SpaceStationRecipe recipe = SpaceStationData.getSpaceStationRecipe(this.selectedBody.getDimensionID());
                     if (recipe != null && this.canCreateSpaceStation(this.selectedBody)) {
                         if (recipe.matches(this.mc.player, false) || this.mc.player.capabilities.isCreativeMode) {
-                            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_BIND_SPACE_STATION_ID, GCCoreUtil.getDimensionID(this.mc.world), new Object[]{this.selectedBody.getDimensionID()}));
+                            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_BIND_SPACE_STATION_ID, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]{this.selectedBody.getDimensionID()}));
                             // Zoom in on Overworld to show the new SpaceStation
                             // if not already zoomed
                             if (!this.isZoomed()) {
@@ -655,7 +658,7 @@ public class GuiCelestialSelection extends GuiScreen {
                             Integer spacestationID = data != null ? data.getStationDimensionID() : null;
                             if (spacestationID != null) {
                                 data.setStationName(this.renamingString);
-                                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_RENAME_SPACE_STATION, GCCoreUtil.getDimensionID(this.mc.world), new Object[]{this.renamingString, spacestationID}));
+                                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_RENAME_SPACE_STATION, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]{this.renamingString, spacestationID}));
                             }
                         }
                     }
@@ -1260,7 +1263,7 @@ public class GuiCelestialSelection extends GuiScreen {
             this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
             GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
             this.drawTexturedModalRect(width / 2 - 43, LHS, 86, 15, 266, 0, 172, 29, false, false);
-            String str = GCCoreUtil.translate("gui.message.catalog.name").toUpperCase();
+            String str = GCText.translate("gui.message.catalog.name").toUpperCase();
             this.fontRenderer.drawString(str, width / 2 - this.fontRenderer.getStringWidth(str) / 2, LHS + this.fontRenderer.FONT_HEIGHT / 2, WHITE);
 
             if (this.selectedBody != null) {
@@ -1273,7 +1276,7 @@ public class GuiCelestialSelection extends GuiScreen {
                 }
 
                 this.drawTexturedModalRect(LHS, LHS, 88, 13, 0, 392, 148, 22, false, false);
-                str = GCCoreUtil.translate("gui.message.back.name").toUpperCase();
+                str = GCText.translate("gui.message.back.name").toUpperCase();
                 this.fontRenderer.drawString(str, LHS + 45 - this.fontRenderer.getStringWidth(str) / 2, LHS + this.fontRenderer.FONT_HEIGHT / 2 - 2, WHITE);
 
                 this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
@@ -1294,47 +1297,47 @@ public class GuiCelestialSelection extends GuiScreen {
                 int fontPosY = menuTopLeft + GuiCelestialSelection.BORDER_EDGE_SIZE + this.fontRenderer.FONT_HEIGHT / 2 - 2;
                 this.drawTexturedModalRect(posX, menuTopLeft + 12, 133, 196, 0, 0, 266, 392, false, false);
 
-                str = GCCoreUtil.translate("gui.message.daynightcycle.name") + ":";
+                str = GCText.translate("gui.message.daynightcycle.name") + ":";
                 this.fontRenderer.drawString(str, posX + 5, fontPosY + 14, CYAN);
-                str = GCCoreUtil.translate("gui.message." + this.selectedBody.getName() + ".daynightcycle.0.name");
+                str = GCText.translate("gui.message." + this.selectedBody.getName() + ".daynightcycle.0.name");
                 this.fontRenderer.drawString(str, posX + 10, fontPosY + 25, WHITE);
-                str = GCCoreUtil.translate("gui.message." + this.selectedBody.getName() + ".daynightcycle.1.name");
+                str = GCText.translate("gui.message." + this.selectedBody.getName() + ".daynightcycle.1.name");
                 if (!str.isEmpty()) {
                     this.fontRenderer.drawString(str, posX + 10, fontPosY + 36, WHITE);
                 }
 
-                str = GCCoreUtil.translate("gui.message.surfacegravity.name") + ":";
+                str = GCText.translate("gui.message.surfacegravity.name") + ":";
                 this.fontRenderer.drawString(str, posX + 5, fontPosY + 50, CYAN);
-                str = GCCoreUtil.translate("gui.message." + this.selectedBody.getName() + ".surfacegravity.0.name");
+                str = GCText.translate("gui.message." + this.selectedBody.getName() + ".surfacegravity.0.name");
                 this.fontRenderer.drawString(str, posX + 10, fontPosY + 61, WHITE);
-                str = GCCoreUtil.translate("gui.message." + this.selectedBody.getName() + ".surfacegravity.1.name");
+                str = GCText.translate("gui.message." + this.selectedBody.getName() + ".surfacegravity.1.name");
                 if (!str.isEmpty()) {
                     this.fontRenderer.drawString(str, posX + 10, fontPosY + 72, WHITE);
                 }
 
-                str = GCCoreUtil.translate("gui.message.surfacecomposition.name") + ":";
+                str = GCText.translate("gui.message.surfacecomposition.name") + ":";
                 this.fontRenderer.drawString(str, posX + 5, fontPosY + 88, CYAN);
-                str = GCCoreUtil.translate("gui.message." + this.selectedBody.getName() + ".surfacecomposition.0.name");
+                str = GCText.translate("gui.message." + this.selectedBody.getName() + ".surfacecomposition.0.name");
                 this.fontRenderer.drawString(str, posX + 10, fontPosY + 99, WHITE);
-                str = GCCoreUtil.translate("gui.message." + this.selectedBody.getName() + ".surfacecomposition.1.name");
+                str = GCText.translate("gui.message." + this.selectedBody.getName() + ".surfacecomposition.1.name");
                 if (!str.isEmpty()) {
                     this.fontRenderer.drawString(str, posX + 10, fontPosY + 110, WHITE);
                 }
 
-                str = GCCoreUtil.translate("gui.message.atmosphere.name") + ":";
+                str = GCText.translate("gui.message.atmosphere.name") + ":";
                 this.fontRenderer.drawString(str, posX + 5, fontPosY + 126, CYAN);
-                str = GCCoreUtil.translate("gui.message." + this.selectedBody.getName() + ".atmosphere.0.name");
+                str = GCText.translate("gui.message." + this.selectedBody.getName() + ".atmosphere.0.name");
                 this.fontRenderer.drawString(str, posX + 10, fontPosY + 137, WHITE);
-                str = GCCoreUtil.translate("gui.message." + this.selectedBody.getName() + ".atmosphere.1.name");
+                str = GCText.translate("gui.message." + this.selectedBody.getName() + ".atmosphere.1.name");
                 if (!str.isEmpty()) {
                     this.fontRenderer.drawString(str, posX + 10, fontPosY + 148, WHITE);
                 }
 
-                str = GCCoreUtil.translate("gui.message.meansurfacetemp.name") + ":";
+                str = GCText.translate("gui.message.meansurfacetemp.name") + ":";
                 this.fontRenderer.drawString(str, posX + 5, fontPosY + 165, CYAN);
-                str = GCCoreUtil.translate("gui.message." + this.selectedBody.getName() + ".meansurfacetemp.0.name");
+                str = GCText.translate("gui.message." + this.selectedBody.getName() + ".meansurfacetemp.0.name");
                 this.fontRenderer.drawString(str, posX + 10, fontPosY + 176, WHITE);
-                str = GCCoreUtil.translate("gui.message." + this.selectedBody.getName() + ".meansurfacetemp.1.name");
+                str = GCText.translate("gui.message." + this.selectedBody.getName() + ".meansurfacetemp.1.name");
                 if (!str.isEmpty()) {
                     this.fontRenderer.drawString(str, posX + 10, fontPosY + 187, WHITE);
                 }
@@ -1349,7 +1352,7 @@ public class GuiCelestialSelection extends GuiScreen {
             this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
             GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
             this.drawTexturedModalRect(LHS, LHS, 74, 11, 0, 392, 148, 22, false, false);
-            str = GCCoreUtil.translate("gui.message.catalog.name").toUpperCase();
+            str = GCText.translate("gui.message.catalog.name").toUpperCase();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.fontRenderer.drawString(str, LHS + 40 - fontRenderer.getStringWidth(str) / 2, LHS + 1, WHITE);
 
@@ -1382,7 +1385,7 @@ public class GuiCelestialSelection extends GuiScreen {
                 GL11.glColor4f(1.0F, 0.0F, 0.0F, 1);
                 this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
                 this.drawTexturedModalRect(RHS - 74, LHS, 74, 11, 0, 392, 148, 22, true, false);
-                str = GCCoreUtil.translate("gui.message.exit.name").toUpperCase();
+                str = GCText.translate("gui.message.exit.name").toUpperCase();
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 this.fontRenderer.drawString(str, RHS - 40 - fontRenderer.getStringWidth(str) / 2, LHS + 1, WHITE);
             }
@@ -1421,10 +1424,10 @@ public class GuiCelestialSelection extends GuiScreen {
                     GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
 
                     if (stationsForPlanet.get(this.selectedStationOwner) == null) {
-                        str = GCCoreUtil.translate("gui.message.select_ss.name");
+                        str = GCText.translate("gui.message.select_ss.name");
                         this.drawSplitString(str, RHS - 47, LHS + 20, 91, WHITE, false, false);
                     } else {
-                        str = GCCoreUtil.translate("gui.message.ss_owner.name");
+                        str = GCText.translate("gui.message.ss_owner.name");
                         this.fontRenderer.drawString(str, RHS - 85, LHS + 18, WHITE);
                         str = this.selectedStationOwner;
                         this.fontRenderer.drawString(str, RHS - 47 - this.fontRenderer.getStringWidth(str) / 2, LHS + 30, WHITE);
@@ -1469,7 +1472,7 @@ public class GuiCelestialSelection extends GuiScreen {
                 if (this.canCreateSpaceStation(this.selectedBody) && (!selBodyIsSpaceStation)) {
                     GL11.glColor4f(0.0F, 0.6F, 1.0F, 1);
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain1);
-                    int canCreateLength = Math.max(0, this.drawSplitString(GCCoreUtil.translate("gui.message.can_create_space_station.name"), 0, 0, 91, 0, true, true) - 2);
+                    int canCreateLength = Math.max(0, this.drawSplitString(GCText.translate("gui.message.can_create_space_station.name"), 0, 0, 91, 0, true, true) - 2);
                     canCreateOffset = canCreateLength * this.fontRenderer.FONT_HEIGHT;
 
                     this.drawTexturedModalRect(RHS - 95, LHS + 134, 93, 4, 159, 102, 93, 4, false, false);
@@ -1479,7 +1482,7 @@ public class GuiCelestialSelection extends GuiScreen {
                     this.drawTexturedModalRect(RHS - 95, LHS + 138 + canCreateOffset, 93, 43, 159, 106, 93, 43, false, false);
                     this.drawTexturedModalRect(RHS - 79, LHS + 129, 61, 4, 0, 170, 61, 4, false, false);
 
-                    SpaceStationRecipe recipe = WorldUtil.getSpaceStationRecipe(this.selectedBody.getDimensionID());
+                    SpaceStationRecipe recipe = SpaceStationData.getSpaceStationRecipe(this.selectedBody.getDimensionID());
                     if (recipe != null) {
                         GL11.glColor4f(0.0F, 1.0F, 0.1F, 1);
                         boolean validInputMaterials = true;
@@ -1640,13 +1643,13 @@ public class GuiCelestialSelection extends GuiScreen {
                         this.drawTexturedModalRect(RHS - 95, LHS + 182 + canCreateOffset, 93, 12, 0, 174, 93, 12, false, false);
 
                         int color = (int) ((Math.sin(this.ticksSinceMenuOpenF / 5.0) * 0.5 + 0.5) * 255);
-                        this.drawSplitString(GCCoreUtil.translate("gui.message.can_create_space_station.name"), RHS - 48, LHS + 137, 91, ColorUtil.to32BitColor(255, color, 255, color), true, false);
+                        this.drawSplitString(GCText.translate("gui.message.can_create_space_station.name"), RHS - 48, LHS + 137, 91, ColorUtil.to32BitColor(255, color, 255, color), true, false);
 
                         if (!mapMode) {
-                            this.drawSplitString(GCCoreUtil.translate("gui.message.create_ss.name").toUpperCase(), RHS - 48, LHS + 185 + canCreateOffset, 91, WHITE, false, false);
+                            this.drawSplitString(GCText.translate("gui.message.create_ss.name").toUpperCase(), RHS - 48, LHS + 185 + canCreateOffset, 91, WHITE, false, false);
                         }
                     } else {
-                        this.drawSplitString(GCCoreUtil.translate("gui.message.cannot_create_space_station.name"), RHS - 48, LHS + 138, 91, WHITE, true, false);
+                        this.drawSplitString(GCText.translate("gui.message.cannot_create_space_station.name"), RHS - 48, LHS + 138, 91, WHITE, true, false);
                     }
                 }
 
@@ -1654,7 +1657,7 @@ public class GuiCelestialSelection extends GuiScreen {
                 this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.3F - Math.min(0.3F, this.ticksSinceSelectionF / 50.0F));
                 this.drawTexturedModalRect(LHS, LHS, 74, 11, 0, 392, 148, 22, false, false);
-                str = GCCoreUtil.translate("gui.message.catalog.name").toUpperCase();
+                str = GCText.translate("gui.message.catalog.name").toUpperCase();
                 this.fontRenderer.drawString(str, LHS + 40 - fontRenderer.getStringWidth(str) / 2, LHS + 1, WHITE);
 
                 // Top bar title:
@@ -1681,14 +1684,14 @@ public class GuiCelestialSelection extends GuiScreen {
                     }
                     this.drawTexturedModalRect(width / 2 - 30, LHS + 11, 30, 11, 0, 414, 60, 22, false, false);
                     this.drawTexturedModalRect(width / 2, LHS + 11, 30, 11, 128, 414, 60, 22, false, false);
-                    str = GCCoreUtil.translateWithFormat("gui.message.tier.name", this.selectedBody.getTierRequirement() == 0 ? "?" : this.selectedBody.getTierRequirement());
+                    str = GCText.translateWithFormat("gui.message.tier.name", this.selectedBody.getTierRequirement() == 0 ? "?" : this.selectedBody.getTierRequirement());
                     this.fontRenderer.drawString(str, width / 2 - this.fontRenderer.getStringWidth(str) / 2, LHS + 13, canReach ? GREY4 : RED3);
                 }
 
                 str = this.selectedBody.getTranslatedName();
 
                 if (selBodyIsSpaceStation) {
-                    str = GCCoreUtil.translate("gui.message.rename.name").toUpperCase();
+                    str = GCText.translate("gui.message.rename.name").toUpperCase();
                 }
 
                 this.fontRenderer.drawString(str, width / 2 - this.fontRenderer.getStringWidth(str) / 2, LHS + 2, WHITE);
@@ -1707,7 +1710,7 @@ public class GuiCelestialSelection extends GuiScreen {
 
                     this.mc.renderEngine.bindTexture(GuiCelestialSelection.guiMain0);
                     this.drawTexturedModalRect(RHS - 74, LHS, 74, 11, 0, 392, 148, 22, true, false);
-                    str = GCCoreUtil.translate("gui.message.launch.name").toUpperCase();
+                    str = GCText.translate("gui.message.launch.name").toUpperCase();
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                     this.fontRenderer.drawString(str, RHS - 40 - fontRenderer.getStringWidth(str) / 2, LHS + 2, WHITE);
                 }
@@ -1729,13 +1732,13 @@ public class GuiCelestialSelection extends GuiScreen {
                     boolean selIsPlanet = sbNodeButtons != null && GalaxyRegistry.getPlanets().contains(sbNodeButtons);
                     boolean flag1 = selIsPlanet && !GalaxyRegistry.getMoonsForPlanet(sbNodeButtons).isEmpty();
                     if (flag0 && flag1) {
-                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.0.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 2 - sliderPos, 79, GREY5, false, false);
+                        this.drawSplitString(GCText.translate("gui.message.click_again.0.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 2 - sliderPos, 79, GREY5, false, false);
                     } else if (!flag0 && flag1) {
-                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.1.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 6 - sliderPos, 79, GREY5, false, false);
+                        this.drawSplitString(GCText.translate("gui.message.click_again.1.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 6 - sliderPos, 79, GREY5, false, false);
                     } else if (flag0) {
-                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.2.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 6 - sliderPos, 79, GREY5, false, false);
+                        this.drawSplitString(GCText.translate("gui.message.click_again.2.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 6 - sliderPos, 79, GREY5, false, false);
                     } else {
-                        this.drawSplitString(GCCoreUtil.translate("gui.message.click_again.3.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 11 - sliderPos, 79, GREY5, false, false);
+                        this.drawSplitString(GCText.translate("gui.message.click_again.3.name"), RHS - 182 + 41, height - GuiCelestialSelection.BORDER_SIZE - GuiCelestialSelection.BORDER_EDGE_SIZE + 11 - sliderPos, 79, GREY5, false, false);
                     }
                 }
 
@@ -1748,11 +1751,11 @@ public class GuiCelestialSelection extends GuiScreen {
                     this.drawTexturedModalRect(width / 2 - 90 + 8, this.height / 2 - 38 + 18, 161, 13, 159, 67, 161, 13, false, false);
                     this.drawTexturedModalRect(width / 2 - 90 + 17, this.height / 2 - 38 + 59, 72, 12, 159, 80, 72, 12, true, false);
                     this.drawTexturedModalRect(width / 2, this.height / 2 - 38 + 59, 72, 12, 159, 80, 72, 12, false, false);
-                    str = GCCoreUtil.translate("gui.message.assign_name.name");
+                    str = GCText.translate("gui.message.assign_name.name");
                     this.fontRenderer.drawString(str, width / 2 - this.fontRenderer.getStringWidth(str) / 2, this.height / 2 - 35, WHITE);
-                    str = GCCoreUtil.translate("gui.message.apply.name");
+                    str = GCText.translate("gui.message.apply.name");
                     this.fontRenderer.drawString(str, width / 2 - this.fontRenderer.getStringWidth(str) / 2 - 36, this.height / 2 + 23, WHITE);
-                    str = GCCoreUtil.translate("gui.message.cancel.name");
+                    str = GCText.translate("gui.message.cancel.name");
                     this.fontRenderer.drawString(str, width / 2 + 36 - this.fontRenderer.getStringWidth(str) / 2, this.height / 2 + 23, WHITE);
 
                     if (this.renamingString == null) {

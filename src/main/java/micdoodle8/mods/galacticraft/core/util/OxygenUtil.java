@@ -47,6 +47,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.HashSet;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class OxygenUtil {
     private static HashSet<BlockPos> checked;
@@ -429,7 +430,7 @@ public class OxygenUtil {
     }
 
     public static boolean inOxygenBubble(World worldObj, double avgX, double avgY, double avgZ) {
-        int dimID = GCCoreUtil.getDimensionID(worldObj);
+        int dimID = GCDimensionUtil.getDimensionID(worldObj);
         for (final BlockVec3Dim blockVec : TileEntityOxygenDistributor.loadedTiles) {
             if (blockVec != null && blockVec.dim == dimID) {
                 TileEntity tile = blockVec.getTileEntity();

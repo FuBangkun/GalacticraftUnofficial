@@ -12,7 +12,11 @@ import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
 import micdoodle8.mods.galacticraft.core.inventory.IInventorySettable;
 import micdoodle8.mods.galacticraft.core.inventory.PersistantInventoryCrafting;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamicInventory;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
+import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItem;
@@ -252,7 +256,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
 
     @Override
     public String getName() {
-        return GCCoreUtil.translate("container.magneticcrafting.name");
+        return GCText.translate("container.magneticcrafting.name");
     }
 
     @Override
@@ -263,7 +267,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
     @Override
     public void readFromNBT(NBTTagCompound nbt) {
         super.readFromNBT(nbt);
-        if (GCCoreUtil.getEffectiveSide() == Side.SERVER) {
+        if (GCServerUtil.getEffectiveSide() == Side.SERVER) {
             this.craftMatrix.clear();
             for (int i = 0; i < SIZEINVENTORY; ++i) {
                 this.memory.set(i, ItemStack.EMPTY);
@@ -477,7 +481,7 @@ public class TileEntityCrafting extends TileEntity implements IInventoryDefaults
         ItemStack var7 = this.hiddenOutputBuffer;
 
         if (var7 != null && !var7.isEmpty()) {
-            Random syncRandom = GCCoreUtil.getRandom(pos);
+            Random syncRandom = GCBlockPosHelper.getRandom(pos);
 
             float var8 = syncRandom.nextFloat() * 0.8F + 0.1F;
             float var9 = syncRandom.nextFloat() * 0.8F + 0.1F;

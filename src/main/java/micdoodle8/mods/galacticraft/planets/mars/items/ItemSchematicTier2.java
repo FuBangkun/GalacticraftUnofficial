@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.items.ItemSchematic;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
@@ -75,13 +75,13 @@ public class ItemSchematicTier2 extends ItemSchematic implements ISchematicItem,
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
         switch (par1ItemStack.getItemDamage()) {
             case 0:
-                tooltip.add(GCCoreUtil.translate("schematic.rocket_t3.name"));
+                tooltip.add(GCText.translate("schematic.rocket_t3.name"));
                 break;
             case 1:
-                tooltip.add(GCCoreUtil.translate("schematic.cargo_rocket.name"));
+                tooltip.add(GCText.translate("schematic.cargo_rocket.name"));
                 break;
             case 2:
-                tooltip.add(GCCoreUtil.translate("schematic.astro_miner.name"));
+                tooltip.add(GCText.translate("schematic.astro_miner.name"));
                 break;
         }
     }

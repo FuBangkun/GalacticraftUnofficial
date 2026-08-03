@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
@@ -26,6 +26,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraftforge.items.ItemHandlerHelper;
 
 import java.util.List;
 
@@ -96,7 +97,7 @@ public class ItemFood extends net.minecraft.item.ItemFood implements ISortableIt
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, @Nonnull List<String> tooltip, @Nonnull ITooltipFlag flagIn) {
         int meta = par1ItemStack.getItemDamage();
         if (meta >= 0 && meta < names.length) {
-            tooltip.add(EnumColor.BRIGHT_GREEN + GCCoreUtil.translate("item.canned_food." + names[meta] + ".name"));
+            tooltip.add(EnumColor.BRIGHT_GREEN + GCText.translate("item.canned_food." + names[meta] + ".name"));
         }
     }
 
@@ -133,7 +134,7 @@ public class ItemFood extends net.minecraft.item.ItemFood implements ISortableIt
         if (entityLiving instanceof EntityPlayer player) {
             player.getFoodStats().addStats(this, stack);
 
-            net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(GCItems.canister, 1, 0));
+            ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(GCItems.canister, 1, 0));
         }
 
         worldIn.playSound(null, entityLiving.posX, entityLiving.posY, entityLiving.posZ, SoundEvents.ENTITY_PLAYER_BURP, SoundCategory.PLAYERS, 0.5F, worldIn.rand.nextFloat() * 0.1F + 0.9F);

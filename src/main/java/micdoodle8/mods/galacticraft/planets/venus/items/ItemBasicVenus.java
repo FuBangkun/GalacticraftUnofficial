@@ -13,7 +13,7 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.items.ItemDesc;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -95,7 +95,7 @@ public class ItemBasicVenus extends ItemDesc implements ISortableItem, GCRarity 
     @Override
     public String getShiftDescription(int meta) {
         if (meta == 0) {
-            return GCCoreUtil.translate("item.shield_controller.description");
+            return GCText.translate("item.shield_controller.description");
         }
 
         return "";

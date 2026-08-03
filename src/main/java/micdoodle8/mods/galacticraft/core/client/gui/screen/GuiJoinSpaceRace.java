@@ -23,7 +23,7 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -37,6 +37,7 @@ import org.lwjgl.opengl.GL11;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, ITextBoxCallback {
     protected static final ResourceLocation texture = new ResourceLocation(Reference.MOD_ID, "textures/gui/gui.png");
@@ -77,10 +78,10 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
             this.buttonFlag_yPosition = this.height / 2 - this.height / 3 + 10;
 
             this.buttonList
-                    .add(new GuiElementGradientButton(0, this.width / 2 - this.width / 3 + 15, this.height / 2 - this.height / 4 - 15, 50, 15, GCCoreUtil.translate("gui.space_race.create.close.name")));
+                    .add(new GuiElementGradientButton(0, this.width / 2 - this.width / 3 + 15, this.height / 2 - this.height / 4 - 15, 50, 15, GCText.translate("gui.space_race.create.close.name")));
             final int width = (this.width - this.width / 4) / 2;
             this.buttonList.add(new GuiElementGradientButton(1, this.width / 2 - width / 2, this.buttonFlag_yPosition + this.buttonFlag_height + 60, width, 20,
-                    GCCoreUtil.translateWithFormat("gui.space_race.join.name", this.spaceRaceData.getTeamName())));
+                    GCText.translateWithFormat("gui.space_race.join.name", this.spaceRaceData.getTeamName())));
         }
     }
 
@@ -91,7 +92,7 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
                 this.thePlayer.closeScreen();
                 break;
             case 1:
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ADD_RACE_PLAYER, GCCoreUtil.getDimensionID(mc.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ADD_RACE_PLAYER, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                         {PlayerUtil.getName(this.thePlayer), this.spaceRaceData.getSpaceRaceID()}));
                 this.thePlayer.closeScreen();
                 break;
@@ -119,11 +120,11 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
         this.drawDefaultBackground();
 
         if (this.initialized) {
-            this.drawCenteredString(this.fontRenderer, GCCoreUtil.translate("gui.space_race.join.title.name"), this.width / 2, this.height / 2 - this.height / 3 - 15, 16777215);
+            this.drawCenteredString(this.fontRenderer, GCText.translate("gui.space_race.join.title.name"), this.width / 2, this.height / 2 - this.height / 3 - 15, 16777215);
             this.drawFlagButton(par1, par2);
-            this.drawCenteredString(this.fontRenderer, GCCoreUtil.translate("gui.space_race.join.owner.name") + ": " + this.spaceRaceData.getPlayerNames().getFirst(), this.width / 2,
+            this.drawCenteredString(this.fontRenderer, GCText.translate("gui.space_race.join.owner.name") + ": " + this.spaceRaceData.getPlayerNames().getFirst(), this.width / 2,
                     this.buttonFlag_yPosition + this.buttonFlag_height + 25, ColorUtil.to32BitColor(255, 150, 150, 150));
-            this.drawCenteredString(this.fontRenderer, GCCoreUtil.translateWithFormat("gui.space_race.join.member_count.name", this.spaceRaceData.getPlayerNames().size()), this.width / 2,
+            this.drawCenteredString(this.fontRenderer, GCText.translateWithFormat("gui.space_race.join.member_count.name", this.spaceRaceData.getPlayerNames().size()), this.width / 2,
                     this.buttonFlag_yPosition + this.buttonFlag_height + 40, ColorUtil.to32BitColor(255, 150, 150, 150));
             GL11.glPushMatrix();
             GL11.glTranslatef((float) this.width / 2, this.buttonFlag_yPosition + this.buttonFlag_height + 5 + (float) FMLClientHandler.instance().getClient().fontRenderer.FONT_HEIGHT / 2, 0);

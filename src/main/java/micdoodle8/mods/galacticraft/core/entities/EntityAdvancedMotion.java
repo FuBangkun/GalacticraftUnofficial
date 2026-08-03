@@ -13,7 +13,7 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.PacketEntityUpdate;
 import micdoodle8.mods.galacticraft.core.network.PacketEntityUpdate.IEntityFullSync;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.entity.Entity;
@@ -312,7 +312,7 @@ public abstract class EntityAdvancedMotion extends InventoryEntity implements IC
             }
 
             if (!this.world.isRemote && this.ticks % 5 == 0) {
-                Galacticraft.packetPipeline.sendToAllAround(new PacketEntityUpdate(this), new TargetPoint(GCCoreUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 50.0D));
+                Galacticraft.packetPipeline.sendToAllAround(new PacketEntityUpdate(this), new TargetPoint(GCDimensionUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 50.0D));
             }
         }
 

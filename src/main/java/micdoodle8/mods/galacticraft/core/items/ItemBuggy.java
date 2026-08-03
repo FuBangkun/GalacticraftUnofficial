@@ -16,7 +16,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.EntityBuggy;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryVehicle;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -149,15 +149,15 @@ public class ItemBuggy extends Item implements IHoldableItem, ISortableVehicle, 
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
         int storageType = par1ItemStack.getItemDamage() >= 4 ? par1ItemStack.getItemDamage() - 4 : par1ItemStack.getItemDamage();
         if (storageType != 0) {
-            tooltip.add(GCCoreUtil.translate("gui.vehicle.storage." + (storageType - 1)));
+            tooltip.add(GCText.translate("gui.vehicle.storage." + (storageType - 1)));
         }
 
         if (par1ItemStack.getItemDamage() >= 4) {
-            tooltip.add(EnumColor.RED + "§o" + GCCoreUtil.translate("gui.creative_only.desc"));
+            tooltip.add(EnumColor.RED + "§o" + GCText.translate("gui.creative_only.desc"));
         }
 
         int fuel = par1ItemStack.hasTagCompound() ? par1ItemStack.getTagCompound().getInteger("BuggyFuel") : 0;
-        tooltip.add(GCCoreUtil.translate("gui.message.fuel.name") + ": " + fuel + " / " + EntityBuggy.tankCapacity);
+        tooltip.add(GCText.translate("gui.message.fuel.name") + ": " + fuel + " / " + EntityBuggy.tankCapacity);
     }
 
     @Override

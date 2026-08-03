@@ -1,10 +1,10 @@
 package micdoodle8.mods.galacticraft.planets.moon;
 
-import micdoodle8.mods.galacticraft.planets.moon.items.ItemTier1Rocket;
 import micdoodle8.mods.galacticraft.planets.IPlanetsItems;
 import micdoodle8.mods.galacticraft.planets.moon.items.ItemMeteorChunk;
 import micdoodle8.mods.galacticraft.planets.moon.items.ItemMeteoricIron;
 import micdoodle8.mods.galacticraft.planets.moon.items.ItemMoon;
+import micdoodle8.mods.galacticraft.planets.moon.items.ItemTier1Rocket;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;

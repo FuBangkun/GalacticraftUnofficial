@@ -1,9 +1,15 @@
+/*
+ * Copyright (c) 2023 Team Galacticraft
+ *
+ * Licensed under the MIT license.
+ * See LICENSE file in the project root for details.
+ */
+
 package micdoodle8.mods.galacticraft.api.celestial.traits;
 
 import lombok.Getter;
 import lombok.Setter;
 import micdoodle8.mods.galacticraft.api.celestial.ITrait;
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -18,7 +24,6 @@ import java.util.List;
 @Getter
 public class BiomeSpawnTrait implements ITrait {
     private LinkedList<Biome> biomesToGenerate = new LinkedList<>();
-    private BiomeGenBaseGC[] biomesToAdapt;
     private LinkedList<SpawnListEntry> mobInfo = new LinkedList<>();
     @Setter
     private boolean singleBiome;
@@ -28,20 +33,10 @@ public class BiomeSpawnTrait implements ITrait {
     }
 
     public BiomeSpawnTrait setBiomeInfo(Biome... biomes) {
-        LinkedList<Biome> biomeInfo = new LinkedList<>();
         this.biomesToGenerate = new LinkedList<>();
-        LinkedList<BiomeGenBaseGC> adaptiveBiomes = new LinkedList<>();
-        int index = 0;
         for (Biome b : biomes) {
-            biomeInfo.add(b);
-            if (b instanceof BiomeGenBaseGC && ((BiomeGenBaseGC) b).isAdaptiveBiome) {
-                this.biomesToGenerate.add(BiomeAdaptive.register(index++, (BiomeGenBaseGC) b));
-                adaptiveBiomes.add((BiomeGenBaseGC) b);
-            } else {
-                this.biomesToGenerate.add(b);
-            }
+            this.biomesToGenerate.add(b);
         }
-        this.biomesToAdapt = adaptiveBiomes.toArray(new BiomeGenBaseGC[0]);
         if (biomes.length == 1) {
             this.singleBiome = true;
             this.singleBiomeInfo = biomes[0];
@@ -50,20 +45,12 @@ public class BiomeSpawnTrait implements ITrait {
     }
 
     public List<Biome> getBiomes() {
-        List<Biome> result = new ArrayList<>();
-        for (Biome b : this.biomesToGenerate) {
-            if (b instanceof BiomeAdaptive) {
-                continue;
-            }
-            result.add(b);
-        }
-        return result;
+        return new ArrayList<>(this.biomesToGenerate);
     }
 
     public void setBiomes(Biome[] biomes) {
         if (biomes == null || biomes.length == 0) {
             this.biomesToGenerate = new LinkedList<>();
-            this.biomesToAdapt = new BiomeGenBaseGC[0];
             return;
         }
         setBiomeInfo(biomes);
@@ -91,7 +78,7 @@ public class BiomeSpawnTrait implements ITrait {
         }
         nbt.setTag("mobInfo", mobList);
         NBTTagList biomeList = new NBTTagList();
-        for (Biome b : getBiomes()) {
+        for (Biome b : this.biomesToGenerate) {
             biomeList.appendTag(new NBTTagString(Biome.REGISTRY.getNameForObject(b).toString()));
         }
         nbt.setTag("biomes", biomeList);

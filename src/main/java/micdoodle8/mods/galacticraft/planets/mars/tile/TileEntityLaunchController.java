@@ -20,7 +20,9 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockLandingPadFull;
 import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlockWithInventory;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.world.ChunkLoadingCallback;
 import micdoodle8.mods.galacticraft.core.world.IChunkLoader;
 import micdoodle8.mods.galacticraft.planets.mars.ConfigManagerMars;
@@ -119,7 +121,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
             }
         } else {
             if (this.frequency == -1 && this.destFrequency == -1) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCCoreUtil.getDimensionID(this.world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(this.world), new Object[]
                         {5, this.getPos(), 0}));
             }
         }
@@ -204,7 +206,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
         this.launchPadRemovalDisabled = nbt.getBoolean("LaunchPadRemovalDisabled");
         this.launchSchedulingEnabled = nbt.getBoolean("LaunchPadSchedulingEnabled");
         this.hideTargetDestination = nbt.getBoolean("HideTargetDestination");
-        this.requiresClientUpdate = GCCoreUtil.getEffectiveSide() == Side.SERVER;
+        this.requiresClientUpdate = GCServerUtil.getEffectiveSide() == Side.SERVER;
     }
 
     @Override
@@ -293,7 +295,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
 
         if (this.frequency >= 0) {
             this.frequencyValid = true;
-            WorldServer[] servers = GCCoreUtil.getWorldServerList(this.world);
+            WorldServer[] servers = GCDimensionUtil.getWorldServerList(this.world);
 
             worldLoop:
             for (WorldServer world : servers) {
@@ -307,7 +309,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
                         if (tile2 instanceof TileEntityLaunchController launchController2) {
 
                             if (launchController2.frequency == this.frequency) {
-                                Galacticraft.LOGGER.debug("Launch Controller frequency conflict at {} on dim: {}", tile2.getPos(), GCCoreUtil.getDimensionID(tile2));
+                                Galacticraft.LOGGER.debug("Launch Controller frequency conflict at {} on dim: {}", tile2.getPos(), GCDimensionUtil.getDimensionID(tile2));
                                 this.frequencyValid = false;
                                 break worldLoop;
                             }
@@ -332,7 +334,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
         if (!this.world.isRemote) {
             this.destFrequencyValid = false;
             if (this.destFrequency >= 0) {
-                WorldServer[] servers = GCCoreUtil.getWorldServerList(this.world);
+                WorldServer[] servers = GCDimensionUtil.getWorldServerList(this.world);
                 for (WorldServer world : servers) {
                     for (TileEntity tile2 : new ArrayList<>(world.loadedTileEntityList)) {
                         if (this != tile2) {

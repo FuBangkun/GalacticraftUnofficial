@@ -9,6 +9,7 @@ package micdoodle8.mods.galacticraft.core.util;
 
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
+import micdoodle8.mods.galacticraft.mixin.early.BiomeAccessor;
 import net.minecraft.init.Biomes;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -34,6 +35,7 @@ import java.util.Arrays;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class MapGen extends BiomeProvider implements Runnable {
 
@@ -92,7 +94,7 @@ public class MapGen extends BiomeProvider implements Runnable {
     private NoiseGeneratorOctaves noiseGen3;
 
     public MapGen(World worldIn, int sx, int sz, int cx, int cz, int scale, File file) {
-        this.dimID = GCCoreUtil.getDimensionID(worldIn);
+        this.dimID = GCDimensionUtil.getDimensionID(worldIn);
         this.biomeMapFactor = scale;
         this.tickLimit = Math.min(scale, 16);
         if (MapGen.disabled) {
@@ -549,14 +551,14 @@ public class MapGen extends BiomeProvider implements Runnable {
                 float f2 = 0.0F;
                 float f3 = 0.0F;
                 float f4 = 0.0F;
-                float theMinHeight = biomesGridHeights[xx + 22 + zz * 10].getBaseHeight();
+                float theMinHeight = ((BiomeAccessor) biomesGridHeights[xx + 22 + zz * 10]).invokeGetBaseHeight();
 
                 for (int x = -2; x <= 2; ++x) {
                     int baseIndex = xx + x + 22;
                     for (int z = -2; z <= 2; ++z) {
-                        Biome biomegenbase1 = biomesGridHeights[baseIndex + (zz + z) * 10];
-                        float f5 = this.settings.biomeDepthOffSet + biomegenbase1.getBaseHeight() * this.settings.biomeDepthWeight;
-                        float f6 = this.settings.biomeScaleOffset + biomegenbase1.getHeightVariation() * this.settings.biomeScaleWeight;
+                        BiomeAccessor biomegenbase1 = (BiomeAccessor) biomesGridHeights[baseIndex + (zz + z) * 10];
+                        float f5 = this.settings.biomeDepthOffSet + biomegenbase1.invokeGetBaseHeight() * this.settings.biomeDepthWeight;
+                        float f6 = this.settings.biomeScaleOffset + biomegenbase1.invokeGetHeightVariation() * this.settings.biomeScaleWeight;
 
                         if (amplified && f5 > 0.0F) {
                             f5 = 1.0F + f5 + f5;
@@ -565,7 +567,7 @@ public class MapGen extends BiomeProvider implements Runnable {
 
                         float f7 = parabolicField[x + 12 + z * 5] / (f5 + 2.0F);
 
-                        if (biomegenbase1.getBaseHeight() > theMinHeight) {
+                        if (biomegenbase1.invokeGetBaseHeight() > theMinHeight) {
                             f7 /= 2.0F;
                         }
 

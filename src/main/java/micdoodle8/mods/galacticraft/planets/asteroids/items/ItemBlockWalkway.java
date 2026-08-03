@@ -11,7 +11,7 @@ import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.blocks.BlockWalkway;
 import net.minecraft.block.Block;
 import net.minecraft.client.util.ITooltipFlag;
@@ -34,9 +34,9 @@ public class ItemBlockWalkway extends ItemBlockDesc {
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack itemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
         if (itemStack.getItemDamage() == BlockWalkway.EnumWalkwayType.WALKWAY_WIRE.getMeta()) {
-            tooltip.add(EnumColor.AQUA + GCCoreUtil.translate("tile.aluminum_wire.alu_wire.name"));
+            tooltip.add(EnumColor.AQUA + GCText.translate("tile.aluminum_wire.alu_wire.name"));
         } else if (itemStack.getItemDamage() == BlockWalkway.EnumWalkwayType.WALKWAY_PIPE.getMeta()) {
-            tooltip.add(EnumColor.AQUA + GCCoreUtil.translate(GCBlocks.oxygenPipe.getTranslationKey() + ".name"));
+            tooltip.add(EnumColor.AQUA + GCText.translate(GCBlocks.oxygenPipe.getTranslationKey() + ".name"));
         }
 
         super.addInformation(itemStack, worldIn, tooltip, flagIn);

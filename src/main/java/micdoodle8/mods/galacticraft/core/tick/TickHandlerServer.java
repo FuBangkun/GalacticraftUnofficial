@@ -29,9 +29,10 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidTank;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidTransmitter;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenSealer;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityPainter;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.DimensionLookup;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.MapUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
 import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import micdoodle8.mods.galacticraft.core.wrappers.ScheduledBlockChange;
 import micdoodle8.mods.galacticraft.core.wrappers.ScheduledDimensionChange;
@@ -238,21 +239,21 @@ public class TickHandlerServer {
             for (ScheduledDimensionChange change : TickHandlerServer.scheduledDimensionChanges) {
                 try {
                     GCPlayerStats stats = GCPlayerStats.get(change.getPlayer());
-                    final WorldProvider provider = WorldUtil.getProviderForDimensionServer(change.getDimensionId());
+                    final WorldProvider provider = DimensionLookup.getProviderForDimensionServer(change.getDimensionId());
                     if (provider != null) {
-                        final int dim = GCCoreUtil.getDimensionID(provider);
+                        final int dim = GCDimensionUtil.getDimensionID(provider);
                         Galacticraft.LOGGER.info("Found matching world ({}) for name: {}", dim, change.getDimensionId());
 
                         if (change.getPlayer().world instanceof WorldServer world) {
 
-                            WorldUtil.transferEntityToDimension(change.getPlayer(), dim, world);
+                            EntityTransfer.transferEntityToDimension(change.getPlayer(), dim, world);
                         }
                     } else {
                         Galacticraft.LOGGER.error("World not found when attempting to transfer entity to dimension: {}", change.getDimensionId());
                     }
 
                     stats.setTeleportCooldown(10);
-                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_CLOSE_GUI, GCCoreUtil.getDimensionID(change.getPlayer().world), new Object[]
+                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_CLOSE_GUI, GCDimensionUtil.getDimensionID(change.getPlayer().world), new Object[]
                             {}), change.getPlayer());
                 } catch (Exception e) {
                     Galacticraft.LOGGER.error("Error occurred when attempting to transfer entity to dimension: {}", change.getDimensionId());
@@ -296,7 +297,7 @@ public class TickHandlerServer {
                 for (WorldServer world : worlds) {
                     ChunkProviderServer chunkProviderServer = world.getChunkProvider();
 
-                    Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(GCCoreUtil.getDimensionID(world));
+                    Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(GCDimensionUtil.getDimensionID(world));
 
                     if (footprintMap != null) {
                         boolean mapChanged = false;
@@ -333,7 +334,7 @@ public class TickHandlerServer {
                         }
 
                         if (mapChanged) {
-                            TickHandlerServer.serverFootprintMap.put(GCCoreUtil.getDimensionID(world), footprintMap);
+                            TickHandlerServer.serverFootprintMap.put(GCDimensionUtil.getDimensionID(world), footprintMap);
                         }
                     }
                 }
@@ -344,9 +345,9 @@ public class TickHandlerServer {
                     WorldServer[] worlds = server.worlds;
 
                     for (WorldServer world : worlds) {
-                        if (GCCoreUtil.getDimensionID(world) == targetPoint.dim) {
+                        if (GCDimensionUtil.getDimensionID(world) == targetPoint.dim) {
                             long chunkKey = ChunkPos.asLong(targetPoint.x >> 4, targetPoint.z >> 4);
-                            Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_FOOTPRINTS_REMOVED, GCCoreUtil.getDimensionID(world), new Object[]
+                            Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_FOOTPRINTS_REMOVED, GCDimensionUtil.getDimensionID(world), new Object[]
                                     {chunkKey, new BlockVec3(targetPoint.x, targetPoint.y, targetPoint.z)}), new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
 
 //                            Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(world.provider.dimensionId);
@@ -449,7 +450,7 @@ public class TickHandlerServer {
         if (event.phase == Phase.START) {
             final WorldServer world = (WorldServer) event.world;
 
-            CopyOnWriteArrayList<ScheduledBlockChange> changeList = TickHandlerServer.scheduledBlockChanges.get(GCCoreUtil.getDimensionID(world));
+            CopyOnWriteArrayList<ScheduledBlockChange> changeList = TickHandlerServer.scheduledBlockChanges.get(GCDimensionUtil.getDimensionID(world));
 
             if (changeList != null && !changeList.isEmpty()) {
                 int blockCount = 0;
@@ -474,13 +475,13 @@ public class TickHandlerServer {
                 }
 
                 changeList.clear();
-                TickHandlerServer.scheduledBlockChanges.remove(GCCoreUtil.getDimensionID(world));
+                TickHandlerServer.scheduledBlockChanges.remove(GCDimensionUtil.getDimensionID(world));
                 if (!newList.isEmpty()) {
-                    TickHandlerServer.scheduledBlockChanges.put(GCCoreUtil.getDimensionID(world), new CopyOnWriteArrayList<>(newList));
+                    TickHandlerServer.scheduledBlockChanges.put(GCDimensionUtil.getDimensionID(world), new CopyOnWriteArrayList<>(newList));
                 }
             }
 
-            CopyOnWriteArrayList<BlockVec3> torchList = TickHandlerServer.scheduledTorchUpdates.get(GCCoreUtil.getDimensionID(world));
+            CopyOnWriteArrayList<BlockVec3> torchList = TickHandlerServer.scheduledTorchUpdates.get(GCDimensionUtil.getDimensionID(world));
 
             if (torchList != null && !torchList.isEmpty()) {
                 for (BlockVec3 torch : torchList) {
@@ -494,7 +495,7 @@ public class TickHandlerServer {
                 }
 
                 torchList.clear();
-                TickHandlerServer.scheduledTorchUpdates.remove(GCCoreUtil.getDimensionID(world));
+                TickHandlerServer.scheduledTorchUpdates.remove(GCDimensionUtil.getDimensionID(world));
             }
 
             if (world.provider instanceof IOrbitDimension orbit) {
@@ -507,7 +508,7 @@ public class TickHandlerServer {
 
                     for (Entity e : entityList) {
                         if (e.posY <= minY && e.world == world) {
-                            WorldUtil.transferEntityToDimension(e, dim, world, false, null);
+                            EntityTransfer.transferEntityToDimension(e, dim, world, false, null);
                         }
                     }
                 } catch (Exception ex) {
@@ -515,7 +516,7 @@ public class TickHandlerServer {
                 }
             }
 
-            int dimensionID = GCCoreUtil.getDimensionID(world);
+            int dimensionID = GCDimensionUtil.getDimensionID(world);
             if (worldsNeedingUpdate.contains(dimensionID)) {
                 worldsNeedingUpdate.remove(dimensionID);
                 for (TileEntity obj : event.world.loadedTileEntityList) {
@@ -531,7 +532,7 @@ public class TickHandlerServer {
                 handler.tick(world);
             }
 
-            int dimID = GCCoreUtil.getDimensionID(world);
+            int dimID = GCDimensionUtil.getDimensionID(world);
             Set<BlockPos> edgesList = TickHandlerServer.edgeChecks.get(dimID);
             final HashSet<BlockPos> checkedThisTick = new HashSet<>();
 
@@ -548,7 +549,7 @@ public class TickHandlerServer {
                     }
                 }
 
-                TickHandlerServer.edgeChecks.remove(GCCoreUtil.getDimensionID(world));
+                TickHandlerServer.edgeChecks.remove(GCDimensionUtil.getDimensionID(world));
             }
         }
     }

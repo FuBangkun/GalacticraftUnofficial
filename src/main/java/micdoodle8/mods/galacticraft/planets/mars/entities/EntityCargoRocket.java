@@ -11,13 +11,14 @@ import io.netty.buffer.ByteBuf;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType;
 import micdoodle8.mods.galacticraft.api.entity.IWorldTransferCallback;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket;
-import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
+import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import micdoodle8.mods.galacticraft.planets.mars.util.MarsUtil;
 import net.minecraft.entity.Entity;
@@ -218,14 +219,14 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
 
         if (this.targetVec != null) {
             Galacticraft.LOGGER.debug("Destination location = {}", this.targetVec);
-            if (this.targetDimension != GCCoreUtil.getDimensionID(this.world)) {
+            if (this.targetDimension != GCDimensionUtil.getDimensionID(this.world)) {
                 Galacticraft.LOGGER.debug("Destination is in different dimension: {}", this.targetDimension);
-                WorldProvider targetDim = WorldUtil.getProviderForDimensionServer(this.targetDimension);
+                WorldProvider targetDim = GalacticraftDimensionUtil.getProviderForDimensionServer(this.targetDimension);
 
-                if (targetDim != null && targetDim.world instanceof WorldServer targetWorld) {
+                if (targetDim != null && ((WorldProviderAccessor) targetDim).getWorld() instanceof WorldServer targetWorld) {
                     Galacticraft.LOGGER.debug("Loaded destination dimension {}", this.targetDimension);
                     this.setPosition(this.targetVec.getX() + 0.5F, this.targetVec.getY() + 800, this.targetVec.getZ() + 0.5F);
-                    Entity e = WorldUtil.transferEntityToDimension(this, this.targetDimension, targetWorld, false, null);
+                    Entity e = EntityTransfer.transferEntityToDimension(this, this.targetDimension, targetWorld, false, null);
 
                     if (e instanceof EntityCargoRocket cargoRocket) {
                         Galacticraft.LOGGER.debug("Cargo rocket arrived at destination dimension, going into landing mode.");

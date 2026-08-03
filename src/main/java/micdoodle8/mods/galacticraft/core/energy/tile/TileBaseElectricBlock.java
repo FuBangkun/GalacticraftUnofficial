@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.api.transmission.tile.IConnector;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
@@ -181,22 +181,22 @@ public abstract class TileBaseElectricBlock extends TileBaseUniversalElectrical 
 
     public String getGUIstatus() {
         if (!this.noRedstoneControl && RedstoneUtil.isBlockReceivingRedstone(this.world, this.getPos())) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate("gui.status.off.name");
+            return EnumColor.DARK_RED + GCText.translate("gui.status.off.name");
         }
 
         if (this.getEnergyStoredGC() == 0) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate("gui.status.missingpower.name");
+            return EnumColor.DARK_RED + GCText.translate("gui.status.missingpower.name");
         }
 
         if (this.getDisabled(0)) {
-            return EnumColor.ORANGE + GCCoreUtil.translate("gui.status.ready.name");
+            return EnumColor.ORANGE + GCText.translate("gui.status.ready.name");
         }
 
         if (this.getEnergyStoredGC() < this.storage.getMaxExtract()) {
-            return EnumColor.ORANGE + GCCoreUtil.translate("gui.status.missingpower.name");
+            return EnumColor.ORANGE + GCText.translate("gui.status.missingpower.name");
         }
 
-        return EnumColor.DARK_GREEN + GCCoreUtil.translate("gui.status.active.name");
+        return EnumColor.DARK_GREEN + GCText.translate("gui.status.active.name");
     }
 
     /**
@@ -207,11 +207,11 @@ public abstract class TileBaseElectricBlock extends TileBaseUniversalElectrical 
      */
     public String getGUIstatus(String missingInput, String activeString, boolean shorten) {
         if (!this.noRedstoneControl && RedstoneUtil.isBlockReceivingRedstone(this.world, this.getPos())) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate("gui.status.off.name");
+            return EnumColor.DARK_RED + GCText.translate("gui.status.off.name");
         }
 
         if (this.getEnergyStoredGC() == 0) {
-            return EnumColor.DARK_RED + GCCoreUtil.translate(shorten ? "gui.status.missingpower.short.name" : "gui.status.missingpower.name");
+            return EnumColor.DARK_RED + GCText.translate(shorten ? "gui.status.missingpower.short.name" : "gui.status.missingpower.name");
         }
 
         if (missingInput != null) {
@@ -219,17 +219,17 @@ public abstract class TileBaseElectricBlock extends TileBaseUniversalElectrical 
         }
 
         if (this.getDisabled(0)) {
-            return EnumColor.ORANGE + GCCoreUtil.translate("gui.status.ready.name");
+            return EnumColor.ORANGE + GCText.translate("gui.status.ready.name");
         }
 
         if (this.getEnergyStoredGC() < this.storage.getMaxExtract()) {
-            return EnumColor.ORANGE + GCCoreUtil.translate(shorten ? "gui.status.missingpower.short.name" : "gui.status.missingpower.name");
+            return EnumColor.ORANGE + GCText.translate(shorten ? "gui.status.missingpower.short.name" : "gui.status.missingpower.name");
         }
 
         if (activeString != null) {
             return activeString;
         }
 
-        return EnumColor.RED + GCCoreUtil.translate("gui.status.unknown.name");
+        return EnumColor.RED + GCText.translate("gui.status.unknown.name");
     }
 }

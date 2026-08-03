@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.planets.venus.world.gen;
 
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
 import micdoodle8.mods.galacticraft.planets.venus.world.gen.layer.GenLayerVenus;
 import net.minecraft.util.math.BlockPos;
@@ -60,8 +59,8 @@ public class BiomeProviderVenus extends BiomeProvider {
 
     @Override
     public Biome getBiome(BlockPos pos, Biome defaultBiome) {
-        BiomeAdaptive.setBodyMultiBiome(body);
-        return this.biomeCache.getBiome(pos.getX(), pos.getZ(), BiomeAdaptive.biomeDefault);
+        Biome fallback = body.getBiomesToGenerate().isEmpty() ? null : body.getBiomesToGenerate().get(0);
+        return this.biomeCache.getBiome(pos.getX(), pos.getZ(), fallback);
     }
 
     @Override
@@ -73,7 +72,7 @@ public class BiomeProviderVenus extends BiomeProvider {
     @Override
     public Biome[] getBiomesForGeneration(Biome[] biomes, int x, int z, int length, int width) {
         IntCache.resetIntCache();
-        BiomeAdaptive.setBodyMultiBiome(body);
+        Biome fallback = body.getBiomesToGenerate().isEmpty() ? null : body.getBiomesToGenerate().get(0);
 
         if (biomes == null || biomes.length < length * width) {
             biomes = new Biome[length * width];
@@ -84,9 +83,9 @@ public class BiomeProviderVenus extends BiomeProvider {
         for (int i = 0; i < length * width; ++i) {
             if (intArray[i] >= 0) {
                 Biome b = Biome.getBiome(intArray[i]);
-                biomes[i] = b != null ? b : BiomeAdaptive.biomeDefault;
+                biomes[i] = b != null ? b : fallback;
             } else {
-                biomes[i] = BiomeAdaptive.biomeDefault;
+                biomes[i] = fallback;
             }
         }
 
@@ -101,7 +100,7 @@ public class BiomeProviderVenus extends BiomeProvider {
     @Override
     public Biome[] getBiomes(@Nullable Biome[] listToReuse, int x, int z, int width, int length, boolean cacheFlag) {
         IntCache.resetIntCache();
-        BiomeAdaptive.setBodyMultiBiome(body);
+        Biome fallback = body.getBiomesToGenerate().isEmpty() ? null : body.getBiomesToGenerate().get(0);
 
         if (listToReuse == null || listToReuse.length < length * width) {
             listToReuse = new Biome[width * length];
@@ -118,9 +117,9 @@ public class BiomeProviderVenus extends BiomeProvider {
         for (int i = 0; i < width * length; ++i) {
             if (zoomed[i] >= 0) {
                 Biome b = Biome.getBiome(zoomed[i]);
-                listToReuse[i] = b != null ? b : BiomeAdaptive.biomeDefault;
+                listToReuse[i] = b != null ? b : fallback;
             } else {
-                listToReuse[i] = BiomeAdaptive.biomeDefault;
+                listToReuse[i] = fallback;
             }
         }
 

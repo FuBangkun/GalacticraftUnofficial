@@ -7,7 +7,7 @@ import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
 import micdoodle8.mods.galacticraft.planets.sol.SolBlocks;
 import micdoodle8.mods.galacticraft.planets.sol.SolModule;
 import micdoodle8.mods.galacticraft.planets.sol.helper.SolHelper;
@@ -26,7 +26,7 @@ public class WorldProviderSol extends WorldProviderSpace {
     @Nonnull
     @Override
     public DimensionType getDimensionType() {
-        return Objects.requireNonNull(WorldUtil.getDimensionTypeById(this.getDimension()), "Star dimension type is not registered for dimension " + this.getDimension());
+        return Objects.requireNonNull(GalacticraftDimensionUtil.getDimensionTypeById(this.getDimension()), "Star dimension type is not registered for dimension " + this.getDimension());
     }
 
     @Override

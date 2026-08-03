@@ -49,6 +49,7 @@ import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 /**
  * Starting with Release 4.1.0 this class will be removed and all methods
@@ -102,7 +103,7 @@ public class ClientUtil {
             return race.getFlagData();
         }
         if (!ClientProxyCore.flagRequestsSent.contains(playerName) && sendPacket) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
                     {playerName}));
             ClientProxyCore.flagRequestsSent.add(playerName);
         }
@@ -117,7 +118,7 @@ public class ClientUtil {
             return race.getTeamColor();
         }
         if (!ClientProxyCore.flagRequestsSent.contains(playerName) && sendPacket) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
                     {playerName}));
             ClientProxyCore.flagRequestsSent.add(playerName);
         }

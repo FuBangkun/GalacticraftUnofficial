@@ -14,7 +14,9 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.render.RenderPlanet;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
@@ -39,7 +41,7 @@ public class GameScreenBasic implements IGameScreen {
     public GameScreenBasic() {
         // This can be called from either server or client, so don't include
         // client-side only code on the server.
-        if (GCCoreUtil.getEffectiveSide().isClient()) {
+        if (GCServerUtil.getEffectiveSide().isClient()) {
             renderEngine = FMLClientHandler.instance().getClient().renderEngine;
         }
     }
@@ -90,7 +92,7 @@ public class GameScreenBasic implements IGameScreen {
                     this.renderEngine.bindTexture(new ResourceLocation(Reference.MOD_ID, "textures/gui/celestialbodies/earth.png"));
                     if (!ClientProxyCore.earthTextureRequestSent) {
                         Galacticraft.packetPipeline.sendToServer(
-                                new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
+                                new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
                                         {}));
                         ClientProxyCore.earthTextureRequestSent = true;
                     }

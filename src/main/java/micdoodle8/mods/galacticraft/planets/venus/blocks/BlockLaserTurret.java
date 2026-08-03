@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockTileGC;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityLaserTurret;
 import net.minecraft.block.ITileEntityProvider;
@@ -32,7 +32,6 @@ import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class BlockLaserTurret extends BlockTileGC implements ITileEntityProvider, IShiftDescription, IPartialSealableBlock, ISortableBlock {
@@ -60,23 +59,19 @@ public class BlockLaserTurret extends BlockTileGC implements ITileEntityProvider
 
     @Override
     public void onBlockPlacedBy(World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityLivingBase placer, @Nonnull ItemStack stack) {
-        TileEntity tile = worldIn.getTileEntity(pos);
-        if (tile instanceof TileEntityLaserTurret) {
-            ((TileEntityLaserTurret) tile).setOwnerUUID(placer.getUniqueID());
-            ((TileEntityLaserTurret) tile).addPlayer(placer.getName());
+        if (worldIn.getTileEntity(pos) instanceof TileEntityLaserTurret turret) {
+            turret.setOwnerUUID(placer.getUniqueID());
+            turret.addPlayer(placer.getName());
         }
-        int angle = MathHelper.floor(placer.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
-        int change = EnumFacing.byHorizontalIndex(angle).getOpposite().getHorizontalIndex();
-        worldIn.setBlockState(pos, getStateFromMeta(change), 3);
+
+        worldIn.setBlockState(pos, this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite()), 3);
         BlockMulti.onPlacement(worldIn, pos, placer, this);
     }
 
     @Override
     public void breakBlock(World worldIn, BlockPos pos, IBlockState state) {
-        TileEntity tile = worldIn.getTileEntity(pos);
-
-        if (tile instanceof TileEntityLaserTurret) {
-            ((TileEntityLaserTurret) tile).onDestroy(tile);
+        if (worldIn.getTileEntity(pos) instanceof TileEntityLaserTurret turret) {
+            turret.onDestroy(turret);
         }
 
         super.breakBlock(worldIn, pos, state);
@@ -84,8 +79,9 @@ public class BlockLaserTurret extends BlockTileGC implements ITileEntityProvider
 
     @Override
     public boolean onUseWrench(World world, BlockPos pos, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
-        int change = world.getBlockState(pos).getValue(FACING).rotateY().getHorizontalIndex();
-        world.setBlockState(pos, this.getStateFromMeta(change), 3);
+        IBlockState currentState = world.getBlockState(pos);
+        EnumFacing newFacing = currentState.getValue(FACING).rotateY();
+        world.setBlockState(pos, currentState.withProperty(FACING, newFacing), 3);
         return true;
     }
 
@@ -96,7 +92,7 @@ public class BlockLaserTurret extends BlockTileGC implements ITileEntityProvider
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate(this.getTranslationKey() + ".description");
+        return GCText.translate(this.getTranslationKey() + ".description");
     }
 
     @Override
@@ -122,8 +118,7 @@ public class BlockLaserTurret extends BlockTileGC implements ITileEntityProvider
     @Override
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        return this.getDefaultState().withProperty(FACING, enumfacing);
+        return this.getDefaultState().withProperty(FACING, EnumFacing.byHorizontalIndex(meta & 3));
     }
 
     @Override

@@ -23,45 +23,62 @@ import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 
-public class GuiExtendedInventory extends InventoryEffectRenderer {
+import java.lang.reflect.Method;
+import java.util.Objects;
 
-    private static final ResourceLocation inventoryTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/inventory.png");
+public class GuiExtendedInventory extends InventoryEffectRenderer {
+    private static final ResourceLocation INVENTORY_TEXTURE = new ResourceLocation(Reference.MOD_ID, "textures/gui/inventory.png");
+
+    private static final float ROTATION_STEP = 10.0F;
     private static float rotation = 0.0F;
+
     private int potionOffsetLast;
     private boolean initWithPotion;
 
     public GuiExtendedInventory(EntityPlayer player, InventoryExtended inventory) {
-        super(new ContainerExtendedInventory(player, inventory));
+        super(new ContainerExtendedInventory(
+                Objects.requireNonNull(player, "Player cannot be null"),
+                Objects.requireNonNull(inventory, "Inventory cannot be null")
+        ));
     }
 
     public static void drawPlayerOnGui(Minecraft mc, int x, int y, int scale) {
-        RenderManager rendermanager = Minecraft.getMinecraft().getRenderManager();
+        if (mc.player == null) {
+            return;
+        }
+
+        RenderManager renderManager = mc.getRenderManager();
         GlStateManager.enableColorMaterial();
         GlStateManager.pushMatrix();
         GlStateManager.translate(x, y, 50.0F);
         GlStateManager.scale(-scale, scale, scale);
         GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
-        float f2 = mc.player.renderYawOffset;
-        float f3 = mc.player.rotationYaw;
-        float f4 = mc.player.rotationPitch;
-        float f5 = mc.player.rotationYawHead;
+
+        float originalYawOffset = mc.player.renderYawOffset;
+        float originalYaw = mc.player.rotationYaw;
+        float originalPitch = mc.player.rotationPitch;
+        float originalYawHead = mc.player.rotationYawHead;
+
         GlStateManager.rotate(135.0F, 0.0F, 1.0F, 0.0F);
         RenderHelper.enableStandardItemLighting();
         GlStateManager.rotate(-135.0F, 0.0F, 1.0F, 0.0F);
+
         mc.player.renderYawOffset = GuiExtendedInventory.rotation;
-        mc.player.rotationYaw = (float) Math.atan(32 / 40.0F) * 40.0F;
         mc.player.rotationYaw = GuiExtendedInventory.rotation;
         mc.player.rotationYawHead = mc.player.rotationYaw;
         mc.player.rotationPitch = (float) Math.sin(Minecraft.getSystemTime() / 500.0F) * 3.0F;
+
         GlStateManager.translate(0.0F, (float) mc.player.getYOffset(), 0.0F);
-        rendermanager.setPlayerViewY(180.0F);
-        rendermanager.setRenderShadow(false);
-        rendermanager.renderEntity(mc.player, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, false);
-        rendermanager.setRenderShadow(true);
-        mc.player.renderYawOffset = f2;
-        mc.player.rotationYaw = f3;
-        mc.player.rotationPitch = f4;
-        mc.player.rotationYawHead = f5;
+        renderManager.setPlayerViewY(180.0F);
+        renderManager.setRenderShadow(false);
+        renderManager.renderEntity(mc.player, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, false);
+        renderManager.setRenderShadow(true);
+
+        mc.player.renderYawOffset = originalYawOffset;
+        mc.player.rotationYaw = originalYaw;
+        mc.player.rotationPitch = originalPitch;
+        mc.player.rotationYawHead = originalYawHead;
+
         GlStateManager.popMatrix();
         RenderHelper.disableStandardItemLighting();
         GlStateManager.disableRescaleNormal();
@@ -79,8 +96,7 @@ public class GuiExtendedInventory extends InventoryEffectRenderer {
     public void initGui() {
         super.initGui();
 
-        this.guiLeft = (this.width - this.xSize) / 2;
-        this.guiLeft += this.getPotionOffset();
+        this.guiLeft = (this.width - this.xSize) / 2 + this.getPotionOffset();
         this.potionOffsetLast = this.getPotionOffsetNEI();
 
         int cornerX = this.guiLeft;
@@ -96,19 +112,16 @@ public class GuiExtendedInventory extends InventoryEffectRenderer {
     @Override
     protected void actionPerformed(GuiButton button) {
         switch (button.id) {
-            case 0:
-                GuiExtendedInventory.rotation += 10.0F;
-                break;
-            case 1:
-                GuiExtendedInventory.rotation -= 10.0F;
-                break;
+            case 0 -> GuiExtendedInventory.rotation += ROTATION_STEP;
+            case 1 -> GuiExtendedInventory.rotation -= ROTATION_STEP;
+            default -> {}
         }
     }
 
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.getTextureManager().bindTexture(GuiExtendedInventory.inventoryTexture);
+        this.mc.getTextureManager().bindTexture(INVENTORY_TEXTURE);
         this.drawTexturedModalRect(this.guiLeft, this.guiTop, 0, 0, this.xSize, this.ySize);
     }
 
@@ -127,49 +140,36 @@ public class GuiExtendedInventory extends InventoryEffectRenderer {
                 }
             }
         }
+
         this.drawDefaultBackground();
         super.drawScreen(mouseX, mouseY, partialTicks);
         this.renderHoveredToolTip(mouseX, mouseY);
     }
 
-    // Instanced method of this to have the instance field initWithPotion
     public int getPotionOffset() {
-        /*
-         * Disabled in 1.12.2 because a vanilla bug means potion offsets are
-         * currently not a thing The vanilla bug is that GuiInventory.initGui()
-         * resets GuiLeft to the recipe book version of GuiLeft, and in
-         * GuiRecipeBook.updateScreenPosition() it takes no account of potion
-         * offset even if the recipe book is inactive. // If at least one potion
-         * is active... if (this.hasActivePotionEffects) { this.initWithPotion =
-         * true; return 60 + TabRegistry.getPotionOffsetJEI() +
-         * getPotionOffsetNEI(); }
-         */
-        // No potions, no offset needed
         this.initWithPotion = false;
         return 0;
     }
 
-    // Instanced method of this to use the instance field initWithPotion
     public int getPotionOffsetNEI() {
-        if (this.initWithPotion && TabRegistry.clazzNEIConfig != null) {
-            try {
-                // Check whether NEI is hidden and enabled
-                Object hidden = TabRegistry.clazzNEIConfig.getMethod("isHidden").invoke(null);
-                Object enabled = TabRegistry.clazzNEIConfig.getMethod("isEnabled").invoke(null);
-
-                if (hidden instanceof Boolean && enabled instanceof Boolean) {
-                    if ((Boolean) hidden || !((Boolean) enabled)) {
-                        // If NEI is disabled or hidden, offset the tabs by the
-                        // standard 60
-                        return 0;
-                    }
-                    // Active NEI undoes the standard potion offset
-                    return -60;
-                }
-            } catch (Exception _) {
-            }
+        if (!this.initWithPotion || TabRegistry.clazzNEIConfig == null) {
+            return 0;
         }
-        // No NEI, no change
+
+        try {
+            Method isHiddenMethod = TabRegistry.clazzNEIConfig.getMethod("isHidden");
+            Method isEnabledMethod = TabRegistry.clazzNEIConfig.getMethod("isEnabled");
+
+            if (isHiddenMethod.invoke(null) instanceof Boolean isHidden
+                    && isEnabledMethod.invoke(null) instanceof Boolean isEnabled) {
+                if (isHidden || !isEnabled) {
+                    return 0;
+                }
+                return -60;
+            }
+        } catch (Exception _) {
+        }
+
         return 0;
     }
 }

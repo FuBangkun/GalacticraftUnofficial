@@ -25,7 +25,7 @@ public class BiomeMars extends BiomeGenBaseGC {
     public static final IBlockState BLOCK_LOWER = MarsBlocks.marsBlock.getStateFromMeta(8);
 
     BiomeMars(BiomeData properties) {
-        super(properties, true);
+        super(properties);
     }
 
     @Override

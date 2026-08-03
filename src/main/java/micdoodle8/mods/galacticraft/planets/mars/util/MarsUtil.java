@@ -11,7 +11,7 @@ import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerRocketInventory;
 import micdoodle8.mods.galacticraft.core.recipe.NasaWorkbenchRecipe;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.ContainerLaunchControllerAdvanced;
 import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
@@ -36,7 +36,7 @@ public class MarsUtil {
         player.getNextWindowId();
         player.closeContainer();
         int windowId = player.currentWindowId;
-        Galacticraft.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_OPEN_CUSTOM_GUI, GCCoreUtil.getDimensionID(player.world), new Object[]
+        Galacticraft.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_OPEN_CUSTOM_GUI, GCDimensionUtil.getDimensionID(player.world), new Object[]
                 {windowId, 1, rocket.getEntityId()}), player);
         player.openContainer = new ContainerRocketInventory(player.inventory, rocket, rocket.rocketType, player);
         player.openContainer.windowId = windowId;
@@ -47,7 +47,7 @@ public class MarsUtil {
         player.getNextWindowId();
         player.closeContainer();
         int windowId = player.currentWindowId;
-        Galacticraft.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_OPEN_CUSTOM_GUI_TILE, GCCoreUtil.getDimensionID(player.world), new Object[]
+        Galacticraft.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_OPEN_CUSTOM_GUI_TILE, GCDimensionUtil.getDimensionID(player.world), new Object[]
                 {windowId, 0, launchController.getPos()}), player);
         player.openContainer = new ContainerLaunchControllerAdvanced(player.inventory, launchController, player);
         player.openContainer.windowId = windowId;

@@ -15,7 +15,7 @@ import mezz.jei.api.recipe.IRecipeCategory;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.item.Item;
@@ -44,7 +44,7 @@ public class MethaneSynthRecipeCategory implements IRecipeCategory {
 
     public MethaneSynthRecipeCategory(IGuiHelper guiHelper) {
         this.background = guiHelper.createDrawable(refineryGuiTex, 3, 4, 168, 66);
-        this.localizedName = GCCoreUtil.translate("tile.mars_machine.5.name");
+        this.localizedName = GCText.translate("tile.mars_machine.5.name");
 
         IDrawableStatic hydrogenBar = guiHelper.createDrawable(gasesTex, 35, 0, 16, 38);
         this.hydrogenBarInput = guiHelper.createAnimatedDrawable(hydrogenBar, 70, IDrawableAnimated.StartDirection.TOP, true);

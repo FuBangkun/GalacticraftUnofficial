@@ -13,7 +13,7 @@ import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenSealer;
 import micdoodle8.mods.galacticraft.core.util.BlockUtil;
 import micdoodle8.mods.galacticraft.core.util.BlockUtil.MultiBlockStateHolder;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.block.*;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -77,7 +77,7 @@ public class OxygenPressureProtocol {
 
     public static void onEdgeBlockUpdated(World world, BlockPos vec) {
         if (ConfigManagerCore.server.enableSealerEdgeChecks) {
-            TickHandlerServer.scheduleNewEdgeCheck(GCCoreUtil.getDimensionID(world), vec);
+            TickHandlerServer.scheduleNewEdgeCheck(GCDimensionUtil.getDimensionID(world), vec);
         }
     }
 

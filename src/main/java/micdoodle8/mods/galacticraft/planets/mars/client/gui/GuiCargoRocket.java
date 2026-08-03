@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerRocketInventory;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
 import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars.EnumSimplePacketMars;
@@ -29,6 +29,7 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 @SideOnly(Side.CLIENT)
 public class GuiCargoRocket extends GuiContainerGC {
@@ -61,7 +62,7 @@ public class GuiCargoRocket extends GuiContainerGC {
     @Override
     protected void actionPerformed(GuiButton button) {
         if (button.id == 0) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_CARGO_ROCKET_STATUS, GCCoreUtil.getDimensionID(mc.world), new Object[]
+            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_CARGO_ROCKET_STATUS, GCDimensionUtil.getDimensionID(mc.world), new Object[]
                     {this.rocket.getEntityId(), 0}));
         }
     }
@@ -71,11 +72,11 @@ public class GuiCargoRocket extends GuiContainerGC {
         super.initGui();
         final int var6 = (this.height - this.ySize) / 2;
         final int var7 = (this.width - this.xSize) / 2;
-        this.launchButton = new GuiButton(0, var7 + 116, var6 + 26, 50, 20, GCCoreUtil.translate("gui.message.launch.name"));
+        this.launchButton = new GuiButton(0, var7 + 116, var6 + 26, 50, 20, GCText.translate("gui.message.launch.name"));
         this.buttonList.add(this.launchButton);
         List<String> fuelTankDesc = new ArrayList<>();
-        fuelTankDesc.add(GCCoreUtil.translate("gui.fuel_tank.desc.0"));
-        fuelTankDesc.add(GCCoreUtil.translate("gui.fuel_tank.desc.1"));
+        fuelTankDesc.add(GCText.translate("gui.fuel_tank.desc.0"));
+        fuelTankDesc.add(GCText.translate("gui.fuel_tank.desc.1"));
         this.infoRegions.add(new GuiElementInfoRegion((this.width - this.xSize) / 2 + (this.rocket.rocketType.getInventorySpace() == 2 ? 70 : 71), (this.height - this.ySize) / 2 + 6, 36, 40,
                 fuelTankDesc, this.width, this.height, this));
     }
@@ -83,18 +84,18 @@ public class GuiCargoRocket extends GuiContainerGC {
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
         if (this.rocket.rocketType.getInventorySpace() == 2) {
-            this.fontRenderer.drawString(GCCoreUtil.translate(this.upperChestInventory.getName()), 8, 76 + (this.rocket.rocketType.getInventorySpace() - 20) / 9 * 18, 4210752);
+            this.fontRenderer.drawString(GCText.translate(this.upperChestInventory.getName()), 8, 76 + (this.rocket.rocketType.getInventorySpace() - 20) / 9 * 18, 4210752);
         } else {
-            this.fontRenderer.drawString(GCCoreUtil.translate(this.upperChestInventory.getName()), 8, 89 + (this.rocket.rocketType.getInventorySpace() - 20) / 9 * 18, 4210752);
+            this.fontRenderer.drawString(GCText.translate(this.upperChestInventory.getName()), 8, 89 + (this.rocket.rocketType.getInventorySpace() - 20) / 9 * 18, 4210752);
         }
 
-        String str = GCCoreUtil.translate("gui.message.fuel.name") + ":";
+        String str = GCText.translate("gui.message.fuel.name") + ":";
         this.fontRenderer.drawString(str, 140 - this.fontRenderer.getStringWidth(str) / 2, 5, 4210752);
         final double percentage = this.rocket.getScaledFuelLevel(100);
         String color = percentage > 80.0D ? EnumColor.BRIGHT_GREEN.getCode() : percentage > 40.0D ? EnumColor.ORANGE.getCode() : EnumColor.RED.getCode();
-        str = percentage + "% " + GCCoreUtil.translate("gui.message.full.name");
+        str = percentage + "% " + GCText.translate("gui.message.full.name");
         this.fontRenderer.drawString(color + str, 140 - this.fontRenderer.getStringWidth(str) / 2, 15, 4210752);
-        str = GCCoreUtil.translate("gui.message.status.name") + ":";
+        str = GCText.translate("gui.message.status.name") + ":";
         this.fontRenderer.drawString(str, 40 - this.fontRenderer.getStringWidth(str) / 2, 9, 4210752);
 
         String[] spltString;
@@ -102,13 +103,13 @@ public class GuiCargoRocket extends GuiContainerGC {
 
         if (this.rocket.statusMessageCooldown == 0 || this.rocket.statusMessage == null) {
             spltString = new String[2];
-            spltString[0] = GCCoreUtil.translate("gui.cargorocket.status.waiting.0");
-            spltString[1] = GCCoreUtil.translate("gui.cargorocket.status.waiting.1");
+            spltString[0] = GCText.translate("gui.cargorocket.status.waiting.0");
+            spltString[1] = GCText.translate("gui.cargorocket.status.waiting.1");
 
             if (this.rocket.launchPhase != EnumLaunchPhase.UNIGNITED.ordinal()) {
                 spltString = new String[2];
-                spltString[0] = GCCoreUtil.translate("gui.cargorocket.status.launched.0");
-                spltString[1] = GCCoreUtil.translate("gui.cargorocket.status.launched.1");
+                spltString[0] = GCText.translate("gui.cargorocket.status.launched.0");
+                spltString[1] = GCText.translate("gui.cargorocket.status.launched.1");
                 this.launchButton.enabled = false;
             }
         } else {

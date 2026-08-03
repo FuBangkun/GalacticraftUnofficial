@@ -19,7 +19,7 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.command.CommandGCAstroMiner;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
 import micdoodle8.mods.galacticraft.planets.*;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.TeleportTypeAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
@@ -120,23 +120,17 @@ public class AsteroidsModule implements IPlanetsModule {
                     land.getProviderClass(),
                     land.shouldForceStaticLoad());
             if (type != null) {
-                Galacticraft.LOGGER.info("Asteroids DimensionType registered OK: id=%d typeName=%s",
-                        type.getId(), type.getName());
+                Galacticraft.LOGGER.info("Asteroids DimensionType registered OK: id={} typeName={}", type.getId(), type.getName());
             } else {
-                Galacticraft.LOGGER.error("FAILED to register Asteroids DimensionType! id=%d may be already registered",
-                        land.getDimensionId());
+                Galacticraft.LOGGER.error("FAILED to register Asteroids DimensionType! id={} may be already registered", land.getDimensionId());
             }
         }
 
-        PlanetsDimensions.ASTEROIDS = WorldUtil.getDimensionTypeById(ConfigManagerAsteroids.dimensions.dimensionIDAsteroids);
+        PlanetsDimensions.ASTEROIDS = GalacticraftDimensionUtil.getDimensionTypeById(ConfigManagerAsteroids.dimensions.dimensionIDAsteroids);
         if (PlanetsDimensions.ASTEROIDS != null) {
-            Galacticraft.LOGGER.info("PlanetsDimensions.ASTEROIDS set OK: id=%d typeName=%s expectedProvider=%s",
-                    PlanetsDimensions.ASTEROIDS.getId(),
-                    PlanetsDimensions.ASTEROIDS.getName(),
-                    WorldProviderAsteroids.class.getName());
+            Galacticraft.LOGGER.info("PlanetsDimensions.ASTEROIDS set OK: id={} typeName={} expectedProvider={}", PlanetsDimensions.ASTEROIDS.getId(), PlanetsDimensions.ASTEROIDS.getName(), WorldProviderAsteroids.class.getName());
         } else {
-            Galacticraft.LOGGER.error("FATAL: PlanetsDimensions.ASTEROIDS is NULL! Asteroids dimension ID %d not registered correctly!",
-                    ConfigManagerAsteroids.dimensions.dimensionIDAsteroids);
+            Galacticraft.LOGGER.error("FATAL: PlanetsDimensions.ASTEROIDS is NULL! Asteroids dimension ID {} not registered correctly!", ConfigManagerAsteroids.dimensions.dimensionIDAsteroids);
         }
     }
 

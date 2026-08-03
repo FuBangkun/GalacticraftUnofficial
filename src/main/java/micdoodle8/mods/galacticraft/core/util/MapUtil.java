@@ -15,6 +15,8 @@ import micdoodle8.mods.galacticraft.core.client.screen.DrawGameScreen;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
+import micdoodle8.mods.galacticraft.mixin.early.BiomeAccessor;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -130,7 +132,7 @@ public class MapUtil {
                 e.printStackTrace();
             }
         }
-        Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]{}));
+        Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]{}));
         ClientProxyCore.earthTextureRequestSent = true;
         DrawGameScreen.reusableMap = new DynamicTexture(MapUtil.SIZE_STD2, MapUtil.SIZE_STD2);
         MapUtil.biomecolors.clear();
@@ -174,12 +176,12 @@ public class MapUtil {
             return;
         }
 
-        WorldProvider provider = WorldUtil.getProviderForDimensionServer(ConfigManagerCore.dimensions.idDimensionEarth);
+        WorldProvider provider = DimensionLookup.getProviderForDimensionServer(ConfigManagerCore.dimensions.idDimensionEarth);
         if (provider == null) {
             return;
         }
 
-        World overworld = provider.world;
+        World overworld = ((WorldProviderAccessor) provider).getWorld();
         if (overworld == null) {
             return;
         }
@@ -287,14 +289,14 @@ public class MapUtil {
             int halfSize = map.length / 2;
             byte[] largeMapPartA = Arrays.copyOf(map, halfSize);
             byte[] largeMapPartB = Arrays.copyOfRange(map, halfSize, map.length);
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(client.world), new Object[]
+            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(client.world), new Object[]
                     {cx, map.length, largeMapPartA}), client);
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(client.world), new Object[]
+            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(client.world), new Object[]
                     {cx + 1, map.length, largeMapPartB}), client);
         } else if (map.length < 1040000) // That's about the limit on a Forge
         // packet length
         {
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCCoreUtil.getDimensionID(client.world), new Object[]
+            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(client.world), new Object[]
                     {cx, cz, map}), client);
         }
     }
@@ -304,14 +306,14 @@ public class MapUtil {
             int halfSize = map.length / 2;
             byte[] largeMapPartA = Arrays.copyOf(map, halfSize);
             byte[] largeMapPartB = Arrays.copyOfRange(map, halfSize, map.length);
-            GCCoreUtil.sendToAllDimensions(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, new Object[]
+            GCNetworkUtil.sendToAllDimensions(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, new Object[]
                     {cx, map.length, largeMapPartA});
-            GCCoreUtil.sendToAllDimensions(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, new Object[]
+            GCNetworkUtil.sendToAllDimensions(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, new Object[]
                     {cx + 1, map.length, largeMapPartB});
         } else if (map.length < 1040000) // That's about the limit on a Forge
         // packet length
         {
-            GCCoreUtil.sendToAllDimensions(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, new Object[]
+            GCNetworkUtil.sendToAllDimensions(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, new Object[]
                     {cx, cz, map});
         }
     }
@@ -811,7 +813,7 @@ public class MapUtil {
             return false;
         }
 
-        int dim = GCCoreUtil.getDimensionID(world);
+        int dim = GCDimensionUtil.getDimensionID(world);
         boolean result = true;
         if (makeRGBimage(image, baseFolder, cx - SIZE_STD2, cz - SIZE_STD2, 0, 0, xCoord, zCoord, dim, result)) {
             result = false;
@@ -854,7 +856,7 @@ public class MapUtil {
                 clientRequests.add(filename.getName());
                 // Galacticraft.logger.debug("Info: Client requested map file" +
                 // filename.getName());
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_MAP_IMAGE, GCCoreUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
+                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_MAP_IMAGE, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
                         {dim, cx, cz}));
             }
             return true;
@@ -920,7 +922,7 @@ public class MapUtil {
 
     private static int getBiomeBasecolor(int biomeId) {
         Biome biomegenbase = Biome.REGISTRY.getObjectById(biomeId);
-        return biomegenbase == null ? Biomes.OCEAN.getWaterColor() : biomegenbase.getWaterColor();
+        return biomegenbase == null ? ((BiomeAccessor) Biomes.OCEAN).invokeGetWaterColor() : ((BiomeAccessor) biomegenbase).invokeGetWaterColor();
     }
 
     public static int convertBiomecolor(int in, int height) {
@@ -1044,7 +1046,7 @@ public class MapUtil {
     }
 
     public static void makeVanillaMap(int dim, int chunkXPos, int chunkZPos, File baseFolder, BufferedImage image) {
-        World world = WorldUtil.getWorldForDimensionServer(dim);
+        World world = DimensionLookup.getWorldForDimensionServer(dim);
         for (int x0 = -12; x0 <= 12; x0++) {
             for (int z0 = -12; z0 <= 12; z0++) {
                 Chunk chunk = null;

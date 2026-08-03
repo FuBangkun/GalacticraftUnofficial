@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.dimension;
 
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
-import micdoodle8.mods.galacticraft.api.prefab.world.gen.BiomeAdaptive;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
@@ -16,6 +15,7 @@ import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
@@ -24,6 +24,7 @@ import net.minecraft.block.Block;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.world.DimensionType;
+import net.minecraft.world.World;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -180,11 +181,12 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
     }
 
     private void loadAsteroidSavedData() {
-        this.datafile = (AsteroidSaveData) this.world.loadData(AsteroidSaveData.class, AsteroidSaveData.saveDataID);
+        World world1 = ((WorldProviderAccessor) this).getWorld();
+        this.datafile = (AsteroidSaveData) world1.loadData(AsteroidSaveData.class, AsteroidSaveData.saveDataID);
 
         if (this.datafile == null) {
             this.datafile = new AsteroidSaveData("");
-            this.world.setData(AsteroidSaveData.saveDataID, this.datafile);
+            world1.setData(AsteroidSaveData.saveDataID, this.datafile);
             this.writeToNBT(this.datafile.datacompound);
         } else {
             this.readFromNBT(this.datafile.datacompound);
@@ -351,7 +353,7 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
 
     @Override
     protected void init() {
-        BiomeAdaptive.setBody(AsteroidsModule.nodeAsteroids);
+        // Biome registration now handled via direct Forge registry
         super.init();
         this.nether = true;
     }

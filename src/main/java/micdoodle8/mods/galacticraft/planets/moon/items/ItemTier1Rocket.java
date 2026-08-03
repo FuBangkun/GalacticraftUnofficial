@@ -15,12 +15,12 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GCFluids;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ISortableVehicle;
-import micdoodle8.mods.galacticraft.planets.moon.entities.EntityTier1Rocket;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryVehicle;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.planets.moon.entities.EntityTier1Rocket;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -158,12 +158,12 @@ public class ItemTier1Rocket extends Item implements IHoldableItem, ISortableVeh
         }
 
         if (type.getPreFueled()) {
-            tooltip.add(EnumColor.RED + "§o" + GCCoreUtil.translate("gui.creative_only.desc"));
+            tooltip.add(EnumColor.RED + "§o" + GCText.translate("gui.creative_only.desc"));
         }
 
         EntityTier1Rocket rocket = new EntityTier1Rocket(FMLClientHandler.instance().getWorldClient(), 0, 0, 0, EnumRocketType.values()[par1ItemStack.getItemDamage()]);
         int fuel = par1ItemStack.hasTagCompound() ? par1ItemStack.getTagCompound().getInteger("RocketFuel") : 0;
-        tooltip.add(GCCoreUtil.translate("gui.message.fuel.name") + ": " + fuel + " / " + rocket.fuelTank.getCapacity());
+        tooltip.add(GCText.translate("gui.message.fuel.name") + ": " + fuel + " / " + rocket.fuelTank.getCapacity());
     }
 
     @Override

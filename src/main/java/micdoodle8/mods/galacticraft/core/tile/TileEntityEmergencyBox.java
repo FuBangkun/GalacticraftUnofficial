@@ -16,7 +16,9 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ItemEmergencyKit;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAir;
 import net.minecraft.block.state.IBlockState;
@@ -410,7 +412,7 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
         this.openW = (data & 2) == 2;
         this.openS = (data & 4) == 4;
         this.openE = (data & 8) == 8;
-        if (GCCoreUtil.getEffectiveSide() == Side.SERVER) {
+        if (GCServerUtil.getEffectiveSide() == Side.SERVER) {
             this.airToRestore.clear();
             NBTTagList airBlocks = nbt.getTagList("air", 10);
             if (airBlocks.tagCount() > 0) {
@@ -483,7 +485,7 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
 
     private void updateClients() {
         Galacticraft.packetPipeline.sendToAllAround(new PacketDynamic(this),
-                new NetworkRegistry.TargetPoint(GCCoreUtil.getDimensionID(this.world), getPos().getX(), getPos().getY(), getPos().getZ(), 128));
+                new NetworkRegistry.TargetPoint(GCDimensionUtil.getDimensionID(this.world), getPos().getX(), getPos().getY(), getPos().getZ(), 128));
     }
 
     @Override

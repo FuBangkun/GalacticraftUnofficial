@@ -11,7 +11,7 @@ import com.google.common.collect.Lists;
 import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkConnection;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.ChunkEvent;
@@ -48,7 +48,7 @@ public class ChunkPowerHandler {
                 e.printStackTrace();
             }
 
-            if (ConfigManagerCore.worldgen.retrogenOil && GCCoreUtil.getDimensionID(event.getWorld()) == 0) {
+            if (ConfigManagerCore.worldgen.retrogenOil && GCDimensionUtil.getDimensionID(event.getWorld()) == 0) {
                 EventHandlerGC.retrogenOil(event.getWorld(), event.getChunk());
             }
         }

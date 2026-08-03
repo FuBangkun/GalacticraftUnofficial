@@ -20,19 +20,22 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IExitHeight;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
-import net.minecraft.item.Item;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtil;
+import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
+import micdoodle8.mods.galacticraft.core.util.CelestialSelectionUtil;
+import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.mars.ConfigManagerMars;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumHand;
@@ -269,8 +272,8 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
 
             if (this.targetVec != null) {
                 if (this.targetDimension != this.world.provider.getDimension()) {
-                    WorldProvider targetDim = WorldUtil.getProviderForDimensionServer(this.targetDimension);
-                    if (targetDim != null && targetDim.world instanceof WorldServer targetWorldServer) {
+                    WorldProvider targetDim = GalacticraftDimensionUtil.getProviderForDimensionServer(this.targetDimension);
+                    if (targetDim != null && ((WorldProviderAccessor) targetDim).getWorld() instanceof WorldServer targetWorldServer) {
                         boolean dimensionAllowed = this.targetDimension == ConfigManagerCore.dimensions.idDimensionEarth;
 
                         if (targetDim instanceof IGalacticraftWorldProvider provider) {
@@ -283,11 +286,11 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
                             if (!this.getPassengers().isEmpty()) {
                                 for (var passenger : this.getPassengers()) {
                                     if (passenger instanceof EntityPlayerMP playerMP) {
-                                        WorldUtil.transferEntityToDimension(playerMP, this.targetDimension, targetWorldServer, false, this);
+                                        EntityTransfer.transferEntityToDimension(playerMP, this.targetDimension, targetWorldServer, false, this);
                                     }
                                 }
                             } else {
-                                Entity recreatedEntity = WorldUtil.transferEntityToDimension(this, this.targetDimension, targetWorldServer, false, null);
+                                Entity recreatedEntity = EntityTransfer.transferEntityToDimension(this, this.targetDimension, targetWorldServer, false, null);
                                 if (recreatedEntity instanceof EntityAutoRocket rocket) {
                                     rocket.setPosition(this.targetVec.getX() + 0.5F, this.targetVec.getY() + 800, this.targetVec.getZ() + 0.5f);
                                     rocket.setLaunchPhase(EnumLaunchPhase.LANDING);
@@ -309,7 +312,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
                     this.motionY = 0.1D;
                     for (var passenger : this.getPassengers()) {
                         if (passenger instanceof EntityPlayerMP playerMP) {
-                            WorldUtil.forceMoveEntityToPos(playerMP, (WorldServer) this.world, new Vector3(this.targetVec.getX() + 0.5F, this.targetVec.getY() + 800, this.targetVec.getZ() + 0.5F), false);
+                            EntityTransfer.forceMoveEntityToPos(playerMP, (WorldServer) this.world, new Vector3(this.targetVec.getX() + 0.5F, this.targetVec.getY() + 800, this.targetVec.getZ() + 0.5F), false);
                             this.setWaitForPlayer(true);
                             Galacticraft.LOGGER.debug("Rocket repositioned, waiting for player");
                         }
@@ -331,7 +334,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
                 if (passenger instanceof EntityPlayerMP player) {
                     this.onTeleport(player);
                     var stats = GCPlayerStats.get(player);
-                    WorldUtil.toCelestialSelection(player, stats, this.getRocketTier());
+                    CelestialSelectionUtil.toCelestialSelection(player, stats, this.getRocketTier());
                 }
             }
             this.setDead();
@@ -471,6 +474,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
      * @param mz       motion Z
      * @param rider    the rider array (use {@link #EMPTY_RIDER} when no rider)
      */
+    @Override
     protected void spawnFlameFast(String particle, double px, double py, double pz, double mx, double my, double mz, Object[] rider) {
         Vector3 pos = SHARED_POS.get();
         pos.x = px;

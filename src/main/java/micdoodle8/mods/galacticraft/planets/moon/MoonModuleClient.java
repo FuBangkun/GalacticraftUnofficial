@@ -5,15 +5,17 @@ import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.entity.IRocketType.EnumRocketType;
 import micdoodle8.mods.galacticraft.core.client.model.ModelRocketTier1;
 import micdoodle8.mods.galacticraft.core.client.render.entities.RenderTier1Rocket;
-import micdoodle8.mods.galacticraft.planets.moon.client.render.item.ItemModelRocketT1;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModuleClient;
+import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockFallenMeteor;
 import micdoodle8.mods.galacticraft.planets.moon.client.render.entities.RenderMeteor;
 import micdoodle8.mods.galacticraft.planets.moon.client.render.entities.RenderMeteorChunk;
+import micdoodle8.mods.galacticraft.planets.moon.client.render.item.ItemModelRocketT1;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteorChunk;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityTier1Rocket;
 import micdoodle8.mods.galacticraft.planets.moon.event.EventHandlerClientMoon;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraftforge.client.event.ModelBakeEvent;
@@ -28,13 +30,15 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class MoonModuleClient implements IPlanetsModuleClient {
-    public static void registerBlockRenderers() {
+    public static void registerInventoryJsons() {
         ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 0, "ore_copper_moon");
         ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 1, "ore_tin_moon");
         ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 2, "moon_dirt_moon");
         ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 3, "basic_block_moon");
         ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 4, "moon_turf");
         ClientUtil.registerBlockJson(MoonBlocks.moonStoneStairs);
+        ClientUtil.registerBlockJson(MoonBlocks.fallenMeteor);
+
         ClientUtil.registerItemJson(MoonItems.itemBasicMoon, 0, "item_basic_moon"); // This was meteoric_iron_ingot
         ClientUtil.registerItemJson(MoonItems.itemBasicMoon, 1, "compressed_meteoric_iron");
         ClientUtil.registerItemJson(MoonItems.meteorChunk, 0, "meteor_chunk");
@@ -63,7 +67,9 @@ public class MoonModuleClient implements IPlanetsModuleClient {
     @Override
     public void init(FMLInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(new EventHandlerClientMoon());
-        registerBlockRenderers();
+        registerInventoryJsons();
+
+        Minecraft.getMinecraft().getBlockColors().registerBlockColorHandler((_, world, pos, _) -> BlockFallenMeteor.colorMultiplier(world, pos), MoonBlocks.fallenMeteor);
     }
 
     @SubscribeEvent

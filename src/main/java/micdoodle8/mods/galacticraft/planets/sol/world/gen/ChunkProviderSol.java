@@ -3,7 +3,6 @@ package micdoodle8.mods.galacticraft.planets.sol.world.gen;
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
 import micdoodle8.mods.galacticraft.planets.sol.SolBlocks;
-import micdoodle8.mods.galacticraft.planets.sol.SolModule;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Biomes;
 import net.minecraft.init.Blocks;

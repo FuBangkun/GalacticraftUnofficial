@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.prefab.entity;
 
+import com.google.common.base.Predicate;
 import io.netty.buffer.ByteBuf;
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
@@ -23,7 +24,7 @@ import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.MoverType;
@@ -46,8 +47,6 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
-
-import com.google.common.base.Predicate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -537,20 +536,24 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
 
     @Override
     public void receiveData(int[] data, String[] str) {
+        if (data == null || data.length < 4 || str == null || str.length < 5) {
+            return;
+        }
+
         int countdown = data[0];
         str[0] = "";
 
         if (countdown == 400) {
-            str[1] = GCCoreUtil.translate("gui.rocket.on_launchpad");
+            str[1] = GCText.translate("gui.rocket.on_launchpad");
         } else if (countdown > 0) {
-            str[1] = "%s: %d".formatted(GCCoreUtil.translate("gui.rocket.countdown"), countdown / 20);
+            str[1] = GCText.translate("gui.rocket.countdown") + ": " + (countdown / 20);
         } else {
-            str[1] = GCCoreUtil.translate("gui.rocket.launched");
+            str[1] = GCText.translate("gui.rocket.launched");
         }
 
-        str[2] = "%s: %d".formatted(GCCoreUtil.translate("gui.rocket.height"), data[1]);
+        str[2] = GCText.translate("gui.rocket.height") + ": " + data[1];
         str[3] = GameScreenText.makeSpeedString(data[2]);
-        str[4] = "%s: %d%%".formatted(GCCoreUtil.translate("gui.message.fuel.name"), data[3]);
+        str[4] = GCText.translate("gui.message.fuel.name") + ": " + data[3] + "%";
     }
 
     @Override

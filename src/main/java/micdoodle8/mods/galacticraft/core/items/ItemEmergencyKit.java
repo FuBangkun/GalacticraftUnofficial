@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
+import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -95,7 +95,7 @@ public class ItemEmergencyKit extends ItemDesc implements ISortableItem, GCRarit
 
     @Override
     public String getShiftDescription(int meta) {
-        return GCCoreUtil.translate("item.emergency_kit.description");
+        return GCText.translate("item.emergency_kit.description");
     }
 
     @Override
