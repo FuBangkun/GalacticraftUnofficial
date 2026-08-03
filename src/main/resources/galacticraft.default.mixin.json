@@ -23,6 +23,7 @@
     "EntityGolemMixin",
     "EntityItemMixin",
     "EntityLivingBaseMixin",
+    "EntityPlayerAccessor",
     "EntityPlayerMPMixin",
     "ForgeHooksClientMixin",
     "IntCacheMixin",

@@ -604,7 +604,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                         if (ship.hasValidFuel()) {
                             ItemStack stack2 = stats.getExtendedInventory().getStackInSlot(4);
 
-                            if (stack2.getItem() instanceof ItemParaChute || stats.getLaunchAttempts() > 0) {
+                            if (stack2.getItem() instanceof ItemParaChute || stats.getLaunchAttempts() > 0 || player.capabilities.isCreativeMode) {
                                 ship.igniteCheckingCooldown();
                                 stats.setLaunchAttempts(0);
                             } else if (stats.getChatCooldown() == 0 && stats.getLaunchAttempts() == 0) {

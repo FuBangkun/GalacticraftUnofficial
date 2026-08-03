@@ -20,19 +20,25 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IExitHeight;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
+import net.minecraft.item.Item;
+import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
+import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.planets.mars.ConfigManagerMars;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldServer;
@@ -45,6 +51,33 @@ import java.util.List;
  * Do not include this prefab class in your released mod download.
  */
 public abstract class EntityTieredRocket extends EntityAutoRocket implements IRocketType, IDockable, IWorldTransferCallback, ICameraZoomEntity {
+
+    /**
+     * Physical propulsion parameters for a rocket tier.
+     *
+     * @param maxSpeed     maximum climb speed in normal atmosphere
+     * @param vacuumSpeed  maximum climb speed in vacuum (no atmosphere)
+     * @param cosMultiplier multiplier applied to the pitch-based thrust scalar
+     * @param fuelDivisor  divisor used to compute fuel consumption interval
+     */
+    public record RocketPropulsion(double maxSpeed, double vacuumSpeed, double cosMultiplier, int fuelDivisor) {}
+
+    /**
+     * Shared, reusable rider array containing a single null element.
+     * EffectHandler.spawnParticle accesses otherInfo[0] directly, so the array must have length >= 1.
+     * Using a static constant avoids allocating a new Object[] every tick (GC pressure elimination).
+     */
+    protected static final Object[] EMPTY_RIDER = new Object[1];
+
+    // --- ThreadLocal Vector3 pools: 0 GC allocation for particle positions/motions ---
+    // Client rendering is single-threaded per rocket, so ThreadLocal avoids cross-thread contamination
+    // while eliminating dozens of `new Vector3()` allocations per tick per rocket.
+
+    /** Reusable position vector for spawnParticle calls. */
+    protected static final ThreadLocal<Vector3> SHARED_POS = ThreadLocal.withInitial(Vector3::new);
+
+    /** Reusable motion vector for spawnParticle calls. */
+    protected static final ThreadLocal<Vector3> SHARED_MOTION = ThreadLocal.withInitial(Vector3::new);
 
     static boolean preGenInProgress = false;
 
@@ -310,9 +343,6 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
         return this.hasValidFuel() && Math.abs(this.lastLastMotionY) < 4;
     }
 
-    public void onTeleport(EntityPlayerMP player) {
-    }
-
     @Override
     protected void onRocketLand(BlockPos pos) {
         super.onRocketLand(pos);
@@ -407,5 +437,182 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
     @Override
     public boolean isPlayerRocket() {
         return true;
+    }
+
+    // --- Template Method Pattern: propulsion configuration ---
+
+    /**
+     * @return the physical propulsion parameters for this rocket tier.
+     */
+    public abstract RocketPropulsion getPropulsion();
+
+    /**
+     * @return the Item used when this rocket is dropped as an item or saved to player stats.
+     */
+    public abstract Item getRocketItem();
+
+    /**
+     * Spawns particle effects for this rocket. Subclasses implement their specific flame patterns.
+     *
+     * @param launched true if the rocket is in launched phase, false if idle/ignited
+     */
+    protected abstract void spawnParticles(boolean launched);
+
+    /**
+     * Zero-allocation particle spawn helper.
+     * Uses ThreadLocal Vector3 pools instead of `new Vector3()` — eliminates GC pressure from particle rendering.
+     *
+     * @param particle the particle name (e.g. "launchFlameLaunched", "launchFlameIdle", "blueflame")
+     * @param px       position X
+     * @param py       position Y
+     * @param pz       position Z
+     * @param mx       motion X
+     * @param my       motion Y
+     * @param mz       motion Z
+     * @param rider    the rider array (use {@link #EMPTY_RIDER} when no rider)
+     */
+    protected void spawnFlameFast(String particle, double px, double py, double pz, double mx, double my, double mz, Object[] rider) {
+        Vector3 pos = SHARED_POS.get();
+        pos.x = px;
+        pos.y = py;
+        pos.z = pz;
+        Vector3 motion = SHARED_MOTION.get();
+        motion.x = mx;
+        motion.y = my;
+        motion.z = mz;
+        Galacticraft.proxy.spawnParticle(particle, pos, motion, rider);
+    }
+
+    /**
+     * Spawns the standard 9-nozzle base flame pattern shared by T1/T2/Cargo rockets.
+     * Uses {@link #EMPTY_RIDER} to avoid per-tick Object[] allocation.
+     *
+     * @param scalar   the directional scalar (2.0 for T1/Cargo, 2.9 for T2)
+     * @param yOffset  the y offset from the base y position (e.g. 1.2 for T1, 2.5/1.0 for T2)
+     * @param launched whether the rocket is in launched phase (vs idle)
+     */
+    protected void spawnBaseFlames(double scalar, double yOffset, boolean launched) {
+        double sinPitch = Math.sin(this.rotationPitch / Constants.RADIANS_TO_DEGREES_D);
+        double x1 = scalar * Math.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
+        double z1 = scalar * Math.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
+        double y1 = scalar * Math.cos((this.rotationPitch - 180.0F) / Constants.RADIANS_TO_DEGREES_D);
+
+        double y = this.prevPosY + (this.posY - this.prevPosY) + y1 - this.motionY + yOffset;
+        double x2 = this.posX + x1 - this.motionX;
+        double z2 = this.posZ + z1 - this.motionZ;
+
+        if (launched) {
+            // 4 corners with random jitter
+            for (double ox : new double[]{0.4, -0.4}) {
+                for (double oz : new double[]{0.4, -0.4}) {
+                    this.spawnFlameFast("launchFlameLaunched",
+                            x2 + (ox > 0 ? this.rand.nextDouble() / 10D * -1 : this.rand.nextDouble() / 10D) + ox,
+                            y,
+                            z2 + (oz > 0 ? this.rand.nextDouble() / 10D * -1 : this.rand.nextDouble() / 10D) + oz,
+                            x1, y1, z1, EMPTY_RIDER);
+                }
+            }
+            // center + 4 cardinal offsets
+            this.spawnFlameFast("launchFlameLaunched", x2, y, z2, x1, y1, z1, EMPTY_RIDER);
+            this.spawnFlameFast("launchFlameLaunched", x2 + 0.4, y, z2, x1, y1, z1, EMPTY_RIDER);
+            this.spawnFlameFast("launchFlameLaunched", x2 - 0.4, y, z2, x1, y1, z1, EMPTY_RIDER);
+            this.spawnFlameFast("launchFlameLaunched", x2, y, z2 + 0.4, x1, y1, z1, EMPTY_RIDER);
+            this.spawnFlameFast("launchFlameLaunched", x2, y, z2 - 0.4, x1, y1, z1, EMPTY_RIDER);
+        } else if (this.ticksExisted % 2 == 0) {
+            y += 0.6D;
+            double randomMotion = this.rand.nextDouble() / 2.0 - 0.25;
+            for (double ox : new double[]{0.4, -0.4}) {
+                for (double oz : new double[]{0.4, -0.4}) {
+                    this.spawnFlameFast("launchFlameIdle",
+                            x2 + (ox > 0 ? this.rand.nextDouble() / 10D * -1 : this.rand.nextDouble() / 10D) + ox,
+                            y,
+                            z2 + (oz > 0 ? this.rand.nextDouble() / 10D * -1 : this.rand.nextDouble() / 10D) + oz,
+                            randomMotion, 0.0, randomMotion, EMPTY_RIDER);
+                }
+            }
+        }
+    }
+
+    /**
+     * Extracts common drop logic: creates an ItemStack of {@link #getRocketItem()} with the rocket's type index,
+     * attaches fuel NBT, and adds it to the drop list.
+     */
+    @Override
+    public List<ItemStack> getItemsDropped(List<ItemStack> droppedItems) {
+        super.getItemsDropped(droppedItems);
+        var rocket = new ItemStack(this.getRocketItem(), 1, this.rocketType.getIndex());
+        var nbt = new NBTTagCompound();
+        nbt.setInteger("RocketFuel", this.fuelTank.getFluidAmount());
+        rocket.setTagCompound(nbt);
+        droppedItems.add(rocket);
+        return droppedItems;
+    }
+
+    /**
+     * Saves rocket state to player stats before teleportation. Uses {@link #getRocketItem()} for the item.
+     */
+    public void onTeleport(EntityPlayerMP player) {
+        var playerBase = PlayerUtil.getPlayerBaseServerFromPlayer(player, false);
+
+        if (playerBase != null) {
+            var stats = GCPlayerStats.get(playerBase);
+            if (stats != null) {
+                if (this.stacks == null || this.stacks.isEmpty()) {
+                    stats.setRocketStacks(NonNullList.withSize(2, ItemStack.EMPTY));
+                } else {
+                    stats.setRocketStacks(this.stacks);
+                }
+
+                stats.setRocketType(this.rocketType.getIndex());
+                stats.setRocketItem(this.getRocketItem());
+                stats.setFuelLevel(this.fuelTank.getFluidAmount());
+            }
+        }
+    }
+
+    /**
+     * Applies thrust and consumes fuel for the current tick.
+     * Shared logic extracted from T1/T2/T3 — uses {@link #getPropulsion()} for tier-specific parameters.
+     */
+    @Override
+    protected void applyThrust() {
+        if (this.launchPhase < EnumLaunchPhase.LAUNCHED.ordinal() || !this.hasValidFuel()) {
+            return;
+        }
+
+        var propulsion = this.getPropulsion();
+
+        if (this.launchPhase == EnumLaunchPhase.LAUNCHED.ordinal()) {
+            double speedProgress = this.timeSinceLaunch / 150.0D;
+
+            if (this.world.provider instanceof IGalacticraftWorldProvider gcProvider && gcProvider.hasNoAtmosphere()) {
+                speedProgress = Math.min(speedProgress * 1.2D, propulsion.vacuumSpeed());
+            } else {
+                speedProgress = Math.min(speedProgress, propulsion.maxSpeed());
+            }
+
+            if (speedProgress != 0.0D) {
+                this.motionY = -speedProgress * propulsion.cosMultiplier()
+                        * Math.cos((this.rotationPitch - 180.0F) / Constants.RADIANS_TO_DEGREES_D);
+            }
+        } else {
+            this.motionY -= 0.008D;
+        }
+
+        double multiplier = 1.0D;
+        if (this.world.provider instanceof IGalacticraftWorldProvider gcProvider) {
+            multiplier = gcProvider.getFuelUsageMultiplier();
+            if (multiplier <= 0) {
+                multiplier = 1.0D;
+            }
+        }
+
+        int fuelInterval = Math.max(1, MathHelper.floor(propulsion.fuelDivisor() / multiplier));
+        if (this.timeSinceLaunch % fuelInterval == 0) {
+            this.removeFuel(1);
+            if (!this.hasValidFuel()) {
+                this.stopRocketSound();
+            }
+        }
     }
 }

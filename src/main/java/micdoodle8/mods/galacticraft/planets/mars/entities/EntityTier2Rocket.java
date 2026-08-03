@@ -9,26 +9,18 @@ package micdoodle8.mods.galacticraft.planets.mars.entities;
 
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityTieredRocket;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
-import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
-import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.NonNullList;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.World;
 
-import java.util.List;
-
 public class EntityTier2Rocket extends EntityTieredRocket {
-    private static final Object[] EMPTY_RIDER = new Object[0];
 
     public EntityTier2Rocket(World par1World) {
         super(par1World);
@@ -90,39 +82,9 @@ public class EntityTier2Rocket extends EntityTieredRocket {
             }
         }
 
-        if (this.launchPhase >= EnumLaunchPhase.LAUNCHED.ordinal() && this.hasValidFuel()) {
-            if (this.launchPhase == EnumLaunchPhase.LAUNCHED.ordinal()) {
-                double speedProgress = this.timeSinceLaunch / 150.0D;
+        this.applyThrust();
 
-                if (this.world.provider instanceof IGalacticraftWorldProvider gcProvider && gcProvider.hasNoAtmosphere()) {
-                    speedProgress = Math.min(speedProgress * 1.2D, 1.8D);
-                } else {
-                    speedProgress = Math.min(speedProgress, 1.2D);
-                }
-
-                if (speedProgress != 0.0D) {
-                    this.motionY = -speedProgress * 2.0D * Math.cos((this.rotationPitch - 180.0F) / Constants.RADIANS_TO_DEGREES_D);
-                }
-            } else {
-                this.motionY -= 0.008D;
-            }
-
-            double multiplier = 1.0D;
-            if (this.world.provider instanceof IGalacticraftWorldProvider gcProvider) {
-                multiplier = gcProvider.getFuelUsageMultiplier();
-                if (multiplier <= 0) {
-                    multiplier = 1.0D;
-                }
-            }
-
-            int fuelInterval = Math.max(1, MathHelper.floor(2.0D / multiplier));
-            if (this.timeSinceLaunch % fuelInterval == 0) {
-                this.removeFuel(1);
-                if (!this.hasValidFuel()) {
-                    this.stopRocketSound();
-                }
-            }
-        } else if (!this.hasValidFuel() && this.getLaunched() && !this.world.isRemote) {
+        if (!this.hasValidFuel() && this.getLaunched() && !this.world.isRemote) {
             double dropFactor = Math.abs(Math.sin(this.timeSinceLaunch / 1000.0D)) / 10.0D;
             if (dropFactor != 0.0D) {
                 this.motionY -= dropFactor / 2.0D;
@@ -131,113 +93,104 @@ public class EntityTier2Rocket extends EntityTieredRocket {
     }
 
     @Override
-    public void onTeleport(EntityPlayerMP player) {
-        var playerBase = PlayerUtil.getPlayerBaseServerFromPlayer(player, false);
-
-        if (playerBase != null) {
-            var stats = GCPlayerStats.get(playerBase);
-            if (stats != null) {
-                if (this.stacks == null || this.stacks.isEmpty()) {
-                    stats.setRocketStacks(NonNullList.withSize(2, ItemStack.EMPTY));
-                } else {
-                    stats.setRocketStacks(this.stacks);
-                }
-
-                stats.setRocketType(this.rocketType.getIndex());
-                stats.setRocketItem(MarsItems.rocketMars);
-                stats.setFuelLevel(this.fuelTank.getFluidAmount());
-            }
-        }
+    public RocketPropulsion getPropulsion() {
+        return new RocketPropulsion(1.2D, 1.8D, 2.0D, 2);
     }
 
+    @Override
+    public Item getRocketItem() {
+        return MarsItems.rocketMars;
+    }
+
+    @Override
     protected void spawnParticles(boolean launched) {
         if (this.isDead) {
             return;
         }
 
+        double yOffset = !this.getLaunched() ? 2.5D : 1.0D;
+
+        if (this.launchPhase == EnumLaunchPhase.LANDING.ordinal() && this.targetVec != null) {
+            double modifier = Math.clamp(this.posY - this.targetVec.getY(), 80.0D, 200.0D);
+            double adjustedScalar = 2.9D * modifier / 100.0D;
+            this.spawnBaseFlames(adjustedScalar, yOffset, launched);
+        } else {
+            this.spawnBaseFlames(2.9D, yOffset, launched);
+        }
+
+        if (this.ticksExisted % 2 == 0 && !this.getLaunched()) {
+            return;
+        }
+
+        // T2-specific: large flame ball tail (16 additional particles)
+        this.spawnFlameBallTail(yOffset, launched);
+    }
+
+    /**
+     * T2-unique large flame ball tail — 16 additional flame particles forming a larger plume.
+     * Uses spawnFlameFast (0 GC) and loops for the offset patterns.
+     */
+    private void spawnFlameBallTail(double yOffset, boolean launched) {
         double sinPitch = Math.sin(this.rotationPitch / Constants.RADIANS_TO_DEGREES_D);
         double x1 = 2.9D * Math.cos(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
         double z1 = 2.9D * Math.sin(this.rotationYaw / Constants.RADIANS_TO_DEGREES_D) * sinPitch;
         double y1 = 2.9D * Math.cos((this.rotationPitch - 180.0F) / Constants.RADIANS_TO_DEGREES_D);
 
-        if (this.launchPhase == EnumLaunchPhase.LANDING.ordinal() && this.targetVec != null) {
-            double modifier = Math.clamp(this.posY - this.targetVec.getY(), 80.0D, 200.0D);
-            x1 *= modifier / 100.0D;
-            y1 *= modifier / 100.0D;
-            z1 *= modifier / 100.0D;
-        }
-
-        double y = this.prevPosY + (this.posY - this.prevPosY) + y1 - this.motionY + (!this.getLaunched() ? 2.5D : 1.0D);
+        double y = this.prevPosY + (this.posY - this.prevPosY) + y1 - this.motionY + yOffset;
         double x2 = this.posX + x1 - this.motionX;
         double z2 = this.posZ + z1 - this.motionZ;
         double x3 = x2 + x1 / 2.0D;
         double y3 = y + y1 / 2.0D;
         double z3 = z2 + z1 / 2.0D;
 
-        var motionVec = new Vector3(x1, y1, z1);
-
-        if (this.ticksExisted % 2 == 0 && !this.getLaunched()) {
-            return;
-        }
-
-        String flame = this.getLaunched() ? "launchFlameLaunched" : "launchFlameIdle";
-
-        EntityLivingBase riddenByEntity = (!this.getPassengers().isEmpty() && this.getPassengers().getFirst() instanceof EntityLivingBase living) ? living : null;
-        Object[] rider = { riddenByEntity };
-        var random = this.rand;
-
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x2 + 0.4 - random.nextDouble() / 10D, y, z2 + 0.4 - random.nextDouble() / 10D), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x2 - 0.4 + random.nextDouble() / 10D, y, z2 + 0.4 - random.nextDouble() / 10D), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x2 - 0.4 + random.nextDouble() / 10D, y, z2 - 0.4 + random.nextDouble() / 10D), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x2 + 0.4 - random.nextDouble() / 10D, y, z2 - 0.4 + random.nextDouble() / 10D), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x2, y, z2), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x2 + 0.4, y, z2), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x2 - 0.4, y, z2), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x2, y, z2 + 0.4D), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x2, y, z2 - 0.4D), motionVec, rider);
+        String flame = launched ? "launchFlameLaunched" : "launchFlameIdle";
+        double my = y1; // motionVec.y
 
         double a = 4.0D;
-        double bx = motionVec.x + 0.5D / a;
-        double bz = motionVec.z + 0.5D / a;
+        double bx = x1 + 0.5D / a;
+        double bz = z1 + 0.5D / a;
 
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 + 0.2 - random.nextDouble() / 6D, y3 + 0.4, z3 + 0.2 - random.nextDouble() / 6D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 - 0.2 + random.nextDouble() / 6D, y3 + 0.4, z3 + 0.2 - random.nextDouble() / 6D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 - 0.2 + random.nextDouble() / 6D, y3 + 0.4, z3 - 0.2 + random.nextDouble() / 6D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 + 0.2 - random.nextDouble() / 6D, y3 + 0.4, z3 - 0.2 + random.nextDouble() / 6D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 + 0.2 - random.nextDouble() / 6D, y3 - 0.4, z3 + 0.2 - random.nextDouble() / 6D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 - 0.2 + random.nextDouble() / 6D, y3 - 0.4, z3 + 0.2 - random.nextDouble() / 6D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 - 0.2 + random.nextDouble() / 6D, y3 - 0.4, z3 - 0.2 + random.nextDouble() / 6D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 + 0.2 - random.nextDouble() / 6D, y3 - 0.4, z3 - 0.2 + random.nextDouble() / 6D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 + 0.7 - random.nextDouble() / 8D, y3, z3 + 0.7 - random.nextDouble() / 8D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 - 0.7 + random.nextDouble() / 8D, y3, z3 + 0.7 - random.nextDouble() / 8D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 - 0.7 + random.nextDouble() / 8D, y3, z3 - 0.7 + random.nextDouble() / 8D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 + 0.7 - random.nextDouble() / 8D, y3, z3 - 0.7 + random.nextDouble() / 8D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 + 0.7 - random.nextDouble() / 8D, y3, z3 - random.nextDouble() / 8D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 - 0.7 + random.nextDouble() / 8D, y3, z3 - random.nextDouble() / 8D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 + random.nextDouble() / 8D, y3, z3 + 0.7 + random.nextDouble() / 8D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
-        Galacticraft.proxy.spawnParticle(flame, new Vector3(x3 - random.nextDouble() / 8D, y3, z3 - 0.7 + random.nextDouble() / 8D),
-                new Vector3(bx - random.nextDouble() / a, motionVec.y, bz - random.nextDouble() / a), rider);
+        // Inner ring: 4 corners at y3 ± 0.4, with 0.2 offset and 1/6 random jitter
+        for (double oy : new double[]{0.4, -0.4}) {
+            for (double ox : new double[]{0.2, -0.2}) {
+                for (double oz : new double[]{0.2, -0.2}) {
+                    this.spawnFlameFast(flame,
+                            x3 + ox + this.rand.nextDouble() / 6D * (ox > 0 ? -1 : 1),
+                            y3 + oy,
+                            z3 + oz + this.rand.nextDouble() / 6D * (oz > 0 ? -1 : 1),
+                            bx - this.rand.nextDouble() / a, my, bz - this.rand.nextDouble() / a,
+                            EMPTY_RIDER);
+                }
+            }
+        }
 
-        // 蓝色火焰辅助粒子（使用可复用的静态空数组）
-        Galacticraft.proxy.spawnParticle("blueflame", new Vector3(x2 - 0.8, y, z2), motionVec, EMPTY_RIDER);
-        Galacticraft.proxy.spawnParticle("blueflame", new Vector3(x2 + 0.8, y, z2), motionVec, EMPTY_RIDER);
-        Galacticraft.proxy.spawnParticle("blueflame", new Vector3(x2, y, z2 - 0.8), motionVec, EMPTY_RIDER);
-        Galacticraft.proxy.spawnParticle("blueflame", new Vector3(x2, y, z2 + 0.8), motionVec, EMPTY_RIDER);
+        // Outer ring: 4 edges at y3, with 0.7 offset and 1/8 random jitter
+        for (double ox : new double[]{0.7, -0.7}) {
+            for (double oz : new double[]{0.7, -0.7}) {
+                this.spawnFlameFast(flame,
+                        x3 + ox + this.rand.nextDouble() / 8D * (ox > 0 ? -1 : 1),
+                        y3,
+                        z3 + oz + this.rand.nextDouble() / 8D * (oz > 0 ? -1 : 1),
+                        bx - this.rand.nextDouble() / a, my, bz - this.rand.nextDouble() / a,
+                        EMPTY_RIDER);
+            }
+        }
+
+        // 4 axial particles (along x and z axes at 0.7)
+        this.spawnFlameFast(flame, x3 + 0.7 - this.rand.nextDouble() / 8D, y3, z3 - this.rand.nextDouble() / 8D,
+                bx - this.rand.nextDouble() / a, my, bz - this.rand.nextDouble() / a, EMPTY_RIDER);
+        this.spawnFlameFast(flame, x3 - 0.7 + this.rand.nextDouble() / 8D, y3, z3 - this.rand.nextDouble() / 8D,
+                bx - this.rand.nextDouble() / a, my, bz - this.rand.nextDouble() / a, EMPTY_RIDER);
+        this.spawnFlameFast(flame, x3 + this.rand.nextDouble() / 8D, y3, z3 + 0.7 + this.rand.nextDouble() / 8D,
+                bx - this.rand.nextDouble() / a, my, bz - this.rand.nextDouble() / a, EMPTY_RIDER);
+        this.spawnFlameFast(flame, x3 - this.rand.nextDouble() / 8D, y3, z3 - 0.7 + this.rand.nextDouble() / 8D,
+                bx - this.rand.nextDouble() / a, my, bz - this.rand.nextDouble() / a, EMPTY_RIDER);
+
+        // Blue flame auxiliary particles (4 cardinal directions at 0.8)
+        for (double d : new double[]{-0.8, 0.8}) {
+            this.spawnFlameFast("blueflame", x2 + d, y, z2, x1, y1, z1, EMPTY_RIDER);
+            this.spawnFlameFast("blueflame", x2, y, z2 + d, x1, y1, z1, EMPTY_RIDER);
+        }
     }
 
     @Override
@@ -273,17 +226,6 @@ public class EntityTier2Rocket extends EntityTieredRocket {
     @Override
     public boolean defaultThirdPerson() {
         return true;
-    }
-
-    @Override
-    public List<ItemStack> getItemsDropped(List<ItemStack> droppedItems) {
-        super.getItemsDropped(droppedItems);
-        var rocket = new ItemStack(MarsItems.rocketMars, 1, this.rocketType.getIndex());
-        var nbt = new NBTTagCompound();
-        nbt.setInteger("RocketFuel", this.fuelTank.getFluidAmount());
-        rocket.setTagCompound(nbt);
-        droppedItems.add(rocket);
-        return droppedItems;
     }
 
     @Override

@@ -21,7 +21,6 @@ import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import micdoodle8.mods.galacticraft.planets.mars.util.MarsUtil;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.IInventory;
@@ -79,33 +78,41 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
     }
 
     @Override
+    protected void applyThrust() {
+        if (this.launchPhase < EnumLaunchPhase.LAUNCHED.ordinal() || !this.hasValidFuel()) {
+            return;
+        }
+
+        double motionScalar = Math.min(this.timeSinceLaunch / 250.0D, 1.0D);
+        double modifier = this.getCargoFilledAmount();
+        motionScalar *= 5.0D / modifier;
+
+        if (this.launchPhase != EnumLaunchPhase.LANDING.ordinal() && motionScalar != 0.0D) {
+            this.motionY = -motionScalar * Math.cos((this.rotationPitch - 180.0F) / Constants.RADIANS_TO_DEGREES_D);
+        }
+
+        double multiplier = 1.0D;
+        if (this.world.provider instanceof IGalacticraftWorldProvider gcProvider) {
+            multiplier = gcProvider.getFuelUsageMultiplier();
+            if (multiplier <= 0) {
+                multiplier = 1.0D;
+            }
+        }
+
+        int fuelInterval = Math.max(1, MathHelper.floor(3.0D / multiplier));
+        if (this.timeSinceLaunch % fuelInterval == 0) {
+            this.removeFuel(1);
+            if (!this.hasValidFuel()) {
+                this.stopRocketSound();
+            }
+        }
+    }
+
+    @Override
     public void onUpdate() {
-        if (this.launchPhase >= EnumLaunchPhase.LAUNCHED.ordinal() && this.hasValidFuel()) {
-            double motionScalar = Math.min(this.timeSinceLaunch / 250.0D, 1.0D);
+        this.applyThrust();
 
-            double modifier = this.getCargoFilledAmount();
-            motionScalar *= 5.0D / modifier;
-
-            if (this.launchPhase != EnumLaunchPhase.LANDING.ordinal() && motionScalar != 0.0D) {
-                this.motionY = -motionScalar * Math.cos((this.rotationPitch - 180.0F) / Constants.RADIANS_TO_DEGREES_D);
-            }
-
-            double multiplier = 1.0D;
-            if (this.world.provider instanceof IGalacticraftWorldProvider gcProvider) {
-                multiplier = gcProvider.getFuelUsageMultiplier();
-                if (multiplier <= 0) {
-                    multiplier = 1.0D;
-                }
-            }
-
-            int fuelInterval = Math.max(1, MathHelper.floor(3.0D / multiplier));
-            if (this.timeSinceLaunch % fuelInterval == 0) {
-                this.removeFuel(1);
-                if (!this.hasValidFuel()) {
-                    this.stopRocketSound();
-                }
-            }
-        } else if (!this.hasValidFuel() && this.getLaunched()) {
+        if (!this.hasValidFuel() && this.getLaunched()) {
             double dropFactor = Math.abs(Math.sin(this.timeSinceLaunch / 1000.0D)) / 10.0D;
             if (dropFactor != 0.0D) {
                 this.motionY -= dropFactor / 2.0D;
@@ -158,21 +165,24 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
         }
 
         double y = this.prevPosY + (this.posY - this.prevPosY) - 0.4D;
-
-        EntityLivingBase riddenByEntity = (!this.getPassengers().isEmpty() && this.getPassengers().getFirst() instanceof EntityLivingBase living) ? living : null;
-        Object[] rider = { riddenByEntity };
         String particleName = launched ? "launchFlameLaunched" : "launchFlameIdle";
 
-        var motionVec = new Vector3(x1, y1, z1);
-        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + 0.2 - this.rand.nextDouble() / 10D + x1, y, this.posZ + 0.2 - this.rand.nextDouble() / 10D + z1), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX - 0.2 + this.rand.nextDouble() / 10D + x1, y, this.posZ + 0.2 - this.rand.nextDouble() / 10D + z1), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX - 0.2 + this.rand.nextDouble() / 10D + x1, y, this.posZ - 0.2 + this.rand.nextDouble() / 10D + z1), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + 0.2 - this.rand.nextDouble() / 10D + x1, y, this.posZ - 0.2 + this.rand.nextDouble() / 10D + z1), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + x1, y, this.posZ + z1), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + 0.2 + x1, y, this.posZ + z1), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX - 0.2 + x1, y, this.posZ + z1), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + x1, y, this.posZ + 0.2D + z1), motionVec, rider);
-        Galacticraft.proxy.spawnParticle(particleName, new Vector3(this.posX + x1, y, this.posZ - 0.2D + z1), motionVec, rider);
+        // 4 corners with random jitter (offset 0.2)
+        for (double ox : new double[]{0.2, -0.2}) {
+            for (double oz : new double[]{0.2, -0.2}) {
+                this.spawnFlameFast(particleName,
+                        this.posX + x1 + ox + this.rand.nextDouble() / 10D * (ox > 0 ? -1 : 1),
+                        y,
+                        this.posZ + z1 + oz + this.rand.nextDouble() / 10D * (oz > 0 ? -1 : 1),
+                        x1, y1, z1, EMPTY_RIDER);
+            }
+        }
+        // center + 4 cardinal (offset 0.2)
+        this.spawnFlameFast(particleName, this.posX + x1, y, this.posZ + z1, x1, y1, z1, EMPTY_RIDER);
+        this.spawnFlameFast(particleName, this.posX + x1 + 0.2, y, this.posZ + z1, x1, y1, z1, EMPTY_RIDER);
+        this.spawnFlameFast(particleName, this.posX + x1 - 0.2, y, this.posZ + z1, x1, y1, z1, EMPTY_RIDER);
+        this.spawnFlameFast(particleName, this.posX + x1, y, this.posZ + z1 + 0.2, x1, y1, z1, EMPTY_RIDER);
+        this.spawnFlameFast(particleName, this.posX + x1, y, this.posZ + z1 - 0.2, x1, y1, z1, EMPTY_RIDER);
     }
 
     @Override

@@ -78,6 +78,10 @@ public abstract class EntityPlayerSPMixin extends AbstractClientPlayer {
 
     @Inject(method = "onLivingUpdate", at = @At("HEAD"), cancellable = true)
     private void gc$onLivingUpdate(CallbackInfo ci) {
+        if (this.getRidingEntity() instanceof EntitySpaceshipBase) {
+            ((EntityPlayerAccessor) this).setFlyToggleTimer(0);
+        }
+
         ClientProxyCore.playerClientHandler.onLivingUpdatePre(gc$this());
 
         try {
@@ -94,6 +98,11 @@ public abstract class EntityPlayerSPMixin extends AbstractClientPlayer {
 
     @Inject(method = "onLivingUpdate", at = @At("RETURN"))
     private void gc$onLivingUpdatePost(CallbackInfo ci) {
+        if (this.capabilities.isFlying && this.getRidingEntity() instanceof EntitySpaceshipBase) {
+            this.capabilities.isFlying = false;
+            this.sendPlayerAbilities();
+        }
+
         if (!(this.world.provider instanceof IZeroGDimension)) {
             ClientProxyCore.playerClientHandler.onLivingUpdatePost(gc$this());
         }

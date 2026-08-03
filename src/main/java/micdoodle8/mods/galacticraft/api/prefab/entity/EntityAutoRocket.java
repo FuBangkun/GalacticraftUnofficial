@@ -17,6 +17,7 @@ import micdoodle8.mods.galacticraft.api.entity.ILandable;
 import micdoodle8.mods.galacticraft.api.tile.IFuelDock;
 import micdoodle8.mods.galacticraft.api.tile.ILandingPadAttachable;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
+import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.IOrbitDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
@@ -30,7 +31,7 @@ import micdoodle8.mods.galacticraft.core.event.EventLandingPadRemoval;
 import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
 import micdoodle8.mods.galacticraft.core.util.*;
-import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityLaunchController;
+import micdoodle8.mods.galacticraft.api.tile.ILaunchController;
 import net.minecraft.block.Block;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -58,8 +59,6 @@ import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -68,35 +67,6 @@ import java.util.List;
  * Do not include this prefab class in your released mod download.
  */
 public abstract class EntityAutoRocket extends EntitySpaceshipBase implements ILandable, IInventory, IEntityNoisy {
-    private static final Class<?> CONTROLLER_CLASS = TileEntityLaunchController.class;
-    private static final Method VALID_FREQUENCY_METHOD;
-    private static final Field DEST_FREQUENCY_FIELD;
-    private static final Field FREQUENCY_FIELD;
-    private static final Field CONTROL_ENABLED_FIELD;
-    private static final Field LAUNCH_DROPDOWN_SELECTION_FIELD;
-
-    static {
-        Method validFreq = null;
-        Field destFreq = null;
-        Field freq = null;
-        Field controlEnabled = null;
-        Field launchDropdown = null;
-        try {
-            validFreq = CONTROLLER_CLASS.getMethod("validFrequency");
-            destFreq = CONTROLLER_CLASS.getField("destFrequency");
-            freq = CONTROLLER_CLASS.getField("frequency");
-            controlEnabled = CONTROLLER_CLASS.getField("controlEnabled");
-            launchDropdown = CONTROLLER_CLASS.getField("launchDropdownSelection");
-        } catch (Exception e) {
-            Galacticraft.LOGGER.error("Failed to cache TileEntityLaunchController reflection fields", e);
-        }
-        VALID_FREQUENCY_METHOD = validFreq;
-        DEST_FREQUENCY_FIELD = destFreq;
-        FREQUENCY_FIELD = freq;
-        CONTROL_ENABLED_FIELD = controlEnabled;
-        LAUNCH_DROPDOWN_SELECTION_FIELD = launchDropdown;
-    }
-
     public int destinationFrequency = -1;
     public BlockPos targetVec;
     public int targetDimension;
@@ -165,22 +135,15 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
 
     public boolean setFrequency() {
         if (this.activeLaunchController != null) {
-            TileEntity launchController = this.activeLaunchController.getTileEntity(this.world);
-            if (CONTROLLER_CLASS.isInstance(launchController) && VALID_FREQUENCY_METHOD != null && DEST_FREQUENCY_FIELD != null) {
-                try {
-                    Boolean valid = (Boolean) VALID_FREQUENCY_METHOD.invoke(launchController);
-                    if (Boolean.TRUE.equals(valid)) {
-                        int controllerFrequency = DEST_FREQUENCY_FIELD.getInt(launchController);
-                        boolean foundPad = this.setTarget(false, controllerFrequency);
+            TileEntity tile = this.activeLaunchController.getTileEntity(this.world);
+            if (tile instanceof ILaunchController controller && controller.validFrequency()) {
+                int controllerFrequency = controller.getDestFrequency();
+                boolean foundPad = this.setTarget(false, controllerFrequency);
 
-                        if (foundPad) {
-                            this.destinationFrequency = controllerFrequency;
-                            Galacticraft.LOGGER.debug("Rocket under launch control: going to target frequency {}", controllerFrequency);
-                            return true;
-                        }
-                    }
-                } catch (Exception e) {
-                    e.printStackTrace();
+                if (foundPad) {
+                    this.destinationFrequency = controllerFrequency;
+                    Galacticraft.LOGGER.debug("Rocket under launch control: going to target frequency {}", controllerFrequency);
+                    return true;
                 }
             }
         }
@@ -192,57 +155,50 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     protected boolean setTarget(boolean doSet, int destFreq) {
         WorldServer[] servers = GCCoreUtil.getWorldServerList(this.world);
         for (var serverWorld : servers) {
-            try {
-                // 优化：避免并发拷贝 List，直接索引访问减少 GC 开销
-                List<TileEntity> tileEntities = serverWorld.loadedTileEntityList;
-                for (int i = 0; i < tileEntities.size(); i++) {
-                    TileEntity tile = tileEntities.get(i);
-                    if (!CONTROLLER_CLASS.isInstance(tile)) {
-                        continue;
-                    }
+            List<TileEntity> tileEntities = serverWorld.loadedTileEntityList;
+            for (int i = 0; i < tileEntities.size(); i++) {
+                TileEntity tile = tileEntities.get(i);
+                if (!(tile instanceof ILaunchController)) {
+                    continue;
+                }
 
-                    tile = serverWorld.getTileEntity(tile.getPos());
-                    if (!CONTROLLER_CLASS.isInstance(tile) || FREQUENCY_FIELD == null) {
-                        continue;
-                    }
+                tile = serverWorld.getTileEntity(tile.getPos());
+                if (!(tile instanceof ILaunchController controllerAtPos)) {
+                    continue;
+                }
 
-                    int controllerFrequency = FREQUENCY_FIELD.getInt(tile);
+                if (destFreq == controllerAtPos.getFrequency()) {
+                    boolean targetSet = false;
 
-                    if (destFreq == controllerFrequency) {
-                        boolean targetSet = false;
+                    blockLoop:
+                    for (int x = -2; x <= 2; x++) {
+                        for (int z = -2; z <= 2; z++) {
+                            BlockPos pos = tile.getPos().add(x, 0, z);
+                            Block block = serverWorld.getBlockState(pos).getBlock();
 
-                        blockLoop:
-                        for (int x = -2; x <= 2; x++) {
-                            for (int z = -2; z <= 2; z++) {
-                                BlockPos pos = tile.getPos().add(x, 0, z);
-                                Block block = serverWorld.getBlockState(pos).getBlock();
-
-                                if (block instanceof BlockLandingPadFull) {
-                                    if (doSet) {
-                                        this.targetVec = pos;
-                                    }
-                                    targetSet = true;
-                                    break blockLoop;
+                            if (block instanceof BlockLandingPadFull) {
+                                if (doSet) {
+                                    this.targetVec = pos;
                                 }
+                                targetSet = true;
+                                break blockLoop;
                             }
                         }
+                    }
 
+                    if (doSet) {
+                        this.targetDimension = tile.getWorld().provider.getDimension();
+                    }
+
+                    if (!targetSet) {
                         if (doSet) {
-                            this.targetDimension = tile.getWorld().provider.getDimension();
+                            this.targetVec = null;
                         }
-
-                        if (!targetSet) {
-                            if (doSet) {
-                                this.targetVec = null;
-                            }
-                            return false;
-                        } else {
-                            return true;
-                        }
+                        return false;
+                    } else {
+                        return true;
                     }
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
             }
         }
 
@@ -300,7 +256,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
                 }
 
                 if (yDiff > 1D && yDiff < 4D) {
-                    var nearbyRockets = this.world.getEntitiesInAABBexcluding(this, this.getEntityBoundingBox().offset(0D, -3D, 0D), (Predicate<? super Entity>) EntitySpaceshipBase.rocketSelector);
+                    var nearbyRockets = this.world.getEntitiesInAABBexcluding(this, this.getEntityBoundingBox().offset(0D, -3D, 0D), EntitySpaceshipBase.rocketSelector);
                     for (var entity : nearbyRockets) {
                         if (entity instanceof EntitySpaceshipBase rocket) {
                             rocket.dropShipAsItem();
@@ -395,22 +351,14 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
             if (this.activeLaunchController != null) {
                 TileEntity tile = this.activeLaunchController.getTileEntity(this.world);
 
-                if (CONTROLLER_CLASS.isInstance(tile) && CONTROL_ENABLED_FIELD != null) {
-                    Boolean autoLaunchEnabled = null;
-                    try {
-                        autoLaunchEnabled = CONTROL_ENABLED_FIELD.getBoolean(tile);
-                    } catch (Exception ignored) {
-                    }
-
-                    if (Boolean.TRUE.equals(autoLaunchEnabled)) {
-                        if (this.fuelTank.getFluidAmount() > this.fuelTank.getCapacity() * 2 / 5) {
-                            this.ignite();
-                        } else {
-                            this.failMessageInsufficientFuel();
-                        }
+                if (tile instanceof ILaunchController controller && controller.isControlEnabled()) {
+                    if (this.fuelTank.getFluidAmount() > this.fuelTank.getCapacity() * 2 / 5) {
+                        this.ignite();
                     } else {
-                        this.failMessageLaunchController();
+                        this.failMessageInsufficientFuel();
                     }
+                } else {
+                    this.failMessageLaunchController();
                 }
             }
             this.autoLaunchSetting = null;
@@ -434,7 +382,45 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         this.igniteWithResult();
     }
 
+    /**
+     * Shared, reusable rider array containing a single null element.
+     * EffectHandler.spawnParticle accesses otherInfo[0] directly, so the array must have length >= 1.
+     * Using a static constant avoids allocating a new Object[] every tick (GC pressure elimination).
+     */
+    protected static final Object[] EMPTY_RIDER = new Object[1];
+
+    // --- ThreadLocal Vector3 pools: 0 GC allocation for particle positions/motions ---
+    /** Reusable position vector for spawnParticle calls. */
+    protected static final ThreadLocal<Vector3> SHARED_POS = ThreadLocal.withInitial(Vector3::new);
+
+    /** Reusable motion vector for spawnParticle calls. */
+    protected static final ThreadLocal<Vector3> SHARED_MOTION = ThreadLocal.withInitial(Vector3::new);
+
+    /**
+     * Zero-allocation particle spawn helper.
+     * Uses ThreadLocal Vector3 pools instead of `new Vector3()` — eliminates GC pressure from particle rendering.
+     */
+    protected void spawnFlameFast(String particle, double px, double py, double pz, double mx, double my, double mz, Object[] rider) {
+        Vector3 pos = SHARED_POS.get();
+        pos.x = px;
+        pos.y = py;
+        pos.z = pz;
+        Vector3 motion = SHARED_MOTION.get();
+        motion.x = mx;
+        motion.y = my;
+        motion.z = mz;
+        Galacticraft.proxy.spawnParticle(particle, pos, motion, rider);
+    }
+
     public abstract boolean isPlayerRocket();
+
+    /**
+     * Applies thrust and consumes fuel for the current tick.
+     * Default no-op — override in subclasses that need physics (tiered / cargo rockets).
+     */
+    protected void applyThrust() {
+        // no-op by default
+    }
 
     @Override
     public void landEntity(BlockPos pos) {
@@ -453,47 +439,42 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     public void updateControllerSettings(IFuelDock dock) {
         HashSet<ILandingPadAttachable> connectedTiles = dock.getConnectedTiles();
 
-        try {
-            for (ILandingPadAttachable updatedTile : connectedTiles) {
-                if (CONTROLLER_CLASS.isInstance(updatedTile) && CONTROL_ENABLED_FIELD != null && LAUNCH_DROPDOWN_SELECTION_FIELD != null) {
-                    boolean autoLaunchEnabled = CONTROL_ENABLED_FIELD.getBoolean(updatedTile);
-                    this.activeLaunchController = new BlockVec3((TileEntity) updatedTile);
+        for (ILandingPadAttachable updatedTile : connectedTiles) {
+            if (updatedTile instanceof ILaunchController controller) {
+                this.activeLaunchController = new BlockVec3((TileEntity) updatedTile);
 
-                    if (autoLaunchEnabled) {
-                        this.autoLaunchSetting = EnumAutoLaunch.values()[LAUNCH_DROPDOWN_SELECTION_FIELD.getInt(updatedTile)];
+                if (controller.isControlEnabled()) {
+                    this.autoLaunchSetting = controller.getLaunchDropdownSelection();
 
-                        // Java 14+ 现代 Switch 表达式重构
-                        switch (this.autoLaunchSetting) {
-                            case INSTANT -> {
-                                if (this.autoLaunchCountdown <= 0 || this.autoLaunchCountdown > 12) {
-                                    this.autoLaunchCountdown = 12;
-                                }
+                    // Java 14+ 现代 Switch 表达式重构
+                    switch (this.autoLaunchSetting) {
+                        case INSTANT -> {
+                            if (this.autoLaunchCountdown <= 0 || this.autoLaunchCountdown > 12) {
+                                this.autoLaunchCountdown = 12;
                             }
-                            case TIME_10_SECONDS -> {
-                                if (this.autoLaunchCountdown <= 0 || this.autoLaunchCountdown > 200) {
-                                    this.autoLaunchCountdown = 200;
-                                }
-                            }
-                            case TIME_30_SECONDS -> {
-                                if (this.autoLaunchCountdown <= 0 || this.autoLaunchCountdown > 600) {
-                                    this.autoLaunchCountdown = 600;
-                                }
-                            }
-                            case TIME_1_MINUTE -> {
-                                if (this.autoLaunchCountdown <= 0 || this.autoLaunchCountdown > 1200) {
-                                    this.autoLaunchCountdown = 1200;
-                                }
-                            }
-                            default -> {}
                         }
-                    } else {
-                        this.autoLaunchSetting = null;
-                        this.autoLaunchCountdown = 0;
+                        case TIME_10_SECONDS -> {
+                            if (this.autoLaunchCountdown <= 0 || this.autoLaunchCountdown > 200) {
+                                this.autoLaunchCountdown = 200;
+                            }
+                        }
+                        case TIME_30_SECONDS -> {
+                            if (this.autoLaunchCountdown <= 0 || this.autoLaunchCountdown > 600) {
+                                this.autoLaunchCountdown = 600;
+                            }
+                        }
+                        case TIME_1_MINUTE -> {
+                            if (this.autoLaunchCountdown <= 0 || this.autoLaunchCountdown > 1200) {
+                                this.autoLaunchCountdown = 1200;
+                            }
+                        }
+                        default -> {}
                     }
+                } else {
+                    this.autoLaunchSetting = null;
+                    this.autoLaunchCountdown = 0;
                 }
             }
-        } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 

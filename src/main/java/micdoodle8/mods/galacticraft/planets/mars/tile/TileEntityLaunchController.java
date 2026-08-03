@@ -10,8 +10,10 @@ package micdoodle8.mods.galacticraft.planets.mars.tile;
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
 import micdoodle8.mods.galacticraft.api.entity.IDockable;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket;
+import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket.EnumAutoLaunch;
 import micdoodle8.mods.galacticraft.api.tile.IFuelDock;
 import micdoodle8.mods.galacticraft.api.tile.ILandingPadAttachable;
+import micdoodle8.mods.galacticraft.api.tile.ILaunchController;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockLandingPadFull;
@@ -45,7 +47,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-public class TileEntityLaunchController extends TileBaseElectricBlockWithInventory implements IChunkLoader, ISidedInventory, ILandingPadAttachable {
+public class TileEntityLaunchController extends TileBaseElectricBlockWithInventory implements IChunkLoader, ISidedInventory, ILandingPadAttachable, ILaunchController {
     private final List<BlockPos> connectedPads = new ArrayList<>();
     @NetworkedField(targetSide = Side.CLIENT)
     public boolean launchPadRemovalDisabled = true;
@@ -399,5 +401,27 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
     @Override
     public EnumFacing getElectricInputDirection() {
         return byIndex().rotateY();
+    }
+
+    // --- ILaunchController implementations ---
+
+    @Override
+    public int getFrequency() {
+        return this.frequency;
+    }
+
+    @Override
+    public int getDestFrequency() {
+        return this.destFrequency;
+    }
+
+    @Override
+    public boolean isControlEnabled() {
+        return this.controlEnabled;
+    }
+
+    @Override
+    public EnumAutoLaunch getLaunchDropdownSelection() {
+        return EnumAutoLaunch.values()[this.launchDropdownSelection];
     }
 }
