@@ -23,7 +23,7 @@
     },
     "M": {
       "type": "galacticraft:advanced_metal",
-      "metal": "meteoric_iron_ingot"
+      "metal": "ingot_meteoric_iron"
     }
   }
 }

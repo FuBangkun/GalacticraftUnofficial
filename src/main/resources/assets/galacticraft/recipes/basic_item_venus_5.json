@@ -16,7 +16,7 @@
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "waferSolarThin"
+      "ore": "waferSolarArray"
     },
     "Z": {
       "item": "galacticraft:aluminum_wire",

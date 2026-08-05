@@ -9,11 +9,13 @@ package micdoodle8.mods.galacticraft.core;
 
 import buildcraft.api.fuels.BuildcraftFuelRegistry;
 import buildcraft.api.mj.MjAPI;
+
+import java.util.Objects;
+import java.util.stream.Stream;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.blocks.MaterialOleaginous;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.items.ItemBucketGC;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemTier3Rocket;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
@@ -26,13 +28,12 @@ import micdoodle8.mods.galacticraft.planets.venus.VenusItems;
 import net.minecraft.block.BlockDispenser;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.dispenser.*;
 import net.minecraft.entity.IProjectile;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -49,28 +50,17 @@ public class GCFluids {
         fluidHydrogenGas = registerFluid("hydrogen", 1, 1, 295, true, "hydrogen_gas");
     }
 
-    // TODO: lets just rename our fluids to a more unique name so this isn't a thing anymore
     public static void registerOilandFuel() {
-        // NOTE: the way this operates will depend on the order in which
-        // different mods initialize (normally alphabetical order)
-        // Galacticraft can handle things OK if another mod registers oil or
-        // fuel first. The other mod may not be so happy if GC registers oil or
-        // fuel first.
-
-        String oilID = ConfigManagerCore.compatibility.useOldOilFluidID ? "oilgc" : "oil";
-        String fuelID = ConfigManagerCore.compatibility.useOldFuelFluidID ? "fuelgc" : "fuel";
-
         // Oil:
-        if (!FluidRegistry.isFluidRegistered(oilID)) {
-            ResourceLocation flowingOil = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/oil_flow");
-            ResourceLocation stillOil = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/oil_still");
-            Fluid gcFluidOil = new Fluid(oilID, stillOil, flowingOil).setDensity(800).setViscosity(1500);
-            FluidRegistry.registerFluid(gcFluidOil);
+        if (!FluidRegistry.isFluidRegistered("oil")) {
+            var flowingOil = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/oil_flow");
+            var stillOil = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/oil_still");
+            FluidRegistry.registerFluid(new Fluid("oil", stillOil, flowingOil).setDensity(800).setViscosity(1500));
         } else {
             Galacticraft.LOGGER.info("Galacticraft oil is not default, issues may occur.");
         }
 
-        fluidOil = FluidRegistry.getFluid(oilID);
+        fluidOil = FluidRegistry.getFluid("oil");
 
         if (fluidOil.getBlock() == null) {
             GCBlocks.registerOil();
@@ -80,7 +70,6 @@ public class GCFluids {
         }
 
         if (GCBlocks.crudeOil != null && !FluidRegistry.getBucketFluids().contains(fluidOil)) {
-            // Create a Universal Bucket AS WELL AS our type, this is needed to pull oil out of other mods tanks
             FluidRegistry.addBucketForFluid(GCFluids.fluidOil);
             GCItems.bucketOil = new ItemBucketGC(GCBlocks.crudeOil, fluidOil);
             GCItems.bucketOil.setTranslationKey("bucket_oil");
@@ -89,16 +78,15 @@ public class GCFluids {
         }
 
         // Fuel:
-        if (!FluidRegistry.isFluidRegistered(fuelID)) {
-            ResourceLocation flowingFuel = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/fuel_flow");
-            ResourceLocation stillFuel = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/fuel_still");
-            Fluid gcFluidFuel = new Fluid(fuelID, stillFuel, flowingFuel).setDensity(400).setViscosity(900);
-            FluidRegistry.registerFluid(gcFluidFuel);
+        if (!FluidRegistry.isFluidRegistered("fuel")) {
+            var flowingFuel = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/fuel_flow");
+            var stillFuel = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/fuel_still");
+            FluidRegistry.registerFluid(new Fluid("fuel", stillFuel, flowingFuel).setDensity(400).setViscosity(900));
         } else {
             Galacticraft.LOGGER.info("Galacticraft fuel is not default, issues may occur.");
         }
 
-        fluidFuel = FluidRegistry.getFluid(fuelID);
+        fluidFuel = FluidRegistry.getFluid("fuel");
 
         if (fluidFuel.getBlock() == null) {
             GCBlocks.registerFuel();
@@ -108,7 +96,6 @@ public class GCFluids {
         }
 
         if (GCBlocks.fuel != null && !FluidRegistry.getBucketFluids().contains(fluidFuel)) {
-            // Create a Universal Bucket AS WELL AS our type, this is needed to pull oil out of other mods tanks
             FluidRegistry.addBucketForFluid(GCFluids.fluidFuel);
             GCItems.bucketFuel = new ItemBucketGC(GCBlocks.fuel, fluidFuel);
             GCItems.bucketFuel.setTranslationKey("bucket_fuel");
@@ -118,11 +105,15 @@ public class GCFluids {
     }
 
     private static Fluid registerFluid(String fluidName, int density, int viscosity, int temperature, boolean gaseous, String fluidTexture) {
-        Fluid returnFluid = FluidRegistry.getFluid(fluidName);
+        var returnFluid = FluidRegistry.getFluid(fluidName);
 
         if (returnFluid == null) {
-            ResourceLocation texture = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/" + fluidTexture);
-            FluidRegistry.registerFluid(new Fluid(fluidName, texture, texture).setDensity(density).setViscosity(viscosity).setTemperature(temperature).setGaseous(gaseous));
+            var texture = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/" + fluidTexture);
+            FluidRegistry.registerFluid(new Fluid(fluidName, texture, texture)
+                    .setDensity(density)
+                    .setViscosity(viscosity)
+                    .setTemperature(temperature)
+                    .setGaseous(gaseous));
             returnFluid = FluidRegistry.getFluid(fluidName);
         } else {
             returnFluid.setGaseous(gaseous);
@@ -131,64 +122,31 @@ public class GCFluids {
         return returnFluid;
     }
 
-    public static void registerLegacyFluids() {
-        // Register now any unregistered "oil", "fuel", "oilgc" and "fuelgc"
-        // fluids
-        // This is for legacy compatibility with any 'in the world' tanks and
-        // items filled in different GC versions or with different GC config
-        // In those cases, FluidUtil methods (and TileEntityRefinery) will
-        // attempt to fresh containers/tanks with the current fuel or oil type
-        ResourceLocation flowingOil = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/oil_flow");
-        ResourceLocation flowingFuel = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/fuel_flow");
-        ResourceLocation stillOil = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/oil_still");
-        ResourceLocation stillFuel = new ResourceLocation(Reference.MOD_ID, "blocks/fluids/fuel_still");
-        if (!FluidRegistry.isFluidRegistered("oil")) {
-            FluidRegistry.registerFluid(new Fluid("oil", stillOil, flowingOil).setDensity(800).setViscosity(1500));
-        }
-        if (!FluidRegistry.isFluidRegistered("oilgc")) {
-            FluidRegistry.registerFluid(new Fluid("oilgc", stillOil, flowingOil).setDensity(800).setViscosity(1500));
-        }
-        if (!FluidRegistry.isFluidRegistered("fuel")) {
-            FluidRegistry.registerFluid(new Fluid("fuel", stillFuel, flowingFuel).setDensity(400).setViscosity(900));
-        }
-        if (!FluidRegistry.isFluidRegistered("fuelgc")) {
-            FluidRegistry.registerFluid(new Fluid("fuelgc", stillFuel, flowingFuel).setDensity(400).setViscosity(900));
-        }
-    }
-
     public static void registerDispenserBehaviours() {
-        IBehaviorDispenseItem ibehaviordispenseitem = new BehaviorDefaultDispenseItem() {
-
+        var bucketDispenseBehavior = new BehaviorDefaultDispenseItem() {
             private final BehaviorDefaultDispenseItem dispenseBehavior = new BehaviorDefaultDispenseItem();
 
             @Override
             public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
-                ItemBucketGC itembucket = (ItemBucketGC) stack.getItem();
-                BlockPos blockpos = source.getBlockPos().offset(source.getBlockState().getValue(BlockDispenser.FACING));
-                if (itembucket.tryPlaceContainedLiquid(null, source.getWorld(), blockpos)) {
-                    return new ItemStack(Items.BUCKET);
-                } else {
-                    return this.dispenseBehavior.dispense(source, stack);
+                // Java 16+ Pattern Matching for instanceof
+                if (stack.getItem() instanceof ItemBucketGC itembucket) {
+                    var blockpos = source.getBlockPos().offset(source.getBlockState().getValue(BlockDispenser.FACING));
+                    if (itembucket.tryPlaceContainedLiquid(null, source.getWorld(), blockpos)) {
+                        return new ItemStack(Items.BUCKET);
+                    }
                 }
+                return this.dispenseBehavior.dispense(source, stack);
             }
         };
-        if (GCItems.bucketFuel != null) {
-            BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(GCItems.bucketFuel, ibehaviordispenseitem);
-        }
-        if (GCItems.bucketOil != null) {
-            BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(GCItems.bucketOil, ibehaviordispenseitem);
-        }
-        if (VenusItems.bucketSulphuricAcid != null) {
-            BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(VenusItems.bucketSulphuricAcid, ibehaviordispenseitem);
-        }
 
-        // The following code is for other objects, not liquids, but it's
-        // convenient to keep it all together
+        Stream.of(GCItems.bucketFuel, GCItems.bucketOil, VenusItems.bucketSulphuricAcid)
+                .filter(Objects::nonNull)
+                .forEach(item -> BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(item, bucketDispenseBehavior));
 
         BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MoonItems.meteorChunk, new BehaviorProjectileDispense() {
             @Override
             protected IProjectile getProjectileEntity(World worldIn, IPosition position, ItemStack stack) {
-                EntityMeteorChunk meteor = new EntityMeteorChunk(worldIn);
+                var meteor = new EntityMeteorChunk(worldIn);
                 meteor.setPosition(position.getX(), position.getY(), position.getZ());
                 if (stack.getItemDamage() > 0) {
                     meteor.setFire(20);
@@ -204,93 +162,43 @@ public class GCFluids {
             }
         });
 
-        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MoonItems.rocketTier1, new BehaviorDefaultDispenseItem() {
+        // Local functional interface (Java 16+) cleanly abstracts the exact matching method signature
+        @FunctionalInterface
+        interface RocketPlacer {
+            boolean place(ItemStack stack, World world, TileEntity tile, float cx, float cy, float cz);
+        }
+
+        // Local class seamlessly implementing custom dispatch behavior directly inside scope
+        class RocketDispenseBehavior extends BehaviorDefaultDispenseItem {
+            private final RocketPlacer placer;
+
+            RocketDispenseBehavior(RocketPlacer placer) {
+                this.placer = placer;
+            }
 
             @Override
             public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
-                World world = source.getWorld();
-                BlockPos pos = source.getBlockPos().offset(source.getBlockState().getValue(BlockDispenser.FACING), 2);
-                IBlockState iblockstate = world.getBlockState(pos);
-                boolean rocketPlaced = false;
+                var world = source.getWorld();
+                var pos = source.getBlockPos().offset(source.getBlockState().getValue(BlockDispenser.FACING), 2);
+                var iblockstate = world.getBlockState(pos);
+
                 if (iblockstate.getBlock() == GCBlocks.landingPadFull && GCBlocks.landingPadFull.getMetaFromState(iblockstate) == 0) {
                     float centerX = pos.getX() + 0.5F;
                     float centerY = pos.getY() + 0.4F;
                     float centerZ = pos.getZ() + 0.5F;
-                    rocketPlaced = ItemTier1Rocket.placeRocketOnPad(stack, world, world.getTileEntity(pos), centerX, centerY, centerZ);
-                }
-
-                if (rocketPlaced) {
-                    stack.splitStack(1);
+                    if (placer.place(stack, world, world.getTileEntity(pos), centerX, centerY, centerZ)) {
+                        stack.splitStack(1);
+                    }
                 }
                 return stack;
             }
-        });
+        }
 
-        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MarsItems.rocketMars, new BehaviorDefaultDispenseItem() {
-
-            @Override
-            public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
-                World world = source.getWorld();
-                BlockPos pos = source.getBlockPos().offset(source.getBlockState().getValue(BlockDispenser.FACING), 2);
-                IBlockState iblockstate = world.getBlockState(pos);
-                boolean rocketPlaced = false;
-                if (iblockstate.getBlock() == GCBlocks.landingPadFull && GCBlocks.landingPadFull.getMetaFromState(iblockstate) == 0) {
-                    float centerX = pos.getX() + 0.5F;
-                    float centerY = pos.getY() + 0.4F;
-                    float centerZ = pos.getZ() + 0.5F;
-                    rocketPlaced = ItemTier2Rocket.placeRocketOnPad(stack, world, world.getTileEntity(pos), centerX, centerY, centerZ);
-                }
-
-                if (rocketPlaced) {
-                    stack.splitStack(1);
-                }
-                return stack;
-            }
-        });
-
-        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MarsItems.rocketCargo, new BehaviorDefaultDispenseItem() {
-
-            @Override
-            public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
-                World world = source.getWorld();
-                BlockPos pos = source.getBlockPos().offset(source.getBlockState().getValue(BlockDispenser.FACING), 2);
-                IBlockState iblockstate = world.getBlockState(pos);
-                boolean rocketPlaced = false;
-                if (iblockstate.getBlock() == GCBlocks.landingPadFull && GCBlocks.landingPadFull.getMetaFromState(iblockstate) == 0) {
-                    float centerX = pos.getX() + 0.5F;
-                    float centerY = pos.getY() + 0.4F;
-                    float centerZ = pos.getZ() + 0.5F;
-                    rocketPlaced = ItemCargoRocket.placeRocketOnPad(stack, world, world.getTileEntity(pos), centerX, centerY, centerZ);
-                }
-
-                if (rocketPlaced) {
-                    stack.splitStack(1);
-                }
-                return stack;
-            }
-        });
-
-        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(AsteroidsItems.tier3Rocket, new BehaviorDefaultDispenseItem() {
-
-            @Override
-            public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
-                World world = source.getWorld();
-                BlockPos pos = source.getBlockPos().offset(source.getBlockState().getValue(BlockDispenser.FACING), 2);
-                IBlockState iblockstate = world.getBlockState(pos);
-                boolean rocketPlaced = false;
-                if (iblockstate.getBlock() == GCBlocks.landingPadFull && GCBlocks.landingPadFull.getMetaFromState(iblockstate) == 0) {
-                    float centerX = pos.getX() + 0.5F;
-                    float centerY = pos.getY() + 0.4F;
-                    float centerZ = pos.getZ() + 0.5F;
-                    rocketPlaced = ItemTier3Rocket.placeRocketOnPad(stack, world, world.getTileEntity(pos), centerX, centerY, centerZ);
-                }
-
-                if (rocketPlaced) {
-                    stack.splitStack(1);
-                }
-                return stack;
-            }
-        });
+        // Leverages static Method References to bind the logic inside Dispenser Behaviors dynamically
+        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MoonItems.rocketTier1, new RocketDispenseBehavior(ItemTier1Rocket::placeRocketOnPad));
+        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MarsItems.rocketMars, new RocketDispenseBehavior(ItemTier2Rocket::placeRocketOnPad));
+        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(MarsItems.rocketCargo, new RocketDispenseBehavior(ItemCargoRocket::placeRocketOnPad));
+        BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(AsteroidsItems.tier3Rocket, new RocketDispenseBehavior(ItemTier3Rocket::placeRocketOnPad));
     }
 
     public static void registerBCFuel() {

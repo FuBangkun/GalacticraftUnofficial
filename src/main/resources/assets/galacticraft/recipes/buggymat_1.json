@@ -12,15 +12,15 @@
   "key": {
     "X": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "Z": {
       "type": "forge:ore_dict",
-      "ore": "compressedIron"
+      "ore": "plateIron"
     }
   }
 }

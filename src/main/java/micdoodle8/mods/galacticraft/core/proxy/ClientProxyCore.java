@@ -42,6 +42,7 @@ import micdoodle8.mods.galacticraft.core.entities.player.IPlayerClient;
 import micdoodle8.mods.galacticraft.core.entities.player.PlayerClient;
 import micdoodle8.mods.galacticraft.core.fluid.FluidNetwork;
 import micdoodle8.mods.galacticraft.core.inventory.InventoryExtended;
+import micdoodle8.mods.galacticraft.core.items.IItemEnum;
 import micdoodle8.mods.galacticraft.core.items.ItemFood;
 import micdoodle8.mods.galacticraft.core.items.ItemSchematic;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
@@ -105,8 +106,6 @@ import javax.vecmath.Quat4f;
 import javax.vecmath.Vector3f;
 import java.util.*;
 import java.util.function.Predicate;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
-import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
 
 public class ClientProxyCore extends CommonProxyCore implements ISelectiveResourceReloadListener {
     public static final ResourceLocation saturnRingTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/celestialbodies/saturn_rings.png");
@@ -184,15 +183,11 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
             ClientUtil.registerItemJson(toReg);
         }
 
-        ClientUtil.registerItemJson(GCItems.canister, 0, "canister"); // This
-        // was
-        // canister_tin
+        ClientUtil.registerItemJson(GCItems.canister, 0, "canister_tin");
         ClientUtil.registerItemJson(GCItems.canister, 1, "canister_copper");
-        ClientUtil.registerItemJson(GCItems.rocketEngine, 0, "engine"); // This
-        // was
-        // tier1engine
-        ClientUtil.registerItemJson(GCItems.rocketEngine, 1, "tier1booster");
-        ClientUtil.registerItemJson(GCItems.parachute, 0, "parachute");
+        ClientUtil.registerItemJson(GCItems.rocketEngine, 0, "engine_t1");
+        ClientUtil.registerItemJson(GCItems.rocketEngine, 1, "booster_t1");
+        ClientUtil.registerItemJson(GCItems.parachute, 0, "parachute_white");
         ClientUtil.registerItemJson(GCItems.parachute, 1, "parachute_black");
         ClientUtil.registerItemJson(GCItems.parachute, 2, "parachute_blue");
         ClientUtil.registerItemJson(GCItems.parachute, 3, "parachute_lime");
@@ -208,36 +203,33 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ClientUtil.registerItemJson(GCItems.parachute, 13, "parachute_red");
         ClientUtil.registerItemJson(GCItems.parachute, 14, "parachute_teal");
         ClientUtil.registerItemJson(GCItems.parachute, 15, "parachute_yellow");
-        ClientUtil.registerItemJson(GCItems.schematic, 0, "schematic"); // This
-        // was
-        // schematic_buggy
+        ClientUtil.registerItemJson(GCItems.schematic, 0, "schematic_buggy");
         ClientUtil.registerItemJson(GCItems.schematic, 1, "schematic_rocket_t2");
-        ClientUtil.registerItemJson(GCItems.partBuggy, 0, "buggymat"); // This
-        // was
-        // wheel
+        ClientUtil.registerItemJson(GCItems.schematic, 2, "schematic_rocket_t3");
+        ClientUtil.registerItemJson(GCItems.schematic, 3, "schematic_rocket_cargo");
+        ClientUtil.registerItemJson(GCItems.schematic, 4, "schematic_astro_miner");
+        ClientUtil.registerItemJson(GCItems.partBuggy, 0, "wheel");
         ClientUtil.registerItemJson(GCItems.partBuggy, 1, "seat");
         ClientUtil.registerItemJson(GCItems.partBuggy, 2, "storage");
-        ClientUtil.registerItemJson(GCItems.basicItem, 0, "basic_item"); // This
-        // was
-        // solar_module_0
-        ClientUtil.registerItemJson(GCItems.basicItem, 1, "solar_module_1");
+        ClientUtil.registerItemJson(GCItems.basicItem, 0, "solar_panel_single");
+        ClientUtil.registerItemJson(GCItems.basicItem, 1, "solar_panel_full");
         ClientUtil.registerItemJson(GCItems.basicItem, 2, "raw_silicon");
         ClientUtil.registerItemJson(GCItems.basicItem, 3, "ingot_copper");
         ClientUtil.registerItemJson(GCItems.basicItem, 4, "ingot_tin");
         ClientUtil.registerItemJson(GCItems.basicItem, 5, "ingot_aluminum");
-        ClientUtil.registerItemJson(GCItems.basicItem, 6, "compressed_copper");
-        ClientUtil.registerItemJson(GCItems.basicItem, 7, "compressed_tin");
-        ClientUtil.registerItemJson(GCItems.basicItem, 8, "compressed_aluminum");
-        ClientUtil.registerItemJson(GCItems.basicItem, 9, "compressed_steel");
-        ClientUtil.registerItemJson(GCItems.basicItem, 10, "compressed_bronze");
-        ClientUtil.registerItemJson(GCItems.basicItem, 11, "compressed_iron");
-        ClientUtil.registerItemJson(GCItems.basicItem, 12, "wafer_solar");
+        ClientUtil.registerItemJson(GCItems.basicItem, 6, "plate_copper");
+        ClientUtil.registerItemJson(GCItems.basicItem, 7, "plate_tin");
+        ClientUtil.registerItemJson(GCItems.basicItem, 8, "plate_aluminum");
+        ClientUtil.registerItemJson(GCItems.basicItem, 9, "plate_steel");
+        ClientUtil.registerItemJson(GCItems.basicItem, 10, "plate_bronze");
+        ClientUtil.registerItemJson(GCItems.basicItem, 11, "plate_iron");
+        ClientUtil.registerItemJson(GCItems.basicItem, 12, "wafer_solar_blue");
         ClientUtil.registerItemJson(GCItems.basicItem, 13, "wafer_basic");
         ClientUtil.registerItemJson(GCItems.basicItem, 14, "wafer_advanced");
         ClientUtil.registerItemJson(GCItems.basicItem, 15, "frequency_module");
         ClientUtil.registerItemJson(GCItems.basicItem, 16, "ambient_thermal_controller");
-        for (int j = 0; j < ItemFood.names.length; j++) {
-            ClientUtil.registerItemJson(GCItems.foodItem, j, ItemFood.names[j]);
+        for (var foodType : IItemEnum.all(ItemFood.EnumItemFood.class)) {
+            ClientUtil.registerItemJson(GCItems.foodItem, foodType.getMetadata(), foodType.getName());
         }
         if (CompatibilityManager.isIc2Loaded()) {
             ClientUtil.registerItemJson(GCItems.ic2compat, 0, "ic2compat");
@@ -264,7 +256,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ClientUtil.registerBlockJson(GCBlocks.brightAir);
         ClientUtil.registerBlockJson(GCBlocks.brightBreatheableAir);
         ClientUtil.registerBlockJson(GCBlocks.brightLamp);
-        ClientUtil.registerBlockJson(GCBlocks.landingPad, 0, "landing_pad");
+        ClientUtil.registerBlockJson(GCBlocks.landingPad, 0, "rocket_pad");
         ClientUtil.registerBlockJson(GCBlocks.landingPad, 1, "buggy_pad");
         ClientUtil.registerBlockJson(GCBlocks.unlitTorch);
         ClientUtil.registerBlockJson(GCBlocks.unlitTorchLit);
@@ -285,17 +277,17 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ClientUtil.registerBlockJson(GCBlocks.nasaWorkbench);
         ClientUtil.registerBlockJson(GCBlocks.compactNasaWorkbench);
         ClientUtil.registerBlockJson(GCBlocks.radioTelescope);
-        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 3, "deco_block_0");
-        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 4, "deco_block_1");
-        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 5, "ore_copper_gc");
-        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 6, "ore_tin_gc");
-        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 7, "ore_aluminum_gc");
+        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 3, "tin_decoration_block");
+        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 4, "tin_wall_block");
+        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 5, "ore_copper");
+        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 6, "ore_tin");
+        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 7, "ore_aluminum");
         ClientUtil.registerBlockJson(GCBlocks.basicBlock, 8, "ore_silicon");
-        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 9, "block_copper_gc");
-        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 10, "block_tin_gc");
-        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 11, "block_aluminum_gc");
-        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 12, "block_meteoric_iron_gc");
-        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 13, "block_silicon_gc");
+        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 9, "block_copper");
+        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 10, "block_tin");
+        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 11, "block_aluminum");
+        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 12, "block_meteoric_iron");
+        ClientUtil.registerBlockJson(GCBlocks.basicBlock, 13, "block_silicon");
         ClientUtil.registerBlockJson(GCBlocks.airLockFrame, 0, "air_lock_frame");
         ClientUtil.registerBlockJson(GCBlocks.airLockFrame, 1, "air_lock_controller");
         ClientUtil.registerBlockJson(GCBlocks.airLockSeal, 0, "air_lock_seal");
@@ -308,17 +300,17 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ClientUtil.registerBlockJson(GCBlocks.crafting);
         ClientUtil.registerBlockJson(GCBlocks.refinery);
         ClientUtil.registerBlockJson(GCBlocks.fuelLoader);
-        ClientUtil.registerBlockJson(GCBlocks.landingPadFull, 0, "landing_pad_full");
+        ClientUtil.registerBlockJson(GCBlocks.landingPadFull, 0, "rocket_pad_full");
         ClientUtil.registerBlockJson(GCBlocks.landingPadFull, 1, "buggy_pad_full");
         ClientUtil.registerBlockJson(GCBlocks.spaceStationBase);
         ClientUtil.registerBlockJson(GCBlocks.fakeBlock);
         for (BlockEnclosed.EnumEnclosedBlockType type : BlockEnclosed.EnumEnclosedBlockType.values()) {
-            ClientUtil.registerBlockJson(GCBlocks.sealableBlock, type.getMeta(), type == BlockEnclosed.EnumEnclosedBlockType.ALUMINUM_WIRE ? "enclosed" : type.getName());
+            ClientUtil.registerBlockJson(GCBlocks.sealableBlock, type.getMetadata(), type == BlockEnclosed.EnumEnclosedBlockType.ALUMINUM_WIRE ? "enclosed" : type.getName());
         }
-        ClientUtil.registerBlockJson(GCBlocks.cargoLoader, 0, "cargo");
+        ClientUtil.registerBlockJson(GCBlocks.cargoLoader, 0, "cargo_loader");
         ClientUtil.registerBlockJson(GCBlocks.cargoLoader, 4, "cargo_unloader");
         ClientUtil.registerBlockJson(GCBlocks.parachest);
-        ClientUtil.registerBlockJson(GCBlocks.solarPanel, 0, "solar");
+        ClientUtil.registerBlockJson(GCBlocks.solarPanel, 0, "basic_solar_panel");
         ClientUtil.registerBlockJson(GCBlocks.solarPanel, 4, "advanced_solar");
         ClientUtil.registerBlockJson(GCBlocks.machineBase, 0, "coal_generator");
         ClientUtil.registerBlockJson(GCBlocks.machineBase, 12, "ingot_compressor");
@@ -334,8 +326,8 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ClientUtil.registerBlockJson(GCBlocks.machineBase4, 0, "advanced_compressor");
         ClientUtil.registerBlockJson(GCBlocks.aluminumWire, 0, "aluminum_wire");
         ClientUtil.registerBlockJson(GCBlocks.aluminumWire, 1, "aluminum_wire_heavy");
-        ClientUtil.registerBlockJson(GCBlocks.aluminumWire, 2, "aluminum_wire_switch");
-        ClientUtil.registerBlockJson(GCBlocks.aluminumWire, 3, "aluminum_wire_switch_heavy");
+        ClientUtil.registerBlockJson(GCBlocks.aluminumWire, 2, "switchable_aluminum_wire");
+        ClientUtil.registerBlockJson(GCBlocks.aluminumWire, 3, "switchable_heavy_aluminum_wire");
         ClientUtil.registerBlockJson(GCBlocks.panelLighting, 0, "panel_lighting");
         ClientUtil.registerBlockJson(GCBlocks.panelLighting, 1, "panel_lighting_1");
         ClientUtil.registerBlockJson(GCBlocks.panelLighting, 2, "panel_lighting_2");
@@ -363,7 +355,6 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ClientUtil.registerBlockJson(GCBlocks.concealedRedstone);
         ClientUtil.registerBlockJson(GCBlocks.concealedRepeater_Powered);
         ClientUtil.registerBlockJson(GCBlocks.concealedRepeater_Unpowered);
-        ClientUtil.registerBlockJson(GCBlocks.concealedDetector);
         // TODO: doubleslabs, fluids - and all the remaining meta-dependent
         // block models (e.g. machine, machine2) have no 'inventory' variant for
         // the meta-less block...
@@ -372,19 +363,20 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
     private static void addVariants() {
         // BlockItem variants:
         addCoreVariant("air_lock_frame", "air_lock_frame", "air_lock_controller");
-        addCoreVariant("basic_block_core", "deco_block_0", "deco_block_1", "ore_copper_gc", "ore_tin_gc", "ore_aluminum_gc", "ore_silicon", "block_copper_gc", "block_tin_gc", "block_aluminum_gc", "block_meteoric_iron_gc", "block_silicon_gc");
+        addCoreVariant("basic_block_core", "tin_decoration_block", "tin_wall_block", "ore_copper", "ore_tin", "ore_aluminum", "ore_silicon", "block_copper", "block_tin", "block_aluminum", "block_meteoric_iron", "block_silicon");
         addCoreVariant("air_lock_frame", "air_lock_frame", "air_lock_controller");
-        addCoreVariant("landing_pad", "landing_pad", "buggy_pad");
+        addCoreVariant("landing_pad", "rocket_pad", "buggy_pad");
+        addCoreVariant("landing_pad_full", "rocket_pad_full", "buggy_pad_full");
         addCoreVariant("oxygen_compressor", "oxygen_compressor", "oxygen_decompressor");
-        addCoreVariant("cargo", "cargo", "cargo_unloader");
+        addCoreVariant("cargo", "cargo_loader", "cargo_unloader");
         addCoreVariant("enclosed", "enclosed_hv_cable", "enclosed_fluid_pipe", "enclosed_copper_cable", "enclosed_gold_cable", "enclosed_te_conduit", "enclosed_glass_fibre_cable", "enclosed_lv_cable", "enclosed_pipe_items_stone", "enclosed_pipe_items_cobblestone", "enclosed_pipe_fluids_stone", "enclosed_pipe_fluids_cobblestone", "enclosed_pipe_power_stone", "enclosed_pipe_power_gold", "enclosed_me_cable", "enclosed", "enclosed_heavy_aluminum_wire");
-        addCoreVariant("solar", "advanced_solar", "solar");
+        addCoreVariant("solar", "advanced_solar", "basic_solar_panel");
         addCoreVariant("machine", "coal_generator", "ingot_compressor");
         addCoreVariant("machine2", "circuit_fabricator", "oxygen_storage_module", "electric_ingot_compressor", "deconstructor");
         addCoreVariant("machine3", "painter");
         addCoreVariant("machine4", "advanced_compressor");
         addCoreVariant("machine_tiered", "energy_storage", "electric_furnace", "cluster_storage", "arc_furnace");
-        addCoreVariant("aluminum_wire", "aluminum_wire", "aluminum_wire_heavy", "aluminum_wire_switch", "aluminum_wire_switch_heavy");
+        addCoreVariant("aluminum_wire", "aluminum_wire", "aluminum_wire_heavy", "switchable_aluminum_wire", "switchable_heavy_aluminum_wire");
         addCoreVariant("slab_gc_half", "slab_tin_1", "slab_tin_2", "slab_moon_stone", "slab_mars_cobblestone");
         addCoreVariant("wall_gc", "wall_tin_1", "wall_tin_2", "wall_moon_stone", "wall_mars_cobblestone");
         addCoreVariant("space_glass_clear", "space_glass_clear", "space_glass_tin_clear");
@@ -395,14 +387,13 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 
         // Item variants: best if the damage=0 variant has the registered item
         // name, to avoid ModelLoader errors for the #inventory variant
-        addCoreVariant("canister", "canister", "canister_copper");
-        addCoreVariant("engine", "engine", "tier1booster");
-        addCoreVariant("parachute", "parachute", "parachute_black", "parachute_blue", "parachute_lime", "parachute_brown", "parachute_darkblue", "parachute_darkgray", "parachute_darkgreen", "parachute_gray", "parachute_magenta", "parachute_orange", "parachute_pink", "parachute_purple", "parachute_red", "parachute_teal", "parachute_yellow");
-        addCoreVariant("schematic", "schematic", "schematic_rocket_t2");
-        addCoreVariant("buggymat", "buggymat", "seat", "storage");
-        addCoreVariant("basic_item", "basic_item", "solar_module_1", "raw_silicon", "ingot_copper", "ingot_tin", "ingot_aluminum", "compressed_copper", "compressed_tin", "compressed_aluminum", "compressed_steel", "compressed_bronze", "compressed_iron", "wafer_solar", "wafer_basic", "wafer_advanced", "frequency_module", "ambient_thermal_controller");
-        addCoreVariant("food", "apple", "carrot", "melon", "potato", "mushroom_stew", "bread", "porkchop", "cooked_porkchop", "fish", "salmon", "cooked_fish", "cooked_salmon", "cookie", "beef", "cooked_beef", "chicken", "cooked_chicken", "baked_potato", "pumpkin_pie", "rabbit", "cooked_rabbit", "rabbit_stew", "mutton", "cooked_mutton", "beetroot", "beetroot_soup");
-        addCoreVariant("item_basic_moon", "item_basic_moon", "compressed_meteoric_iron");
+        addCoreVariant("canister", "canister_tin", "canister_copper");
+        addCoreVariant("engine", "engine_t1", "booster_t1");
+        addCoreVariant("parachute", "parachute_white", "parachute_black", "parachute_blue", "parachute_lime", "parachute_brown", "parachute_darkblue", "parachute_darkgray", "parachute_darkgreen", "parachute_gray", "parachute_magenta", "parachute_orange", "parachute_pink", "parachute_purple", "parachute_red", "parachute_teal", "parachute_yellow");
+        addCoreVariant("schematic", "schematic_buggy", "schematic_rocket_t2", "schematic_rocket_t3", "schematic_rocket_cargo", "schematic_astro_miner");
+        addCoreVariant("buggymat", "wheel", "seat", "storage");
+        addCoreVariant("basic_item", "solar_panel_single", "solar_panel_full", "raw_silicon", "ingot_copper", "ingot_tin", "ingot_aluminum", "plate_copper", "plate_tin", "plate_aluminum", "plate_steel", "plate_bronze", "plate_iron", "wafer_solar_blue", "wafer_basic", "wafer_advanced", "frequency_module", "ambient_thermal_controller");
+        addCoreVariant("food", "food_apple", "food_carrot", "food_melon", "food_potato", "food_mushroom_stew", "food_bread", "food_porkchop", "food_cooked_porkchop", "food_fish", "food_salmon", "food_cooked_fish", "food_cooked_salmon", "food_cookie", "food_beef", "food_cooked_beef", "food_chicken", "food_cooked_chicken", "food_baked_potato", "food_pumpkin_pie", "food_rabbit", "food_cooked_rabbit", "food_rabbit_stew", "food_mutton", "food_cooked_mutton", "food_beetroot", "food_beetroot_soup");
         addCoreVariant("meteor_chunk", "meteor_chunk", "meteor_chunk_hot");
         addCoreVariant("buggy", "buggy", "buggy_1", "buggy_2", "buggy_3");
         if (CompatibilityManager.isIc2Loaded()) {
@@ -549,7 +540,6 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         ModelLoader.setCustomStateMapper(GCBlocks.concealedRedstone, new StateMap.Builder().ignore(BlockConcealedRedstone.POWER).build());
         ModelLoader.setCustomStateMapper(GCBlocks.concealedRepeater_Powered, new StateMap.Builder().ignore(BlockConcealedRepeater.FACING, BlockConcealedRepeater.DELAY, BlockConcealedRepeater.LOCKED).build());
         ModelLoader.setCustomStateMapper(GCBlocks.concealedRepeater_Unpowered, new StateMap.Builder().ignore(BlockConcealedRepeater.FACING, BlockConcealedRepeater.DELAY, BlockConcealedRepeater.LOCKED).build());
-        ModelLoader.setCustomStateMapper(GCBlocks.concealedDetector, new StateMap.Builder().ignore(BlockConcealedDetector.FACING, BlockConcealedDetector.DETECTED).build());
     }
 
     @Override

@@ -19,7 +19,6 @@ import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidPipe;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
-import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.Block;
@@ -42,7 +41,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -440,27 +438,20 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
         return EnumSortCategoryBlock.TRANSMITTER;
     }
 
-    public enum EnumPipeMode implements IStringSerializable {
+    public enum EnumPipeMode implements IBlockEnum {
 
-        NORMAL(0, "normal"), PULL(1, "pull");
+        NORMAL(0),
+        PULL(1);
 
-        @Getter
         private final int meta;
-        private final String name;
 
-        EnumPipeMode(int meta, String name) {
+        EnumPipeMode(int meta) {
             this.meta = meta;
-            this.name = name;
-        }
-
-        public static EnumPipeMode byMetadata(int ordinal) {
-            return EnumPipeMode.values()[ordinal];
         }
 
         @Override
-        @Nonnull
-        public String getName() {
-            return this.name;
+        public int getMetadata() {
+            return this.meta;
         }
     }
 }

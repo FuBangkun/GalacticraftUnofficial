@@ -22,7 +22,7 @@
     },
     "X": {
       "type": "forge:ore_dict",
-      "ore": "compressedBronze"
+      "ore": "plateBronze"
     },
     "Y": {
       "item": "galacticraft:basic_item_venus",

@@ -9,10 +9,10 @@ package micdoodle8.mods.galacticraft.planets.mars.blocks;
 
 import com.google.common.base.Predicate;
 import jakarta.annotation.Nonnull;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.blocks.IBlockEnum;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
@@ -28,7 +28,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -112,7 +111,7 @@ public class BlockBasicMars extends Block implements IDetectableResource, ITerra
     @Override
     public void getSubBlocks(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
         for (EnumBlockBasic blockBasic : EnumBlockBasic.values()) {
-            list.add(new ItemStack(this, 1, blockBasic.getMeta()));
+            list.add(new ItemStack(this, 1, blockBasic.getMetadata()));
         }
     }
 
@@ -155,12 +154,12 @@ public class BlockBasicMars extends Block implements IDetectableResource, ITerra
     @Override
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(BASIC_TYPE, EnumBlockBasic.byMetadata(meta));
+        return this.getDefaultState().withProperty(BASIC_TYPE, IBlockEnum.byMetadata(EnumBlockBasic.class, meta));
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(BASIC_TYPE).getMeta();
+        return state.getValue(BASIC_TYPE).getMetadata();
     }
 
     @Override
@@ -192,7 +191,7 @@ public class BlockBasicMars extends Block implements IDetectableResource, ITerra
         return 0;
     }
 
-    public enum EnumBlockBasic implements IStringSerializable {
+    public enum EnumBlockBasic implements IBlockEnum {
 
         ORE_COPPER(0, "ore_copper_mars"),
         ORE_TIN(1, "ore_tin_mars"),
@@ -204,24 +203,26 @@ public class BlockBasicMars extends Block implements IDetectableResource, ITerra
         DESH_BLOCK(7, "desh_block"),
         MARS_STONE(8, "mars_stone");
 
-        private final static EnumBlockBasic[] values = values();
-        @Getter
         private final int meta;
         private final String name;
+
+        EnumBlockBasic(int meta) {
+            this(meta, null);
+        }
 
         EnumBlockBasic(int meta, String name) {
             this.meta = meta;
             this.name = name;
         }
 
-        public static EnumBlockBasic byMetadata(int meta) {
-            return values[meta % values.length];
+        @Override
+        public int getMetadata() {
+            return this.meta;
         }
 
         @Override
-        @Nonnull
         public String getName() {
-            return this.name;
+            return this.name != null ? this.name : ((Enum<?>) this).name().toLowerCase();
         }
     }
 }

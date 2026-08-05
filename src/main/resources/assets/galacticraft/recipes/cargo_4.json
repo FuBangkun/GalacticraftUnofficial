@@ -15,11 +15,11 @@
     },
     "X": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedAluminum"
+      "ore": "plateAluminum"
     },
     "Z": {
       "item": "minecraft:chest"

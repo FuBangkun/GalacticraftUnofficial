@@ -16,7 +16,7 @@
     },
     "W": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "X": {
       "item": "minecraft:anvil",
@@ -24,7 +24,7 @@
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedBronze"
+      "ore": "plateBronze"
     },
     "Z": {
       "type": "forge:ore_dict",

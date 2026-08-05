@@ -1,0 +1,33 @@
+{
+  "result": {
+    "item": "galacticraft:basic_item",
+    "data": 15
+  },
+  "pattern": [
+    " X ",
+    "YUY",
+    "ZWZ"
+  ],
+  "type": "forge:ore_shaped",
+  "key": {
+    "U": {
+      "item": "minecraft:repeater"
+    },
+    "W": {
+      "type": "forge:ore_dict",
+      "ore": "waferBasic"
+    },
+    "X": {
+      "type": "forge:ore_dict",
+      "ore": "plateAluminum"
+    },
+    "Y": {
+      "type": "forge:ore_dict",
+      "ore": "plateIron"
+    },
+    "Z": {
+      "type": "forge:ore_dict",
+      "ore": "dustRedstone"
+    }
+  }
+}

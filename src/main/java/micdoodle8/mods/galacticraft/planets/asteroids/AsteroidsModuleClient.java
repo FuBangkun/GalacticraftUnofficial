@@ -55,7 +55,7 @@ import java.util.List;
 
 public class AsteroidsModuleClient implements IPlanetsModuleClient {
     public static void registerInventoryJsons() {
-        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 0, "asteroids_block");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 0, "asteroid_rock");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 1, "asteroid_rock_1");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 2, "asteroid_rock_2");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 3, "ore_aluminum_asteroids");
@@ -68,17 +68,17 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient {
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockDenseIce);
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockMinerBase);
         ClientUtil.registerBlockJson(AsteroidsBlocks.minerBaseFull);
-        ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 0, "thermal_padding");
-        ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 1, "thermal_chestplate");
-        ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 2, "thermal_leggings");
-        ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 3, "thermal_boots");
-        ClientUtil.registerItemJson(AsteroidsItems.basicItem, 5, "item_basic_asteroids");
+        ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 0, "thermal_padding_helm");
+        ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 1, "thermal_padding_chestpiece");
+        ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 2, "thermal_padding_leggings");
+        ClientUtil.registerItemJson(AsteroidsItems.thermalPadding, 3, "thermal_padding_boots");
+        ClientUtil.registerItemJson(AsteroidsItems.basicItem, 5, "reinforced_plate_t3");
         ClientUtil.registerItemJson(AsteroidsItems.basicItem, 1, "engine_t2");
         ClientUtil.registerItemJson(AsteroidsItems.basicItem, 2, "rocket_fins_t2");
         ClientUtil.registerItemJson(AsteroidsItems.basicItem, 3, "shard_iron");
         ClientUtil.registerItemJson(AsteroidsItems.basicItem, 4, "shard_titanium");
         ClientUtil.registerItemJson(AsteroidsItems.basicItem, 0, "ingot_titanium");
-        ClientUtil.registerItemJson(AsteroidsItems.basicItem, 6, "compressed_titanium");
+        ClientUtil.registerItemJson(AsteroidsItems.basicItem, 6, "plate_titanium");
         ClientUtil.registerItemJson(AsteroidsItems.basicItem, 7, "thermal_cloth");
         ClientUtil.registerItemJson(AsteroidsItems.basicItem, 8, "beam_core");
         ClientUtil.registerItemJson(AsteroidsItems.basicItem, 9, "dust_titanium");
@@ -97,9 +97,9 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient {
 
     @Override
     public void registerVariants() {
-        addPlanetVariants("asteroids_block", "asteroids_block", "asteroid_rock_1", "asteroid_rock_2", "ore_aluminum_asteroids", "ore_ilmenite_asteroids", "ore_iron_asteroids", "titanium_block");
-        addPlanetVariants("thermal_padding", "thermal_padding", "thermal_chestplate", "thermal_leggings", "thermal_boots");
-        addPlanetVariants("item_basic_asteroids", "item_basic_asteroids", "engine_t2", "rocket_fins_t2", "shard_iron", "shard_titanium", "ingot_titanium", "compressed_titanium", "thermal_cloth", "beam_core", "dust_titanium");
+        addPlanetVariants("asteroids_block", "asteroid_rock", "asteroid_rock_1", "asteroid_rock_2", "ore_aluminum_asteroids", "ore_ilmenite_asteroids", "ore_iron_asteroids", "titanium_block");
+        addPlanetVariants("thermal_padding", "thermal_padding_helm", "thermal_padding_chestpiece", "thermal_padding_leggings", "thermal_padding_boots");
+        addPlanetVariants("item_basic_asteroids", "ingot_titanium", "engine_t2", "rocket_fins_t2", "shard_iron", "shard_titanium", "reinforced_plate_t3", "plate_titanium", "thermal_cloth", "beam_core", "dust_titanium");
         addPlanetVariants("walkway", "walkway", "walkway_wire", "walkway_pipe");
 
         var receiver = Item.getItemFromBlock(AsteroidsBlocks.beamReceiver);

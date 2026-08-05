@@ -11,9 +11,9 @@ import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IStringSerializable;
 
 public class ItemBlockWallGC extends ItemBlock implements GCRarity {
-    private static final String[] types = new String[]{"tin", "tin", "moon", "mars"};
 
     public ItemBlockWallGC(Block block) {
         super(block);
@@ -28,11 +28,24 @@ public class ItemBlockWallGC extends ItemBlock implements GCRarity {
 
     @Override
     public String getTranslationKey(ItemStack itemstack) {
-        int meta = itemstack.getItemDamage();
+        return super.getTranslationKey() + "." + IItemEnum.byMetadata(EnumWallType.class, itemstack.getItemDamage()).getName();
+    }
 
-        if (meta < 0 || meta >= types.length) {
-            meta = 0;
-        }
-        return super.getTranslationKey() + "." + types[meta];
+    public enum EnumWallType implements IItemEnum {
+
+        TIN_1 {
+            @Override
+            public String getName() {
+                return "tin";
+            }
+        },
+        TIN_2 {
+            @Override
+            public String getName() {
+                return "tin";
+            }
+        },
+        MOON,
+        MARS
     }
 }

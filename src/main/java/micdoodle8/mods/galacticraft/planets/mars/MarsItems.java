@@ -31,7 +31,6 @@ public class MarsItems implements IPlanetsItems {
     public static Item deshBoots;
     public static Item rocketMars;
     public static Item rocketCargo;
-    public static Item schematic;
     public static Item carbonFragments;
 
     public static ArmorMaterial ARMORDESH = EnumHelper.addArmorMaterial("DESH", "", 42, new int[]{4, 7, 9, 4}, 12, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 3.0F);
@@ -51,7 +50,6 @@ public class MarsItems implements IPlanetsItems {
         deshBoots = new ItemArmorMars(ARMORDESH, 7, EntityEquipmentSlot.FEET).setTranslationKey("desh_boots");
         rocketMars = new ItemTier2Rocket().setTranslationKey("rocket_t2");
         rocketCargo = new ItemCargoRocket().setTranslationKey("rocket_cargo");
-        schematic = new ItemSchematicTier2().setTranslationKey("schematic_mars");
         carbonFragments = new ItemCarbonFragments().setTranslationKey("carbon_fragments");
     }
 
@@ -77,6 +75,5 @@ public class MarsItems implements IPlanetsItems {
         registerItem(deshBoots);
         registerItem(rocketMars);
         registerItem(rocketCargo);
-        registerItem(schematic);
     }
 }

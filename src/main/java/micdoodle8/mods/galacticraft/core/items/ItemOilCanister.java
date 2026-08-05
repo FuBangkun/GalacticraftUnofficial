@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.core.items;
 
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.util.ITooltipFlag;
@@ -26,7 +25,7 @@ import java.util.List;
 public class ItemOilCanister extends ItemCanisterGeneric implements ISortableItem {
     public ItemOilCanister(String assetName) {
         super(assetName);
-        this.setAllowedFluid(ConfigManagerCore.compatibility.useOldOilFluidID ? "oilgc" : "oil");
+        this.setAllowedFluid("oil");
         this.setContainerItem(this);
     }
 

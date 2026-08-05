@@ -21,7 +21,7 @@
     },
     "B": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "P": {
       "item": "minecraft:piston"

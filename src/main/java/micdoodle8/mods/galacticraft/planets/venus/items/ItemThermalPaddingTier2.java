@@ -12,6 +12,7 @@ import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.api.item.IItemThermal;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
+import micdoodle8.mods.galacticraft.core.items.IItemEnum;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCText;
@@ -32,9 +33,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.List;
 
 public class ItemThermalPaddingTier2 extends Item implements IItemThermal, ISortableItem, GCRarity {
-
-    public static String[] names =
-            {"thermal_helm_t2", "thermal_chestplate_t2", "thermal_leggings_t2", "thermal_boots_t2"};
 
     public ItemThermalPaddingTier2(String assetName) {
         super();
@@ -58,7 +56,7 @@ public class ItemThermalPaddingTier2 extends Item implements IItemThermal, ISort
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> subItems) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < ItemThermalPaddingTier2.names.length; i++) {
+            for (int i = 0; i < IItemEnum.all(EnumThermalPaddingTier2.class).length; i++) {
                 subItems.add(new ItemStack(this, 1, i));
             }
         }
@@ -66,11 +64,7 @@ public class ItemThermalPaddingTier2 extends Item implements IItemThermal, ISort
 
     @Override
     public String getTranslationKey(ItemStack par1ItemStack) {
-        if (names.length > par1ItemStack.getItemDamage()) {
-            return "item." + ItemThermalPaddingTier2.names[par1ItemStack.getItemDamage()];
-        }
-
-        return "unnamed";
+        return "item." + IItemEnum.byMetadata(EnumThermalPaddingTier2.class, par1ItemStack.getItemDamage()).getName();
     }
 
     @Override
@@ -127,5 +121,13 @@ public class ItemThermalPaddingTier2 extends Item implements IItemThermal, ISort
             }
         }
         return new ActionResult<>(EnumActionResult.SUCCESS, itemStack);
+    }
+
+    public enum EnumThermalPaddingTier2 implements IItemEnum {
+
+        ISOTHERMAL_HELM,
+        ISOTHERMAL_CHESTPIECE,
+        ISOTHERMAL_LEGGINGS,
+        ISOTHERMAL_BOOTS
     }
 }

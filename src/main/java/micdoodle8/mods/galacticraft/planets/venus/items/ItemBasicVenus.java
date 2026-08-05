@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.planets.venus.items;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
+import micdoodle8.mods.galacticraft.core.items.IItemEnum;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.items.ItemDesc;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
@@ -28,9 +29,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class ItemBasicVenus extends ItemDesc implements ISortableItem, GCRarity {
 
-    public static String[] names =
-            {"shield_controller", "ingot_lead", "radioisotope_core", "thermal_fabric", "solar_dust", "solar_module_2", "thin_solar_wafer"};
-
     public ItemBasicVenus(String name) {
         super();
         this.setMaxDamage(0);
@@ -47,7 +45,7 @@ public class ItemBasicVenus extends ItemDesc implements ISortableItem, GCRarity 
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < ItemBasicVenus.names.length; i++) {
+            for (int i = 0; i < IItemEnum.all(EnumBasicVenus.class).length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
@@ -55,11 +53,7 @@ public class ItemBasicVenus extends ItemDesc implements ISortableItem, GCRarity 
 
     @Override
     public String getTranslationKey(ItemStack par1ItemStack) {
-        if (names.length > par1ItemStack.getItemDamage()) {
-            return "item." + ItemBasicVenus.names[par1ItemStack.getItemDamage()];
-        }
-
-        return "unnamed";
+        return "item." + IItemEnum.byMetadata(EnumBasicVenus.class, par1ItemStack.getItemDamage()).getName();
     }
 
     @Override
@@ -104,5 +98,15 @@ public class ItemBasicVenus extends ItemDesc implements ISortableItem, GCRarity 
     @Override
     public boolean showDescription(int meta) {
         return meta == 0;
+    }
+
+    public enum EnumBasicVenus implements IItemEnum {
+        SHIELD_CONTROLLER,
+        INGOT_LEAD,
+        RADIOISOTOPE_CORE,
+        ISOTHERMAL_FABRIC,
+        DUST_SOLAR,
+        SOLAR_PANEL_ARRAY,
+        WAFER_SOLAR_ARRAY
     }
 }

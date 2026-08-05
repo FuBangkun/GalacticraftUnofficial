@@ -113,7 +113,7 @@ public class TileEntityRefinery extends TileBaseElectricBlockWithInventory imple
             final int amountToDrain = Math.min(Math.min(oilAmount, fuelSpace), TileEntityRefinery.OUTPUT_PER_SECOND);
 
             this.oilTank.drain(amountToDrain, true);
-            this.fuelTank.fill(FluidRegistry.getFluidStack(ConfigManagerCore.compatibility.useOldFuelFluidID ? "fuelgc" : "fuel", amountToDrain), true);
+            this.fuelTank.fill(FluidRegistry.getFluidStack("fuel", amountToDrain), true);
         }
     }
 

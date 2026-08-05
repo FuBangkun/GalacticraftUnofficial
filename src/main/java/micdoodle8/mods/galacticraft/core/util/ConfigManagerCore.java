@@ -473,14 +473,6 @@ public class ConfigManagerCore {
     }
 
     public static class Compatibility {
-        @Config.Comment("Set to true to make Galacticraft oil register as oilgc, for backwards compatibility with previously generated worlds.")
-        @Config.LangKey("gc.configgui.use_old_oil_fluid_i_d")
-        public boolean useOldOilFluidID = false;
-
-        @Config.Comment("Set to true to make Galacticraft fuel register as fuelgc, for backwards compatibility with previously generated worlds.")
-        @Config.LangKey("gc.configgui.use_old_fuel_fluid_i_d")
-        public boolean useOldFuelFluidID = false;
-
         @Config.Comment("List non-opaque blocks from other mods (for example, special types of glass) that the Oxygen Sealer should recognize as solid seals. Format is 'modid:blockname:meta'\n'modid' is optional but will default to 'minecraft'\n'meta' can be '*' and will be all variants of that block if any")
         @Config.LangKey("gc.configgui.sealable_i_ds")
         @Config.RequiresMcRestart

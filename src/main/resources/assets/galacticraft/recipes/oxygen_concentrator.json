@@ -11,7 +11,7 @@
   "key": {
     "W": {
       "type": "forge:ore_dict",
-      "ore": "compressedTin"
+      "ore": "plateTin"
     },
     "X": {
       "item": "galacticraft:air_vent"
@@ -22,7 +22,7 @@
     },
     "Z": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     }
   }
 }

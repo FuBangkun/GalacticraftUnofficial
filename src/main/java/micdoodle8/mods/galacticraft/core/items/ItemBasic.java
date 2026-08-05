@@ -35,10 +35,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.List;
 
 public class ItemBasic extends Item implements ISortableItem, GCRarity {
-    public static final String[] names = {"solar_module_0", "solar_module_1", "raw_silicon", "ingot_copper", "ingot_tin", "ingot_aluminum", "compressed_copper", "compressed_tin", "compressed_aluminum", "compressed_steel", "compressed_bronze", "compressed_iron", "wafer_solar", "wafer_basic", "wafer_advanced", "frequency_module", "ambient_thermal_controller"};
-    public static final int WAFER_BASIC = 13;
-    public static final int WAFER_ADVANCED = 14;
-
     public ItemBasic(String assetName) {
         super();
         this.setMaxDamage(0);
@@ -54,13 +50,13 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
     @Override
     @Nonnull
     public String getTranslationKey(ItemStack itemStack) {
-        return this.getTranslationKey() + "." + ItemBasic.names[itemStack.getItemDamage()];
+        return this.getTranslationKey() + "." + IItemEnum.byMetadata(EnumItemBasic.class, itemStack.getItemDamage()).getName();
     }
 
     @Override
     public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 1; i < ItemBasic.names.length; i++) {
+            for (int i = 0; i < IItemEnum.all(EnumItemBasic.class).length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
@@ -74,7 +70,7 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, @Nonnull List<String> tooltip, @Nonnull ITooltipFlag flagIn) {
-        if (par1ItemStack.getItemDamage() == 15) {
+        if (par1ItemStack.getItemDamage() == EnumItemBasic.FREQUENCY_MODULE.ordinal()) {
             tooltip.add(EnumColor.AQUA + GCText.translate("gui.frequency_module.desc.0"));
             tooltip.add(EnumColor.AQUA + GCText.translate("gui.frequency_module.desc.1"));
         }
@@ -84,7 +80,7 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
     @Nonnull
     public ActionResult<ItemStack> onItemRightClick(@Nonnull World worldIn, EntityPlayer playerIn, @Nonnull EnumHand hand) {
         ItemStack itemStackIn = playerIn.getHeldItem(hand);
-        if (itemStackIn.getItemDamage() == 15) {
+        if (itemStackIn.getItemDamage() == EnumItemBasic.FREQUENCY_MODULE.ordinal()) {
             if (playerIn instanceof EntityPlayerMP) {
                 GCPlayerStats stats = GCPlayerStats.get(playerIn);
                 ItemStack gear = stats.getExtendedInventory().getStackInSlot(5);
@@ -101,7 +97,7 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
 
     @Override
     public boolean onLeftClickEntity(ItemStack itemStack, @Nonnull EntityPlayer player, @Nonnull Entity entity) {
-        if (itemStack.getItemDamage() != 15) {
+        if (itemStack.getItemDamage() != EnumItemBasic.FREQUENCY_MODULE.ordinal()) {
             return false;
         }
 
@@ -136,5 +132,25 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
             case 6, 7, 8, 9, 10, 11 -> 1F;
             default -> -1F;
         };
+    }
+
+    public enum EnumItemBasic implements IItemEnum {
+        SOLAR_PANEL_SINGLE,
+        SOLAR_PANEL_FULL,
+        RAW_SILICON,
+        INGOT_COPPER,
+        INGOT_TIN,
+        INGOT_ALUMINUM,
+        PLATE_COPPER,
+        PLATE_TIN,
+        PLATE_ALUMINUM,
+        PLATE_STEEL,
+        PLATE_BRONZE,
+        PLATE_IRON,
+        WAFER_SOLAR_BLUE,
+        WAFER_BASIC,
+        WAFER_ADVANCED,
+        FREQUENCY_MODULE,
+        AMBIENT_THERMAL_CONTROLLER
     }
 }

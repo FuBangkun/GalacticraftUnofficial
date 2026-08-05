@@ -15,7 +15,7 @@
     },
     "X": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "Y": {
       "item": "minecraft:furnace"

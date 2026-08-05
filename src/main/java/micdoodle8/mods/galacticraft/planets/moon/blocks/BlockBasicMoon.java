@@ -14,6 +14,7 @@ import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.blocks.IBlockEnum;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
@@ -117,7 +118,7 @@ public class BlockBasicMoon extends Block implements IDetectableResource, ITerra
     @Override
     public void getSubBlocks(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
         for (EnumBlockBasicMoon type : EnumBlockBasicMoon.values()) {
-            list.add(new ItemStack(this, 1, type.getMeta()));
+            list.add(new ItemStack(this, 1, type.getMetadata()));
         }
     }
 
@@ -202,12 +203,12 @@ public class BlockBasicMoon extends Block implements IDetectableResource, ITerra
     @Override
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(BASIC_TYPE_MOON, EnumBlockBasicMoon.byMetadata(meta));
+        return this.getDefaultState().withProperty(BASIC_TYPE_MOON, IBlockEnum.byMetadata(EnumBlockBasicMoon.class, meta));
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(BASIC_TYPE_MOON).getMeta();
+        return state.getValue(BASIC_TYPE_MOON).getMetadata();
     }
 
     @Override
@@ -225,31 +226,33 @@ public class BlockBasicMoon extends Block implements IDetectableResource, ITerra
         };
     }
 
-    public enum EnumBlockBasicMoon implements IStringSerializable {
+    public enum EnumBlockBasicMoon implements IBlockEnum {
         ORE_COPPER_MOON(0, "ore_copper_moon"),
         ORE_TIN_MOON(1, "ore_tin_moon"),
         MOON_DIRT(2, "moon_dirt_moon"),
-        MOON_STONE(3, "moon_stone"),
-        MOON_TURF(4, "moon_turf");
+        MOON_STONE(3),
+        MOON_TURF(4);
 
-        private final static EnumBlockBasicMoon[] values = values();
-        @Getter
         private final int meta;
         private final String name;
+
+        EnumBlockBasicMoon(int meta) {
+            this(meta, null);
+        }
 
         EnumBlockBasicMoon(int meta, String name) {
             this.meta = meta;
             this.name = name;
         }
 
-        public static EnumBlockBasicMoon byMetadata(int meta) {
-            return values[meta];
+        @Override
+        public int getMetadata() {
+            return this.meta;
         }
 
         @Override
-        @Nonnull
         public String getName() {
-            return this.name;
+            return this.name != null ? this.name : ((Enum<?>) this).name().toLowerCase();
         }
     }
 }

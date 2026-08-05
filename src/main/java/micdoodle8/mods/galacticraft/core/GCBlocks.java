@@ -35,8 +35,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import micdoodle8.mods.galacticraft.core.util.GCEntityRegistry;
-import micdoodle8.mods.galacticraft.core.util.GCItemRegistry;
 
 public class GCBlocks {
     public static final Material machine = new Material(MapColor.IRON);
@@ -98,7 +96,6 @@ public class GCBlocks {
     public static Block concealedRedstone;
     public static Block concealedRepeater_Powered;
     public static Block concealedRepeater_Unpowered;
-    public static Block concealedDetector;
     public static Block platform;
     public static Block emergencyBox;
     public static Block grating;
@@ -166,13 +163,12 @@ public class GCBlocks {
         GCBlocks.fluidTank = new BlockFluidTank("fluid_tank");
         GCBlocks.slabGCHalf = new BlockSlabGC("slab_gc_half", Material.ROCK);
         GCBlocks.slabGCDouble = new BlockDoubleSlabGC("slab_gc_double", Material.ROCK);
-        GCBlocks.tinStairs1 = new BlockStairsGC("tin_stairs_1", basicBlock.getDefaultState().withProperty(BlockBasic.BASIC_TYPE, BlockBasic.EnumBlockBasic.ALUMINUM_DECORATION_BLOCK_0)).setHardness(2.0F);
-        GCBlocks.tinStairs2 = new BlockStairsGC("tin_stairs_2", basicBlock.getDefaultState().withProperty(BlockBasic.BASIC_TYPE, BlockBasic.EnumBlockBasic.ALUMINUM_DECORATION_BLOCK_1)).setHardness(2.0F);
+        GCBlocks.tinStairs1 = new BlockStairsGC("tin_stairs_1", basicBlock.getDefaultState().withProperty(BlockBasic.BASIC_TYPE, BlockBasic.EnumBlockBasic.TIN_DECORATION_BLOCK)).setHardness(2.0F);
+        GCBlocks.tinStairs2 = new BlockStairsGC("tin_stairs_2", basicBlock.getDefaultState().withProperty(BlockBasic.BASIC_TYPE, BlockBasic.EnumBlockBasic.TIN_WALL_BLOCK)).setHardness(2.0F);
         GCBlocks.wallGC = new BlockWallGC("wall_gc");
         GCBlocks.concealedRedstone = new BlockConcealedRedstone("concealed_redstone");
         GCBlocks.concealedRepeater_Powered = new BlockConcealedRepeater("concealed_repeater_pow", true);
         GCBlocks.concealedRepeater_Unpowered = new BlockConcealedRepeater("concealed_repeater", false);
-        GCBlocks.concealedDetector = new BlockConcealedDetector("concealed_detector");
         GCBlocks.platform = new BlockPlatform("platform");
         GCBlocks.emergencyBox = new BlockEmergencyBox("emergency_box");
         GCBlocks.grating = new BlockGrating("grating", ConfigManagerCore.general.allowLiquidGratings ? Material.CARPET : Material.IRON);
@@ -465,7 +461,6 @@ public class GCBlocks {
         registerBlock(GCBlocks.concealedRedstone, ItemBlockGC.class);
         registerBlock(GCBlocks.concealedRepeater_Powered, ItemBlockGC.class);
         registerBlock(GCBlocks.concealedRepeater_Unpowered, ItemBlockGC.class);
-        registerBlock(GCBlocks.concealedDetector, ItemBlockCreativeGC.class);
         registerBlock(GCBlocks.platform, ItemBlockDesc.class);
         registerBlock(GCBlocks.emergencyBox, ItemBlockEmergencyBox.class);
         registerBlock(GCBlocks.grating, ItemBlockGC.class);

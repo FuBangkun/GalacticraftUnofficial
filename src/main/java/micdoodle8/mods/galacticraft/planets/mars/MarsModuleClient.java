@@ -28,7 +28,6 @@ import micdoodle8.mods.galacticraft.planets.mars.entities.EntityLandingBalloons;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityProjectileTNT;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityTier2Rocket;
 import micdoodle8.mods.galacticraft.planets.mars.event.EventHandlerClientMars;
-import micdoodle8.mods.galacticraft.planets.mars.items.ItemSchematicTier2;
 import micdoodle8.mods.galacticraft.planets.mars.tile.*;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
@@ -55,7 +54,7 @@ import java.util.List;
 public class MarsModuleClient implements IPlanetsModuleClient {
     public static void registerBlockRenderers() {
         for (var blockBasic : BlockBasicMars.EnumBlockBasic.values()) {
-            ClientUtil.registerBlockJson(MarsBlocks.marsBlock, blockBasic.getMeta(), blockBasic.getName());
+            ClientUtil.registerBlockJson(MarsBlocks.marsBlock, blockBasic.getMetadata(), blockBasic.getName());
         }
 
         ClientUtil.registerBlockJson(MarsBlocks.machine, 0, "terraformer");
@@ -66,14 +65,11 @@ public class MarsModuleClient implements IPlanetsModuleClient {
         ClientUtil.registerBlockJson(MarsBlocks.machineT2, 8, "electrolyzer");
         ClientUtil.registerBlockJson(MarsBlocks.marsCobblestoneStairs);
         ClientUtil.registerItemJson(MarsItems.marsItemBasic, 0, "raw_desh");
-        ClientUtil.registerItemJson(MarsItems.marsItemBasic, 1, "desh_stick");
+        ClientUtil.registerItemJson(MarsItems.marsItemBasic, 1, "stick_desh");
         ClientUtil.registerItemJson(MarsItems.marsItemBasic, 2, "ingot_desh");
         ClientUtil.registerItemJson(MarsItems.marsItemBasic, 3, "reinforced_plate_t2");
-        ClientUtil.registerItemJson(MarsItems.marsItemBasic, 4, "compressed_desh");
+        ClientUtil.registerItemJson(MarsItems.marsItemBasic, 4, "plate_desh");
         ClientUtil.registerItemJson(MarsItems.marsItemBasic, 5, "fluid_manip");
-        ClientUtil.registerItemJson(MarsItems.schematic, 0, "schematic_rocket_t3");
-        ClientUtil.registerItemJson(MarsItems.schematic, 1, "schematic_rocket_cargo");
-        ClientUtil.registerItemJson(MarsItems.schematic, 2, "schematic_astro_miner");
     }
 
     @Override
@@ -89,7 +85,7 @@ public class MarsModuleClient implements IPlanetsModuleClient {
     @Override
     public void registerVariants() {
         addPlanetVariants("mars", "ore_copper_mars", "ore_tin_mars", "ore_desh_mars", "ore_iron_mars", "cobblestone", "mars_surface", "mars_middle", "desh_block", "mars_stone");
-        addPlanetVariants("item_basic_mars", "raw_desh", "desh_stick", "ingot_desh", "reinforced_plate_t2", "compressed_desh", "fluid_manip");
+        addPlanetVariants("item_basic_mars", "raw_desh", "stick_desh", "ingot_desh", "reinforced_plate_t2", "plate_desh", "fluid_manip");
         addPlanetVariants("schematic", "schematic_rocket_t3", "schematic_rocket_cargo", "schematic_astro_miner");
         addPlanetVariants("mars_machine", "terraformer", "cryogenic_chamber", "launch_controller");
         addPlanetVariants("mars_machine_t2", "gas_liquefier", "methane_synthesizer", "electrolyzer");
@@ -128,7 +124,6 @@ public class MarsModuleClient implements IPlanetsModuleClient {
 
     @Override
     public void postInit(FMLPostInitializationEvent event) {
-        ItemSchematicTier2.registerTextures();
     }
 
     @Override

@@ -3,10 +3,10 @@
     "normal": {
       "model": "galacticraft:landing_pad_full_model"
     },
-    "type=rocket": {
+    "type=rocket_pad_full": {
       "model": "galacticraft:landing_pad_full_model"
     },
-    "type=buggy": {
+    "type=buggy_pad_full": {
       "model": "galacticraft:buggy_pad_full_model"
     }
   }

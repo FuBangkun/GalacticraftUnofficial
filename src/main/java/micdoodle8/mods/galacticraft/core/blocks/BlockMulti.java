@@ -361,12 +361,12 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
     @Override
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(MULTI_TYPE, EnumBlockMultiType.byMetadata(meta));
+        return this.getDefaultState().withProperty(MULTI_TYPE, IBlockEnum.byMetadata(EnumBlockMultiType.class, meta));
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(MULTI_TYPE).getMeta();
+        return state.getValue(MULTI_TYPE).getMetadata();
     }
 
     @Override
@@ -399,7 +399,7 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
         return state.withProperty(RENDER_TYPE, renderType);
     }
 
-    public enum EnumBlockMultiType implements IStringSerializable {
+    public enum EnumBlockMultiType implements IBlockEnum {
 
         SOLAR_PANEL_0(0, "solar"),
         SPACE_STATION_BASE(1, "ss_base"),
@@ -408,28 +408,30 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
         SOLAR_PANEL_1(4, "solar_panel"),
         CRYO_CHAMBER(5, "cryo_chamber"),
         BUGGY_FUEL_PAD(6, "buggy_pad"),
-        MINER_BASE(7, "miner_base"), // UNUSED
+        MINER_BASE(7, "miner_base"),
         DISH_LARGE(8, "dish_large"),
         LASER_TURRET(9, "laser_turret");
 
-        private final static EnumBlockMultiType[] values = values();
-        @Getter
         private final int meta;
         private final String name;
+
+        EnumBlockMultiType(int meta) {
+            this(meta, null);
+        }
 
         EnumBlockMultiType(int meta, String name) {
             this.meta = meta;
             this.name = name;
         }
 
-        public static EnumBlockMultiType byMetadata(int meta) {
-            return values[meta % values.length];
+        @Override
+        public int getMetadata() {
+            return this.meta;
         }
 
         @Override
-        @Nonnull
         public String getName() {
-            return this.name;
+            return this.name != null ? this.name : ((Enum<?>) this).name().toLowerCase();
         }
     }
 }

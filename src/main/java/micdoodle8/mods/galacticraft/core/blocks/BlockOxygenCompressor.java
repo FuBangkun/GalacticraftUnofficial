@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import jakarta.annotation.Nonnull;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenCompressor;
@@ -28,7 +27,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -117,13 +115,13 @@ public class BlockOxygenCompressor extends BlockAdvancedTile implements IShiftDe
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
         EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumCompressorType type = EnumCompressorType.byMetadata((int) Math.floor(meta / 4.0));
+        EnumCompressorType type = IBlockEnum.byMetadata(EnumCompressorType.class, (int) Math.floor(meta / 4.0));
         return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMeta() * 4;
+        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMetadata() * 4;
     }
 
     @Override
@@ -137,28 +135,20 @@ public class BlockOxygenCompressor extends BlockAdvancedTile implements IShiftDe
         return EnumSortCategoryBlock.MACHINE;
     }
 
-    public enum EnumCompressorType implements IStringSerializable {
+    public enum EnumCompressorType implements IBlockEnum {
 
-        COMPRESSOR(0, "compressor"), DECOMPRESSOR(1, "decompressor");
+        OXYGEN_COMPRESSOR(0),
+        OXYGEN_DECOMPRESSOR(1);
 
-        private final static EnumCompressorType[] values = values();
-        @Getter
         private final int meta;
-        private final String name;
 
-        EnumCompressorType(int meta, String name) {
+        EnumCompressorType(int meta) {
             this.meta = meta;
-            this.name = name;
-        }
-
-        public static EnumCompressorType byMetadata(int meta) {
-            return values[meta % values.length];
         }
 
         @Override
-        @Nonnull
-        public String getName() {
-            return this.name;
+        public int getMetadata() {
+            return this.meta;
         }
     }
 }

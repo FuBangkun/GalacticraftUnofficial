@@ -30,7 +30,6 @@ import micdoodle8.mods.galacticraft.planets.mars.entities.EntityProjectileTNT;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityTier2Rocket;
 import micdoodle8.mods.galacticraft.planets.mars.event.EventHandlerMars;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.*;
-import micdoodle8.mods.galacticraft.planets.mars.items.ItemSchematicTier2;
 import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
 import micdoodle8.mods.galacticraft.planets.mars.recipe.RecipeManagerMars;
 import micdoodle8.mods.galacticraft.planets.mars.schematic.SchematicCargoRocket;
@@ -131,7 +130,6 @@ public class MarsModule implements IPlanetsModule {
         } else {
             Galacticraft.LOGGER.error("FATAL: PlanetsDimensions.MARS is NULL! Mars dimension ID {} not registered correctly!", ConfigManagerMars.dimensions.dimensionIDMars);
         }
-        ItemSchematicTier2.registerSchematicItems();
     }
 
     private void registerMicroBlocks() {

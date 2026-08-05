@@ -264,23 +264,31 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
         return 1;
     }
 
-    public enum PanelType implements IStringSerializable {
+    public enum PanelType implements IBlockEnum {
 
-        SQUARE("square", 11), SPOTS("spots", 7), LINEAR("linear", 9), SF("sf", 2), SFDIAG("sfdiag", 2);
-        // IF ADDING TO THIS ENUM, MAKE SURE TO CHANGE DEFINITION OF
-        // PacketSimple.C_UPDATE_STATS!!!!!!
+        SQUARE(0, "panel_lighting", 11),
+        SPOTS(1, "panel_lighting_1", 7),
+        LINEAR(2, "panel_lighting_2", 9),
+        SF(3, "panel_lighting_3", 2),
+        SFDIAG(4, "panel_lighting_4", 2);
 
+        private final int meta;
         private final String name;
         @Getter
         private final int light;
 
-        PanelType(String name, int lightValue) {
+        PanelType(int meta, String name, int lightValue) {
+            this.meta = meta;
             this.name = name;
             this.light = lightValue;
         }
 
         @Override
-        @Nonnull
+        public int getMetadata() {
+            return this.meta;
+        }
+
+        @Override
         public String getName() {
             return this.name;
         }

@@ -56,7 +56,7 @@ public class BlockSpout extends Block implements ISortableBlock, ITileEntityProv
 
     @Override
     public int damageDropped(@Nonnull IBlockState state) {
-        return BlockBasicVenus.EnumBlockBasicVenus.ROCK_SOFT.getMeta();
+        return BlockBasicVenus.EnumBlockBasicVenus.ROCK_SOFT.getMetadata();
     }
 
     @Override

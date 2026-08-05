@@ -22,7 +22,6 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -185,24 +184,26 @@ public class BlockWallGC extends Block implements ISortableBlock {
         return EnumSortCategoryBlock.WALLS;
     }
 
-    public enum BlockType implements IStringSerializable {
-        TIN_1_WALL("tin_1_wall"), TIN_2_WALL("tin_2_wall"), MOON_STONE_WALL("moon_stone_wall"), MARS_COBBLESTONE_WALL("mars_cobblestone_wall");
+    public enum BlockType implements IBlockEnum {
+        TIN_1_WALL(0),
+        TIN_2_WALL(1),
+        MOON_STONE_WALL(2),
+        MARS_COBBLESTONE_WALL(3);
 
-        private final String name;
+        private final int meta;
 
-        BlockType(String name) {
-            this.name = name;
+        BlockType(int meta) {
+            this.meta = meta;
+        }
+
+        @Override
+        public int getMetadata() {
+            return this.meta;
         }
 
         @Override
         public String toString() {
             return this.getName();
-        }
-
-        @Override
-        @Nonnull
-        public String getName() {
-            return this.name;
         }
     }
 }

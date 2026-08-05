@@ -54,7 +54,7 @@ public class GuiSchematicTier1Rocket extends GuiPositionedContainer implements I
 
     @Override
     protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-        this.fontRenderer.drawString(GCText.translate("schematic.rocket_t1.name"), 7, -20 + 27, 4210752);
+        this.fontRenderer.drawString(GCText.translate("schematic.schematic_rocket_t1.name"), 7, -20 + 27, 4210752);
         this.fontRenderer.drawString(GCText.translate("container.inventory"), 8, 202 - 104 + 2 + 27, 4210752);
     }
 

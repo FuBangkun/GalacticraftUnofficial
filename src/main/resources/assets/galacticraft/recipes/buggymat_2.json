@@ -12,11 +12,11 @@
   "key": {
     "X": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedIron"
+      "ore": "plateIron"
     },
     "Z": {
       "item": "minecraft:chest"

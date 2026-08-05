@@ -27,8 +27,8 @@ public class IngredientAdvancedMetal implements IIngredientFactory {
     public Ingredient parse(JsonContext context, JsonObject json) {
         String metal = JsonUtils.getString(json, "metal");
         return switch (metal) {
-            case "meteoric_iron_ingot" -> Ingredient.fromStacks(new ItemStack(MoonItems.itemBasicMoon, 1, 0));
-            case "meteoric_iron_plate" -> Ingredient.fromStacks(new ItemStack(MoonItems.itemBasicMoon, 1, 1));
+            case "ingot_meteoric_iron" -> Ingredient.fromStacks(new ItemStack(MoonItems.itemBasicMoon, 1, 0));
+            case "plate_meteoric_iron" -> Ingredient.fromStacks(new ItemStack(MoonItems.itemBasicMoon, 1, 1));
             case "desh_ingot" -> Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 2));
             case "desh_plate" -> Ingredient.fromStacks(new ItemStack(MarsItems.marsItemBasic, 1, 4));
             case "titanium_ingot" -> Ingredient.fromStacks(new ItemStack(AsteroidsItems.basicItem, 1, 0));

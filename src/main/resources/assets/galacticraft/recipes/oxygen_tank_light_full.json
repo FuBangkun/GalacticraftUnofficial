@@ -16,7 +16,7 @@
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedCopper"
+      "ore": "plateCopper"
     },
     "Z": {
       "item": "minecraft:wool",

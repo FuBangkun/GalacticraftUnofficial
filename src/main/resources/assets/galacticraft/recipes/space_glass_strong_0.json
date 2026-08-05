@@ -16,7 +16,7 @@
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedAluminum"
+      "ore": "plateAluminum"
     }
   }
 }

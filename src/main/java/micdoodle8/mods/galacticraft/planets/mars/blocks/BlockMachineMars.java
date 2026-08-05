@@ -8,13 +8,13 @@
 package micdoodle8.mods.galacticraft.planets.mars.blocks;
 
 import jakarta.annotation.Nonnull;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockMulti;
 import micdoodle8.mods.galacticraft.core.blocks.BlockTileGC;
+import micdoodle8.mods.galacticraft.core.blocks.IBlockEnum;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
@@ -42,7 +42,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -244,13 +243,13 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
         EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumMachineType type = EnumMachineType.byMetadata((int) Math.floor(meta / 4.0));
+        EnumMachineType type = IBlockEnum.byMetadata(EnumMachineType.class, (int) Math.floor(meta / 4.0));
         return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return (state.getValue(FACING)).getHorizontalIndex() + state.getValue(TYPE).getMeta() * 4;
+        return (state.getValue(FACING)).getHorizontalIndex() + state.getValue(TYPE).getMetadata() * 4;
     }
 
     @Override
@@ -289,27 +288,21 @@ public class BlockMachineMars extends BlockTileGC implements IShiftDescription, 
         return world.getBlockState(pos).getValue(TYPE) != EnumMachineType.CRYOGENIC_CHAMBER;
     }
 
-    public enum EnumMachineType implements IStringSerializable {
+    public enum EnumMachineType implements IBlockEnum {
 
-        TERRAFORMER(0, "terraformer"), CRYOGENIC_CHAMBER(1, "cryogenic_chamber"), LAUNCH_CONTROLLER(2, "launch_controller");
+        TERRAFORMER(0),
+        CRYOGENIC_CHAMBER(1),
+        LAUNCH_CONTROLLER(2);
 
-        @Getter
         private final int meta;
-        private final String name;
 
-        EnumMachineType(int meta, String name) {
+        EnumMachineType(int meta) {
             this.meta = meta;
-            this.name = name;
-        }
-
-        public static EnumMachineType byMetadata(int meta) {
-            return values()[meta % 3];
         }
 
         @Override
-        @Nonnull
-        public String getName() {
-            return this.name;
+        public int getMetadata() {
+            return this.meta;
         }
     }
 }

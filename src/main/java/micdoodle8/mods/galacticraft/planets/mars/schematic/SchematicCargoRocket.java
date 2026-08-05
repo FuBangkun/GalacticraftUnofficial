@@ -9,9 +9,9 @@ package micdoodle8.mods.galacticraft.planets.mars.schematic;
 
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
+import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.mars.ConfigManagerMars;
-import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import micdoodle8.mods.galacticraft.planets.mars.client.gui.GuiSchematicCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.ContainerSchematicCargoRocket;
 import net.minecraft.client.gui.GuiScreen;
@@ -35,7 +35,7 @@ public class SchematicCargoRocket implements ISchematicPage {
 
     @Override
     public ItemStack getRequiredItem() {
-        return new ItemStack(MarsItems.schematic, 1, 1);
+        return new ItemStack(GCItems.schematic, 1, 3);
     }
 
     @SideOnly(Side.CLIENT)

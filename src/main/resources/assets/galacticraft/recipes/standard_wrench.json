@@ -11,11 +11,11 @@
   "key": {
     "X": {
       "type": "forge:ore_dict",
-      "ore": "compressedBronze"
+      "ore": "plateBronze"
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     }
   }
 }

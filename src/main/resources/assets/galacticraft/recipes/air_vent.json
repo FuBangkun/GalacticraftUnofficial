@@ -5,19 +5,19 @@
   "ingredients": [
     {
       "type": "forge:ore_dict",
-      "ore": "compressedTin"
+      "ore": "plateTin"
     },
     {
       "type": "forge:ore_dict",
-      "ore": "compressedTin"
+      "ore": "plateTin"
     },
     {
       "type": "forge:ore_dict",
-      "ore": "compressedTin"
+      "ore": "plateTin"
     },
     {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     }
   ],
   "type": "forge:ore_shapeless"

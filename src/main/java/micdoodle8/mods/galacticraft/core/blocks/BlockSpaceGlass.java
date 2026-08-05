@@ -35,7 +35,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -887,7 +886,7 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         return true;
     }
 
-    public enum GlassModel implements IStringSerializable {
+    public enum GlassModel implements IBlockEnum {
 
         STANDARD_PANE("standard"),
         CORNER("corner"),
@@ -915,15 +914,22 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         }
 
         @Override
-        @Nonnull
+        public int getMetadata() {
+            return ordinal();
+        }
+
+        @Override
         public String getName() {
             return this.name;
         }
     }
 
-    public enum GlassRotation implements IStringSerializable {
+    public enum GlassRotation implements IBlockEnum {
 
-        N("0"), E("y"), S("yy"), W("yyy"), UN("u"), UE("uyyy"), US("uyy"), UW("uy"), UUN("uuyy"), UUE("uuyyy"), UUS("uu"), UUW("uuy"), DN("d"), DE("dy"), DS("dyy"), DW("dyyy");
+        N("0"), E("y"), S("yy"), W("yyy"),
+        UN("u"), UE("uyyy"), US("uyy"), UW("uy"),
+        UUN("uuyy"), UUE("uuyyy"), UUS("uu"), UUW("uuy"),
+        DN("d"), DE("dy"), DS("dyy"), DW("dyyy");
 
         private final String name;
 
@@ -936,22 +942,24 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         }
 
         private static GlassRotation get(int y, int x) {
-            int i = y + x * 4;
-            return GlassRotation.values()[i];
+            return GlassRotation.values()[y + x * 4];
         }
 
         @Override
-        @Nonnull
+        public int getMetadata() {
+            return ordinal();
+        }
+
+        @Override
         public String getName() {
             return this.name;
         }
     }
 
-    public enum GlassFrame implements IStringSerializable {
+    public enum GlassFrame implements IBlockEnum {
 
-        PLAIN("plain", 0xfafaf7), TIN_DECO("tin_deco", 0xFFFFFF);
-        // TODO - more frame textures can be added in future - maybe only on
-        // Asteroids?
+        PLAIN("plain", 0xfafaf7),
+        TIN_DECO("tin_deco", 0xFFFFFF);
 
         private final String name;
         @Getter
@@ -963,15 +971,21 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         }
 
         @Override
-        @Nonnull
+        public int getMetadata() {
+            return ordinal();
+        }
+
+        @Override
         public String getName() {
             return this.name;
         }
     }
 
-    public enum GlassType implements IStringSerializable {
+    public enum GlassType implements IBlockEnum {
 
-        VANILLA("vanilla"), CLEAR("clear"), STRONG("strong");
+        VANILLA("vanilla"),
+        CLEAR("clear"),
+        STRONG("strong");
 
         private final String name;
 
@@ -980,7 +994,11 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         }
 
         @Override
-        @Nonnull
+        public int getMetadata() {
+            return ordinal();
+        }
+
+        @Override
         public String getName() {
             return this.name;
         }

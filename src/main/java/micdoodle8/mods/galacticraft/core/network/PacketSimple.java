@@ -55,7 +55,8 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import micdoodle8.mods.galacticraft.core.fluid.FluidNetwork;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerSchematic;
 import micdoodle8.mods.galacticraft.core.inventory.IInventorySettable;
-import micdoodle8.mods.galacticraft.core.items.ItemParaChute;
+import micdoodle8.mods.galacticraft.core.items.IItemEnum;
+import micdoodle8.mods.galacticraft.core.items.ItemParachute;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.tick.KeyHandlerClient;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
@@ -308,7 +309,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                                 String name;
 
                                 if (subtype != -1) {
-                                    name = ItemParaChute.names[subtype];
+                                    name = IItemEnum.byMetadata(ItemParachute.EnumParaChute.class, subtype).getName();
                                     gearData.setParachute(new ResourceLocation(Reference.MOD_ID, "textures/model/parachute/" + name + ".png"));
                                 }
                             } else {
@@ -612,7 +613,7 @@ public class PacketSimple extends PacketBase implements Packet<INetHandler> {
                         if (ship.hasValidFuel()) {
                             ItemStack stack2 = stats.getExtendedInventory().getStackInSlot(4);
 
-                            if (stack2.getItem() instanceof ItemParaChute || stats.getLaunchAttempts() > 0 || player.capabilities.isCreativeMode) {
+                            if (stack2.getItem() instanceof ItemParachute || stats.getLaunchAttempts() > 0 || player.capabilities.isCreativeMode) {
                                 ship.igniteCheckingCooldown();
                                 stats.setLaunchAttempts(0);
                             } else if (stats.getChatCooldown() == 0 && stats.getLaunchAttempts() == 0) {

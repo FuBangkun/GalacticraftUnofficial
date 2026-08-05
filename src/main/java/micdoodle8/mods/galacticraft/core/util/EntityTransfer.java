@@ -12,7 +12,7 @@ import micdoodle8.mods.galacticraft.core.dimension.WorldProviderSpaceStation;
 import micdoodle8.mods.galacticraft.core.entities.EntityCelestialFake;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.items.ItemParaChute;
+import micdoodle8.mods.galacticraft.core.items.ItemParachute;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple;
 import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
@@ -39,7 +39,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 /**
  * Entity transfer / teleportation helpers extracted from the monolithic
@@ -231,7 +230,7 @@ public class EntityTransfer {
         if (player != null) {
             GCPlayerStats stats = GCPlayerStats.get(player);
             GCPlayerHandler.setUsingParachute(player, stats, ridingRocket == null && type.useParachute() && stats.getExtendedInventory().getStackInSlot(4) != null
-                    && stats.getExtendedInventory().getStackInSlot(4).getItem() instanceof ItemParaChute);
+                    && stats.getExtendedInventory().getStackInSlot(4).getItem() instanceof ItemParachute);
 
             if (stats.getRocketStacks() != null && !stats.getRocketStacks().isEmpty()) {
                 for (int stack = 0; stack < stats.getRocketStacks().size(); stack++) {

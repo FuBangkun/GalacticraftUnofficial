@@ -46,6 +46,6 @@ public class MoonBlocks implements IPlanetsBlocks {
     public void oreDictRegistration() {
         registerOre("oreCopper", blockMoon, 0);
         registerOre("oreTin", blockMoon, 1);
-        registerOre("turfMoon", blockMoon, BlockBasicMoon.EnumBlockBasicMoon.MOON_TURF.getMeta());
+        registerOre("turfMoon", blockMoon, BlockBasicMoon.EnumBlockBasicMoon.MOON_TURF.getMetadata());
     }
 }

@@ -31,14 +31,7 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-
 public class FluidUtil {
-    private static final boolean oldFluidIDMethod = true;
-    private static final Class<?> fluidStackClass = null;
-    private static final Method getFluidMethod = null;
-    private static final Field fluidIdField = null;
 
     /**
      * This looks for any type of filled or partly filled container of "fuel"
@@ -60,7 +53,7 @@ public class FluidUtil {
     }
 
     /**
-     * Tests whether the named liquid is fuel / fuelgc or rocket fuel from
+     * Tests whether the named liquid is fuel or rocket fuel from
      * another mod, for compatibility (includes RotaryCraft Jet Fuel)
      *
      * @param name - which MUST be in lowercase, as always returned by
@@ -72,7 +65,7 @@ public class FluidUtil {
             return false;
         }
 
-        if ("fuel".equals(name) || "fuelgc".equals(name) || "fuel_light".equals(name)) {
+        if ("fuel".equals(name) || "fuel_light".equals(name)) {
             return true;
         }
 
@@ -98,7 +91,7 @@ public class FluidUtil {
             return false;
         }
 
-        if ("oil".equals(name) || "oilgc".equals(name)) {
+        if ("oil".equals(name)) {
             return true;
         }
 
@@ -131,7 +124,7 @@ public class FluidUtil {
 
     /**
      * Fill Galacticraft entities (e.g. rockets, buggies) with Galacticraft
-     * fuel. For legacy reasons, accepts either "fuel" or "fuelgc".
+     * fuel. For legacy reasons, accepts either "fuel".
      * Auto-converts either one to the same type of fuel as is already
      * contained.
      *
@@ -224,8 +217,6 @@ public class FluidUtil {
      * @param tank         The tank to take the fluid from
      * @param liquid       The type of liquid in that tank (the calling method will
      *                     normally have checked this already)
-     * @param inventory
-     * @param slot
      * @param canisterType The type of canister to return, if it's a canister
      *                     being filled (pre-matched with the liquid type)
      */
@@ -264,11 +255,6 @@ public class FluidUtil {
         }
     }
 
-    /**
-     * @param tank
-     * @param inventory
-     * @param slot
-     */
     public static void tryFillContainerFuel(FluidTank tank, NonNullList<ItemStack> inventory, int slot) {
         if (FluidUtil.isValidContainer(inventory.get(slot))) {
             FluidStack liquid = tank.getFluid();
@@ -312,8 +298,6 @@ public class FluidUtil {
      *
      * @param tank          The tank to fill with the fluid
      * @param desiredLiquid The type of liquid intended for that tank
-     * @param stacks
-     * @param slot
      * @param amountOffered The amount in the container being offered
      */
     public static void loadFromContainer(FluidTank tank, Fluid desiredLiquid, NonNullList<ItemStack> stacks, int slot, int amountOffered) {
@@ -338,7 +322,6 @@ public class FluidUtil {
                 if (FluidUtil.isFilledContainer(slotItem)) {
                     final int itemCount = slotItem.getCount();
                     if (FluidUtil.isBucket(slotItem)) {
-                        int used = tank.fill(new FluidStack(desiredLiquid, amountOffered), true);
                         if (itemCount > 1) {
                             tank.fill(new FluidStack(desiredLiquid, (itemCount - 1) * Fluid.BUCKET_VOLUME), true);
                         }
@@ -365,14 +348,10 @@ public class FluidUtil {
     }
 
     /**
-     * Tests for any type of container with some space in it It can be either an
+     * Tests for any type of container with some space in it is can be either an
      * empty container, or a Galacticraft canister of the appropriate type,
      * either empty or at least with some capacity remaining Will return true
      * for any type of empty Forge fluid container including vanilla buckets
-     *
-     * @param var4
-     * @param canisterType
-     * @return
      */
     public static boolean isPartialContainer(ItemStack var4, Item canisterType) {
         if (var4.getItem() instanceof ItemCanisterGeneric) {
@@ -399,10 +378,6 @@ public class FluidUtil {
     /**
      * Tests for any empty container which can accept the specified fluid Either
      * Galacticraft canisters or Forge containers
-     *
-     * @param var4
-     * @param targetFluid
-     * @return
      */
     public static boolean isEmptyContainerFor(ItemStack var4, FluidStack targetFluid) {
         if (var4.getItem() instanceof ItemCanisterGeneric) {
@@ -426,9 +401,6 @@ public class FluidUtil {
     /**
      * Returns the amount of fluid this container can provide in its current
      * state (Similar to Forge's FluidUtil.getFluidContained())
-     *
-     * @param container
-     * @return
      */
     public static int getContainerCapacity(ItemStack container) {
         if (container.getItem() instanceof ItemCanisterGeneric) {
@@ -521,10 +493,9 @@ public class FluidUtil {
      * Test for any empty specialist gas container For future use, e.g. for
      * compatibility with Mekanism tank items
      *
-     * @param var4 The ItemStack being tested
      * @return True if the container is empty
      */
-    public static boolean isEmptyGasContainer(ItemStack var4) {
+    public static boolean isEmptyGasContainer() {
         return false;
     }
 
@@ -577,7 +548,6 @@ public class FluidUtil {
      * Test for any container type at all Used, for example, in
      * isItemValidForSlot() logic
      *
-     * @param slotItem
      * @return True if it is a container; False if it is null or not a container
      */
     public static boolean isValidContainer(ItemStack slotItem) {
@@ -589,7 +559,6 @@ public class FluidUtil {
      * Returns the used (empty) container, for example an empty bucket Used, for
      * example, in isItemValidForSlot() logic
      *
-     * @param container
      * @return True if it is a container; False if it is null or not a container
      */
     public static ItemStack getUsedContainer(ItemStack container) {
@@ -690,7 +659,7 @@ public class FluidUtil {
                 // another inventory slot or drop it
                 if (container.getCount() > 1) {
                     ItemStack remainder = ItemHandlerHelper.insertItemStacked(new PlayerMainInvWrapper(player.inventory), result, false);
-                    if (!remainder.isEmpty() && player != null) {
+                    if (!remainder.isEmpty()) {
                         ItemHandlerHelper.giveItemToPlayer(player, remainder);
                     }
                     result = container.copy();
@@ -707,11 +676,11 @@ public class FluidUtil {
         // armor slots!)-------
         IItemHandler playerInventory = new PlayerMainInvWrapper(player.inventory);
 
-        FluidActionResult fillResult = net.minecraftforge.fluids.FluidUtil.tryFillContainerAndStow(container, fluidHandler, playerInventory, Integer.MAX_VALUE, player);
+        FluidActionResult fillResult = net.minecraftforge.fluids.FluidUtil.tryEmptyContainerAndStow(container, fluidHandler, playerInventory, Integer.MAX_VALUE, player, true);
         if (fillResult.isSuccess()) {
             return fillResult;
         } else {
-            return net.minecraftforge.fluids.FluidUtil.tryEmptyContainerAndStow(container, fluidHandler, playerInventory, Integer.MAX_VALUE, player);
+            return net.minecraftforge.fluids.FluidUtil.tryEmptyContainerAndStow(container, fluidHandler, playerInventory, Integer.MAX_VALUE, player, true);
         }
     }
 
@@ -720,10 +689,8 @@ public class FluidUtil {
         if (currCapacity <= 0) {
             return ItemStack.EMPTY;
         }
-        FluidStack liquid = tank.drain(currCapacity, false);
-        int transferred = ((ItemCanisterGeneric) canister.getItem()).fill(canister, liquid, !isCreativeMode);
+        int transferred = ((ItemCanisterGeneric) canister.getItem()).fill(canister, tank.drain(currCapacity, false), !isCreativeMode);
         if (transferred > 0) {
-            liquid = tank.drain(transferred, true);
             return canister;
         }
         return ItemStack.EMPTY;

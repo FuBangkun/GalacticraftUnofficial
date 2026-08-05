@@ -14,6 +14,7 @@ import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.block.ITerraformableBlock;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.blocks.IBlockEnum;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
@@ -184,7 +185,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
     @Override
     public void getSubBlocks(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
         for (EnumBlockBasicVenus type : EnumBlockBasicVenus.values()) {
-            list.add(new ItemStack(this, 1, type.getMeta()));
+            list.add(new ItemStack(this, 1, type.getMetadata()));
         }
     }
 
@@ -224,12 +225,12 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
     @Override
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(BASIC_TYPE_VENUS, EnumBlockBasicVenus.byMetadata(meta));
+        return this.getDefaultState().withProperty(BASIC_TYPE_VENUS, IBlockEnum.byMetadata(EnumBlockBasicVenus.class, meta));
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(BASIC_TYPE_VENUS).getMeta();
+        return state.getValue(BASIC_TYPE_VENUS).getMetadata();
     }
 
     @Override
@@ -249,7 +250,7 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
         };
     }
 
-    public enum EnumBlockBasicVenus implements IStringSerializable {
+    public enum EnumBlockBasicVenus implements IBlockEnum {
 
         ROCK_SOFT(0, "venus_rock_0"),
         ROCK_HARD(1, "venus_rock_1"),
@@ -264,24 +265,26 @@ public class BlockBasicVenus extends Block implements IDetectableResource, ITerr
         LEAD_BLOCK(10, "lead_block"),
         ORE_SOLAR_DUST(11, "venus_ore_solar");
 
-        private final static EnumBlockBasicVenus[] values = values();
-        @Getter
         private final int meta;
         private final String name;
+
+        EnumBlockBasicVenus(int meta) {
+            this(meta, null);
+        }
 
         EnumBlockBasicVenus(int meta, String name) {
             this.meta = meta;
             this.name = name;
         }
 
-        public static EnumBlockBasicVenus byMetadata(int meta) {
-            return values[meta % values.length];
+        @Override
+        public int getMetadata() {
+            return this.meta;
         }
 
         @Override
-        @Nonnull
         public String getName() {
-            return this.name;
+            return this.name != null ? this.name : ((Enum<?>) this).name().toLowerCase();
         }
 
         public ItemStack getItemStack() {

@@ -703,7 +703,7 @@ public class TileEntityGasLiquefier extends TileBaseElectricBlockWithInventory i
 
     public enum TankGases {
 
-        METHANE(0, "methane", ConfigManagerCore.compatibility.useOldFuelFluidID ? "fuelgc" : "fuel"), OXYGEN(1, "oxygen", "liquidoxygen"), NITROGEN(2, "nitrogen", "liquidnitrogen"), ARGON(3, "argon", "liquidargon"), AIR(4, "atmosphericgases", "xxyyzz");
+        METHANE(0, "methane", "fuel"), OXYGEN(1, "oxygen", "liquidoxygen"), NITROGEN(2, "nitrogen", "liquidnitrogen"), ARGON(3, "argon", "liquidargon"), AIR(4, "atmosphericgases", "xxyyzz");
 
         final int index;
         final String gas;

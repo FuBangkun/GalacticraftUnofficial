@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import jakarta.annotation.Nonnull;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -27,7 +26,6 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -214,7 +212,7 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
             i |= 1 << 5; // 32
         }
 
-        if ((state.getValue(WIRE_TYPE).getMeta() & 1) == 1) {
+        if ((state.getValue(WIRE_TYPE).getMetadata() & 1) == 1) {
             i |= 1 << 6;
         }
 
@@ -263,8 +261,8 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
     @Override
     @SideOnly(Side.CLIENT)
     public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
-        for (int i = 0; i < EnumWireType.VALUES.length; i++) {
-            list.add(new ItemStack(this, 1, i));
+        for (var type : IBlockEnum.all(EnumWireType.class)) {
+            list.add(new ItemStack(this, 1, type.getMetadata()));
         }
     }
 
@@ -276,10 +274,10 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
     @Override
     public String getShiftDescription(int itemDamage) {
         return switch (itemDamage) {
-            case 0 -> GCText.translate("tile.aluminum_wire.alu_wire.description");
-            case 1 -> GCText.translate("tile.aluminum_wire.alu_wire_heavy.description");
-            case 2 -> GCText.translate("tile.aluminum_wire.alu_wire_switch.description");
-            case 3 -> GCText.translate("tile.aluminum_wire.alu_wire_switch_heavy.description");
+            case 0 -> GCText.translate("tile.aluminum_wire.aluminum_wire.description");
+            case 1 -> GCText.translate("tile.aluminum_wire.aluminum_wire_heavy.description");
+            case 2 -> GCText.translate("tile.aluminum_wire.aluminum_wire_switched.description");
+            case 3 -> GCText.translate("tile.aluminum_wire.aluminum_wire_switched_heavy.description");
             default -> "";
         };
     }
@@ -287,12 +285,12 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
     @Override
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(WIRE_TYPE, EnumWireType.byMetadata(meta));
+        return this.getDefaultState().withProperty(WIRE_TYPE, IBlockEnum.byMetadata(EnumWireType.class, meta));
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(WIRE_TYPE).getMeta();
+        return state.getValue(WIRE_TYPE).getMetadata();
     }
 
     @Override
@@ -311,15 +309,12 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
         return EnumSortCategoryBlock.TRANSMITTER;
     }
 
-    public enum EnumWireType implements IStringSerializable {
-        ALUMINUM_WIRE(0, "alu_wire"),
-        ALUMINUM_WIRE_HEAVY(1, "alu_wire_heavy"),
-        ALUMINUM_WIRE_SWITCHED(2, "alu_wire_switch"),
-        ALUMINUM_WIRE_SWITCHED_HEAVY(3, "alu_wire_switch_heavy");
+    public enum EnumWireType implements IBlockEnum {
+        ALUMINUM_WIRE(0, "aluminum_wire"),
+        ALUMINUM_WIRE_HEAVY(1, "aluminum_wire_heavy"),
+        ALUMINUM_WIRE_SWITCHED(2, "switchable_aluminum_wire"),
+        ALUMINUM_WIRE_SWITCHED_HEAVY(3, "switchable_heavy_aluminum_wire");
 
-        public static final EnumWireType[] VALUES = values();
-
-        @Getter
         private final int meta;
         private final String name;
 
@@ -328,15 +323,12 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
             this.name = name;
         }
 
-        public static EnumWireType byMetadata(int meta) {
-            if (meta < 0 || meta >= VALUES.length) {
-                return VALUES[0];
-            }
-            return VALUES[meta];
+        @Override
+        public int getMetadata() {
+            return this.meta;
         }
 
         @Override
-        @Nonnull
         public String getName() {
             return this.name;
         }

@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.planets.moon.items;
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.items.IItemEnum;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCText;
@@ -30,7 +31,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.List;
 
 public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity {
-    public static final String[] names = {"meteor_chunk", "meteor_chunk_hot"};
 
     public static final int METEOR_BURN_TIME = 45 * 20;
 
@@ -50,7 +50,7 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity {
 
     @Override
     public void onUpdate(ItemStack itemstack, World world, Entity entity, int par4, boolean par5) {
-        if (itemstack.getItemDamage() == 1 && !world.isRemote) {
+        if (itemstack.getItemDamage() == EnumMeteorChunk.METEOR_CHUNK_HOT.ordinal() && !world.isRemote) {
             if (itemstack.hasTagCompound()) {
                 float meteorBurnTime = itemstack.getTagCompound().getFloat("MeteorBurnTimeF");
 
@@ -58,7 +58,7 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity {
                     meteorBurnTime -= 0.5F;
                     itemstack.getTagCompound().setFloat("MeteorBurnTimeF", meteorBurnTime);
                 } else {
-                    itemstack.setItemDamage(0);
+                    itemstack.setItemDamage(EnumMeteorChunk.METEOR_CHUNK.ordinal());
                     itemstack.setTagCompound(null);
                 }
             } else {
@@ -72,7 +72,7 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity {
     public void onCreated(ItemStack itemstack, World world, EntityPlayer entityPlayer) {
         super.onCreated(itemstack, world, entityPlayer);
 
-        if (itemstack.getItemDamage() == 1) {
+        if (itemstack.getItemDamage() == EnumMeteorChunk.METEOR_CHUNK_HOT.ordinal()) {
             if (!itemstack.hasTagCompound()) {
                 itemstack.setTagCompound(new NBTTagCompound());
             }
@@ -85,8 +85,8 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity {
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            list.add(new ItemStack(this, 1, 0));
-            list.add(new ItemStack(this, 1, 1));
+            list.add(new ItemStack(this, 1, EnumMeteorChunk.METEOR_CHUNK.ordinal()));
+            list.add(new ItemStack(this, 1, EnumMeteorChunk.METEOR_CHUNK_HOT.ordinal()));
         }
     }
 
@@ -109,7 +109,7 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity {
 
     @Override
     public String getTranslationKey(ItemStack itemStack) {
-        return "item." + ItemMeteorChunk.names[itemStack.getItemDamage()];
+        return "item." + IItemEnum.byMetadata(EnumMeteorChunk.class, itemStack.getItemDamage()).getName();
     }
 
     @Override
@@ -141,5 +141,11 @@ public class ItemMeteorChunk extends Item implements ISortableItem, GCRarity {
     @Override
     public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.GENERAL;
+    }
+
+    public enum EnumMeteorChunk implements IItemEnum {
+
+        METEOR_CHUNK,
+        METEOR_CHUNK_HOT
     }
 }

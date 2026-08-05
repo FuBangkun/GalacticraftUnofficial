@@ -13,6 +13,7 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.blocks.BlockPlatform;
 import micdoodle8.mods.galacticraft.core.blocks.BlockPlatform.EnumCorner;
+import micdoodle8.mods.galacticraft.core.blocks.IBlockEnum;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import net.minecraft.block.BlockAir;
 import net.minecraft.block.state.IBlockState;
@@ -243,7 +244,7 @@ public class TileEntityPlatform extends TileEntity implements ITickable {
 
     private void setWhole(int index) {
         this.corner = index;
-        this.world.setBlockState(this.getPos(), GCBlocks.platform.getDefaultState().withProperty(BlockPlatform.CORNER, EnumCorner.byMetadata(index)));
+        this.world.setBlockState(this.getPos(), GCBlocks.platform.getDefaultState().withProperty(BlockPlatform.CORNER, IBlockEnum.byMetadata(EnumCorner.class, index)));
     }
 
     public void onDestroy(TileEntity callingBlock) {
@@ -299,7 +300,7 @@ public class TileEntityPlatform extends TileEntity implements ITickable {
 
     private boolean checkIntact() {
         IBlockState bs = this.world.getBlockState(this.pos);
-        if (bs.getBlock() != GCBlocks.platform || bs.getValue(BlockPlatform.CORNER).getMeta() != this.corner) {
+        if (bs.getBlock() != GCBlocks.platform || bs.getValue(BlockPlatform.CORNER).getMetadata() != this.corner) {
             this.resetBlocks();
             return false;
         }
@@ -347,7 +348,7 @@ public class TileEntityPlatform extends TileEntity implements ITickable {
         }
 
         IBlockState bs = this.world.getBlockState(blockPos);
-        if (bs.getBlock() == GCBlocks.platform && bs.getValue(BlockPlatform.CORNER).getMeta() == meta) {
+        if (bs.getBlock() == GCBlocks.platform && bs.getValue(BlockPlatform.CORNER).getMetadata() == meta) {
             final TileEntity tile = this.world.getTileEntity(blockPos);
             if (tile instanceof TileEntityPlatform) {
                 ((TileEntityPlatform) tile).corner = meta;

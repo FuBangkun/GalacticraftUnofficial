@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import jakarta.annotation.Nonnull;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -29,7 +28,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -175,13 +173,13 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
         EnumFacing enumfacing = EnumFacing.byHorizontalIndex(meta % 4);
-        EnumSolarType type = EnumSolarType.byMetadata((int) Math.floor(meta / 4.0));
+        EnumSolarType type = IBlockEnum.byMetadata(EnumSolarType.class, (int) Math.floor(meta / 4.0));
         return this.getDefaultState().withProperty(FACING, enumfacing).withProperty(TYPE, type);
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMeta() * 4;
+        return state.getValue(FACING).getHorizontalIndex() + state.getValue(TYPE).getMetadata() * 4;
     }
 
     @Override
@@ -195,31 +193,20 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
         return EnumSortCategoryBlock.MACHINE;
     }
 
-    public enum EnumSolarType implements IStringSerializable {
+    public enum EnumSolarType implements IBlockEnum {
 
-        BASIC_SOLAR(0, "basic_solar"), ADVANCED_SOLAR(1, "advanced_solar"); // 3
-        // for
-        // backwards
-        // compatibility
+        BASIC_SOLAR_PANEL(0),
+        ADVANCED_SOLAR(1);
 
-        private final static EnumSolarType[] values = values();
-        @Getter
         private final int meta;
-        private final String name;
 
-        EnumSolarType(int meta, String name) {
+        EnumSolarType(int meta) {
             this.meta = meta;
-            this.name = name;
-        }
-
-        public static EnumSolarType byMetadata(int meta) {
-            return values[meta % values.length];
         }
 
         @Override
-        @Nonnull
-        public String getName() {
-            return this.name;
+        public int getMetadata() {
+            return this.meta;
         }
     }
 }

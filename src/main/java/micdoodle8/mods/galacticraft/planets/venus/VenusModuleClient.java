@@ -76,17 +76,17 @@ public class VenusModuleClient implements IPlanetsModuleClient {
         ClientUtil.registerBlockJson(VenusBlocks.solarArrayModule);
         ClientUtil.registerBlockJson(VenusBlocks.solarArrayController, 0, "solar_array_controller");
         ClientUtil.registerBlockJson(VenusBlocks.laserTurret);
-        ClientUtil.registerItemJson(VenusItems.thermalPaddingTier2, 0, "thermal_helm_t2");
-        ClientUtil.registerItemJson(VenusItems.thermalPaddingTier2, 1, "thermal_chestplate_t2");
-        ClientUtil.registerItemJson(VenusItems.thermalPaddingTier2, 2, "thermal_leggings_t2");
-        ClientUtil.registerItemJson(VenusItems.thermalPaddingTier2, 3, "thermal_boots_t2");
+        ClientUtil.registerItemJson(VenusItems.thermalPaddingTier2, 0, "isothermal_helm");
+        ClientUtil.registerItemJson(VenusItems.thermalPaddingTier2, 1, "isothermal_chestpiece");
+        ClientUtil.registerItemJson(VenusItems.thermalPaddingTier2, 2, "isothermal_leggings");
+        ClientUtil.registerItemJson(VenusItems.thermalPaddingTier2, 3, "isothermal_boots");
         ClientUtil.registerItemJson(VenusItems.basicItem, 0, "shield_controller");
         ClientUtil.registerItemJson(VenusItems.basicItem, 1, "ingot_lead");
         ClientUtil.registerItemJson(VenusItems.basicItem, 2, "radioisotope_core");
-        ClientUtil.registerItemJson(VenusItems.basicItem, 3, "thermal_fabric");
-        ClientUtil.registerItemJson(VenusItems.basicItem, 4, "solar_dust");
-        ClientUtil.registerItemJson(VenusItems.basicItem, 5, "solar_module_2");
-        ClientUtil.registerItemJson(VenusItems.basicItem, 6, "thin_solar_wafer");
+        ClientUtil.registerItemJson(VenusItems.basicItem, 3, "isothermal_fabric");
+        ClientUtil.registerItemJson(VenusItems.basicItem, 4, "dust_solar");
+        ClientUtil.registerItemJson(VenusItems.basicItem, 5, "solar_panel_array");
+        ClientUtil.registerItemJson(VenusItems.basicItem, 6, "wafer_solar_array");
     }
 
     @Override
@@ -98,8 +98,8 @@ public class VenusModuleClient implements IPlanetsModuleClient {
     @Override
     public void registerVariants() {
         addPlanetVariants("venus", "venus_rock_0", "venus_rock_1", "venus_rock_2", "venus_rock_3", "venus_ore_aluminum", "venus_ore_copper", "venus_ore_galena", "venus_ore_quartz", "venus_ore_silicon", "venus_ore_tin", "lead_block", "venus_ore_solar");
-        addPlanetVariants("thermal_padding_t2", "thermal_helm_t2", "thermal_chestplate_t2", "thermal_leggings_t2", "thermal_boots_t2");
-        addPlanetVariants("basic_item_venus", "shield_controller", "ingot_lead", "radioisotope_core", "thermal_fabric", "solar_dust", "solar_module_2", "thin_solar_wafer");
+        addPlanetVariants("thermal_padding_t2", "isothermal_helm", "isothermal_chestpiece", "isothermal_leggings", "isothermal_boots");
+        addPlanetVariants("basic_item_venus", "shield_controller", "ingot_lead", "radioisotope_core", "isothermal_fabric", "dust_solar", "solar_panel_array", "wafer_solar_array");
 
         var sulphuricAcid = Item.getItemFromBlock(VenusBlocks.sulphuricAcid);
         ModelBakery.registerItemVariants(sulphuricAcid, new ResourceLocation(Reference.MOD_ID, "sulphuric_acid"));

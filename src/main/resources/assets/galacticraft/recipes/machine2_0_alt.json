@@ -16,11 +16,11 @@
     },
     "W": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "X": {
       "type": "forge:ore_dict",
-      "ore": "compressedTin"
+      "ore": "plateTin"
     },
     "Y": {
       "item": "galacticraft:machine",

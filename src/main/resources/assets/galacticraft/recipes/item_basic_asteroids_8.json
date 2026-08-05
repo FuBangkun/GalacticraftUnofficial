@@ -15,7 +15,7 @@
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedIron"
+      "ore": "plateIron"
     },
     "Z": {
       "item": "minecraft:glass_pane"

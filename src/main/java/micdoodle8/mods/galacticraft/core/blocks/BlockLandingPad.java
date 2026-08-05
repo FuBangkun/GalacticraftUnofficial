@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import jakarta.annotation.Nonnull;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
@@ -28,7 +27,6 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -142,12 +140,12 @@ public class BlockLandingPad extends BlockAdvancedTile implements IPartialSealab
     @Override
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(PAD_TYPE, EnumLandingPadType.byMetadata(meta));
+        return this.getDefaultState().withProperty(PAD_TYPE, IBlockEnum.byMetadata(EnumLandingPadType.class, meta));
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(PAD_TYPE).getMeta();
+        return state.getValue(PAD_TYPE).getMetadata();
     }
 
     @Override
@@ -161,12 +159,11 @@ public class BlockLandingPad extends BlockAdvancedTile implements IPartialSealab
         return EnumSortCategoryBlock.PAD;
     }
 
-    public enum EnumLandingPadType implements IStringSerializable {
+    public enum EnumLandingPadType implements IBlockEnum {
 
-        ROCKET_PAD(0, "rocket"), BUGGY_PAD(1, "buggy");
+        ROCKET_PAD(0, "rocket_pad"),
+        BUGGY_PAD(1, "buggy_pad");
 
-        private final static EnumLandingPadType[] values = values();
-        @Getter
         private final int meta;
         private final String name;
 
@@ -175,12 +172,12 @@ public class BlockLandingPad extends BlockAdvancedTile implements IPartialSealab
             this.name = name;
         }
 
-        public static EnumLandingPadType byMetadata(int meta) {
-            return values[meta % values.length];
+        @Override
+        public int getMetadata() {
+            return this.meta;
         }
 
         @Override
-        @Nonnull
         public String getName() {
             return this.name;
         }

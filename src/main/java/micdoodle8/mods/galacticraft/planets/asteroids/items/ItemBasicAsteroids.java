@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.planets.asteroids.items;
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.items.IItemEnum;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCText;
@@ -25,9 +26,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.List;
 
 public class ItemBasicAsteroids extends Item implements ISortableItem, GCRarity {
-
-    public static String[] names =
-            {"ingot_titanium", "engine_t2", "rocket_fins_t2", "shard_iron", "shard_titanium", "reinforced_plate_t3", "compressed_titanium", "thermal_cloth", "beam_core", "dust_titanium"};
 
     public ItemBasicAsteroids(String name) {
         super();
@@ -45,7 +43,7 @@ public class ItemBasicAsteroids extends Item implements ISortableItem, GCRarity 
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < ItemBasicAsteroids.names.length; i++) {
+            for (int i = 0; i < IItemEnum.all(EnumBasicAsteroids.class).length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
@@ -53,17 +51,13 @@ public class ItemBasicAsteroids extends Item implements ISortableItem, GCRarity 
 
     @Override
     public String getTranslationKey(ItemStack par1ItemStack) {
-        if (ItemBasicAsteroids.names.length > par1ItemStack.getItemDamage()) {
-            return "item." + ItemBasicAsteroids.names[par1ItemStack.getItemDamage()];
-        }
-
-        return "unnamed";
+        return "item." + IItemEnum.byMetadata(EnumBasicAsteroids.class, par1ItemStack.getItemDamage()).getName();
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-        if (par1ItemStack != null && par1ItemStack.getItemDamage() == 5) {
+        if (par1ItemStack != null && par1ItemStack.getItemDamage() == EnumBasicAsteroids.REINFORCED_PLATE_T3.ordinal()) {
             tooltip.add(GCText.translate("item.tier3.desc"));
         }
     }
@@ -89,5 +83,18 @@ public class ItemBasicAsteroids extends Item implements ISortableItem, GCRarity 
             case 6 -> 1F;
             default -> -1F;
         };
+    }
+
+    public enum EnumBasicAsteroids implements IItemEnum {
+        INGOT_TITANIUM,
+        ENGINE_T2,
+        ROCKET_FINS_T2,
+        SHARD_IRON,
+        SHARD_TITANIUM,
+        REINFORCED_PLATE_T3,
+        PLATE_TITANIUM,
+        THERMAL_CLOTH,
+        BEAM_CORE,
+        DUST_TITANIUM
     }
 }

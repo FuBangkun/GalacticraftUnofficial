@@ -275,7 +275,7 @@ public class TileEntitySolar extends TileBaseUniversalElectricalSource implement
         List<BlockPos> positions = new LinkedList<>();
         this.getPositions(placedPosition, positions);
         if (!positions.isEmpty()) {
-            ((BlockMulti) GCBlocks.fakeBlock).makeFakeBlock(world, positions.getFirst(), placedPosition, EnumBlockMultiType.SOLAR_PANEL_0.getMeta());
+            ((BlockMulti) GCBlocks.fakeBlock).makeFakeBlock(world, positions.getFirst(), placedPosition, EnumBlockMultiType.SOLAR_PANEL_0.getMetadata());
             positions.removeFirst();
         }
         ((BlockMulti) GCBlocks.fakeBlock).makeFakeBlock(world, positions, placedPosition, this.getMultiType());

@@ -8,10 +8,10 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.blocks;
 
 import jakarta.annotation.Nonnull;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockTransmitter;
+import micdoodle8.mods.galacticraft.core.blocks.IBlockEnum;
 import micdoodle8.mods.galacticraft.core.blocks.ISortableBlock;
 import micdoodle8.mods.galacticraft.core.energy.EnergyUtil;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
@@ -34,7 +34,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
@@ -102,11 +101,11 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
 
     @Override
     public TileEntity createNewTileEntity(@Nonnull World worldIn, int metadata) {
-        if (metadata == EnumWalkwayType.WALKWAY_PIPE.getMeta()) {
+        if (metadata == EnumWalkwayType.WALKWAY_PIPE.getMetadata()) {
             return new TileEntityFluidPipe();
         }
 
-        if (metadata == EnumWalkwayType.WALKWAY_WIRE.getMeta()) {
+        if (metadata == EnumWalkwayType.WALKWAY_WIRE.getMetadata()) {
             return new TileEntityAluminumWire(2);
         }
 
@@ -128,11 +127,11 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
 
     @Override
     public String getShiftDescription(int meta) {
-        if (meta == EnumWalkwayType.WALKWAY.getMeta()) {
+        if (meta == EnumWalkwayType.WALKWAY.getMetadata()) {
             return GCText.translate("tile.walkway.walkway.description");
-        } else if (meta == EnumWalkwayType.WALKWAY_WIRE.getMeta()) {
+        } else if (meta == EnumWalkwayType.WALKWAY_WIRE.getMetadata()) {
             return GCText.translate("tile.walkway.walkway_wire.description");
-        } else if (meta == EnumWalkwayType.WALKWAY_PIPE.getMeta()) {
+        } else if (meta == EnumWalkwayType.WALKWAY_PIPE.getMetadata()) {
             return GCText.translate("tile.walkway.walkway_pipe.description");
         }
 
@@ -185,12 +184,12 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
 
     @Override
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(WALKWAY_TYPE, EnumWalkwayType.byMetadata(meta));
+        return this.getDefaultState().withProperty(WALKWAY_TYPE, IBlockEnum.byMetadata(EnumWalkwayType.class, meta));
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(WALKWAY_TYPE).getMeta();
+        return state.getValue(WALKWAY_TYPE).getMetadata();
     }
 
     @Override
@@ -216,27 +215,21 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
         return EnumSortCategoryBlock.GENERAL;
     }
 
-    public enum EnumWalkwayType implements IStringSerializable {
+    public enum EnumWalkwayType implements IBlockEnum {
 
-        WALKWAY(0, "walkway"), WALKWAY_WIRE(1, "walkway_wire"), WALKWAY_PIPE(2, "walkway_pipe");
+        WALKWAY(0),
+        WALKWAY_WIRE(1),
+        WALKWAY_PIPE(2);
 
-        private final static EnumWalkwayType[] values = values();
-        @Getter
         private final int meta;
-        private final String name;
 
-        EnumWalkwayType(int meta, String name) {
+        EnumWalkwayType(int meta) {
             this.meta = meta;
-            this.name = name;
-        }
-
-        public static EnumWalkwayType byMetadata(int meta) {
-            return values[meta % values.length];
         }
 
         @Override
-        public String getName() {
-            return this.name;
+        public int getMetadata() {
+            return this.meta;
         }
     }
 }

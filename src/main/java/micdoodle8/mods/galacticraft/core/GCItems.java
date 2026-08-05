@@ -12,6 +12,8 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import mezz.jei.api.ingredients.IIngredientBlacklist;
 import micdoodle8.mods.galacticraft.Reference;
+import micdoodle8.mods.galacticraft.core.items.IItemEnum;
+import micdoodle8.mods.galacticraft.core.items.ItemBasic;
 import micdoodle8.mods.galacticraft.core.items.*;
 import micdoodle8.mods.galacticraft.core.util.*;
 import micdoodle8.mods.galacticraft.core.wrappers.PartialCanister;
@@ -28,7 +30,7 @@ import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.registries.IForgeRegistry;
 
 import java.util.*;
-import micdoodle8.mods.galacticraft.core.util.GCEntityRegistry;
+
 import micdoodle8.mods.galacticraft.core.util.GCItemRegistry;
 
 public class GCItems {
@@ -113,7 +115,7 @@ public class GCItems {
         GCItems.buggy = new ItemBuggy("buggy");
         GCItems.flag = new ItemFlag("flag");
         GCItems.oxygenGear = new ItemOxygenGear("oxygen_gear");
-        GCItems.parachute = new ItemParaChute("parachute");
+        GCItems.parachute = new ItemParachute("parachute");
         GCItems.canvas = new ItemBase("canvas");
         GCItems.oilCanister = new ItemOilCanister("oil_canister_partial");
         GCItems.fuelCanister = new ItemFuelCanister("fuel_canister_partial");
@@ -139,14 +141,15 @@ public class GCItems {
     }
 
     public static void oreDictRegistrations() {
-        for (int i = 0; i < ItemBasic.names.length; i++) {
-            if (ItemBasic.names[i].contains("ingot") || ItemBasic.names[i].contains("compressed") || ItemBasic.names[i].contains("wafer")) {
-                String name = ItemBasic.names[i];
+        for (var itemType : IItemEnum.all(ItemBasic.EnumItemBasic.class)) {
+            String enumName = itemType.getName();
+            if (enumName.contains("ingot") || enumName.contains("plate") || enumName.contains("wafer")) {
+                String name = enumName;
                 while (name.contains("_")) {
                     int loc = name.indexOf("_");
                     name = name.substring(0, loc) + name.substring(loc + 1, loc + 2).toUpperCase() + name.substring(loc + 2);
                 }
-                OreDictionary.registerOre(name, new ItemStack(GCItems.basicItem, 1, i));
+                OreDictionary.registerOre(name, new ItemStack(GCItems.basicItem, 1, itemType.getMetadata()));
             }
         }
 

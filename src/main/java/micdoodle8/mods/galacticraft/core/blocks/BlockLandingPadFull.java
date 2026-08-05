@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import jakarta.annotation.Nonnull;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
@@ -26,7 +25,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
@@ -164,12 +162,12 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
     @Override
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(PAD_TYPE, EnumLandingPadFullType.byMetadata(meta));
+        return this.getDefaultState().withProperty(PAD_TYPE, IBlockEnum.byMetadata(EnumLandingPadFullType.class, meta));
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(PAD_TYPE).getMeta();
+        return state.getValue(PAD_TYPE).getMetadata();
     }
 
     @Override
@@ -178,12 +176,11 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
         return new BlockStateContainer(this, PAD_TYPE);
     }
 
-    public enum EnumLandingPadFullType implements IStringSerializable {
+    public enum EnumLandingPadFullType implements IBlockEnum {
 
-        ROCKET_PAD(0, "rocket"), BUGGY_PAD(1, "buggy");
+        ROCKET_PAD(0, "rocket_pad_full"),
+        BUGGY_PAD(1, "buggy_pad_full");
 
-        private final static EnumLandingPadFullType[] values = values();
-        @Getter
         private final int meta;
         private final String name;
 
@@ -192,12 +189,12 @@ public class BlockLandingPadFull extends BlockAdvancedTile implements IPartialSe
             this.name = name;
         }
 
-        public static EnumLandingPadFullType byMetadata(int meta) {
-            return values[meta % values.length];
+        @Override
+        public int getMetadata() {
+            return this.meta;
         }
 
         @Override
-        @Nonnull
         public String getName() {
             return this.name;
         }

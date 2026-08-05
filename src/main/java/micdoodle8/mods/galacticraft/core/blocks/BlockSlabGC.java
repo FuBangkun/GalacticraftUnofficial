@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import jakarta.annotation.Nonnull;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
@@ -23,7 +22,6 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
@@ -97,7 +95,7 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
     @Nonnull
     public String getTranslationKey(int meta) {
         BlockType type = (this.getStateFromMeta(meta).getValue(VARIANT));
-        return type.getLangName();
+        return type.getName();
     }
 
     @Override
@@ -150,27 +148,41 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
         return EnumSortCategoryBlock.SLABS;
     }
 
-    public enum BlockType implements IStringSerializable {
+    public enum BlockType implements IBlockEnum {
 
-        TIN_SLAB_1(0, "tin_slab_1"), TIN_SLAB_2(1, "tin_slab_2"), MOON_STONE_SLAB(2, "moon_slab"), MARS_COBBLESTONE_SLAB(3, "mars_slab");
+        TIN_SLAB_1(0),
+        TIN_SLAB_2(1),
+        MOON_STONE_SLAB(2, "moon_slab"),
+        MARS_COBBLESTONE_SLAB(3, "mars_slab");
 
         private static final BlockType[] META_LOOKUP = new BlockType[values().length];
 
         static {
-            BlockType[] var0 = values();
-
-            for (BlockType var3 : var0) {
+            for (BlockType var3 : values()) {
                 META_LOOKUP[var3.getMetadata()] = var3;
             }
         }
 
         private final int meta;
-        @Getter
-        private final String langName;
+        private final String name;
 
-        BlockType(int meta, String langName) {
+        BlockType(int meta) {
+            this(meta, null);
+        }
+
+        BlockType(int meta, String name) {
             this.meta = meta;
-            this.langName = langName;
+            this.name = name;
+        }
+
+        @Override
+        public int getMetadata() {
+            return this.meta;
+        }
+
+        @Override
+        public String getName() {
+            return this.name != null ? this.name : ((Enum<?>) this).name().toLowerCase();
         }
 
         public static BlockType byMetadata(int meta) {
@@ -183,16 +195,6 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
         @Override
         public String toString() {
             return this.getName();
-        }
-
-        @Override
-        @Nonnull
-        public String getName() {
-            return this.langName;
-        }
-
-        public int getMetadata() {
-            return this.meta;
         }
     }
 }

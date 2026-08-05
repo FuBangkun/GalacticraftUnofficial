@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.core.blocks;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.api.block.IPartialSealableBlock;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
@@ -30,7 +29,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumBlockRenderType;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -164,12 +162,12 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
     @Override
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(CORNER, EnumCorner.byMetadata(meta));
+        return this.getDefaultState().withProperty(CORNER, IBlockEnum.byMetadata(EnumCorner.class, meta));
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(CORNER).getMeta();
+        return state.getValue(CORNER).getMetadata();
     }
 
     @Override
@@ -228,14 +226,15 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
         return super.getSelectedBoundingBox(bs, worldIn, pos);
     }
 
-    public enum EnumCorner implements IStringSerializable {
+    public enum EnumCorner implements IBlockEnum {
 
-        NONE(0, "none"), NW(1, "sw"), SW(2, "nw"), NE(3, "se"), SE(4, "ne");
-        // Yes these labels are the wrong way round, n should be s! But the
-        // BlockState model is hard-coded to work with this as it is.
+        // Note: labels are intentionally reversed - BlockState model is hard-coded this way
+        NONE(0, "none"),
+        NW(1, "sw"),
+        SW(2, "nw"),
+        NE(3, "se"),
+        SE(4, "ne");
 
-        private final static EnumCorner[] values = values();
-        @Getter
         private final int meta;
         private final String name;
 
@@ -244,12 +243,12 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
             this.name = name;
         }
 
-        public static EnumCorner byMetadata(int meta) {
-            return values[meta % values.length];
+        @Override
+        public int getMetadata() {
+            return this.meta;
         }
 
         @Override
-        @Nonnull
         public String getName() {
             return this.name;
         }

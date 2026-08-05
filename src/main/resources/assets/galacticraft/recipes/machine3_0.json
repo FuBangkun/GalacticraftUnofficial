@@ -28,7 +28,7 @@
     },
     "E": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "F": {
       "type": "forge:ore_dict",

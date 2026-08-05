@@ -51,7 +51,7 @@
       }
     },
     "type": {
-      "electric_compressor": {
+      "electric_ingot_compressor": {
         "textures": {
           "particle": "galacticraft:blocks/machine",
           "front": "galacticraft:blocks/electric_compressor",
@@ -75,7 +75,7 @@
           "base": "galacticraft:blocks/machine"
         }
       },
-      "oxygen_storage": {
+      "oxygen_storage_module": {
         "textures": {
           "particle": "galacticraft:blocks/machine",
           "front": "galacticraft:blocks/oxygen_storage_module_full",

@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.planets.moon.items;
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.items.IItemEnum;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.creativetab.CreativeTabs;
@@ -18,7 +19,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 
 public class ItemMoon extends Item implements ISortableItem, GCRarity {
-    public static String[] names = {"meteoric_iron_ingot", "compressed_meteoric_iron"};
 
     public ItemMoon(String str) {
         super();
@@ -31,7 +31,7 @@ public class ItemMoon extends Item implements ISortableItem, GCRarity {
     @Override
     public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < ItemMoon.names.length; i++) {
+            for (int i = 0; i < IItemEnum.all(EnumMoon.class).length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
@@ -40,11 +40,7 @@ public class ItemMoon extends Item implements ISortableItem, GCRarity {
     @Override
     @Nonnull
     public String getTranslationKey(ItemStack par1ItemStack) {
-        if (names.length > par1ItemStack.getItemDamage()) {
-            return "item." + ItemMoon.names[par1ItemStack.getItemDamage()];
-        }
-
-        return "unnamed";
+        return "item." + IItemEnum.byMetadata(EnumMoon.class, par1ItemStack.getItemDamage()).getName();
     }
 
     @Override
@@ -66,5 +62,10 @@ public class ItemMoon extends Item implements ISortableItem, GCRarity {
             return 1F;
         }
         return -1F;
+    }
+
+    public enum EnumMoon implements IItemEnum {
+        INGOT_METEORIC_IRON,
+        PLATE_METEORIC_IRON
     }
 }

@@ -91,7 +91,7 @@ public class ContainerElectrolyzer extends Container {
                         if (!this.mergeItemStack(var4, 1, 2, false)) {
                             return ItemStack.EMPTY;
                         }
-                    } else if (FluidUtil.isEmptyGasContainer(var4)) {
+                    } else if (FluidUtil.isEmptyGasContainer()) {
                         if (!this.mergeItemStack(var4, 2, 4, false)) {
                             return ItemStack.EMPTY;
                         }

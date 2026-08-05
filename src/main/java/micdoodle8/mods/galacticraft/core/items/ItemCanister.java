@@ -13,13 +13,10 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 
 public class ItemCanister extends Item implements ISortableItem, GCRarity {
-
-    public static final String[] names =
-            {"tin", // 0
-                    "copper"}; // 1
 
     public ItemCanister(String assetName) {
         super();
@@ -35,13 +32,13 @@ public class ItemCanister extends Item implements ISortableItem, GCRarity {
 
     @Override
     public String getTranslationKey(ItemStack itemStack) {
-        return this.getTranslationKey() + "." + ItemCanister.names[itemStack.getItemDamage()];
+        return this.getTranslationKey() + "." + IItemEnum.byMetadata(EnumCanister.class, itemStack.getItemDamage()).getName();
     }
 
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < IItemEnum.all(EnumCanister.class).length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
@@ -55,5 +52,11 @@ public class ItemCanister extends Item implements ISortableItem, GCRarity {
     @Override
     public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.CANISTER;
+    }
+
+    public enum EnumCanister implements IItemEnum {
+
+        CANISTER_TIN,
+        CANISTER_COPPER
     }
 }

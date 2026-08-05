@@ -15,11 +15,11 @@
     },
     "W": {
       "type": "forge:ore_dict",
-      "ore": "compressedAluminum"
+      "ore": "plateAluminum"
     },
     "X": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "Y": {
       "item": "minecraft:redstone_torch"

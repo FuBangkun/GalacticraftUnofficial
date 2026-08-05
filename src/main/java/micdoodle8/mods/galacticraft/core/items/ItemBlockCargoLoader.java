@@ -20,15 +20,11 @@ public class ItemBlockCargoLoader extends ItemBlockDesc implements GCRarity {
 
     @Override
     public String getTranslationKey(ItemStack par1ItemStack) {
-        String name;
-
         if (par1ItemStack.getItemDamage() < 4) {
-            name = "loader";
+            return "tile.cargo_loader";
         } else {
-            name = "unloader";
+            return "tile.cargo_unloader";
         }
-
-        return this.getBlock().getTranslationKey() + "." + name;
     }
 
     @Override

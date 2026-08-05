@@ -31,41 +31,42 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.List;
 
 public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, ISortableItem, GCRarity {
+
+    public enum EnumSchematicType implements IItemEnum {
+        SCHEMATIC_BUGGY,
+        SCHEMATIC_ROCKET_T2,
+        SCHEMATIC_ROCKET_T3,
+        SCHEMATIC_ROCKET_CARGO,
+        SCHEMATIC_ASTRO_MINER
+    }
+
     public ItemSchematic(String assetName) {
         super(EntityHangingSchematic.class);
         this.setMaxDamage(0);
         this.setHasSubtypes(true);
         this.setMaxStackSize(1);
         this.setTranslationKey(assetName);
+        this.setCreativeTab(Galacticraft.galacticraftItemsTab);
     }
 
-    /**
-     * Make sure the number of these will match the index values
-     */
     public static void registerSchematicItems() {
-        SchematicRegistry.registerSchematicItem(new ItemStack(GCItems.schematic, 1, 0));
-        SchematicRegistry.registerSchematicItem(new ItemStack(GCItems.schematic, 1, 1));
+        for (EnumSchematicType type : EnumSchematicType.values()) {
+            SchematicRegistry.registerSchematicItem(new ItemStack(GCItems.schematic, 1, type.getMetadata()));
+        }
     }
 
-    /**
-     * Make sure the order of these will match the index values
-     */
     @SideOnly(value = Side.CLIENT)
     public static void registerTextures() {
-        SchematicRegistry.registerTexture(new ResourceLocation(Reference.MOD_ID, "textures/items/schematic_buggy.png"));
-        SchematicRegistry.registerTexture(new ResourceLocation(Reference.MOD_ID, "textures/items/schematic_rocket_t2.png"));
-    }
-
-    @Override
-    public CreativeTabs getCreativeTab() {
-        return Galacticraft.galacticraftItemsTab;
+        for (EnumSchematicType type : EnumSchematicType.values()) {
+            SchematicRegistry.registerTexture(new ResourceLocation(Reference.MOD_ID, "textures/items/" + type.getName() + ".png"));
+        }
     }
 
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < 2; i++) {
-                list.add(new ItemStack(this, 1, i));
+            for (EnumSchematicType type : EnumSchematicType.values()) {
+                list.add(new ItemStack(this, 1, type.getMetadata()));
             }
         }
     }
@@ -78,14 +79,8 @@ public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, 
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-        switch (par1ItemStack.getItemDamage()) {
-            case 0:
-                tooltip.add(GCText.translate("schematic.moonbuggy.name"));
-                break;
-            case 1:
-                tooltip.add(GCText.translate("schematic.rocket_t2.name"));
-                break;
-        }
+        EnumSchematicType type = IItemEnum.byMetadata(EnumSchematicType.class, par1ItemStack.getItemDamage());
+        tooltip.add(GCText.translate("schematic." + type.getName() + ".name"));
     }
 
     @Override
@@ -99,7 +94,7 @@ public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, 
         BlockPos blockpos = pos.offset(facing);
 
         if (facing != EnumFacing.DOWN && facing != EnumFacing.UP && playerIn.canPlayerEdit(blockpos, facing, stack)) {
-            EntityHangingSchematic entityhanging = this.createEntity(worldIn, blockpos, facing, this.getIndex(stack.getItemDamage()));
+            EntityHangingSchematic entityhanging = this.createEntity(worldIn, blockpos, facing, stack.getItemDamage());
 
             if (entityhanging.onValidSurface()) {
                 if (!worldIn.isRemote) {
@@ -119,12 +114,5 @@ public class ItemSchematic extends ItemHangingEntity implements ISchematicItem, 
 
     private EntityHangingSchematic createEntity(World worldIn, BlockPos pos, EnumFacing clickedSide, int index) {
         return new EntityHangingSchematic(worldIn, pos, clickedSide, index);
-    }
-
-    /**
-     * Higher tiers should override - see ItemSchematicTier2 for example
-     **/
-    protected int getIndex(int damage) {
-        return damage;
     }
 }

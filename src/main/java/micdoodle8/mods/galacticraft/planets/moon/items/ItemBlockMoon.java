@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.planets.moon.items;
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
+import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockBasicMoon;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 
@@ -28,33 +29,7 @@ public class ItemBlockMoon extends ItemBlockDesc implements GCRarity {
     @Override
     @Nonnull
     public String getTranslationKey(ItemStack itemstack) {
-        String name;
-
-        switch (itemstack.getItemDamage()) {
-            case 0: {
-                name = "coppermoon";
-                break;
-            }
-            case 1: {
-                name = "tinmoon";
-                break;
-            }
-            case 2: {
-                name = "moon_dirt_moon";
-                break;
-            }
-            case 3: {
-                name = "moon_stone";
-                break;
-            }
-            case 4: {
-                name = "moon_turf";
-                break;
-            }
-            default:
-                name = "null";
-        }
-
+        String name = BlockBasicMoon.EnumBlockBasicMoon.values()[itemstack.getItemDamage()].getName();
         return this.getBlock().getTranslationKey() + "." + name;
     }
 

@@ -62,9 +62,9 @@ public class BlockMachine2 extends BlockMachineBase {
     }
 
     public enum EnumMachineExtendedType implements EnumMachineBase<EnumMachineExtendedType>, IStringSerializable {
-        ELECTRIC_COMPRESSOR(0, "electric_compressor", TileEntityElectricIngotCompressor::new, "tile.compressor_electric.description", "tile.machine2.4"),
+        ELECTRIC_COMPRESSOR(0, "electric_ingot_compressor", TileEntityElectricIngotCompressor::new, "tile.compressor_electric.description", "tile.machine2.4"),
         CIRCUIT_FABRICATOR(4, "circuit_fabricator", TileEntityCircuitFabricator::new, "tile.circuit_fabricator.description", "tile.machine2.5"),
-        OXYGEN_STORAGE(8, "oxygen_storage", TileEntityOxygenStorageModule::new, "tile.oxygen_storage_module.description", "tile.machine2.6"),
+        OXYGEN_STORAGE(8, "oxygen_storage_module", TileEntityOxygenStorageModule::new, "tile.oxygen_storage_module.description", "tile.machine2.6"),
         DECONSTRUCTOR(12, "deconstructor", TileEntityDeconstructor::new, "tile.deconstructor.description", "tile.machine2.10");
 
         public static final EnumMachineExtendedType[] VALUES = values();

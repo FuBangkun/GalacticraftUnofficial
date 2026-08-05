@@ -35,7 +35,7 @@ public class MoonItems implements IPlanetsItems {
 
     @Override
     public void oreDictRegistrations() {
-        OreDictionary.registerOre("compressedMeteoricIron", new ItemStack(itemBasicMoon, 1, 1));
+        OreDictionary.registerOre("plateMeteoricIron", new ItemStack(itemBasicMoon, 1, 1));
         OreDictionary.registerOre("ingotMeteoricIron", new ItemStack(itemBasicMoon, 1, 0));
     }
 }

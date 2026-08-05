@@ -42,7 +42,7 @@ public class TileEntityBuggyFuelerSingle extends TileEntity implements ITickable
                     ((TileEntityBuggyFuelerSingle) tile).corner = 1;
                 }
 
-                this.world.setBlockState(this.getPos(), GCBlocks.landingPadFull.getStateFromMeta(BlockLandingPadFull.EnumLandingPadFullType.BUGGY_PAD.getMeta()), 2);
+                this.world.setBlockState(this.getPos(), GCBlocks.landingPadFull.getStateFromMeta(BlockLandingPadFull.EnumLandingPadFullType.BUGGY_PAD.getMetadata()), 2);
             }
         }
     }

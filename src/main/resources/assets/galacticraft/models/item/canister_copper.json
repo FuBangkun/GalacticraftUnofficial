@@ -1,7 +1,7 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "galacticraft:items/canister.copper"
+    "layer0": "galacticraft:items/canister_copper"
   },
   "display": {
     "thirdperson": {

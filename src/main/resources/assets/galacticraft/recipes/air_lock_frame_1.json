@@ -12,11 +12,11 @@
   "key": {
     "W": {
       "type": "galacticraft:advanced_metal",
-      "metal": "meteoric_iron_plate"
+      "metal": "plate_meteoric_iron"
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "Z": {
       "item": "galacticraft:basic_item",

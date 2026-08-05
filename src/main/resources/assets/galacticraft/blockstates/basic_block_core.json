@@ -3,41 +3,41 @@
   "variants": {
     "inventory": [
       {
-        "model": "galacticraft:deco_block_0_model"
+        "model": "galacticraft:tin_decoration_block_model"
       }
     ],
-    "basictype=deco_block_0": {
-      "model": "galacticraft:deco_block_0_model"
+    "basictype=tin_decoration_block": {
+      "model": "galacticraft:tin_decoration_block_model"
     },
-    "basictype=deco_block_1": {
-      "model": "galacticraft:deco_block_1_model"
+    "basictype=tin_wall_block": {
+      "model": "galacticraft:tin_wall_block_model"
     },
-    "basictype=ore_copper_gc": {
-      "model": "galacticraft:ore_copper_gc_model"
+    "basictype=ore_copper": {
+      "model": "galacticraft:ore_copper_model"
     },
-    "basictype=ore_tin_gc": {
-      "model": "galacticraft:ore_tin_gc_model"
+    "basictype=ore_tin": {
+      "model": "galacticraft:ore_tin_model"
     },
-    "basictype=ore_aluminum_gc": {
-      "model": "galacticraft:ore_aluminum_gc_model"
+    "basictype=ore_aluminum": {
+      "model": "galacticraft:ore_aluminum_model"
     },
     "basictype=ore_silicon": {
       "model": "galacticraft:ore_silicon_model"
     },
-    "basictype=block_copper_gc": {
-      "model": "galacticraft:block_copper_gc_model"
+    "basictype=block_copper": {
+      "model": "galacticraft:block_copper_model"
     },
-    "basictype=block_tin_gc": {
-      "model": "galacticraft:block_tin_gc_model"
+    "basictype=block_tin": {
+      "model": "galacticraft:block_tin_model"
     },
-    "basictype=block_aluminum_gc": {
-      "model": "galacticraft:block_aluminum_gc_model"
+    "basictype=block_aluminum": {
+      "model": "galacticraft:block_aluminum_model"
     },
-    "basictype=block_meteoric_iron_gc": {
-      "model": "galacticraft:block_meteoric_iron_gc_model"
+    "basictype=block_meteoric_iron": {
+      "model": "galacticraft:block_meteoric_iron_model"
     },
-    "basictype=block_silicon_gc": {
-      "model": "galacticraft:block_silicon_gc_model"
+    "basictype=block_silicon": {
+      "model": "galacticraft:block_silicon_model"
     }
   }
 }

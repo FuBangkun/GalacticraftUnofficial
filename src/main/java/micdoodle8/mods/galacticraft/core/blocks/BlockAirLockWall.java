@@ -20,7 +20,6 @@ import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -152,19 +151,20 @@ public class BlockAirLockWall extends BlockBreakable implements IPartialSealable
         return this.getDefaultState();
     }
 
-    public enum EnumAirLockSealConnection implements IStringSerializable {
-        X("x"), Z("z"), FLAT("flat");
+    public enum EnumAirLockSealConnection implements IBlockEnum {
+        X(0),
+        Z(1),
+        FLAT(2);
 
-        private final String name;
+        private final int meta;
 
-        EnumAirLockSealConnection(String name) {
-            this.name = name;
+        EnumAirLockSealConnection(int meta) {
+            this.meta = meta;
         }
 
         @Override
-        @Nonnull
-        public String getName() {
-            return this.name;
+        public int getMetadata() {
+            return this.meta;
         }
     }
 }

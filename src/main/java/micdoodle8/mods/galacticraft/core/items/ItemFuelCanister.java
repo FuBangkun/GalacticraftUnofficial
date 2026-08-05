@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.core.items;
 
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.util.ITooltipFlag;
@@ -23,7 +22,7 @@ import java.util.List;
 public class ItemFuelCanister extends ItemCanisterGeneric implements ISortableItem, GCRarity {
     public ItemFuelCanister(String assetName) {
         super(assetName);
-        this.setAllowedFluid(ConfigManagerCore.compatibility.useOldFuelFluidID ? "fuelgc" : "fuel");
+        this.setAllowedFluid("fuel");
     }
 
     @Override

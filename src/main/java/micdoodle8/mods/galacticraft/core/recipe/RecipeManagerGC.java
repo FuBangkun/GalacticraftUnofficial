@@ -27,7 +27,6 @@ import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
-import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.util.RecipeUtil;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
@@ -188,7 +187,7 @@ public class RecipeManagerGC {
         final HashMap<Object, Integer> spaceStationRequirements = new HashMap<>(4, 1.0F);
         spaceStationRequirements.put("ingotTin", 32);
         spaceStationRequirements.put(aluminumIngots, 16);
-        spaceStationRequirements.put(new ItemStack(GCItems.basicItem, 1, ItemBasic.WAFER_ADVANCED), 1);
+        spaceStationRequirements.put(new ItemStack(GCItems.basicItem, 1, ItemBasic.EnumItemBasic.WAFER_ADVANCED.getMetadata()), 1);
         spaceStationRequirements.put(Items.IRON_INGOT, 24);
         GalacticraftRegistry.registerSpaceStation(new SpaceStationType(ConfigManagerCore.dimensions.idDimensionEarthOrbit, ConfigManagerCore.dimensions.idDimensionEarth, new SpaceStationRecipe(spaceStationRequirements)));
 
@@ -260,11 +259,11 @@ public class RecipeManagerGC {
                     }
                     if (doMetalsToOreDict) {
                         ((IRecipeUpdatable) recipe).replaceInput(meteoricIronIngot, OreDictionary.getOres("ingotMeteoricIron"));
-                        ((IRecipeUpdatable) recipe).replaceInput(meteoricIronPlate, OreDictionary.getOres("compressedMeteoricIron"));
+                        ((IRecipeUpdatable) recipe).replaceInput(meteoricIronPlate, OreDictionary.getOres("plateMeteoricIron"));
                         ((IRecipeUpdatable) recipe).replaceInput(new ItemStack(MarsItems.marsItemBasic, 1, 2), OreDictionary.getOres("ingotDesh"));
-                        ((IRecipeUpdatable) recipe).replaceInput(new ItemStack(MarsItems.marsItemBasic, 1, 4), OreDictionary.getOres("compressedDesh"));
+                        ((IRecipeUpdatable) recipe).replaceInput(new ItemStack(MarsItems.marsItemBasic, 1, 4), OreDictionary.getOres("plateDesh"));
                         ((IRecipeUpdatable) recipe).replaceInput(new ItemStack(AsteroidsItems.basicItem, 1, 0), OreDictionary.getOres("ingotTitanium"));
-                        ((IRecipeUpdatable) recipe).replaceInput(new ItemStack(AsteroidsItems.basicItem, 1, 6), OreDictionary.getOres("compressedTitanium"));
+                        ((IRecipeUpdatable) recipe).replaceInput(new ItemStack(AsteroidsItems.basicItem, 1, 6), OreDictionary.getOres("plateTitanium"));
                         ((IRecipeUpdatable) recipe).replaceInput(new ItemStack(VenusItems.basicItem, 1, 1), OreDictionary.getOres("ingotLead"));
                     } else if (doMetalsToGC) {
                         ((IRecipeUpdatable) recipe).replaceInput(meteoricIronIngot);
@@ -311,7 +310,7 @@ public class RecipeManagerGC {
             setConfigurableRecipesPlanets();
 
             // Update Advanced Wafer in space station recipe
-            ItemStack sswafer = new ItemStack(GCItems.basicItem, 1, ItemBasic.WAFER_ADVANCED);
+            ItemStack sswafer = new ItemStack(GCItems.basicItem, 1, ItemBasic.EnumItemBasic.WAFER_ADVANCED.getMetadata());
             for (SpaceStationType station : GalacticraftRegistry.getSpaceStationData()) {
                 HashMap<Object, Integer> ssrecipe = station.getRecipeForSpaceStation().getInput();
                 if (doMetalsToOreDict) {
@@ -358,7 +357,7 @@ public class RecipeManagerGC {
             if (CompatibilityManager.classBCTransport != null) {
                 // TODO: Add the two Power pipes once they are included in
                 // Buildcraft 8.0.x
-                for (int i = BlockEnclosed.EnumEnclosedBlockType.BC_ITEM_STONEPIPE.getMeta(); i <= BlockEnclosed.EnumEnclosedBlockType.BC_FLUIDS_COBBLESTONEPIPE.getMeta(); i++) {
+                for (int i = BlockEnclosed.EnumEnclosedBlockType.BC_ITEM_STONEPIPE.getMetadata(); i <= BlockEnclosed.EnumEnclosedBlockType.BC_FLUIDS_COBBLESTONEPIPE.getMetadata(); i++) {
                     String pipeName = EnumEnclosedBlockType.values()[i].getBCPipeType();
                     Object pipeItemBC = CompatibilityManager.classBCTransport.getField(pipeName).get(null);
                     RecipeUtil.addRecipe(new ItemStack(GCBlocks.sealableBlock, 1, i), new Object[]{"XYX", 'Y', pipeItemBC, 'X', new ItemStack(GCBlocks.basicBlock, 1, 4)});
@@ -370,7 +369,7 @@ public class RecipeManagerGC {
     }
 
     private static void addAppEngRecipes() {
-        RecipeUtil.addRecipe(new ItemStack(GCBlocks.sealableBlock, 1, EnumEnclosedBlockType.ME_CABLE.getMeta()), new Object[]{"XYX", 'Y', AEApi.instance().definitions().parts().cableGlass().stack(AEColor.TRANSPARENT, 1), 'X', new ItemStack(GCBlocks.basicBlock, 1, 4)});
+        RecipeUtil.addRecipe(new ItemStack(GCBlocks.sealableBlock, 1, EnumEnclosedBlockType.ME_CABLE.getMetadata()), new Object[]{"XYX", 'Y', AEApi.instance().definitions().parts().cableGlass().stack(AEColor.TRANSPARENT, 1), 'X', new ItemStack(GCBlocks.basicBlock, 1, 4)});
         IGrinderRegistry a = AEApi.instance().registries().grinder();
         a.addRecipe(a.builder().withInput(new ItemStack(GCBlocks.basicBlock, 1, 7)).withOutput(new ItemStack(GCItems.ic2compat, 1, 0)).withFirstOptional(new ItemStack(GCItems.ic2compat, 1, 0), 0.8F).withTurns(8).build());
         a.addRecipe(a.builder().withInput(new ItemStack(AsteroidsBlocks.blockBasic, 1, 3)).withOutput(new ItemStack(GCItems.ic2compat, 1, 0)).withFirstOptional(new ItemStack(GCItems.ic2compat, 1, 0), 0.9F).withTurns(8).build());

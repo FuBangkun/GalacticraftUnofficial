@@ -79,7 +79,7 @@ public class AsteroidsItems implements IPlanetsItems {
 
     @Override
     public void oreDictRegistrations() {
-        OreDictionary.registerOre("compressedTitanium", new ItemStack(basicItem, 1, 6));
+        OreDictionary.registerOre("plateTitanium", new ItemStack(basicItem, 1, 6));
         OreDictionary.registerOre("ingotTitanium", new ItemStack(basicItem, 1, 0));
         OreDictionary.registerOre("shardTitanium", new ItemStack(basicItem, 1, 4));
         OreDictionary.registerOre("shardIron", new ItemStack(basicItem, 1, 3));

@@ -11,14 +11,14 @@
   "key": {
     "U": {
       "type": "forge:ore_dict",
-      "ore": "compressedAluminum"
+      "ore": "plateAluminum"
     },
     "V": {
       "item": "galacticraft:oxygen_concentrator"
     },
     "W": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "X": {
       "item": "galacticraft:canister",

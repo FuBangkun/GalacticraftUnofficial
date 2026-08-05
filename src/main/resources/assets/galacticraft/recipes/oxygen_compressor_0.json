@@ -12,15 +12,15 @@
   "key": {
     "W": {
       "type": "forge:ore_dict",
-      "ore": "compressedAluminum"
+      "ore": "plateAluminum"
     },
     "X": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedBronze"
+      "ore": "plateBronze"
     },
     "Z": {
       "item": "galacticraft:oxygen_concentrator"

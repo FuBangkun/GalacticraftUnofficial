@@ -21,6 +21,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.world.World;
@@ -31,34 +32,6 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import java.util.List;
 
 public class ItemFood extends net.minecraft.item.ItemFood implements ISortableItem, GCRarity {
-    public static final String[] names = {
-            "apple",             // 0
-            "carrot",            // 1
-            "melon",             // 2
-            "potato",            // 3
-            "mushroom_stew",     // 4
-            "bread",             // 5
-            "porkchop",          // 6
-            "cooked_porkchop",   // 7
-            "fish",              // 8
-            "salmon",            // 9
-            "cooked_fish",       // 10
-            "cooked_salmon",     // 11
-            "cookie",            // 12
-            "beef",              // 13
-            "cooked_beef",       // 14
-            "chicken",           // 15
-            "cooked_chicken",    // 16
-            "baked_potato",      // 17
-            "pumpkin_pie",       // 18
-            "rabbit",            // 19
-            "cooked_rabbit",     // 20
-            "rabbit_stew",       // 21
-            "mutton",            // 22
-            "cooked_mutton",     // 23
-            "beetroot",          // 24
-            "beetroot_soup"      // 25
-    };
 
     public ItemFood(String assetName) {
         super(2, 0.3F, false);
@@ -81,7 +54,7 @@ public class ItemFood extends net.minecraft.item.ItemFood implements ISortableIt
     @Override
     public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < names.length; i++) {
+            for (int i = 0; i < IItemEnum.all(EnumItemFood.class).length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
@@ -96,8 +69,8 @@ public class ItemFood extends net.minecraft.item.ItemFood implements ISortableIt
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, @Nonnull List<String> tooltip, @Nonnull ITooltipFlag flagIn) {
         int meta = par1ItemStack.getItemDamage();
-        if (meta >= 0 && meta < names.length) {
-            tooltip.add(EnumColor.BRIGHT_GREEN + GCText.translate("item.canned_food." + names[meta] + ".name"));
+        if (meta >= 0 && meta < IItemEnum.all(EnumItemFood.class).length) {
+            tooltip.add(EnumColor.BRIGHT_GREEN + GCText.translate("item.canned_food." + IItemEnum.byMetadata(EnumItemFood.class, meta).getName() + ".name"));
         }
     }
 
@@ -146,5 +119,35 @@ public class ItemFood extends net.minecraft.item.ItemFood implements ISortableIt
     @Override
     public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.GENERAL;
+    }
+
+    public enum EnumItemFood implements IItemEnum {
+
+        FOOD_APPLE,               // 0
+        FOOD_CARROT,              // 1
+        FOOD_MELON,               // 2
+        FOOD_POTATO,              // 3
+        FOOD_MUSHROOM_STEW,       // 4
+        FOOD_BREAD,               // 5
+        FOOD_PORKCHOP,            // 6
+        FOOD_COOKED_PORKCHOP,     // 7
+        FOOD_FISH,                // 8
+        FOOD_SALMON,              // 9
+        FOOD_COOKED_FISH,         // 10
+        FOOD_COOKED_SALMON,       // 11
+        FOOD_COOKIE,              // 12
+        FOOD_BEEF,                // 13
+        FOOD_COOKED_BEEF,         // 14
+        FOOD_CHICKEN,             // 15
+        FOOD_COOKED_CHICKEN,      // 16
+        FOOD_BAKED_POTATO,        // 17
+        FOOD_PUMPKIN_PIE,         // 18
+        FOOD_RABBIT,              // 19
+        FOOD_COOKED_RABBIT,       // 20
+        FOOD_RABBIT_STEW,         // 21
+        FOOD_MUTTON,              // 22
+        FOOD_COOKED_MUTTON,       // 23
+        FOOD_BEETROOT,            // 24
+        FOOD_BEETROOT_SOUP        // 25
     }
 }

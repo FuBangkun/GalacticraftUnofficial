@@ -3,14 +3,14 @@
   "variants": {
     "inventory": [
       {
-        "model": "galacticraft:deco_block_0_model"
+        "model": "galacticraft:tin_decoration_block_model"
       }
     ],
     "variant=tin_slab_1": {
-      "model": "galacticraft:deco_block_0_model"
+      "model": "galacticraft:tin_decoration_block_model"
     },
     "variant=tin_slab_2": {
-      "model": "galacticraft:deco_block_1_model"
+      "model": "galacticraft:tin_wall_block_model"
     },
     "variant=moon_slab": {
       "model": "galacticraft:moon_stone_model"

@@ -26,7 +26,7 @@
     },
     "Z": {
       "type": "galacticraft:advanced_metal",
-      "metal": "meteoric_iron_plate"
+      "metal": "plate_meteoric_iron"
     }
   }
 }

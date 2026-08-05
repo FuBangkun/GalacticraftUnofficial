@@ -38,7 +38,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
@@ -87,33 +86,33 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
     @SideOnly(Side.CLIENT)
     @Override
     public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
-        list.add(new ItemStack(this, 1, EnumEnclosedBlockType.ALUMINUM_WIRE.getMeta()));
-        list.add(new ItemStack(this, 1, EnumEnclosedBlockType.ALUMINUM_WIRE_HEAVY.getMeta()));
-        list.add(new ItemStack(this, 1, EnumEnclosedBlockType.OXYGEN_PIPE.getMeta()));
+        list.add(new ItemStack(this, 1, EnumEnclosedBlockType.ALUMINUM_WIRE.getMetadata()));
+        list.add(new ItemStack(this, 1, EnumEnclosedBlockType.ALUMINUM_WIRE_HEAVY.getMetadata()));
+        list.add(new ItemStack(this, 1, EnumEnclosedBlockType.OXYGEN_PIPE.getMetadata()));
 
         if (CompatibilityManager.isTELoaded() || GCBlocks.registeringSorted) {
             // par3List.add(new ItemStack(par1, 1, 0));
         }
 
         if (CompatibilityManager.isIc2Loaded() || GCBlocks.registeringSorted) {
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.IC2_COPPER_CABLE.getMeta()));
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.IC2_GOLD_CABLE.getMeta()));
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.IC2_HV_CABLE.getMeta()));
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.IC2_GLASS_FIBRE_CABLE.getMeta()));
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.IC2_LV_CABLE.getMeta()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.IC2_COPPER_CABLE.getMetadata()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.IC2_GOLD_CABLE.getMetadata()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.IC2_HV_CABLE.getMetadata()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.IC2_GLASS_FIBRE_CABLE.getMetadata()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.IC2_LV_CABLE.getMetadata()));
         }
 
         if (CompatibilityManager.isBCraftTransportLoaded() || GCBlocks.registeringSorted) {
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_ITEM_COBBLESTONEPIPE.getMeta()));
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_ITEM_STONEPIPE.getMeta()));
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_FLUIDS_COBBLESTONEPIPE.getMeta()));
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_FLUIDS_STONEPIPE.getMeta()));
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_POWER_STONEPIPE.getMeta()));
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_POWER_GOLDPIPE.getMeta()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_ITEM_COBBLESTONEPIPE.getMetadata()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_ITEM_STONEPIPE.getMetadata()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_FLUIDS_COBBLESTONEPIPE.getMetadata()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_FLUIDS_STONEPIPE.getMetadata()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_POWER_STONEPIPE.getMetadata()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.BC_POWER_GOLDPIPE.getMetadata()));
         }
 
         if (CompatibilityManager.isAppEngLoaded() || GCBlocks.registeringSorted) {
-            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.ME_CABLE.getMeta()));
+            list.add(new ItemStack(this, 1, EnumEnclosedBlockType.ME_CABLE.getMetadata()));
         }
     }
 
@@ -136,7 +135,7 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
             if (tileEntity instanceof INetworkConnection) {
                 ((INetworkConnection) tileEntity).refresh();
             }
-        } else if (type.getMeta() <= 6) {
+        } else if (type.getMetadata() <= 6) {
             super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
             if (CompatibilityManager.isIc2Loaded() && tileEntity != null) {
                 try {
@@ -148,7 +147,7 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
                 } catch (Exception ignore) {
                 }
             }
-        } else if (type.getMeta() <= 12) {
+        } else if (type.getMetadata() <= 12) {
             if (CompatibilityManager.isBCraftTransportLoaded()) {
                 if (blockPipeBC != null) {
                     try {
@@ -161,17 +160,17 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
             }
 
             super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
-        } else if (type.getMeta() <= EnumEnclosedBlockType.ME_CABLE.getMeta()) {
+        } else if (type.getMetadata() <= EnumEnclosedBlockType.ME_CABLE.getMetadata()) {
             super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
             if (CompatibilityManager.isAppEngLoaded()) {
 //                worldIn.notifyBlockUpdate(pos); TODO
             }
-        } else if (type.getMeta() <= EnumEnclosedBlockType.ALUMINUM_WIRE.getMeta()) {
+        } else if (type.getMetadata() <= EnumEnclosedBlockType.ALUMINUM_WIRE.getMetadata()) {
             super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
             if (tileEntity instanceof IConductor) {
                 ((IConductor) tileEntity).refresh();
             }
-        } else if (type.getMeta() <= EnumEnclosedBlockType.ALUMINUM_WIRE_HEAVY.getMeta()) {
+        } else if (type.getMetadata() <= EnumEnclosedBlockType.ALUMINUM_WIRE_HEAVY.getMetadata()) {
             super.neighborChanged(state, worldIn, pos, blockIn, fromPos);
             if (tileEntity instanceof IConductor) {
                 ((IConductor) tileEntity).refresh();
@@ -181,9 +180,9 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
 
     @Override
     public TileEntity createNewTileEntity(@Nonnull World world, int metadata) {
-        if (metadata == EnumEnclosedBlockType.TE_CONDUIT.getMeta()) {
+        if (metadata == EnumEnclosedBlockType.TE_CONDUIT.getMetadata()) {
             // TODO
-        } else if (metadata == EnumEnclosedBlockType.OXYGEN_PIPE.getMeta()) {
+        } else if (metadata == EnumEnclosedBlockType.OXYGEN_PIPE.getMetadata()) {
             return new TileEntityFluidPipe();
         } else if (metadata <= 6) {
             if (CompatibilityManager.isIc2Loaded()) {
@@ -229,7 +228,7 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
                     e.printStackTrace();
                 }
             }
-        } else if (metadata <= EnumEnclosedBlockType.ME_CABLE.getMeta()) {
+        } else if (metadata <= EnumEnclosedBlockType.ME_CABLE.getMetadata()) {
             if (CompatibilityManager.isAppEngLoaded()) {
                 try {
                     Class<?> cableBusClass = Class.forName("appeng.tile.networking.TileCableBus");
@@ -238,9 +237,9 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
                     Galacticraft.LOGGER.catching(e);
                 }
             }
-        } else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE.getMeta()) {
+        } else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE.getMetadata()) {
             return new TileEntityAluminumWire(1);
-        } else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE_HEAVY.getMeta()) {
+        } else if (metadata <= EnumEnclosedBlockType.ALUMINUM_WIRE_HEAVY.getMetadata()) {
             return new TileEntityAluminumWire(2);
         }
 
@@ -265,7 +264,7 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
     @Override
     public void onBlockPlacedBy(@Nonnull World worldIn, @Nonnull BlockPos pos, @Nonnull IBlockState state, @Nonnull EntityLivingBase placer, ItemStack stack) {
         int metadata = stack.getItemDamage();
-        if (metadata >= EnumEnclosedBlockType.BC_ITEM_STONEPIPE.getMeta() && metadata <= EnumEnclosedBlockType.BC_POWER_GOLDPIPE.getMeta()) {
+        if (metadata >= EnumEnclosedBlockType.BC_ITEM_STONEPIPE.getMetadata() && metadata <= EnumEnclosedBlockType.BC_POWER_GOLDPIPE.getMetadata()) {
             try {
                 TileEntity tile = worldIn.getTileEntity(pos);
                 if (CompatibilityManager.classBCTransportPipeTile.isInstance(tile)) {
@@ -275,8 +274,8 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        } else if (!worldIn.isRemote && metadata <= EnumEnclosedBlockType.IC2_LV_CABLE.getMeta() && metadata != EnumEnclosedBlockType.OXYGEN_PIPE.getMeta()
-                && metadata != EnumEnclosedBlockType.TE_CONDUIT.getMeta() && CompatibilityManager.isIc2Loaded()) {
+        } else if (!worldIn.isRemote && metadata <= EnumEnclosedBlockType.IC2_LV_CABLE.getMetadata() && metadata != EnumEnclosedBlockType.OXYGEN_PIPE.getMetadata()
+                && metadata != EnumEnclosedBlockType.TE_CONDUIT.getMetadata() && CompatibilityManager.isIc2Loaded()) {
             TileEntity te = worldIn.getTileEntity(pos);
             if (te != null) {
                 try {
@@ -310,7 +309,7 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(TYPE).getMeta();
+        return state.getValue(TYPE).getMetadata();
     }
 
     @Override
@@ -330,20 +329,13 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
         return new ItemStack(Item.getItemFromBlock(this), 1, this.getMetaFromState(state));
     }
 
-    public enum EnumEnclosedBlockType implements IStringSerializable {
+    public enum EnumEnclosedBlockType implements IBlockEnum {
 
-        //        copper(1, 1, 0.25F, 0.2D, 128),
-//        glass(0, 0, 0.25F, 0.025D, 8192),
-//        gold(2, 1, 0.1875F, 0.4D, 512),
-//        iron(3, 1, 0.375F, 0.8D, 2048),
-//        tin(1, 1, 0.25F, 0.2D, 32),
-//        detector(0, 2147483647, 0.5F, 0.5D, 8192),
-//        splitter(0, 2147483647, 0.5F, 0.5D, 8192);
         IC2_HV_CABLE(0, "iron", 2, 7, "enclosed_hv_cable"),
         OXYGEN_PIPE(1, "enclosed_fluid_pipe"),
         IC2_COPPER_CABLE(2, "copper", 1, 1, "enclosed_copper_cable"),
         IC2_GOLD_CABLE(3, "gold", 2, 4, "enclosed_gold_cable"),
-        TE_CONDUIT(4, "enclosed_te_conduit"), // CURRENTLY UNUSED
+        TE_CONDUIT(4, "enclosed_te_conduit"),
         IC2_GLASS_FIBRE_CABLE(5, "glass", 0, 9, "enclosed_glass_fibre_cable"),
         IC2_LV_CABLE(6, "tin", 1, 10, "enclosed_lv_cable"),
         BC_ITEM_STONEPIPE(7, "pipeItemStone", "enclosed_pipe_items_stone"),
@@ -356,8 +348,8 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
         ALUMINUM_WIRE(14, "enclosed_aluminum_wire"),
         ALUMINUM_WIRE_HEAVY(15, "enclosed_heavy_aluminum_wire");
 
-        private final static EnumEnclosedBlockType[] values = values();
-        @Getter
+        private final static EnumEnclosedBlockType[] VALUES = values();
+
         private final int meta;
         private final String name;
         @Getter
@@ -388,8 +380,13 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
             this.name = name;
         }
 
+        @Override
+        public int getMetadata() {
+            return this.meta;
+        }
+
         public static EnumEnclosedBlockType byMetadata(int meta) {
-            return values[meta % values.length];
+            return VALUES[meta % VALUES.length];
         }
 
         public String getBCPipeType() {
@@ -397,7 +394,6 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
         }
 
         @Override
-        @Nonnull
         public String getName() {
             return this.name;
         }

@@ -9,11 +9,11 @@ package micdoodle8.mods.galacticraft.planets.asteroids.schematic;
 
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
+import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.asteroids.ConfigManagerAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.client.gui.GuiSchematicAstroMiner;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.ContainerSchematicAstroMiner;
-import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
@@ -35,7 +35,7 @@ public class SchematicAstroMiner implements ISchematicPage {
 
     @Override
     public ItemStack getRequiredItem() {
-        return new ItemStack(MarsItems.schematic, 1, 2);
+        return new ItemStack(GCItems.schematic, 1, 4);
     }
 
     @SideOnly(Side.CLIENT)

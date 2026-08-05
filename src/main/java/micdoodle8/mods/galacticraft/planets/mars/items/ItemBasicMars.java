@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.planets.mars.items;
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.item.GCRarity;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.items.IItemEnum;
 import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCText;
@@ -25,7 +26,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.List;
 
 public class ItemBasicMars extends Item implements ISortableItem, GCRarity {
-    public static String[] names = {"raw_desh", "desh_stick", "ingot_desh", "reinforced_plate_t2", "compressed_desh", "fluid_manip"};
 
     public ItemBasicMars(String name) {
         super();
@@ -43,7 +43,7 @@ public class ItemBasicMars extends Item implements ISortableItem, GCRarity {
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < ItemBasicMars.names.length; i++) {
+            for (int i = 0; i < IItemEnum.all(EnumBasicMars.class).length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
@@ -51,17 +51,13 @@ public class ItemBasicMars extends Item implements ISortableItem, GCRarity {
 
     @Override
     public String getTranslationKey(ItemStack par1ItemStack) {
-        if (names.length > par1ItemStack.getItemDamage()) {
-            return "item." + ItemBasicMars.names[par1ItemStack.getItemDamage()];
-        }
-
-        return "unnamed";
+        return "item." + IItemEnum.byMetadata(EnumBasicMars.class, par1ItemStack.getItemDamage()).getName();
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-        if (par1ItemStack != null && par1ItemStack.getItemDamage() == 3) {
+        if (par1ItemStack != null && par1ItemStack.getItemDamage() == EnumBasicMars.REINFORCED_PLATE_T2.ordinal()) {
             tooltip.add(GCText.translate("item.tier2.desc"));
         }
     }
@@ -87,5 +83,14 @@ public class ItemBasicMars extends Item implements ISortableItem, GCRarity {
             case 4 -> 1F;
             default -> -1F;
         };
+    }
+
+    public enum EnumBasicMars implements IItemEnum {
+        RAW_DESH,
+        STICK_DESH,
+        INGOT_DESH,
+        REINFORCED_PLATE_T2,
+        PLATE_DESH,
+        FLUID_MANIP
     }
 }

@@ -24,7 +24,7 @@ public class RecipeManagerVenus {
 
     public static void addUniversalRecipes() {
         OreDictionary.registerOre("ingotLead", new ItemStack(VenusItems.basicItem, 1, 1));
-        OreDictionary.registerOre("waferSolarThin", new ItemStack(VenusItems.basicItem, 1, 6));
+        OreDictionary.registerOre("waferSolarArray", new ItemStack(VenusItems.basicItem, 1, 6));
 
         // Smelting
         FurnaceRecipes.instance().addSmeltingRecipe(new ItemStack(VenusBlocks.venusBlock, 1, 4), new ItemStack(GCItems.basicItem, 1, 5), 0.5F);

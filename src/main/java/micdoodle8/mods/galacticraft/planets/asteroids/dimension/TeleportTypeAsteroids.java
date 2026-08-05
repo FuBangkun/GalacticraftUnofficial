@@ -22,6 +22,7 @@ import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityEntryPod;
 import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.MarsItems;
+import micdoodle8.mods.galacticraft.core.GCItems;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.passive.EntityCow;
@@ -297,13 +298,13 @@ public class TeleportTypeAsteroids implements ITeleportType {
         // build
         // T2
         // rocket
-        SchematicRegistry.unlockNewPage(player, new ItemStack(MarsItems.schematic, 1, 0)); // Knows
+        SchematicRegistry.unlockNewPage(player, new ItemStack(GCItems.schematic, 1, 2)); // Knows
         // how
         // to
         // build
         // T3
         // rocket
-        SchematicRegistry.unlockNewPage(player, new ItemStack(MarsItems.schematic, 1, 2)); // Knows
+        SchematicRegistry.unlockNewPage(player, new ItemStack(GCItems.schematic, 1, 4)); // Knows
         // how
         // to
         // build

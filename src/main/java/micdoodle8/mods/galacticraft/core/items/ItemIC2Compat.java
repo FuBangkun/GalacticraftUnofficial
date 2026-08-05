@@ -14,11 +14,10 @@ import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 
 public class ItemIC2Compat extends Item implements ISortableItem, GCRarity {
-    public static final String[] types = {"dust", "ore_purified", "ore_crushed", "dust_small"};
-    public static final String[] names = {"alu", "titanium"};
 
     public ItemIC2Compat(String assetName) {
         super();
@@ -38,7 +37,9 @@ public class ItemIC2Compat extends Item implements ISortableItem, GCRarity {
         if (!CompatibilityManager.isIc2Loaded()) {
             meta = 0;
         }
-        return this.getTranslationKey() + "." + ItemIC2Compat.types[meta % 4] + "_" + ItemIC2Compat.names[meta / 4];
+        var types = IItemEnum.all(EnumIc2Type.class);
+        var materials = IItemEnum.all(EnumIc2Material.class);
+        return this.getTranslationKey() + "." + types[meta % types.length].getName() + "_" + materials[meta / types.length].getName();
     }
 
     @Override
@@ -61,5 +62,19 @@ public class ItemIC2Compat extends Item implements ISortableItem, GCRarity {
     @Override
     public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.GENERAL;
+    }
+
+    public enum EnumIc2Type implements IItemEnum {
+
+        DUST,
+        ORE_PURIFIED,
+        ORE_CRUSHED,
+        DUST_SMALL
+    }
+
+    public enum EnumIc2Material implements IItemEnum {
+
+        ALU,
+        TITANIUM
     }
 }

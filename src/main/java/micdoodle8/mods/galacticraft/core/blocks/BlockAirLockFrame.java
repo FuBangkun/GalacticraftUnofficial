@@ -8,7 +8,6 @@
 package micdoodle8.mods.galacticraft.core.blocks;
 
 import jakarta.annotation.Nonnull;
-import lombok.Getter;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityAirLock;
@@ -28,7 +27,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.IStringSerializable;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
@@ -48,8 +46,8 @@ public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescri
 
     @Override
     public void getSubBlocks(@Nonnull CreativeTabs tab, NonNullList<ItemStack> list) {
-        list.add(new ItemStack(this, 1, EnumAirLockType.AIR_LOCK_FRAME.getMeta()));
-        list.add(new ItemStack(this, 1, EnumAirLockType.AIR_LOCK_CONTROLLER.getMeta()));
+        list.add(new ItemStack(this, 1, EnumAirLockType.AIR_LOCK_FRAME.getMetadata()));
+        list.add(new ItemStack(this, 1, EnumAirLockType.AIR_LOCK_CONTROLLER.getMetadata()));
     }
 
     @Override
@@ -70,7 +68,7 @@ public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescri
 
     @Override
     public TileEntity createTileEntity(@Nonnull World world, IBlockState state) {
-        if (state.getValue(AIR_LOCK_TYPE).getMeta() == EnumAirLockType.AIR_LOCK_FRAME.getMeta()) {
+        if (state.getValue(AIR_LOCK_TYPE).getMetadata() == EnumAirLockType.AIR_LOCK_FRAME.getMetadata()) {
             return new TileEntityAirLock();
         } else {
             return new TileEntityAirLockController();
@@ -86,7 +84,7 @@ public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescri
     public boolean onMachineActivated(World world, BlockPos pos, IBlockState state, EntityPlayer entityPlayer, EnumHand hand, ItemStack heldItem, EnumFacing side, float hitX, float hitY, float hitZ) {
         TileEntity tile = world.getTileEntity(pos);
 
-        if (state.getValue(AIR_LOCK_TYPE).getMeta() == EnumAirLockType.AIR_LOCK_CONTROLLER.getMeta() && tile instanceof TileEntityAirLockController) {
+        if (state.getValue(AIR_LOCK_TYPE).getMetadata() == EnumAirLockType.AIR_LOCK_CONTROLLER.getMetadata() && tile instanceof TileEntityAirLockController) {
             entityPlayer.openGui(Galacticraft.instance, -1, world, pos.getX(), pos.getY(), pos.getZ());
             return true;
         }
@@ -113,12 +111,12 @@ public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescri
     @Override
     @Nonnull
     public IBlockState getStateFromMeta(int meta) {
-        return this.getDefaultState().withProperty(AIR_LOCK_TYPE, EnumAirLockType.byMetadata(meta));
+        return this.getDefaultState().withProperty(AIR_LOCK_TYPE, IBlockEnum.byMetadata(EnumAirLockType.class, meta));
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(AIR_LOCK_TYPE).getMeta();
+        return state.getValue(AIR_LOCK_TYPE).getMetadata();
     }
 
     @Override
@@ -142,27 +140,19 @@ public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescri
         return EnumSortCategoryBlock.MACHINE;
     }
 
-    private enum EnumAirLockType implements IStringSerializable {
-        AIR_LOCK_FRAME(0, "air_lock_frame"), AIR_LOCK_CONTROLLER(1, "air_lock_controller");
+    private enum EnumAirLockType implements IBlockEnum {
+        AIR_LOCK_FRAME(0),
+        AIR_LOCK_CONTROLLER(1);
 
-        private final static EnumAirLockType[] values = values();
-        @Getter
         private final int meta;
-        private final String name;
 
-        EnumAirLockType(int meta, String name) {
+        EnumAirLockType(int meta) {
             this.meta = meta;
-            this.name = name;
-        }
-
-        public static EnumAirLockType byMetadata(int meta) {
-            return values[meta % values.length];
         }
 
         @Override
-        @Nonnull
-        public String getName() {
-            return this.name;
+        public int getMetadata() {
+            return this.meta;
         }
     }
 }

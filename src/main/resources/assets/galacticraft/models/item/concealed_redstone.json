@@ -1,5 +1,5 @@
 {
-  "parent": "galacticraft:block/deco_block_1_model",
+  "parent": "galacticraft:block/tin_wall_block_model",
   "display": {
     "thirdperson": {
       "rotation": [

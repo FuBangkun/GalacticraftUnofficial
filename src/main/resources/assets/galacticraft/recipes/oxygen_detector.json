@@ -11,7 +11,7 @@
   "key": {
     "U": {
       "type": "forge:ore_dict",
-      "ore": "compressedAluminum"
+      "ore": "plateAluminum"
     },
     "V": {
       "type": "forge:ore_dict",
@@ -19,7 +19,7 @@
     },
     "W": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "Y": {
       "item": "galacticraft:air_vent"

@@ -33,9 +33,9 @@ public class ItemBlockWalkway extends ItemBlockDesc {
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack itemStack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {
-        if (itemStack.getItemDamage() == BlockWalkway.EnumWalkwayType.WALKWAY_WIRE.getMeta()) {
-            tooltip.add(EnumColor.AQUA + GCText.translate("tile.aluminum_wire.alu_wire.name"));
-        } else if (itemStack.getItemDamage() == BlockWalkway.EnumWalkwayType.WALKWAY_PIPE.getMeta()) {
+        if (itemStack.getItemDamage() == BlockWalkway.EnumWalkwayType.WALKWAY_WIRE.getMetadata()) {
+            tooltip.add(EnumColor.AQUA + GCText.translate("tile.aluminum_wire.aluminum_wire.name"));
+        } else if (itemStack.getItemDamage() == BlockWalkway.EnumWalkwayType.WALKWAY_PIPE.getMetadata()) {
             tooltip.add(EnumColor.AQUA + GCText.translate(GCBlocks.oxygenPipe.getTranslationKey() + ".name"));
         }
 

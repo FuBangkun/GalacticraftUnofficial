@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.client.render.entities;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.model.ModelParaChest;
 import micdoodle8.mods.galacticraft.core.entities.EntityParachest;
-import micdoodle8.mods.galacticraft.core.items.ItemParaChute;
+import micdoodle8.mods.galacticraft.core.items.ItemParachute;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.ResourceLocation;
@@ -40,7 +40,7 @@ public class RenderParaChest extends Render<EntityParachest> {
 
     @Override
     protected ResourceLocation getEntityTexture(EntityParachest entity) {
-        return RenderParaChest.textures[ItemParaChute.getParachuteDamageValueFromDyeEnum(entity.color)];
+        return RenderParaChest.textures[ItemParachute.getParachuteDamageValueFromDyeEnum(entity.color)];
     }
 
     @Override

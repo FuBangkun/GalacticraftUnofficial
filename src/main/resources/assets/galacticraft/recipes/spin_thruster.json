@@ -11,7 +11,7 @@
   "key": {
     "P": {
       "type": "forge:ore_dict",
-      "ore": "compressedSteel"
+      "ore": "plateSteel"
     },
     "W": {
       "type": "forge:ore_dict",
@@ -19,7 +19,7 @@
     },
     "X": {
       "type": "galacticraft:advanced_metal",
-      "metal": "meteoric_iron_ingot"
+      "metal": "ingot_meteoric_iron"
     },
     "Y": {
       "item": "galacticraft:fuel_canister_partial",

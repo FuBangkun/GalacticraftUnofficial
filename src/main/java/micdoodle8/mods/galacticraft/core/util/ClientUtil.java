@@ -49,7 +49,6 @@ import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
 import java.util.List;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 /**
  * Starting with Release 4.1.0 this class will be removed and all methods

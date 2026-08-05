@@ -6,18 +6,18 @@
         "model": "galacticraft:basic_solar_model"
       }
     ],
-    "facing=north,type=basic_solar": {
+    "facing=north,type=basic_solar_panel": {
       "model": "galacticraft:basic_solar_model"
     },
-    "facing=east,type=basic_solar": {
+    "facing=east,type=basic_solar_panel": {
       "model": "galacticraft:basic_solar_model",
       "y": 90
     },
-    "facing=west,type=basic_solar": {
+    "facing=west,type=basic_solar_panel": {
       "model": "galacticraft:basic_solar_model",
       "y": 270
     },
-    "facing=south,type=basic_solar": {
+    "facing=south,type=basic_solar_panel": {
       "model": "galacticraft:basic_solar_model",
       "y": 180
     },

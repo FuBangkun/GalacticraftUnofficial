@@ -19,11 +19,11 @@
     },
     "X": {
       "type": "forge:ore_dict",
-      "ore": "compressedTin"
+      "ore": "plateTin"
     },
     "Y": {
       "type": "forge:ore_dict",
-      "ore": "compressedCopper"
+      "ore": "plateCopper"
     }
   }
 }

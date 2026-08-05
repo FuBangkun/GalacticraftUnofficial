@@ -9,7 +9,7 @@
     },
     {
       "type": "forge:ore_dict",
-      "ore": "compressedIron"
+      "ore": "plateIron"
     }
   ],
   "type": "forge:ore_shapeless"

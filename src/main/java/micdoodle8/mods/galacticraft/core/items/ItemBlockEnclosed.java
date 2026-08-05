@@ -48,7 +48,7 @@ public class ItemBlockEnclosed extends ItemBlockDesc implements GCRarity {
     public EnumActionResult onItemUse(EntityPlayer playerIn, World worldIn, BlockPos pos, EnumHand hand, EnumFacing side, float hitX, float hitY, float hitZ) {
         ItemStack itemstack = playerIn.getHeldItem(hand);
         int metadata = this.getMetadata(itemstack.getItemDamage());
-        if (metadata == EnumEnclosedBlockType.ME_CABLE.getMeta() && CompatibilityManager.isAppEngLoaded()) {
+        if (metadata == EnumEnclosedBlockType.ME_CABLE.getMetadata() && CompatibilityManager.isAppEngLoaded()) {
             IBlockState iblockstate = worldIn.getBlockState(pos);
             Block block = iblockstate.getBlock();
             BlockPos origPos = pos;

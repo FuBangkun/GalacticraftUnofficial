@@ -16,7 +16,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
 
 public class ItemRocketEngineGC extends Item implements ISortableItem, GCRarity {
-    public static final String[] names = {"tier1engine", "tier1booster"};
 
     public ItemRocketEngineGC(String assetName) {
         super();
@@ -32,13 +31,13 @@ public class ItemRocketEngineGC extends Item implements ISortableItem, GCRarity 
 
     @Override
     public String getTranslationKey(ItemStack itemStack) {
-        return this.getTranslationKey() + "." + ItemRocketEngineGC.names[itemStack.getItemDamage()];
+        return this.getTranslationKey() + "." + IItemEnum.byMetadata(EnumRocketEngine.class, itemStack.getItemDamage()).getName();
     }
 
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> list) {
         if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < ItemRocketEngineGC.names.length; i++) {
+            for (int i = 0; i < IItemEnum.all(EnumRocketEngine.class).length; i++) {
                 list.add(new ItemStack(this, 1, i));
             }
         }
@@ -52,5 +51,10 @@ public class ItemRocketEngineGC extends Item implements ISortableItem, GCRarity 
     @Override
     public EnumSortCategoryItem getCategory(int meta) {
         return EnumSortCategoryItem.GENERAL;
+    }
+
+    public enum EnumRocketEngine implements IItemEnum {
+        ENGINE_T1,
+        BOOSTER_T1
     }
 }

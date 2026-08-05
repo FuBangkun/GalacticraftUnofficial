@@ -12,7 +12,7 @@
   "key": {
     "W": {
       "type": "galacticraft:advanced_metal",
-      "metal": "meteoric_iron_ingot"
+      "metal": "ingot_meteoric_iron"
     },
     "X": {
       "item": "galacticraft:heavy_plating"
