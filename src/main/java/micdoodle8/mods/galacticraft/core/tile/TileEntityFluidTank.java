@@ -12,7 +12,7 @@ import io.netty.buffer.Unpooled;
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.util.DelayTimer;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
@@ -36,8 +36,6 @@ import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-
-import java.util.List;
 
 public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHandlerWrapper {
 
@@ -287,16 +285,16 @@ public class TileEntityFluidTank extends TileEntityAdvanced implements IFluidHan
     }
 
     @Override
-    public void addExtraNetworkedData(List<Object> networkedList) {
+    public void writeExtraNetworkedData(ByteBuf target) {
         if (!this.world.isRemote) {
             if (fluidTank == null) {
-                networkedList.add(0);
-                networkedList.add("");
-                networkedList.add(0);
+                target.writeInt(0);
+                ByteBufUtils.writeUTF8String(target, "");
+                target.writeInt(0);
             } else {
-                networkedList.add(fluidTank.getCapacity());
-                networkedList.add(fluidTank.getFluid() == null ? "" : fluidTank.getFluid().getFluid().getName());
-                networkedList.add(fluidTank.getFluidAmount());
+                target.writeInt(fluidTank.getCapacity());
+                ByteBufUtils.writeUTF8String(target, fluidTank.getFluid() == null ? "" : fluidTank.getFluid().getFluid().getName());
+                target.writeInt(fluidTank.getFluidAmount());
             }
         }
     }

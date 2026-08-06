@@ -9,15 +9,24 @@ package micdoodle8.mods.galacticraft.core.tile;
 
 import io.netty.buffer.ByteBuf;
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
+import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
+import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.energy.tile.EnergyStorage;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
 import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.item.EnumDyeColor;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraftforge.fluids.FluidTank;
+import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.common.network.NetworkRegistry.TargetPoint;
 import net.minecraftforge.fml.relauncher.Side;
 
@@ -99,7 +108,12 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
 
     public abstract boolean isNetworkedTile();
 
-    public void addExtraNetworkedData(List<Object> networkedList) {
+    /**
+     * Write extra networked data directly to ByteBuf.
+     * Override this for zero-allocation encoding.
+     */
+    public void writeExtraNetworkedData(ByteBuf target) {
+        // Default: no extra data
     }
 
     public void readExtraNetworkedData(ByteBuf dataStream) {
@@ -108,20 +122,20 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
     public void initiate() {
     }
 
-    @Override
-    public void getNetworkedData(ArrayList<Object> sendData) {
-        Set<Field> fieldList;
-        boolean changed = false;
+    // =========================================================================
+    // New type-safe methods: write directly to ByteBuf, no ArrayList allocation
+    // =========================================================================
 
+    @Override
+    public void encodeTo(ByteBuf target) {
         if (this.fieldCacheClient == null || this.fieldCacheServer == null) {
             this.initFieldCache();
         }
 
-        if (this.world.isRemote) {
-            fieldList = this.fieldCacheServer;
-        } else {
-            fieldList = this.fieldCacheClient;
-        }
+        Set<Field> fieldList = (this.world != null && this.world.isRemote)
+            ? this.fieldCacheServer : this.fieldCacheClient;
+
+        boolean changed = false;
 
         for (Field f : fieldList) {
             boolean fieldChanged = false;
@@ -133,61 +147,119 @@ public abstract class TileEntityAdvanced extends TileEntityInventory implements 
                     fieldChanged = true;
                 }
 
-                sendData.add(data);
+                writeFieldToBuffer(target, f, data);
 
                 if (fieldChanged) {
                     lastSentData.put(f, NetworkUtil.cloneNetworkedObject(data));
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                Galacticraft.LOGGER.error("Error encoding field {} for {}", f.getName(), this.getClass().getSimpleName(), e);
             }
 
             changed |= fieldChanged;
         }
 
-        if (changed) {
-            this.addExtraNetworkedData(sendData);
-        } else {
-            ArrayList<Object> prevSendData = new ArrayList<>(sendData);
+        // Extra data with length prefix for safe framing
+        int extraLengthIndex = target.writerIndex();
+        target.writeInt(0);
+        int extraStart = target.writerIndex();
+        this.writeExtraNetworkedData(target);
+        int extraLen = target.writerIndex() - extraStart;
+        target.setInt(extraLengthIndex, extraLen);
 
-            this.addExtraNetworkedData(sendData);
-
-            if (!prevSendData.equals(sendData)) {
-                changed = true;
-            }
-        }
-
-        networkDataChanged = changed;
+        networkDataChanged = changed || extraLen > 0;
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
+    public void decodeFrom(ByteBuf source) {
         if (this.world == null) {
-            Galacticraft.LOGGER.error("World is NULL! Connot decode packet data!");
+            Galacticraft.LOGGER.error("World is NULL! Cannot decode packet data!");
             return;
         }
 
         if (this.fieldCacheClient == null || this.fieldCacheServer == null) {
             this.initFieldCache();
         }
-        Set<Field> fieldSet;
-
-        if (this.world.isRemote) {
-            fieldSet = this.fieldCacheClient;
-        } else {
-            fieldSet = this.fieldCacheServer;
-        }
+        Set<Field> fieldSet = this.world.isRemote ? this.fieldCacheClient : this.fieldCacheServer;
 
         for (Field field : fieldSet) {
             try {
-                Object obj = NetworkUtil.getFieldValueFromStream(field, buffer, this.world);
+                Object obj = NetworkUtil.getFieldValueFromStream(field, source, this.world);
                 field.set(this, obj);
             } catch (Exception e) {
-                e.printStackTrace();
+                Galacticraft.LOGGER.error("Error decoding field {} for {}", field.getName(), this.getClass().getSimpleName(), e);
             }
         }
 
-        this.readExtraNetworkedData(buffer);
+        // Read extra data with length limit
+        int extraLen = source.readInt();
+        int extraEnd = source.readerIndex() + extraLen;
+        this.readExtraNetworkedData(source);
+        // Ensure reader index is correct even if subclass didn't consume all bytes
+        if (source.readerIndex() != extraEnd) {
+            source.readerIndex(extraEnd);
+        }
+    }
+
+    /**
+     * Write a single field's value directly to ByteBuf based on its type.
+     * Supports all types that {@link NetworkUtil#getFieldValueFromStream} can decode.
+     */
+    private void writeFieldToBuffer(ByteBuf buf, Field field, Object value) {
+        if (value == null) {
+            Galacticraft.LOGGER.warn("NetworkedField {} is null, skipping", field.getName());
+            return;
+        }
+
+        Class<?> type = field.getType();
+
+        if (type == int.class || type == Integer.class) {
+            buf.writeInt((Integer) value);
+        } else if (type == float.class || type == Float.class) {
+            buf.writeFloat((Float) value);
+        } else if (type == double.class || type == Double.class) {
+            buf.writeDouble((Double) value);
+        } else if (type == byte.class || type == Byte.class) {
+            buf.writeByte((Byte) value);
+        } else if (type == boolean.class || type == Boolean.class) {
+            buf.writeBoolean((Boolean) value);
+        } else if (type == short.class || type == Short.class) {
+            buf.writeShort((Short) value);
+        } else if (type == long.class || type == Long.class) {
+            buf.writeLong((Long) value);
+        } else if (type == String.class) {
+            ByteBufUtils.writeUTF8String(buf, (String) value);
+        } else if (type == NBTTagCompound.class) {
+            NetworkUtil.writeNBT(buf, (NBTTagCompound) value);
+        } else if (type == EnergyStorage.class) {
+            NetworkUtil.writeEnergyStorage(buf, (EnergyStorage) value);
+        } else if (type == FluidTankGC.class) {
+            NetworkUtil.writeFluidTankGC(buf, (FluidTankGC) value);
+        } else if (type == FluidTank.class) {
+            NetworkUtil.writeFluidTank(buf, (FluidTank) value);
+        } else if (type == Vector3.class) {
+            NetworkUtil.writeVector3(buf, (Vector3) value);
+        } else if (type == BlockVec3.class) {
+            NetworkUtil.writeBlockVec3(buf, (BlockVec3) value);
+        } else if (type == UUID.class) {
+            NetworkUtil.writeUUID(buf, (UUID) value);
+        } else if (type == EnumFacing.class) {
+            NetworkUtil.writeEnumFacing(buf, (EnumFacing) value);
+        } else if (type == BlockPos.class) {
+            NetworkUtil.writeBlockPos(buf, (BlockPos) value);
+        } else if (type == EnumDyeColor.class) {
+            NetworkUtil.writeDyeColor(buf, (EnumDyeColor) value);
+        } else if (type == byte[].class) {
+            byte[] bytes = (byte[]) value;
+            buf.writeInt(bytes.length);
+            buf.writeBytes(bytes);
+        } else if (Entity.class.isAssignableFrom(type)) {
+            // Entity references are sent as entity IDs
+            Entity entity = (Entity) value;
+            buf.writeInt(entity == null ? -1 : entity.getEntityId());
+        } else {
+            Galacticraft.LOGGER.warn("Unsupported NetworkedField type: {} for field {}", type.getSimpleName(), field.getName());
+        }
     }
 
     @Override

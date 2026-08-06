@@ -20,18 +20,17 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockMulti.EnumBlockMultiType;
 import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlock;
 import micdoodle8.mods.galacticraft.core.inventory.IInventoryDefaults;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketTelepadSend;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
-import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.blocks.BlockTelepadFake;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.ShortRangeTelepadHandler;
-import micdoodle8.mods.galacticraft.planets.asteroids.network.PacketSimpleAsteroids;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -147,8 +146,7 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
                                         ((EntityPlayerMP) e).connection.setPlayerLocation(finalPos.x, finalPos.y, finalPos.z, e.rotationYaw, e.rotationPitch);
                                     }
                                     Galacticraft.packetPipeline
-                                            .sendToDimension(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.C_TELEPAD_SEND, GCDimensionUtil.getDimensionID(this.world), new Object[]
-                                                    {finalPos, e.getEntityId()}), GCDimensionUtil.getDimensionID(this.world));
+                                            .sendToDimension(new PacketTelepadSend(this.world, finalPos, e.getEntityId()), GCDimensionUtil.getDimensionID(this.world));
                                 }
 
                                 if (!containedEntities.isEmpty()) {
@@ -236,9 +234,9 @@ public class TileEntityShortRangeTelepad extends TileBaseElectricBlock implement
     }
 
     @Override
-    public void addExtraNetworkedData(List<Object> networkedList) {
-        super.addExtraNetworkedData(networkedList);
-        networkedList.add(targetAddressResult.ordinal());
+    public void writeExtraNetworkedData(ByteBuf target) {
+        super.writeExtraNetworkedData(target);
+        target.writeInt(targetAddressResult.ordinal());
     }
 
     @Override

@@ -12,11 +12,10 @@ import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.GCFluids;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityParaChest;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
-import net.minecraft.block.Block;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.item.EntityItem;
@@ -32,7 +31,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 
-import java.util.ArrayList;
 import java.util.Collections;
 
 public class EntityParachest extends Entity implements IPacketReceiver {
@@ -142,10 +140,7 @@ public class EntityParachest extends Entity implements IPacketReceiver {
     }
 
     private boolean tryPlaceAtPos(BlockPos pos) {
-        IBlockState state = this.world.getBlockState(pos);
-        Block block = state.getBlock();
-
-        if (block.getMaterial(state).isReplaceable()) {
+        if (this.world.getBlockState(pos).getMaterial().isReplaceable()) {
             if (this.placeChest(pos)) {
                 this.placedChest = true;
                 this.setDead();
@@ -182,16 +177,16 @@ public class EntityParachest extends Entity implements IPacketReceiver {
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData) {
+    public void encodeTo(ByteBuf target) {
         if (!this.world.isRemote) {
-            sendData.add(this.color.getDyeDamage());
+            NetworkUtil.writeDyeColor(target, this.color);
         }
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
+    public void decodeFrom(ByteBuf source) {
         if (this.world.isRemote) {
-            this.color = EnumDyeColor.byDyeDamage(buffer.readInt());
+            this.color = NetworkUtil.readDyeColor(source);
         }
     }
 }

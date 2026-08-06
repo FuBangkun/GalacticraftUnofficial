@@ -13,9 +13,8 @@ import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
 import micdoodle8.mods.galacticraft.api.event.client.CelestialBodyRenderEvent;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.screen.GuiCelestialSelection;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketRequestData;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.renderer.GlStateManager;
@@ -91,8 +90,7 @@ public class EventHandlerClient {
     public void onRenderPlanetPre(CelestialBodyRenderEvent.Pre event) {
         if (event.celestialBody == Galacticraft.nodeEarth) {
             if (!ClientProxyCore.earthTextureRequestSent) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                        {}));
+                Galacticraft.packetPipeline.sendToServer(new PacketRequestData(mc.world, PacketRequestData.Type.OVERWORLD_IMAGE));
                 ClientProxyCore.earthTextureRequestSent = true;
             }
 

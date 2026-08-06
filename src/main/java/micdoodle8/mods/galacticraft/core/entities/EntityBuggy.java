@@ -15,7 +15,10 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.*;
-import micdoodle8.mods.galacticraft.core.network.PacketEntityUpdate.IEntityFullSync;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketEntityUpdate;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketEntityUpdate.IEntityFullSync;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketEntityControl;
 import micdoodle8.mods.galacticraft.core.tick.KeyHandlerClient;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityBuggyFueler;
 import micdoodle8.mods.galacticraft.core.util.FluidUtil;
@@ -384,19 +387,18 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData) {
+    public void encodeTo(ByteBuf target) {
         if (this.world.isRemote) {
             return;
         }
-        sendData.add(this.buggyType);
-        sendData.add(this.buggyFuelTank);
+        target.writeInt(this.buggyType);
+        NetworkUtil.writeFluidTank(target, this.buggyFuelTank);
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
-        this.buggyType = buffer.readInt();
-
-        this.buggyFuelTank = NetworkUtil.readFluidTank(buffer);
+    public void decodeFrom(ByteBuf source) {
+        this.buggyType = source.readInt();
+        this.buggyFuelTank = NetworkUtil.readFluidTank(source);
     }
 
     @Override
@@ -532,8 +534,7 @@ public class EntityBuggy extends Entity implements IInventory, IPacketReceiver, 
     @Override
     public boolean pressKey(int key) {
         if (this.world.isRemote && (key == 6 || key == 8 || key == 9)) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_CONTROL_ENTITY, GCDimensionUtil.getDimensionID(this.world), new Object[]
-                    {key}));
+            Galacticraft.packetPipeline.sendToServer(new PacketEntityControl(this.world, key));
             return true;
         }
 

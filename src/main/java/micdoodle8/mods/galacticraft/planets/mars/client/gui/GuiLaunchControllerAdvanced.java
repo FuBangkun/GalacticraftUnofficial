@@ -16,12 +16,12 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox.I
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementDropdown;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementDropdown.IDropboxCallback;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketSwitchLaunchControllerGui;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.ContainerLaunchController;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars.EnumSimplePacketMars;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketLaunchControllerUpdate;
 import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityLaunchController;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiLabel;
@@ -35,7 +35,6 @@ import org.lwjgl.opengl.GL12;
 
 import java.util.ArrayList;
 import java.util.List;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDropboxCallback, ICheckBoxCallback {
 
@@ -137,8 +136,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
 
         if (button.enabled) {
             if (button.id == 4) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                        {this.launchController.getPos(), 1}));
+                Galacticraft.packetPipeline.sendToServer(new PacketSwitchLaunchControllerGui(mc.world, this.launchController.getPos(), 1));
             }
         }
     }
@@ -189,8 +187,7 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
     public void onSelectionChanged(GuiElementDropdown dropdown, int selection) {
         if (dropdown.equals(this.dropdownTest)) {
             this.launchController.launchDropdownSelection = selection;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {1, this.launchController.getPos(), this.launchController.launchDropdownSelection}));
+            Galacticraft.packetPipeline.sendToServer(new PacketLaunchControllerUpdate(mc.world, 1, this.launchController.getPos(), this.launchController.launchDropdownSelection));
         }
     }
 
@@ -207,12 +204,10 @@ public class GuiLaunchControllerAdvanced extends GuiContainerGC implements IDrop
     public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected) {
         if (checkbox.equals(this.enablePadRemovalButton)) {
             this.launchController.launchPadRemovalDisabled = !newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {3, this.launchController.getPos(), this.launchController.launchPadRemovalDisabled ? 1 : 0}));
+            Galacticraft.packetPipeline.sendToServer(new PacketLaunchControllerUpdate(mc.world, 3, this.launchController.getPos(), this.launchController.launchPadRemovalDisabled ? 1 : 0));
         } else if (checkbox.equals(this.launchWhenCheckbox)) {
             this.launchController.launchSchedulingEnabled = newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {4, this.launchController.getPos(), this.launchController.launchSchedulingEnabled ? 1 : 0}));
+            Galacticraft.packetPipeline.sendToServer(new PacketLaunchControllerUpdate(mc.world, 4, this.launchController.getPos(), this.launchController.launchSchedulingEnabled ? 1 : 0));
         }
     }
 

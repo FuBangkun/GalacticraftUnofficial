@@ -9,8 +9,7 @@ package micdoodle8.mods.galacticraft.core.util;
 
 import com.mojang.authlib.GameProfile;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketRequestSkin;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.player.EntityPlayer;
@@ -24,8 +23,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
-import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
-import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 
 public class PlayerUtil {
 
@@ -123,8 +120,7 @@ public class PlayerUtil {
                 profile = PlayerUtil.makeOtherPlayerProfile(strName, strUUID);
             }
             if (!profile.getProperties().containsKey("textures")) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_PLAYERSKIN, dimID, new Object[]
-                        {strName}));
+                Galacticraft.packetPipeline.sendToServer(new PacketRequestSkin(dimID, strName));
             }
         }
         return profile;

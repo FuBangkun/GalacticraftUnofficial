@@ -15,8 +15,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fml.relauncher.Side;
 
-import java.util.List;
-
 public class TileEntityFallenMeteor extends TileEntityAdvanced {
 
     public static final int MAX_HEAT_LEVEL = 5000;
@@ -56,8 +54,9 @@ public class TileEntityFallenMeteor extends TileEntityAdvanced {
     }
 
     @Override
-    public void addExtraNetworkedData(List<Object> networkedList) {
+    public void writeExtraNetworkedData(ByteBuf target) {
         this.sentOnePacket = true;
+        // No extra data to write
     }
 
     @Override

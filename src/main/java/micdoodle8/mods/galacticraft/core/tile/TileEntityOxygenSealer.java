@@ -18,10 +18,8 @@ import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.EnergyStorageTile;
 import micdoodle8.mods.galacticraft.core.fluid.OxygenPressureProtocol;
 import micdoodle8.mods.galacticraft.core.fluid.ThreadFindSeal;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketLeakData;
 import micdoodle8.mods.galacticraft.core.util.FluidUtil;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
@@ -325,8 +323,7 @@ public class TileEntityOxygenSealer extends TileEntityOxygen implements ITileCli
             }
             data[index++] = composite;
         }
-        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_LEAK_DATA, GCDimensionUtil.getDimensionID(player.world), new Object[]
-                {this.getPos(), data}), player);
+        Galacticraft.packetPipeline.sendTo(new PacketLeakData(player.world, this.getPos(), data), player);
     }
 
     @Override

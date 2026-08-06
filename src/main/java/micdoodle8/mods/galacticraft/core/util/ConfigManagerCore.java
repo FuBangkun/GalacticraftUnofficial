@@ -1,16 +1,10 @@
-/*
- * Copyright (c) 2023 Team Galacticraft
- *
- * Licensed under the MIT license.
- * See LICENSE file in the project root for details.
- */
-
 package micdoodle8.mods.galacticraft.core.util;
 
 import com.google.common.primitives.Ints;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketConfigOverride;
 import micdoodle8.mods.galacticraft.core.recipe.RecipeManagerGC;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import net.minecraftforge.common.config.Config;
@@ -45,7 +39,7 @@ public class ConfigManagerCore {
     @Config.Ignore
     public static int keyOverrideToggleAdvGogglesI;
     @Config.Ignore
-    public static ArrayList<Object> clientSave = null;
+    public static PacketConfigOverride clientSave = null;
 
     @Config.Name("general")
     public static General general = new General();
@@ -155,8 +149,7 @@ public class ConfigManagerCore {
         }
     }
 
-    public static List<Object> getServerConfigOverride() {
-        ArrayList<Object> returnList = new ArrayList<>();
+    public static PacketConfigOverride getServerConfigOverride(int dimensionID) {
         int modeFlags = difficulty.hardMode ? 1 : 0;
         modeFlags += difficulty.quickMode ? 2 : 0;
         modeFlags += difficulty.challengeMode ? 4 : 0;
@@ -164,46 +157,40 @@ public class ConfigManagerCore {
         modeFlags += compatibility.recipesRequireGCAdvancedMetals ? 16 : 0;
         modeFlags += challengeRecipes ? 32 : 0;
         modeFlags += general.allowLiquidGratings ? 64 : 0;
-        returnList.add(modeFlags);
-        returnList.add(difficulty.suffocationDamage);
-        returnList.add(difficulty.suffocationCooldown);
-        returnList.add(compatibility.rocketFuelFactor);
-        returnList.add(compatibility.otherModsSilicon);
-        EnergyConfigHandler.serverConfigOverride(returnList);
-
-        returnList.add(compatibility.detectableIDs.clone());
-        return returnList;
+        return new PacketConfigOverride(
+                dimensionID,
+                modeFlags,
+                difficulty.suffocationDamage,
+                difficulty.suffocationCooldown,
+                compatibility.rocketFuelFactor,
+                compatibility.otherModsSilicon,
+                EnergyConfigHandler.compatibility.buildcraftConversionRatio,
+                EnergyConfigHandler.compatibility.rfConversionRatio,
+                EnergyConfigHandler.compatibility.ic2ConversionRatio,
+                EnergyConfigHandler.compatibility.mekanismConversionRatio,
+                EnergyConfigHandler.compatibility.conversionLossFactor,
+                compatibility.detectableIDs.clone()
+        );
     }
 
     @SideOnly(Side.CLIENT)
-    public static void setConfigOverride(List<Object> configs) {
-        int dataCount = 0;
-        int modeFlag = (Integer) configs.get(dataCount++);
-        difficulty.hardMode = (modeFlag & 1) != 0;
-        difficulty.quickMode = (modeFlag & 2) != 0;
-        difficulty.challengeMode = (modeFlag & 4) != 0;
-        server.disableSpaceStationCreation = (modeFlag & 8) != 0;
-        compatibility.recipesRequireGCAdvancedMetals = (modeFlag & 16) != 0;
-        challengeRecipes = (modeFlag & 32) != 0;
-        general.allowLiquidGratings = (modeFlag & 64) != 0;
-        difficulty.suffocationDamage = (Integer) configs.get(dataCount++);
-        difficulty.suffocationCooldown = (Integer) configs.get(dataCount++);
-        compatibility.rocketFuelFactor = (Integer) configs.get(dataCount++);
-        compatibility.otherModsSilicon = (String) configs.get(dataCount++);
+    public static void setConfigOverride(PacketConfigOverride packet) {
+        difficulty.hardMode = (packet.modeFlag() & 1) != 0;
+        difficulty.quickMode = (packet.modeFlag() & 2) != 0;
+        difficulty.challengeMode = (packet.modeFlag() & 4) != 0;
+        server.disableSpaceStationCreation = (packet.modeFlag() & 8) != 0;
+        compatibility.recipesRequireGCAdvancedMetals = (packet.modeFlag() & 16) != 0;
+        challengeRecipes = (packet.modeFlag() & 32) != 0;
+        general.allowLiquidGratings = (packet.modeFlag() & 64) != 0;
+        difficulty.suffocationDamage = packet.suffocationDamage();
+        difficulty.suffocationCooldown = packet.suffocationCooldown();
+        compatibility.rocketFuelFactor = packet.rocketFuelFactor();
+        compatibility.otherModsSilicon = packet.otherModsSilicon();
 
-        EnergyConfigHandler.setConfigOverride((Float) configs.get(dataCount++), (Float) configs.get(dataCount++), (Float) configs.get(dataCount++), (Float) configs.get(dataCount++), (Integer) configs.get(dataCount++));
+        EnergyConfigHandler.setConfigOverride(packet.energyF0(), packet.energyF1(), packet.energyF2(), packet.energyF3(), packet.energyInt());
 
-        int sizeIDs = configs.size() - dataCount;
-        if (sizeIDs > 0) {
-            Object dataLast = configs.get(dataCount);
-            if (dataLast instanceof String) {
-                compatibility.detectableIDs = new String[sizeIDs];
-                for (int j = 0; j < sizeIDs; j++) {
-                    compatibility.detectableIDs[j] = (String) configs.get(dataCount++);
-                }
-            } else if (dataLast instanceof String[]) {
-                compatibility.detectableIDs = ((String[]) dataLast);
-            }
+        if (packet.detectableIDs() != null && packet.detectableIDs().length > 0) {
+            compatibility.detectableIDs = packet.detectableIDs();
             TickHandlerClient.registerDetectableBlocks(false);
         }
 
@@ -211,9 +198,9 @@ public class ConfigManagerCore {
         RecipeManagerGC.setConfigurableRecipes();
     }
 
-    public static void saveClientConfigOverrideable() {
+    public static void saveClientConfigOverrideable(int dimensionID) {
         if (clientSave == null) {
-            clientSave = (ArrayList<Object>) getServerConfigOverride();
+            clientSave = getServerConfigOverride(dimensionID);
         }
     }
 

@@ -10,8 +10,7 @@ package micdoodle8.mods.galacticraft.core.client.gui.container;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerPainter;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDisableableButton;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityPainter;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
@@ -24,7 +23,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 @SideOnly(Side.CLIENT)
 public class GuiPainter extends GuiContainerGC {
@@ -49,8 +47,7 @@ public class GuiPainter extends GuiContainerGC {
 
     @Override
     protected void actionPerformed(GuiButton par1GuiButton) {
-        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
-                {this.tileEntity.getPos(), par1GuiButton.id}));
+        Galacticraft.packetPipeline.sendToServer(new PacketDisableableButton(this.mc.world, this.tileEntity.getPos(), par1GuiButton.id));
         tileEntity.buttonPressed(par1GuiButton.id, this.mc.player, Side.CLIENT);
     }
 

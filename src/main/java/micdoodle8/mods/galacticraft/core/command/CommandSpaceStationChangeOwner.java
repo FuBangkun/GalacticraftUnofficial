@@ -10,8 +10,7 @@ package micdoodle8.mods.galacticraft.core.command;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceStationWorldData;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketStationClientId;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.util.SpaceStationData;
@@ -22,7 +21,6 @@ import net.minecraft.command.WrongUsageException;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class CommandSpaceStationChangeOwner extends CommandBase {
 
@@ -77,14 +75,12 @@ public class CommandSpaceStationChangeOwner extends CommandBase {
                 if (oldPlayer != null) {
                     GCPlayerStats stats = GCPlayerStats.get(oldPlayer);
                     SpaceStationWorldData.updateSSOwnership(oldPlayer, oldOwner, stats, stationID, stationData);
-                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_CLIENT_ID, GCDimensionUtil.getDimensionID(oldPlayer.world), new Object[]
-                            {SpaceStationData.spaceStationDataToString(stats.getSpaceStationDimensionData())}), oldPlayer);
+                    Galacticraft.packetPipeline.sendTo(new PacketStationClientId(oldPlayer.world, SpaceStationData.spaceStationDataToString(stats.getSpaceStationDimensionData())), oldPlayer);
                 }
                 if (newPlayer != null) {
                     GCPlayerStats stats = GCPlayerStats.get(newPlayer);
                     SpaceStationWorldData.updateSSOwnership(newPlayer, newOwner.replace(".", ""), stats, stationID, stationData);
-                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_CLIENT_ID, GCDimensionUtil.getDimensionID(oldPlayer.world), new Object[]
-                            {SpaceStationData.spaceStationDataToString(stats.getSpaceStationDimensionData())}), newPlayer);
+                    Galacticraft.packetPipeline.sendTo(new PacketStationClientId(newPlayer.world, SpaceStationData.spaceStationDataToString(stats.getSpaceStationDimensionData())), newPlayer);
                 }
             } catch (final Exception var6) {
                 throw new CommandException(var6.getMessage());

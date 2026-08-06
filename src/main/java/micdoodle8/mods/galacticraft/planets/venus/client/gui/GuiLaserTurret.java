@@ -13,13 +13,12 @@ import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDisableableButton;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketLaserTurretUpdate;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.venus.inventory.ContainerLaserTurret;
-import micdoodle8.mods.galacticraft.planets.venus.network.PacketSimpleVenus;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityLaserTurret;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.GlStateManager;
@@ -61,11 +60,7 @@ public class GuiLaserTurret extends GuiContainerGC implements GuiElementCheckbox
 
         switch (button.id) {
             case 0 -> {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(
-                        EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON,
-                        GCDimensionUtil.getDimensionID(this.mc.world),
-                        new Object[]{this.laserTurret.getPos(), 0}
-                ));
+                Galacticraft.packetPipeline.sendToServer(new PacketDisableableButton(this.mc.world, this.laserTurret.getPos(), 0));
                 this.laserTurret.setDisabled(0, !this.laserTurret.getDisabled(0));
                 this.initGui();
             }
@@ -202,18 +197,10 @@ public class GuiLaserTurret extends GuiContainerGC implements GuiElementCheckbox
 
         if (checkbox == this.blacklistMode) {
             this.laserTurret.blacklistMode = newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
-                    PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI,
-                    dimId,
-                    new Object[]{0, this.laserTurret.getPos(), this.laserTurret.blacklistMode ? 1 : 0}
-            ));
+            Galacticraft.packetPipeline.sendToServer(new PacketLaserTurretUpdate(mc.world, 0, this.laserTurret.getPos(), this.laserTurret.blacklistMode ? 1 : 0));
         } else if (checkbox == this.targetMeteors) {
             this.laserTurret.targetMeteors = newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
-                    PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI,
-                    dimId,
-                    new Object[]{1, this.laserTurret.getPos(), this.laserTurret.targetMeteors ? 1 : 0}
-            ));
+            Galacticraft.packetPipeline.sendToServer(new PacketLaserTurretUpdate(mc.world, 1, this.laserTurret.getPos(), this.laserTurret.targetMeteors ? 1 : 0));
         }
     }
 

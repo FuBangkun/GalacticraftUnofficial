@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.api.transmission.NetworkType;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.IShiftDescription;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketRecolorPipe;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidPipe;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryBlock;
 import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
@@ -318,8 +318,8 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
 
                     worldIn.setBlockState(pos, state.withProperty(COLOR, EnumDyeColor.byDyeDamage(dyeColor)));
 
-                    Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(PacketSimple.EnumSimplePacket.C_RECOLOR_PIPE, GCDimensionUtil.getDimensionID(worldIn), new Object[]
-                            {pos}), new NetworkRegistry.TargetPoint(GCDimensionUtil.getDimensionID(worldIn), pos.getX(), pos.getY(), pos.getZ(), 40.0));
+                    Galacticraft.packetPipeline.sendToAllAround(new PacketRecolorPipe(worldIn, pos),
+                            new NetworkRegistry.TargetPoint(GCDimensionUtil.getDimensionID(worldIn), pos.getX(), pos.getY(), pos.getZ(), 40.0));
 
                     if (colorBefore != (byte) dyeColor && !playerIn.capabilities.isCreativeMode) {
                         playerIn.inventory.getCurrentItem().shrink(1);

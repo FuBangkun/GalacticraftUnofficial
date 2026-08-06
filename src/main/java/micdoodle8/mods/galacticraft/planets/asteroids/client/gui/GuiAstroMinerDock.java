@@ -13,8 +13,7 @@ import micdoodle8.mods.galacticraft.core.client.gui.container.GuiCargoLoader;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiContainerGC;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDisableableButton;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
@@ -31,7 +30,6 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiAstroMinerDock extends GuiContainerGC {
 
@@ -90,8 +88,7 @@ public class GuiAstroMinerDock extends GuiContainerGC {
     protected void actionPerformed(GuiButton button) {
         if (button.enabled) {
             if (button.id == 0) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
-                        {this.tile.getPos(), 0}));
+                Galacticraft.packetPipeline.sendToServer(new PacketDisableableButton(this.mc.world, this.tile.getPos(), 0));
             }
         }
     }

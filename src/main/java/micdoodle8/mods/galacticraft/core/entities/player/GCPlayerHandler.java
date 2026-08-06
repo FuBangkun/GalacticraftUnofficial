@@ -32,8 +32,8 @@ import micdoodle8.mods.galacticraft.core.entities.EntityCelestialFake;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
 import micdoodle8.mods.galacticraft.core.entities.EntityParachest;
 import micdoodle8.mods.galacticraft.core.items.ItemParachute;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketGetCelestialBodyList;
+import micdoodle8.mods.galacticraft.core.network.packet.*;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import micdoodle8.mods.galacticraft.core.util.*;
@@ -410,7 +410,10 @@ public class GCPlayerHandler {
     protected static void sendAirRemainingPacket(EntityPlayerMP player, GCPlayerStats stats) {
         final float f1 = stats.getTankInSlot1().isEmpty() ? 0.0F : stats.getTankInSlot1().getMaxDamage() / 90.0F;
         final float f2 = stats.getTankInSlot2().isEmpty() ? 0.0F : stats.getTankInSlot2().getMaxDamage() / 90.0F;
-        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_AIR_REMAINING, GCDimensionUtil.getDimensionID(player.world), new Object[]{MathHelper.floor(stats.getAirRemaining() / f1), MathHelper.floor(stats.getAirRemaining2() / f2), PlayerUtil.getName(player)}), player);
+        Galacticraft.packetPipeline.sendTo(new PacketAirRemaining(player.world,
+            MathHelper.floor(stats.getAirRemaining() / f1),
+            MathHelper.floor(stats.getAirRemaining2() / f2),
+            PlayerUtil.getName(player)), player);
     }
 
     public static void sendGearUpdatePacket(EntityPlayerMP player, EnumModelPacketType packetType, EnumExtendedInventorySlot gearType) {
@@ -420,7 +423,9 @@ public class GCPlayerHandler {
     public static void sendGearUpdatePacket(EntityPlayerMP player, EnumModelPacketType packetType, EnumExtendedInventorySlot gearType, int gearID) {
         MinecraftServer theServer = player.server;
         if (theServer != null && PlayerUtil.getPlayerForUsernameVanilla(theServer, PlayerUtil.getName(player)) != null) {
-            Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_UPDATE_GEAR_SLOT, GCDimensionUtil.getDimensionID(player.world), new Object[]{PlayerUtil.getName(player), packetType.ordinal(), gearType.ordinal(), gearID}), new TargetPoint(GCDimensionUtil.getDimensionID(player.world), player.posX, player.posY, player.posZ, 50.0D));
+            Galacticraft.packetPipeline.sendToAllAround(new PacketGearSlotUpdate(player.world,
+                PlayerUtil.getName(player), packetType.ordinal(), gearType.ordinal(), gearID),
+                new TargetPoint(GCDimensionUtil.getDimensionID(player.world), player.posX, player.posY, player.posZ, 50.0D));
         }
     }
 
@@ -474,12 +479,12 @@ public class GCPlayerHandler {
     private void onPlayerLogin(EntityPlayerMP player) {
         GCPlayerStats stats = GCPlayerStats.get(player);
 
-        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_GET_CELESTIAL_BODY_LIST, GCDimensionUtil.getDimensionID(player.world), new Object[]{}), player);
+        Galacticraft.packetPipeline.sendTo(new PacketGetCelestialBodyList(player.world), player);
         int repeatCount = stats.getBuildFlags() >> 9;
         if (repeatCount < 3) {
             stats.setBuildFlags(stats.getBuildFlags() & 1536);
         }
-        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_STATS, GCDimensionUtil.getDimensionID(player.world), stats.getMiscNetworkedStats()), player);
+        Galacticraft.packetPipeline.sendTo(new PacketPlayerStats(GCDimensionUtil.getDimensionID(player.world), stats.getBuildFlags(), stats.getMiscNetworkedStats()), player);
         ColorUtil.sendUpdatedColorsToPlayer(stats);
     }
 
@@ -876,17 +881,14 @@ public class GCPlayerHandler {
         Collections.sort(stats.getUnlockedSchematics());
 
         if (player.connection != null && (stats.getUnlockedSchematics().size() != stats.getLastUnlockedSchematics().size() || (player.ticksExisted - 1) % 100 == 0)) {
-            Integer[] iArray = new Integer[stats.getUnlockedSchematics().size()];
+            int[] iArray = new int[stats.getUnlockedSchematics().size()];
 
             for (int i = 0; i < iArray.length; i++) {
                 ISchematicPage page = stats.getUnlockedSchematics().get(i);
                 iArray[i] = page == null ? -2 : page.getPageID();
             }
 
-            List<Object> objList = new ArrayList<>();
-            objList.add(iArray);
-
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SCHEMATIC_LIST, GCDimensionUtil.getDimensionID(player.world), objList), player);
+            Galacticraft.packetPipeline.sendTo(new PacketSchematicList(player.world, iArray), player);
         }
     }
 
@@ -912,13 +914,13 @@ public class GCPlayerHandler {
 
         if (!temp.equals(stats.getSavedPlanetList()) || (player.ticksExisted % 100 == 0)) {
             boolean canCreateStations = PermissionAPI.hasPermission(player, Constants.PERMISSION_CREATE_STATION);
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_DIMENSION_LIST, GCDimensionUtil.getDimensionID(player.world), new Object[]{PlayerUtil.getName(player), temp, canCreateStations}), player);
+            Galacticraft.packetPipeline.sendTo(new PacketDimensionList(player.world, PlayerUtil.getName(player), temp, canCreateStations), player);
             stats.setSavedPlanetList(temp);
         }
     }
 
     protected void sendThermalLevelPacket(EntityPlayerMP player, GCPlayerStats stats) {
-        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_THERMAL_LEVEL, GCDimensionUtil.getDimensionID(player.world), new Object[]{stats.getThermalLevel(), stats.isThermalLevelNormalising()}), player);
+        Galacticraft.packetPipeline.sendTo(new PacketThermalLevel(player.world, stats.getThermalLevel(), stats.isThermalLevelNormalising()), player);
     }
 
     public void onPlayerUpdate(EntityPlayerMP player) {
@@ -955,7 +957,7 @@ public class GCPlayerHandler {
                 player.connection.sendPacket(new SPacketRespawn(dimID, player.world.getDifficulty(), player.world.getWorldInfo().getTerrainType(), player.interactionManager.getGameType()));
 
                 if (worldNew.provider instanceof WorldProviderSpaceStation) {
-                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCDimensionUtil.getDimensionID(player.world), new Object[]{}), player);
+                    Galacticraft.packetPipeline.sendTo(new PacketResetThirdPerson(worldNew), player);
                 }
                 worldNew.spawnEntity(player);
                 player.setWorld(worldNew);
@@ -982,13 +984,13 @@ public class GCPlayerHandler {
                 SpaceRace race = SpaceRaceManager.getSpaceRaceFromPlayer(PlayerUtil.getName(player));
 
                 if (race == null || race.teamName.equals(SpaceRace.DEFAULT_NAME)) {
-                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_OPEN_SPACE_RACE_GUI, GCDimensionUtil.getDimensionID(player.world), new Object[]{}), player);
+                    Galacticraft.packetPipeline.sendTo(new PacketSpaceRaceGui(player.world), player);
                 }
 
                 stats.setOpenedSpaceRaceManager(true);
             }
             if (!stats.hasSentFlags()) {
-                Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_STATS, GCDimensionUtil.getDimensionID(player.world), stats.getMiscNetworkedStats()), player);
+                Galacticraft.packetPipeline.sendTo(new PacketPlayerStats(GCDimensionUtil.getDimensionID(player.world), stats.getBuildFlags(), stats.getMiscNetworkedStats()), player);
                 stats.setSentFlags(true);
             }
         }
@@ -1064,7 +1066,7 @@ public class GCPlayerHandler {
                     stats.setNewAdventureSpawn(false);
                 }
 
-                Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCDimensionUtil.getDimensionID(player.world), new Object[]{}), player);
+                Galacticraft.packetPipeline.sendTo(new PacketResetThirdPerson(player.world), player);
             }
 
             if (player.world.provider instanceof WorldProviderSpaceStation || player.world.provider instanceof IZeroGDimension || player.world.provider instanceof WorldProviderAsteroids) {
@@ -1110,7 +1112,7 @@ public class GCPlayerHandler {
         this.checkShield(player, stats);
 
         if (isInGCDimension && (stats.isOxygenSetupValid() != stats.isLastOxygenSetupValid() || tick % 100 == 0)) {
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_OXYGEN_VALIDITY, player.world.provider.getDimension(), new Object[]{stats.isOxygenSetupValid()}), player);
+            Galacticraft.packetPipeline.sendTo(new PacketOxygenValidity(player.world, stats.isOxygenSetupValid()), player);
         }
 
         this.throwMeteors(player);

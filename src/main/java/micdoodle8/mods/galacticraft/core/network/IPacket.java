@@ -20,4 +20,30 @@ public interface IPacket {
     void handleServerSide(EntityPlayer player);
 
     int getDimensionID();
+
+    /**
+     * Marker for packets that only travel server → client.
+     * <p>
+     * Packets implementing this interface inherit a default no-op
+     * {@link #handleServerSide}, so they only need to override
+     * {@link #handleClientSide}.
+     */
+    interface Clientbound extends IPacket {
+        @Override
+        default void handleServerSide(EntityPlayer player) {
+        }
+    }
+
+    /**
+     * Marker for packets that only travel client → server.
+     * <p>
+     * Packets implementing this interface inherit a default no-op
+     * {@link #handleClientSide}, so they only need to override
+     * {@link #handleServerSide}.
+     */
+    interface Serverbound extends IPacket {
+        @Override
+        default void handleClientSide(EntityPlayer player) {
+        }
+    }
 }

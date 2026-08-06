@@ -11,7 +11,4 @@ public interface BiomeAccessor {
 
     @Invoker("getHeightVariation")
     float invokeGetHeightVariation();
-
-    @Invoker("getWaterColor")
-    int invokeGetWaterColor();
 }

@@ -21,14 +21,12 @@ import micdoodle8.mods.galacticraft.core.energy.item.ItemElectricBase;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlockWithInventory;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
 import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
-import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.world.ChunkLoadingCallback;
 import micdoodle8.mods.galacticraft.core.world.IChunkLoader;
 import micdoodle8.mods.galacticraft.planets.mars.ConfigManagerMars;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMars;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars.EnumSimplePacketMars;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketLaunchControllerUpdate;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.inventory.ISidedInventory;
@@ -121,8 +119,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
             }
         } else {
             if (this.frequency == -1 && this.destFrequency == -1) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(this.world), new Object[]
-                        {5, this.getPos(), 0}));
+                Galacticraft.packetPipeline.sendToServer(new PacketLaunchControllerUpdate(world, 5, this.getPos(), 0));
             }
         }
     }
@@ -357,6 +354,7 @@ public class TileEntityLaunchController extends TileBaseElectricBlockWithInvento
         }
     }
 
+    @Override
     public boolean validFrequency() {
         this.checkDestFrequencyValid();
         return !this.getDisabled(0) && this.hasEnoughEnergyToRun && this.frequencyValid && this.destFrequencyValid;

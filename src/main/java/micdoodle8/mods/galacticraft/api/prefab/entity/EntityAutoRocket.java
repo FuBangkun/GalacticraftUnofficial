@@ -28,13 +28,14 @@ import micdoodle8.mods.galacticraft.core.blocks.BlockLandingPadFull;
 import micdoodle8.mods.galacticraft.core.client.sounds.SoundUpdaterRocket;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.event.EventLandingPadRemoval;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityLandingPad;
 import micdoodle8.mods.galacticraft.core.util.*;
 import net.minecraft.block.Block;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.SoundEvents;
@@ -57,7 +58,6 @@ import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
@@ -405,8 +405,22 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     protected static final ThreadLocal<Vector3> SHARED_MOTION = ThreadLocal.withInitial(Vector3::new);
 
     /**
+     * Returns an Object[] containing the first passenger EntityLivingBase,
+     * or EMPTY_RIDER if no passenger is present.
+     * Ensures flame particles do not burn the rocket rider.
+     */
+    protected Object[] getRiderArray() {
+        var passengers = this.getPassengers();
+        if (!passengers.isEmpty() && passengers.getFirst() instanceof EntityLivingBase living) {
+            return new Object[]{living};
+        }
+        return EMPTY_RIDER;
+    }
+
+    /**
      * Zero-allocation particle spawn helper.
      * Uses ThreadLocal Vector3 pools instead of `new Vector3()` — eliminates GC pressure from particle rendering.
+     * Automatically resolves the first passenger as the riding entity to prevent flame damage.
      */
     protected void spawnFlameFast(String particle, double px, double py, double pz, double mx, double my, double mz, Object[] rider) {
         Vector3 pos = SHARED_POS.get();
@@ -417,7 +431,7 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         motion.x = mx;
         motion.y = my;
         motion.z = mz;
-        Galacticraft.proxy.spawnParticle(particle, pos, motion, rider);
+        Galacticraft.proxy.spawnParticle(particle, pos, motion, getRiderArray());
     }
 
     public abstract boolean isPlayerRocket();
@@ -511,9 +525,9 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
+    public void decodeFrom(ByteBuf source) {
         if (!this.world.isRemote) {
-            double clientPosY = buffer.readDouble();
+            double clientPosY = source.readDouble();
             if (!Double.isNaN(clientPosY) && this.hasValidFuel()) {
                 if (this.launchPhase == EnumLaunchPhase.LAUNCHED.ordinal() && clientPosY > this.posY) {
                     this.motionY += (clientPosY - this.posY) / 40D;
@@ -525,9 +539,9 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
         }
 
         int launchPhaseLast = this.launchPhase;
-        super.decodePacketdata(buffer);
-        this.fuelTank.setFluid(new FluidStack(GCFluids.fluidFuel, buffer.readInt()));
-        boolean landingNew = buffer.readBoolean();
+        super.decodeFrom(source);
+        this.fuelTank.setFluid(new FluidStack(GCFluids.fluidFuel, source.readInt()));
+        boolean landingNew = source.readBoolean();
 
         if (landingNew && launchPhaseLast != EnumLaunchPhase.LANDING.ordinal()) {
             if (this.rocketSoundUpdater != null) {
@@ -536,17 +550,17 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
             this.rocketSoundUpdater = null;
         }
 
-        this.destinationFrequency = buffer.readInt();
+        this.destinationFrequency = source.readInt();
 
-        if (buffer.readBoolean()) {
-            this.targetVec = new BlockPos(buffer.readInt(), buffer.readInt(), buffer.readInt());
+        if (source.readBoolean()) {
+            this.targetVec = new BlockPos(source.readInt(), source.readInt(), source.readInt());
         }
 
-        double motX = buffer.readDouble() / 8000.0D;
-        double motY = buffer.readDouble() / 8000.0D;
-        double motZ = buffer.readDouble() / 8000.0D;
-        double lastMotY = buffer.readDouble() / 8000.0D;
-        double lastLastMotY = buffer.readDouble() / 8000.0D;
+        double motX = source.readDouble() / 8000.0D;
+        double motY = source.readDouble() / 8000.0D;
+        double motZ = source.readDouble() / 8000.0D;
+        double lastMotY = source.readDouble() / 8000.0D;
+        double lastLastMotY = source.readDouble() / 8000.0D;
 
         if (!this.hasValidFuel()) {
             this.motionX = motX;
@@ -560,18 +574,18 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
             this.stacks = NonNullList.withSize(this.getSizeInventory(), ItemStack.EMPTY);
         }
 
-        this.setWaitForPlayer(buffer.readBoolean());
+        this.setWaitForPlayer(source.readBoolean());
 
-        this.statusMessage = ByteBufUtils.readUTF8String(buffer);
+        this.statusMessage = ByteBufUtils.readUTF8String(source);
         if (this.statusMessage.isEmpty()) {
             this.statusMessage = null;
         }
-        this.statusMessageCooldown = buffer.readInt();
-        this.lastStatusMessageCooldown = buffer.readInt();
-        this.statusValid = buffer.readBoolean();
+        this.statusMessageCooldown = source.readInt();
+        this.lastStatusMessageCooldown = source.readInt();
+        this.statusValid = source.readBoolean();
 
         if (this.world.isRemote) {
-            int shouldBeMountedId = buffer.readInt();
+            int shouldBeMountedId = source.readInt();
             if (this.getPassengers().isEmpty()) {
                 if (shouldBeMountedId > -1) {
                     var entity = FMLClientHandler.instance().getWorldClient().getEntityByID(shouldBeMountedId);
@@ -597,51 +611,51 @@ public abstract class EntityAutoRocket extends EntitySpaceshipBase implements IL
             }
         }
 
-        this.statusColour = ByteBufUtils.readUTF8String(buffer);
+        this.statusColour = ByteBufUtils.readUTF8String(source);
         if (this.statusColour.isEmpty()) {
             this.statusColour = null;
         }
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> list) {
+    public void encodeTo(ByteBuf target) {
         if (this.world.isRemote) {
             if (this.getPassengers().contains(FMLClientHandler.instance().getClientPlayerEntity()) && this.hasValidFuel()) {
-                list.add(this.posY);
+                target.writeDouble(this.posY);
             } else {
-                list.add(Double.NaN);
+                target.writeDouble(Double.NaN);
             }
         }
-        super.getNetworkedData(list);
+        super.encodeTo(target);
 
-        list.add(this.fuelTank.getFluidAmount());
-        list.add(this.launchPhase == EnumLaunchPhase.LANDING.ordinal());
-        list.add(this.destinationFrequency);
-        list.add(this.targetVec != null);
+        target.writeInt(this.fuelTank.getFluidAmount());
+        target.writeBoolean(this.launchPhase == EnumLaunchPhase.LANDING.ordinal());
+        target.writeInt(this.destinationFrequency);
+        target.writeBoolean(this.targetVec != null);
 
         if (this.targetVec != null) {
-            list.add(this.targetVec.getX());
-            list.add(this.targetVec.getY());
-            list.add(this.targetVec.getZ());
+            target.writeDouble(this.targetVec.getX());
+            target.writeDouble(this.targetVec.getY());
+            target.writeDouble(this.targetVec.getZ());
         }
 
-        list.add(this.motionX * 8000.0D);
-        list.add(this.motionY * 8000.0D);
-        list.add(this.motionZ * 8000.0D);
-        list.add(this.lastMotionY * 8000.0D);
-        list.add(this.lastLastMotionY * 8000.0D);
+        target.writeDouble(this.motionX * 8000.0D);
+        target.writeDouble(this.motionY * 8000.0D);
+        target.writeDouble(this.motionZ * 8000.0D);
+        target.writeDouble(this.lastMotionY * 8000.0D);
+        target.writeDouble(this.lastLastMotionY * 8000.0D);
 
-        list.add(this.getWaitForPlayer());
+        target.writeBoolean(this.getWaitForPlayer());
 
-        list.add(this.statusMessage != null ? this.statusMessage : "");
-        list.add(this.statusMessageCooldown);
-        list.add(this.lastStatusMessageCooldown);
-        list.add(this.statusValid);
+        ByteBufUtils.writeUTF8String(target, this.statusMessage != null ? this.statusMessage : "");
+        target.writeInt(this.statusMessageCooldown);
+        target.writeInt(this.lastStatusMessageCooldown);
+        target.writeBoolean(this.statusValid);
 
         if (!this.world.isRemote) {
-            list.add(this.getPassengers().isEmpty() ? -1 : this.getPassengers().getFirst().getEntityId());
+            target.writeInt(this.getPassengers().isEmpty() ? -1 : this.getPassengers().getFirst().getEntityId());
         }
-        list.add(this.statusColour != null ? this.statusColour : "");
+        ByteBufUtils.writeUTF8String(target, this.statusColour != null ? this.statusColour : "");
     }
 
     @Override

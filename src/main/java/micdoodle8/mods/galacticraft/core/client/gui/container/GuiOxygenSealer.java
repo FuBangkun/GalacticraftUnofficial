@@ -14,13 +14,10 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
 import micdoodle8.mods.galacticraft.core.fluid.OxygenPressureProtocol;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerOxygenSealer;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDisableableButton;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenSealer;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCRenderUtil;
-import micdoodle8.mods.galacticraft.core.util.GCOpenContainer;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -56,8 +53,7 @@ public class GuiOxygenSealer extends GuiContainerGC {
     @Override
     protected void actionPerformed(GuiButton par1GuiButton) {
         if (par1GuiButton.id == 0) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
-                    {this.sealer.getPos(), 0}));
+            Galacticraft.packetPipeline.sendToServer(new PacketDisableableButton(this.mc.world, this.sealer.getPos(), 0));
         }
     }
 

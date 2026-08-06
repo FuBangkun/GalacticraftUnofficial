@@ -13,8 +13,7 @@ import micdoodle8.mods.galacticraft.api.transmission.tile.INetworkConnection;
 import micdoodle8.mods.galacticraft.api.transmission.tile.ITransmitter;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.EnergyUtil;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketWireBounds;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 import net.minecraft.block.Block;
@@ -47,8 +46,8 @@ public abstract class BlockTransmitter extends BlockAdvanced {
 
         TileEntity tile = worldIn.getTileEntity(pos);
 
-        Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_UPDATE_WIRE_BOUNDS, GCDimensionUtil.getDimensionID(worldIn), new Object[]
-                {pos}), new NetworkRegistry.TargetPoint(GCDimensionUtil.getDimensionID(worldIn), pos.getX(), pos.getY(), pos.getZ(), 10.0D));
+        Galacticraft.packetPipeline.sendToAllAround(new PacketWireBounds(worldIn, pos),
+                new NetworkRegistry.TargetPoint(GCDimensionUtil.getDimensionID(worldIn), pos.getX(), pos.getY(), pos.getZ(), 10.0D));
 
         if (tile instanceof INetworkConnection) {
             ((INetworkConnection) tile).refresh();

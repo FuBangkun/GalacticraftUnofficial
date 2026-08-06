@@ -12,10 +12,10 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.DynamicTextureProper;
 import micdoodle8.mods.galacticraft.core.client.screen.DrawGameScreen;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketOverworldImage;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketRequestData;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
-import micdoodle8.mods.galacticraft.mixin.early.BiomeAccessor;
+import micdoodle8.mods.galacticraft.mixin.early.BiomeAccessorClient;
 import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
@@ -132,7 +132,7 @@ public class MapUtil {
                 e.printStackTrace();
             }
         }
-        Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]{}));
+        Galacticraft.packetPipeline.sendToServer(new PacketRequestData(FMLClientHandler.instance().getClient().world, PacketRequestData.Type.OVERWORLD_IMAGE));
         ClientProxyCore.earthTextureRequestSent = true;
         DrawGameScreen.reusableMap = new DynamicTexture(MapUtil.SIZE_STD2, MapUtil.SIZE_STD2);
         MapUtil.biomecolors.clear();
@@ -289,15 +289,12 @@ public class MapUtil {
             int halfSize = map.length / 2;
             byte[] largeMapPartA = Arrays.copyOf(map, halfSize);
             byte[] largeMapPartB = Arrays.copyOfRange(map, halfSize, map.length);
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(client.world), new Object[]
-                    {cx, map.length, largeMapPartA}), client);
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(client.world), new Object[]
-                    {cx + 1, map.length, largeMapPartB}), client);
+            Galacticraft.packetPipeline.sendTo(new PacketOverworldImage(GCDimensionUtil.getDimensionID(client.world), cx, map.length, largeMapPartA), client);
+            Galacticraft.packetPipeline.sendTo(new PacketOverworldImage(GCDimensionUtil.getDimensionID(client.world), cx + 1, map.length, largeMapPartB), client);
         } else if (map.length < 1040000) // That's about the limit on a Forge
         // packet length
         {
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(client.world), new Object[]
-                    {cx, cz, map}), client);
+            Galacticraft.packetPipeline.sendTo(new PacketOverworldImage(GCDimensionUtil.getDimensionID(client.world), cx, cz, map), client);
         }
     }
 
@@ -306,15 +303,12 @@ public class MapUtil {
             int halfSize = map.length / 2;
             byte[] largeMapPartA = Arrays.copyOf(map, halfSize);
             byte[] largeMapPartB = Arrays.copyOfRange(map, halfSize, map.length);
-            GCNetworkUtil.sendToAllDimensions(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, new Object[]
-                    {cx, map.length, largeMapPartA});
-            GCNetworkUtil.sendToAllDimensions(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, new Object[]
-                    {cx + 1, map.length, largeMapPartB});
+            GCNetworkUtil.sendToAllDimensions(new PacketOverworldImage(0, cx, map.length, largeMapPartA));
+            GCNetworkUtil.sendToAllDimensions(new PacketOverworldImage(0, cx + 1, map.length, largeMapPartB));
         } else if (map.length < 1040000) // That's about the limit on a Forge
         // packet length
         {
-            GCNetworkUtil.sendToAllDimensions(EnumSimplePacket.C_SEND_OVERWORLD_IMAGE, new Object[]
-                    {cx, cz, map});
+            GCNetworkUtil.sendToAllDimensions(new PacketOverworldImage(0, cx, cz, map));
         }
     }
 
@@ -856,8 +850,7 @@ public class MapUtil {
                 clientRequests.add(filename.getName());
                 // Galacticraft.logger.debug("Info: Client requested map file" +
                 // filename.getName());
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_MAP_IMAGE, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
-                        {dim, cx, cz}));
+                Galacticraft.packetPipeline.sendToServer(new PacketRequestData(FMLClientHandler.instance().getClient().world, PacketRequestData.Type.MAP_IMAGE, cx, cz, dim));
             }
             return true;
         }
@@ -922,7 +915,7 @@ public class MapUtil {
 
     private static int getBiomeBasecolor(int biomeId) {
         Biome biomegenbase = Biome.REGISTRY.getObjectById(biomeId);
-        return biomegenbase == null ? ((BiomeAccessor) Biomes.OCEAN).invokeGetWaterColor() : ((BiomeAccessor) biomegenbase).invokeGetWaterColor();
+        return biomegenbase == null ? ((BiomeAccessorClient) Biomes.OCEAN).invokeGetWaterColor() : ((BiomeAccessorClient) biomegenbase).invokeGetWaterColor();
     }
 
     public static int convertBiomecolor(int in, int height) {

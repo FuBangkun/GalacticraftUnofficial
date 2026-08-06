@@ -10,9 +10,10 @@ package micdoodle8.mods.galacticraft.planets.venus.client.gui;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementSpinner;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketLaserTurretUpdate;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
-import micdoodle8.mods.galacticraft.planets.venus.network.PacketSimpleVenus;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketOpenLaserTurretGui;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityLaserTurret;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -22,7 +23,6 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiLaserTurretEditPriority extends GuiScreen implements GuiElementSpinner.ISpinnerCallback {
     private static final ResourceLocation BACKGROUND_TEXTURE = new ResourceLocation(Reference.MOD_ID, "textures/gui/laser_turret_edit.png");
@@ -65,11 +65,7 @@ public class GuiLaserTurretEditPriority extends GuiScreen implements GuiElementS
     @Override
     protected void keyTyped(char keyChar, int keyID) throws IOException {
         if (keyID == Keyboard.KEY_ESCAPE) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
-                    PacketSimpleVenus.EnumSimplePacketVenus.S_OPEN_LASER_TURRET_GUI,
-                    GCDimensionUtil.getDimensionID(this.laserTurret.getWorld()),
-                    new Object[]{this.laserTurret.getPos()}
-            ));
+            Galacticraft.packetPipeline.sendToServer(new PacketOpenLaserTurretGui(this.laserTurret.getWorld(), this.laserTurret.getPos()));
         } else {
             super.keyTyped(keyChar, keyID);
         }
@@ -124,14 +120,9 @@ public class GuiLaserTurretEditPriority extends GuiScreen implements GuiElementS
         this.laserTurret.priorityLowestHealth = (spinner == this.priorityLowestHealth) ? newVal : this.priorityLowestHealth.value;
         this.laserTurret.priorityHighestHealth = (spinner == this.priorityHighestHealth) ? newVal : this.priorityHighestHealth.value;
 
-        int dimId = GCDimensionUtil.getDimensionID(this.mc.world);
-
-        Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
-                PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, dimId, new Object[]{3, this.laserTurret.getPos(), this.laserTurret.priorityClosest}));
-        Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
-                PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, dimId, new Object[]{4, this.laserTurret.getPos(), this.laserTurret.priorityLowestHealth}));
-        Galacticraft.packetPipeline.sendToServer(new PacketSimpleVenus(
-                PacketSimpleVenus.EnumSimplePacketVenus.S_UPDATE_ADVANCED_GUI, dimId, new Object[]{5, this.laserTurret.getPos(), this.laserTurret.priorityHighestHealth}));
+        Galacticraft.packetPipeline.sendToServer(new PacketLaserTurretUpdate(mc.world, 3, this.laserTurret.getPos(), this.laserTurret.priorityClosest));
+        Galacticraft.packetPipeline.sendToServer(new PacketLaserTurretUpdate(mc.world, 4, this.laserTurret.getPos(), this.laserTurret.priorityLowestHealth));
+        Galacticraft.packetPipeline.sendToServer(new PacketLaserTurretUpdate(mc.world, 5, this.laserTurret.getPos(), this.laserTurret.priorityHighestHealth));
     }
 
     @Override

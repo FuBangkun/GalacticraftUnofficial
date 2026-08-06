@@ -26,8 +26,7 @@ import micdoodle8.mods.galacticraft.api.event.client.CelestialBodyRenderEvent;
 import micdoodle8.mods.galacticraft.api.recipe.SpaceStationRecipe;
 import micdoodle8.mods.galacticraft.api.world.SpaceStationType;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.*;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.tick.KeyHandlerClient;
 import micdoodle8.mods.galacticraft.core.util.*;
@@ -60,7 +59,6 @@ import java.nio.FloatBuffer;
 import java.util.*;
 import micdoodle8.mods.galacticraft.core.util.SpaceStationData;
 import micdoodle8.mods.galacticraft.core.util.GCText;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiCelestialSelection extends GuiScreen {
 
@@ -219,47 +217,6 @@ public class GuiCelestialSelection extends GuiScreen {
         CelestialNode node = celestialBody instanceof CelestialNode ? celestialBody : null;
         boolean isPlanet = GalaxyRegistry.getPlanets().contains(node);
         return 3.0F * celestialBody.getRelativeDistanceFromCenter().unScaledDistance() * (isPlanet ? 25.0F : 1.0F / 5.0F);
-    }
-
-    protected List<CelestialNode> getSiblings(CelestialNode celestialBody) {
-        List<CelestialNode> bodyList = Lists.newArrayList();
-        CelestialNode node = celestialBody instanceof CelestialNode ? celestialBody : null;
-
-        if (node != null) {
-            if (GalaxyRegistry.getPlanets().contains(node)) {
-                CelestialNode solarSystem = GalaxyRegistry.getParentSolarSystem(node);
-
-                for (CelestialNode planet : GalaxyRegistry.getPlanets()) {
-                    CelestialNode solarSystem1 = GalaxyRegistry.getParentSolarSystem(planet);
-
-                    if (solarSystem1 != null && solarSystem1.equals(solarSystem)) {
-                        bodyList.add(planet);
-                    }
-                }
-            } else if (GalaxyRegistry.getMoons().contains(node) || GalaxyRegistry.isSpaceStation(node)) {
-                CelestialNode planet = GalaxyRegistry.getParentPlanet(node);
-
-                for (CelestialNode moon : GalaxyRegistry.getMoons()) {
-                    CelestialNode planet1 = GalaxyRegistry.getParentPlanet(moon);
-
-                    if (planet1 != null && planet1.equals(planet)) {
-                        bodyList.add(moon);
-                    }
-                }
-
-                for (CelestialNode station : GalaxyRegistry.getSpaceStations()) {
-                    CelestialNode planet1 = GalaxyRegistry.getParentPlanet(station);
-
-                    if (planet1 != null && planet1.equals(planet)) {
-                        bodyList.add(station);
-                    }
-                }
-            }
-        }
-
-        Collections.sort(bodyList);
-
-        return bodyList;
     }
 
     protected List<CelestialNode> getChildren(Object object) {
@@ -523,7 +480,7 @@ public class GuiCelestialSelection extends GuiScreen {
                     if (dimension.contains("$")) {
                         this.mc.gameSettings.thirdPersonView = 0;
                     }
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_TELEPORT_ENTITY, GCDimensionUtil.getDimensionID(mc.world), new Object[]{dimensionID}));
+                    Galacticraft.packetPipeline.sendToServer(new PacketTeleportEntity(mc.world, dimensionID));
 
                     mc.displayGuiScreen(new GuiTeleporting(dimensionID));
                 } catch (Exception e) {
@@ -597,7 +554,8 @@ public class GuiCelestialSelection extends GuiScreen {
                     SpaceStationRecipe recipe = SpaceStationData.getSpaceStationRecipe(this.selectedBody.getDimensionID());
                     if (recipe != null && this.canCreateSpaceStation(this.selectedBody)) {
                         if (recipe.matches(this.mc.player, false) || this.mc.player.capabilities.isCreativeMode) {
-                            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_BIND_SPACE_STATION_ID, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]{this.selectedBody.getDimensionID()}));
+                            Galacticraft.packetPipeline.sendToServer(
+                                    new PacketBindSpaceStation(mc.world, this.selectedBody.getDimensionID()));
                             // Zoom in on Overworld to show the new SpaceStation
                             // if not already zoomed
                             if (!this.isZoomed()) {
@@ -658,7 +616,8 @@ public class GuiCelestialSelection extends GuiScreen {
                             Integer spacestationID = data != null ? data.getStationDimensionID() : null;
                             if (spacestationID != null) {
                                 data.setStationName(this.renamingString);
-                                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_RENAME_SPACE_STATION, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]{this.renamingString, spacestationID}));
+                                Galacticraft.packetPipeline.sendToServer(
+                                        new PacketRenameSpaceStation(mc.world, this.renamingString, spacestationID));
                             }
                         }
                     }

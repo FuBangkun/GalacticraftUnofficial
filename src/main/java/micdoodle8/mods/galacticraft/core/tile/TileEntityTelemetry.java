@@ -14,8 +14,7 @@ import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketTelemetryUpdate;
 import micdoodle8.mods.galacticraft.core.util.DimensionLookup;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
@@ -259,8 +258,8 @@ public class TileEntityTelemetry extends TileEntity implements ITickable {
             } else {
                 name = "";
             }
-            Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_UPDATE_TELEMETRY, this.world.provider.getDimension(), new Object[]
-                            {this.getPos(), name, data[0], data[1], data[2], data[3], data[4], strUUID}),
+            Galacticraft.packetPipeline.sendToAllAround(
+                    new PacketTelemetryUpdate(world, this.getPos(), name, data[0], data[1], data[2], data[3], data[4], strUUID),
                     new TargetPoint(this.world.provider.getDimension(), this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), 320D));
         }
     }
@@ -282,6 +281,25 @@ public class TileEntityTelemetry extends TileEntity implements ITickable {
         for (int i = 2; i < 7; i++) {
             this.clientData[i - 2] = (Integer) data.get(i);
         }
+    }
+
+    /** Overload for strongly-typed PacketTelemetryUpdate. */
+    @SideOnly(Side.CLIENT)
+    public void receiveUpdate(PacketTelemetryUpdate packet) {
+        String name = packet.name();
+        int dimID = packet.getDimensionID();
+        if (name.startsWith("$")) {
+            this.clientClass = EntityPlayerMP.class;
+            String strName = name.substring(1);
+            this.clientName = strName;
+            this.clientGameProfile = PlayerUtil.getSkinForName(strName, packet.uuid(), dimID);
+        } else {
+            EntityEntry entityEntry = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(name));
+            this.clientClass = entityEntry == null ? null : entityEntry.getEntityClass();
+        }
+        int[] data = packet.data();
+        this.clientData = new int[5];
+        System.arraycopy(data, 0, this.clientData, 0, 5);
     }
 
     @Override

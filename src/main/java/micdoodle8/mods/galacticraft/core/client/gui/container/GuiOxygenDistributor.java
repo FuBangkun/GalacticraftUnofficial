@@ -14,13 +14,10 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox.I
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerOxygenDistributor;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketAdvancedGuiClick;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenDistributor;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCRenderUtil;
-import micdoodle8.mods.galacticraft.core.util.GCOpenContainer;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -156,8 +153,7 @@ public class GuiOxygenDistributor extends GuiContainerGC implements ICheckBoxCal
     @Override
     public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected) {
         this.distributor.setBubbleVisible(newSelected);
-        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                {6, this.distributor.getPos(), newSelected ? 1 : 0}));
+        Galacticraft.packetPipeline.sendToServer(new PacketAdvancedGuiClick(mc.world, 6, this.distributor.getPos(), newSelected ? 1 : 0));
     }
 
     @Override

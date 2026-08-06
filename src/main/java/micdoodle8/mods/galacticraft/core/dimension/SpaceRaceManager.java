@@ -14,8 +14,7 @@ import micdoodle8.mods.galacticraft.api.celestial.GalaxyRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketSpaceRaceData;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
@@ -128,11 +127,11 @@ public class SpaceRaceManager {
             objList.add(spaceRace.getPlayerNames().toArray(new String[0]));
 
             if (toPlayer != null) {
-                Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACE_RACE_DATA, GCDimensionUtil.getDimensionID(toPlayer.world), objList), toPlayer);
+                Galacticraft.packetPipeline.sendTo(new PacketSpaceRaceData(toPlayer.world, spaceRace.getSpaceRaceID(), spaceRace.getTeamName(), spaceRace.getFlagData(), spaceRace.getTeamColor(), spaceRace.getPlayerNames().toArray(new String[0])), toPlayer);
                 spaceRace.updatePlayerSchematics(toPlayer);
             } else {
                 for (WorldServer server : theServer.worlds) {
-                    Galacticraft.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACE_RACE_DATA, GCDimensionUtil.getDimensionID(server), objList),
+                    Galacticraft.packetPipeline.sendToDimension(new PacketSpaceRaceData(GCDimensionUtil.getDimensionID(server), spaceRace.getSpaceRaceID(), spaceRace.getTeamName(), spaceRace.getFlagData(), spaceRace.getTeamColor(), spaceRace.getPlayerNames().toArray(new String[0])),
                             GCDimensionUtil.getDimensionID(server));
                 }
             }

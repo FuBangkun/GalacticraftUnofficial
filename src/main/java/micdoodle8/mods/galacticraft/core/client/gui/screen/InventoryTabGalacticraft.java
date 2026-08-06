@@ -10,10 +10,8 @@ package micdoodle8.mods.galacticraft.core.client.gui.screen;
 import micdoodle8.mods.galacticraft.api.client.tabs.AbstractTab;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketExtendedInventory;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.client.FMLClientHandler;
 
@@ -24,8 +22,7 @@ public class InventoryTabGalacticraft extends AbstractTab {
 
     @Override
     public void onTabClicked() {
-        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_OPEN_EXTENDED_INVENTORY, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
-                {}));
+        Galacticraft.packetPipeline.sendToServer(new PacketExtendedInventory(FMLClientHandler.instance().getClient().world));
         ClientProxyCore.playerClientHandler.onBuild(0, FMLClientHandler.instance().getClientPlayerEntity());
     }
 

@@ -130,18 +130,20 @@ public class TileEntityLaserTurret extends TileBaseElectricBlockWithInventory im
     }
 
     @Override
-    public void addExtraNetworkedData(List<Object> networkedList) {
+    public void writeExtraNetworkedData(ByteBuf target) {
         if (!this.world.isRemote) {
-            networkedList.add(players.size());
-            networkedList.addAll(players);
-            networkedList.add(entities.size());
-            for (ResourceLocation res : entities) {
-                networkedList.add(res.toString());
+            target.writeInt(players.size());
+            for (String player : players) {
+                ByteBufUtils.writeUTF8String(target, player);
             }
-            networkedList.add(ownerUUID != null);
+            target.writeInt(entities.size());
+            for (ResourceLocation res : entities) {
+                ByteBufUtils.writeUTF8String(target, res.toString());
+            }
+            target.writeBoolean(ownerUUID != null);
             if (ownerUUID != null) {
-                networkedList.add(ownerUUID.getMostSignificantBits());
-                networkedList.add(ownerUUID.getLeastSignificantBits());
+                target.writeLong(ownerUUID.getMostSignificantBits());
+                target.writeLong(ownerUUID.getLeastSignificantBits());
             }
         }
     }

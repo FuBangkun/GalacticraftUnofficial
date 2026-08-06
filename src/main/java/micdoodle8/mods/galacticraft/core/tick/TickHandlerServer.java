@@ -23,8 +23,7 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.fluid.FluidNetwork;
 import micdoodle8.mods.galacticraft.core.fluid.ThreadFindSeal;
 import micdoodle8.mods.galacticraft.core.network.GalacticraftPacketHandler;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.*;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidTank;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityFluidTransmitter;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenSealer;
@@ -253,8 +252,7 @@ public class TickHandlerServer {
                     }
 
                     stats.setTeleportCooldown(10);
-                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_CLOSE_GUI, GCDimensionUtil.getDimensionID(change.getPlayer().world), new Object[]
-                            {}), change.getPlayer());
+                    Galacticraft.packetPipeline.sendTo(new PacketCloseGui(change.getPlayer().world), change.getPlayer());
                 } catch (Exception e) {
                     Galacticraft.LOGGER.error("Error occurred when attempting to transfer entity to dimension: {}", change.getDimensionId());
                     e.printStackTrace();
@@ -327,8 +325,9 @@ public class TickHandlerServer {
                                     footprintMap.put(chunkKey, footprints);
                                     mapChanged = true;
 
-                                    Galacticraft.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_FOOTPRINT_LIST, world.provider.getDimension(), new Object[]
-                                            {chunkKey, footprints.toArray(new Footprint[0])}), world.provider.getDimension());
+                                    Galacticraft.packetPipeline.sendToDimension(
+                                            new PacketFootprintList(world, chunkKey, footprints.toArray(new Footprint[0])),
+                                            world.provider.getDimension());
                                 }
                             }
                         }
@@ -347,8 +346,9 @@ public class TickHandlerServer {
                     for (WorldServer world : worlds) {
                         if (GCDimensionUtil.getDimensionID(world) == targetPoint.dim) {
                             long chunkKey = ChunkPos.asLong(targetPoint.x >> 4, targetPoint.z >> 4);
-                            Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_FOOTPRINTS_REMOVED, GCDimensionUtil.getDimensionID(world), new Object[]
-                                    {chunkKey, new BlockVec3(targetPoint.x, targetPoint.y, targetPoint.z)}), new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
+                            Galacticraft.packetPipeline.sendToAllAround(
+                                    new PacketFootprintRemoved(world, chunkKey, new BlockVec3(targetPoint.x, targetPoint.y, targetPoint.z)),
+                                    new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
 
 //                            Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(world.provider.dimensionId);
 //

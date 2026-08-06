@@ -35,7 +35,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldServer;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, IInventory, IWorldTransferCallback {
@@ -187,24 +186,22 @@ public class EntityCargoRocket extends EntityAutoRocket implements IRocketType, 
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
-        this.rocketType = EnumRocketType.values()[buffer.readInt()];
-        super.decodePacketdata(buffer);
-        this.posX = buffer.readDouble() / 8000.0D;
-        this.posY = buffer.readDouble() / 8000.0D;
-        this.posZ = buffer.readDouble() / 8000.0D;
+    public void decodeFrom(ByteBuf source) {
+        super.decodeFrom(source);
+        this.posX = source.readDouble() / 8000.0D;
+        this.posY = source.readDouble() / 8000.0D;
+        this.posZ = source.readDouble() / 8000.0D;
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> list) {
+    public void encodeTo(ByteBuf target) {
         if (this.world.isRemote) {
             return;
         }
-        list.add(this.rocketType != null ? this.rocketType.getIndex() : 0);
-        super.getNetworkedData(list);
-        list.add(this.posX * 8000.0D);
-        list.add(this.posY * 8000.0D);
-        list.add(this.posZ * 8000.0D);
+        super.encodeTo(target);
+        target.writeDouble(this.posX * 8000.0D);
+        target.writeDouble(this.posY * 8000.0D);
+        target.writeDouble(this.posZ * 8000.0D);
     }
 
     @Override

@@ -19,7 +19,8 @@
     "ParticleManagerMixin",
     "RegionRenderCacheBuilderMixin",
     "RenderChunkMixin",
-    "RenderGlobalMixin"
+    "RenderGlobalMixin",
+    "BiomeAccessorClient"
   ],
   "mixins": [
     "ArmorPropertiesMixin",

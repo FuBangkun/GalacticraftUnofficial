@@ -16,8 +16,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.model.OBJLoaderGC;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRace;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketRequestFlagData;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
 import micdoodle8.mods.galacticraft.core.wrappers.ModelTransformWrapper;
@@ -102,8 +101,7 @@ public class ClientUtil {
             return race.getFlagData();
         }
         if (!ClientProxyCore.flagRequestsSent.contains(playerName) && sendPacket) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
-                    {playerName}));
+            Galacticraft.packetPipeline.sendToServer(new PacketRequestFlagData(FMLClientHandler.instance().getClient().world, playerName));
             ClientProxyCore.flagRequestsSent.add(playerName);
         }
 
@@ -117,8 +115,7 @@ public class ClientUtil {
             return race.getTeamColor();
         }
         if (!ClientProxyCore.flagRequestsSent.contains(playerName) && sendPacket) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REQUEST_FLAG_DATA, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
-                    {playerName}));
+            Galacticraft.packetPipeline.sendToServer(new PacketRequestFlagData(FMLClientHandler.instance().getClient().world, playerName));
             ClientProxyCore.flagRequestsSent.add(playerName);
         }
 

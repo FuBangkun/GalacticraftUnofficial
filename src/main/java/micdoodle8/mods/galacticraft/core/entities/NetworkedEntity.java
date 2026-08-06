@@ -9,7 +9,7 @@ package micdoodle8.mods.galacticraft.core.entities;
 
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;

@@ -14,8 +14,8 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementCheckbox.ICheckBoxCallback;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketAdvancedGuiClick;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDisableableButton;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
@@ -30,7 +30,6 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback {
 
@@ -104,12 +103,10 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
         if (par1GuiButton.enabled) {
             switch (par1GuiButton.id) {
                 case 0:
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                            {this.terraformer.getPos(), 0}));
+                    Galacticraft.packetPipeline.sendToServer(new PacketDisableableButton(mc.world, this.terraformer.getPos(), 0));
                     break;
                 case 1:
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                            {this.terraformer.getPos(), 1}));
+                    Galacticraft.packetPipeline.sendToServer(new PacketDisableableButton(mc.world, this.terraformer.getPos(), 1));
                     break;
                 default:
                     break;
@@ -203,8 +200,7 @@ public class GuiTerraformer extends GuiContainerGC implements ICheckBoxCallback 
     @Override
     public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected) {
         this.terraformer.shouldRenderBubble = newSelected;
-        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                {6, this.terraformer.getPos(), newSelected ? 1 : 0}));
+        Galacticraft.packetPipeline.sendToServer(new PacketAdvancedGuiClick(mc.world, 6, this.terraformer.getPos(), newSelected ? 1 : 0));
     }
 
     @Override

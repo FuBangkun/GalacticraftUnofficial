@@ -19,8 +19,9 @@ import micdoodle8.mods.galacticraft.core.client.model.ModelFlag;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRace;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
 import micdoodle8.mods.galacticraft.core.entities.EntityFlag;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketInviteRacePlayer;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketRemoveRacePlayer;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketStartSpaceRace;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
@@ -44,7 +45,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.*;
 import java.util.Map.Entry;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITextBoxCallback {
     protected static final ResourceLocation texture = new ResourceLocation(Reference.MOD_ID, "textures/gui/gui.png");
@@ -303,8 +303,7 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
                     if (playerToInvite != null && !this.recentlyInvited.containsKey(playerToInvite.value)) {
                         SpaceRace race = SpaceRaceManager.getSpaceRaceFromPlayer(PlayerUtil.getName(this.thePlayer));
                         if (race != null) {
-                            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_INVITE_RACE_PLAYER, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                                    {playerToInvite.value, race.getSpaceRaceID()}));
+                            Galacticraft.packetPipeline.sendToServer(new PacketInviteRacePlayer(mc.world, playerToInvite.value, race.getSpaceRaceID()));
                             this.recentlyInvited.put(playerToInvite.value, 20 * 60);
                         }
                     }
@@ -313,8 +312,7 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
                     if (playerToRemove != null) {
                         SpaceRace race = SpaceRaceManager.getSpaceRaceFromPlayer(PlayerUtil.getName(this.thePlayer));
                         if (race != null) {
-                            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_REMOVE_RACE_PLAYER, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                                    {playerToRemove.value, race.getSpaceRaceID()}));
+                            Galacticraft.packetPipeline.sendToServer(new PacketRemoveRacePlayer(mc.world, playerToRemove.value, race.getSpaceRaceID()));
                         }
                     }
                 }
@@ -544,13 +542,12 @@ public class GuiNewSpaceRace extends GuiScreen implements ICheckBoxCallback, ITe
 
     public void sendSpaceRaceData() {
         if (this.canEdit) {
-            List<Object> objList = new ArrayList<>();
-            objList.add(this.spaceRaceData.getSpaceRaceID());
-            objList.add(this.spaceRaceData.getTeamName());
-            objList.add(this.spaceRaceData.getFlagData());
-            objList.add(this.spaceRaceData.getTeamColor());
-            objList.add(this.spaceRaceData.getPlayerNames().toArray(new String[0]));
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_START_NEW_SPACE_RACE, GCDimensionUtil.getDimensionID(mc.world), objList));
+            Galacticraft.packetPipeline.sendToServer(new PacketStartSpaceRace(mc.world,
+                this.spaceRaceData.getSpaceRaceID(),
+                this.spaceRaceData.getTeamName(),
+                this.spaceRaceData.getFlagData(),
+                this.spaceRaceData.getTeamColor(),
+                this.spaceRaceData.getPlayerNames().toArray(new String[0])));
         }
     }
 

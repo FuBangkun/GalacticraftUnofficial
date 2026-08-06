@@ -17,8 +17,8 @@ import micdoodle8.mods.galacticraft.core.client.gui.GuiIdsCore;
 import micdoodle8.mods.galacticraft.core.entities.EntityBuggy;
 import micdoodle8.mods.galacticraft.core.entities.IControllableEntity;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketOpenFuelGui;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketShipMotion;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
@@ -28,7 +28,6 @@ import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.Entity;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Type;
 import org.lwjgl.input.Keyboard;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class KeyHandlerClient extends KeyHandler {
 
@@ -91,8 +90,7 @@ public class KeyHandlerClient extends KeyHandler {
                 }
             } else if (kb.getKeyCode() == KeyHandlerClient.openFuelGui.getKeyCode()) {
                 if (playerBase.getRidingEntity() instanceof EntitySpaceshipBase || playerBase.getRidingEntity() instanceof EntityBuggy) {
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_OPEN_FUEL_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                            {PlayerUtil.getName(playerBase)}));
+                    Galacticraft.packetPipeline.sendToServer(new PacketOpenFuelGui(mc.world));
                 }
             } else if (kb.getKeyCode() == KeyHandlerClient.toggleAdvGoggles.getKeyCode()) {
                 stats.setUsingAdvancedGoggles(!stats.isUsingAdvancedGoggles());
@@ -129,14 +127,12 @@ public class KeyHandlerClient extends KeyHandler {
                 if (autoRocket.launchPhase == EnumLaunchPhase.LANDING.ordinal()) {
                     if (kb == KeyHandlerClient.leftShiftKey) {
                         autoRocket.motionY -= 0.02D;
-                        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_SHIP_MOTION_Y, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                                {autoRocket.getEntityId(), false}));
+                        Galacticraft.packetPipeline.sendToServer(new PacketShipMotion(mc.world, autoRocket.getEntityId(), false));
                     }
 
                     if (kb == KeyHandlerClient.spaceKey) {
                         autoRocket.motionY += 0.02D;
-                        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_SHIP_MOTION_Y, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                                {autoRocket.getEntityId(), true}));
+                        Galacticraft.packetPipeline.sendToServer(new PacketShipMotion(mc.world, autoRocket.getEntityId(), true));
                     }
                 }
             }

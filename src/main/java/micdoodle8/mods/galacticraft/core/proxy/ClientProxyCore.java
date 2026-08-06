@@ -45,7 +45,7 @@ import micdoodle8.mods.galacticraft.core.inventory.InventoryExtended;
 import micdoodle8.mods.galacticraft.core.items.IItemEnum;
 import micdoodle8.mods.galacticraft.core.items.ItemFood;
 import micdoodle8.mods.galacticraft.core.items.ItemSchematic;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketRequestGearData;
 import micdoodle8.mods.galacticraft.core.tick.KeyHandlerClient;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import micdoodle8.mods.galacticraft.core.tile.*;
@@ -687,7 +687,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
             UUID id = player.getUniqueID();
 
             if (!ClientProxyCore.gearDataRequests.contains(id)) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_GEAR_DATA2, GCDimensionUtil.getDimensionID(player.world), new Object[]{id}));
+                Galacticraft.packetPipeline.sendToServer(new PacketRequestGearData(player.world, 2, id));
                 ClientProxyCore.gearDataRequests.add(id);
             }
         }

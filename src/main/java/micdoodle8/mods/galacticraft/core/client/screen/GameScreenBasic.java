@@ -12,11 +12,9 @@ import micdoodle8.mods.galacticraft.api.client.IGameScreen;
 import micdoodle8.mods.galacticraft.api.client.IScreenManager;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.render.RenderPlanet;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketRequestData;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
-import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
@@ -91,9 +89,7 @@ public class GameScreenBasic implements IGameScreen {
                 } else {
                     this.renderEngine.bindTexture(new ResourceLocation(Reference.MOD_ID, "textures/gui/celestialbodies/earth.png"));
                     if (!ClientProxyCore.earthTextureRequestSent) {
-                        Galacticraft.packetPipeline.sendToServer(
-                                new PacketSimple(PacketSimple.EnumSimplePacket.S_REQUEST_OVERWORLD_IMAGE, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]
-                                        {}));
+                        Galacticraft.packetPipeline.sendToServer(new PacketRequestData(FMLClientHandler.instance().getClient().world, PacketRequestData.Type.OVERWORLD_IMAGE));
                         ClientProxyCore.earthTextureRequestSent = true;
                     }
 //                  Overworld texture is 48x48 in a 64x64 .png file

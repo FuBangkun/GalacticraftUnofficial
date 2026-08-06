@@ -10,6 +10,7 @@ package micdoodle8.mods.galacticraft.core.network;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.core.network.packet.*;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.network.FMLEmbeddedChannel;
@@ -19,18 +20,105 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.EnumMap;
+import java.util.List;
 
 public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<IPacket> {
-
+    /**
+     * Packet class registry. The list index + 1 is the on-wire discriminator ID.
+     * <p>
+     * WARNING: The order of this list IS the network protocol. Never reorder
+     * or insert entries in the middle — only append to the end. Changing any
+     * existing index breaks compatibility with older clients / servers.
+     */
+    private static final List<Class<? extends IPacket>> PACKET_REGISTRY = List.of(
+            PacketRotateRocket.class,           // 1
+            PacketDynamic.class,                // 2
+            PacketFluidNetworkUpdate.class,     // 3
+            PacketEntityUpdate.class,           // 4
+            PacketDynamicInventory.class,       // 5
+            PacketAirRemaining.class,           // 6
+            PacketGearSlotUpdate.class,         // 7
+            PacketSpaceStationList.class,       // 8
+            PacketPlanetsList.class,            // 9
+            PacketConfigOverride.class,         // 10
+            PacketMachineData.class,            // 11
+            PacketIgniteRocket.class,           // 12
+            PacketShipRotation.class,           // 13
+            PacketWakePlayer.class,             // 14
+            PacketLaunchControllerUpdate.class, // 15
+            PacketCargoRocketStatus.class,      // 16
+            PacketSwitchLaunchControllerGui.class, // 17
+            PacketOpenCargoRocketGui.class,     // 18
+            PacketOpenLaunchControllerGui.class,// 19
+            PacketCryogenicSleep.class,         // 20
+            PacketTelepadSend.class,            // 21
+            PacketGrapplePosition.class,        // 22
+            PacketTelepadUpdate.class,          // 23
+            PacketLaserTurretUpdate.class,      // 24
+            PacketOpenLaserTurretGui.class,     // 25
+            PacketModifyLaserTarget.class,      // 26
+            PacketStationSpin.class,            // 27
+            PacketStationData.class,            // 28
+            PacketStationBox.class,             // 29
+            PacketFootprintList.class,          // 30
+            PacketFootprintRemoved.class,       // 31
+            PacketPlayerStats.class,            // 32
+            PacketThermalLevel.class,           // 33
+            PacketOxygenValidity.class,         // 34
+            PacketResetThirdPerson.class,       // 35
+            PacketDimensionList.class,          // 36
+            PacketSchematicList.class,          // 37
+            PacketDisableableButton.class,      // 38
+            PacketAdvancedGuiClick.class,       // 39
+            PacketTelemetryUpdate.class,        // 40
+            PacketGlassRecolor.class,           // 41
+            PacketSparkParticles.class,         // 42
+            PacketWireBounds.class,             // 43
+            PacketRecolorPipe.class,            // 44
+            PacketCloseGui.class,               // 45
+            PacketParaChestGui.class,           // 46
+            PacketLeakData.class,               // 47
+            PacketHangingSchematic.class,       // 48
+            PacketRocketControls.class,         // 49
+            PacketTeleportEntity.class,         // 50
+            PacketSchematicPage.class,          // 51
+            PacketEntityControl.class,          // 52
+            PacketNoClip.class,                 // 53
+            PacketSetEntityFire.class,          // 54
+            PacketOpenFuelGui.class,            // 55
+            PacketShipMotion.class,             // 56
+            PacketBindSpaceStation.class,       // 57
+            PacketRenameSpaceStation.class,     // 58
+            PacketUnlockSchematic.class,        // 59
+            PacketExtendedInventory.class,      // 60
+            PacketSpaceRaceData.class,          // 61
+            PacketAddSchematic.class,           // 62
+            PacketSpaceRaceGui.class,           // 63
+            PacketJoinRaceGui.class,            // 64
+            PacketOverworldImage.class,         // 65
+            PacketPlayerSkin.class,             // 66
+            PacketRequestData.class,            // 67
+            PacketStationClientId.class,        // 68
+            PacketBuildFlags.class,             // 69
+            PacketRequestSkin.class,            // 70
+            PacketRequestFlagData.class,        // 71
+            PacketContainerSlotRefresh.class,   // 72
+            PacketUpdateChecklist.class,        // 73
+            PacketStartSpaceRace.class,         // 74
+            PacketInviteRacePlayer.class,       // 75
+            PacketRemoveRacePlayer.class,       // 76
+            PacketAddRacePlayer.class,          // 77
+            PacketRequestGearData.class,        // 78
+            PacketCompleteCBodyHandshake.class, // 79
+            PacketUpdateSpaceStationData.class, // 80
+            PacketGetCelestialBodyList.class    // 81
+    );
     private EnumMap<Side, FMLEmbeddedChannel> channels;
 
     private GalacticraftChannelHandler() {
-        this.addDiscriminator(0, PacketSimple.class);
-        this.addDiscriminator(1, PacketRotateRocket.class);
-        this.addDiscriminator(2, PacketDynamic.class);
-        this.addDiscriminator(3, PacketFluidNetworkUpdate.class);
-        this.addDiscriminator(4, PacketEntityUpdate.class);
-        this.addDiscriminator(5, PacketDynamicInventory.class);
+        for (int i = 0; i < PACKET_REGISTRY.size(); i++) {
+            this.addDiscriminator(i + 1, PACKET_REGISTRY.get(i));
+        }
     }
 
     public static GalacticraftChannelHandler init() {

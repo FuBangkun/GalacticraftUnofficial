@@ -12,8 +12,8 @@ import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketGrapplePosition;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
-import micdoodle8.mods.galacticraft.planets.asteroids.network.PacketSimpleAsteroids;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -384,8 +384,8 @@ public class EntityGrapple extends Entity implements IProjectile {
 
         if (!this.world.isRemote && (this.ticksInGround - 1) % 10 == 0) {
             Galacticraft.packetPipeline
-                    .sendToAllAround(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.C_UPDATE_GRAPPLE_POS, GCDimensionUtil.getDimensionID(this.world), new Object[]
-                            {this.getEntityId(), new Vector3(this)}), new NetworkRegistry.TargetPoint(GCDimensionUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 150));
+                    .sendToAllAround(new PacketGrapplePosition(this.world, this.getEntityId(), new Vector3(this)),
+                        new NetworkRegistry.TargetPoint(GCDimensionUtil.getDimensionID(this.world), this.posX, this.posY, this.posZ, 150));
         }
     }
 

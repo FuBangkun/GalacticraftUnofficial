@@ -17,8 +17,7 @@ import micdoodle8.mods.galacticraft.core.inventory.ContainerRocketInventory;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityCargoRocket;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars.EnumSimplePacketMars;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketCargoRocketStatus;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.util.ResourceLocation;
@@ -29,7 +28,6 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 @SideOnly(Side.CLIENT)
 public class GuiCargoRocket extends GuiContainerGC {
@@ -62,8 +60,7 @@ public class GuiCargoRocket extends GuiContainerGC {
     @Override
     protected void actionPerformed(GuiButton button) {
         if (button.id == 0) {
-            Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_CARGO_ROCKET_STATUS, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {this.rocket.getEntityId(), 0}));
+            Galacticraft.packetPipeline.sendToServer(new PacketCargoRocketStatus(mc.world, this.rocket.getEntityId()));
         }
     }
 

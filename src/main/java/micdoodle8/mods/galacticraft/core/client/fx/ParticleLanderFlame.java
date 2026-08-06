@@ -8,9 +8,7 @@
 package micdoodle8.mods.galacticraft.core.client.fx;
 
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketSetEntityFire;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.entity.Entity;
@@ -101,8 +99,7 @@ public class ParticleLanderFlame extends Particle {
 
                     if (var5 instanceof EntityLivingBase && !var5.isDead && !var5.isBurning() && !var5.equals(this.ridingEntity)) {
                         var5.setFire(3);
-                        Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_SET_ENTITY_FIRE, GCDimensionUtil.getDimensionID(var5.world), new Object[]
-                                {var5.getEntityId()}));
+                        Galacticraft.packetPipeline.sendToServer(new PacketSetEntityFire(var5.world, var5.getEntityId()));
                     }
                 }
             }

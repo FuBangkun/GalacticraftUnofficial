@@ -15,9 +15,9 @@ import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.items.ItemEmergencyKit;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
-import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAir;
@@ -45,7 +45,6 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.items.ItemHandlerHelper;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
@@ -443,33 +442,31 @@ public class TileEntityEmergencyBox extends TileEntity implements ITickable, IPa
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData) {
+    public void encodeTo(ByteBuf target) {
         if (this.world.isRemote) {
             return;
         }
 
         int data = (this.openN ? 1 : 0) + (this.openW ? 2 : 0) + (this.openS ? 4 : 0) + (this.openE ? 8 : 0);
-        sendData.add((byte) data);
-        sendData.addAll(this.airToRestore);
+        target.writeByte(data);
+        target.writeInt(this.airToRestore.size());
+        for (BlockVec3 v : this.airToRestore) {
+            NetworkUtil.writeBlockVec3(target, v);
+        }
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
+    public void decodeFrom(ByteBuf source) {
         if (this.world.isRemote) {
-            try {
-                int data = buffer.readByte();
-                this.openN = (data & 1) == 1;
-                this.openW = (data & 2) == 2;
-                this.openS = (data & 4) == 4;
-                this.openE = (data & 8) == 8;
-                while (buffer.readableBytes() >= 12) {
-                    int x = buffer.readInt();
-                    int y = buffer.readInt();
-                    int z = buffer.readInt();
-                    this.airToRestore.add(new BlockVec3(x, y, z));
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
+            int data = source.readByte();
+            this.openN = (data & 1) == 1;
+            this.openW = (data & 2) == 2;
+            this.openS = (data & 4) == 4;
+            this.openE = (data & 8) == 8;
+            int size = source.readInt();
+            this.airToRestore.clear();
+            for (int i = 0; i < size; i++) {
+                this.airToRestore.add(NetworkUtil.readBlockVec3(source));
             }
         }
     }

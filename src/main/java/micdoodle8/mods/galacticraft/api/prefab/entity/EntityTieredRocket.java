@@ -23,8 +23,7 @@ import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketRocketControls;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
@@ -231,32 +230,32 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
-        this.rocketType = EnumRocketType.values()[buffer.readInt()];
-        super.decodePacketdata(buffer);
+    public void decodeFrom(ByteBuf source) {
+        this.rocketType = EnumRocketType.values()[source.readInt()];
+        super.decodeFrom(source);
 
-        if (buffer.readBoolean()) {
-            this.posX = buffer.readDouble() / 8000.0D;
-            this.posY = buffer.readDouble() / 8000.0D;
-            this.posZ = buffer.readDouble() / 8000.0D;
+        if (source.readBoolean()) {
+            this.posX = source.readDouble() / 8000.0D;
+            this.posY = source.readDouble() / 8000.0D;
+            this.posZ = source.readDouble() / 8000.0D;
         }
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> list) {
+    public void encodeTo(ByteBuf target) {
         if (this.world.isRemote) {
             return;
         }
-        list.add(this.rocketType != null ? this.rocketType.getIndex() : 0);
-        super.getNetworkedData(list);
+        target.writeInt(this.rocketType != null ? this.rocketType.getIndex() : 0);
+        super.encodeTo(target);
 
         boolean sendPosUpdates = this.ticks < 25 || this.launchPhase < EnumLaunchPhase.LAUNCHED.ordinal();
-        list.add(sendPosUpdates);
+        target.writeBoolean(sendPosUpdates);
 
         if (sendPosUpdates) {
-            list.add(this.posX * 8000.0D);
-            list.add(this.posY * 8000.0D);
-            list.add(this.posZ * 8000.0D);
+            target.writeDouble(this.posX * 8000.0D);
+            target.writeDouble(this.posY * 8000.0D);
+            target.writeDouble(this.posZ * 8000.0D);
         }
     }
 
@@ -382,7 +381,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
             return true;
         } else if (player instanceof EntityPlayerMP playerMP) {
             if (!this.world.isRemote) {
-                Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_DISPLAY_ROCKET_CONTROLS, this.world.provider.getDimension(), new Object[]{}), playerMP);
+                Galacticraft.packetPipeline.sendTo(new PacketRocketControls(this.world), playerMP);
                 var stats = GCPlayerStats.get(playerMP);
                 if (stats != null) {
                     stats.setChatCooldown(0);
@@ -464,6 +463,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
     /**
      * Zero-allocation particle spawn helper.
      * Uses ThreadLocal Vector3 pools instead of `new Vector3()` — eliminates GC pressure from particle rendering.
+     * Automatically resolves the first passenger as the riding entity to prevent flame damage.
      *
      * @param particle the particle name (e.g. "launchFlameLaunched", "launchFlameIdle", "blueflame")
      * @param px       position X
@@ -484,7 +484,7 @@ public abstract class EntityTieredRocket extends EntityAutoRocket implements IRo
         motion.x = mx;
         motion.y = my;
         motion.z = mz;
-        Galacticraft.proxy.spawnParticle(particle, pos, motion, rider);
+        Galacticraft.proxy.spawnParticle(particle, pos, motion, getRiderArray());
     }
 
     /**

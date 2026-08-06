@@ -9,9 +9,7 @@ package micdoodle8.mods.galacticraft.planets.asteroids.inventory;
 
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
 import micdoodle8.mods.galacticraft.api.recipe.INasaWorkbenchRecipe;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
-import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketSparkParticles;
 import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import net.minecraft.entity.player.EntityPlayer;
@@ -40,8 +38,7 @@ public class SlotSchematicTier3Rocket extends Slot {
     public void onSlotChanged() {
         if (this.player instanceof EntityPlayerMP) {
             int dimID = GCDimensionUtil.getDimensionID(this.player.world);
-            GCNetworkUtil.sendToAllAround(new PacketSimple(EnumSimplePacket.C_SPAWN_SPARK_PARTICLES, dimID, new Object[]
-                    {this.pos}), this.player.world, dimID, this.pos, 20);
+            GCNetworkUtil.sendToAllAround(new PacketSparkParticles(this.player.world, this.pos), this.player.world, dimID, this.pos, 20);
         }
     }
 

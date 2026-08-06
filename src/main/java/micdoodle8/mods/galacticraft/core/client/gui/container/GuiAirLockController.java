@@ -15,8 +15,7 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementDropdown;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementDropdown.IDropboxCallback;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementTextBox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementTextBox.ITextBoxCallback;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketAdvancedGuiClick;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityAirLockController;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
@@ -28,7 +27,6 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiAirLockController extends GuiScreen implements ICheckBoxCallback, IDropboxCallback, ITextBoxCallback {
     private static final ResourceLocation airLockControllerGui = new ResourceLocation(Reference.MOD_ID, "textures/gui/air_lock_controller.png");
@@ -127,50 +125,20 @@ public class GuiAirLockController extends GuiScreen implements ICheckBoxCallback
     public void onSelectionChanged(GuiElementCheckbox checkbox, boolean newSelected) {
         if (checkbox.equals(this.checkboxRedstoneSignal)) {
             this.controller.redstoneActivation = newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {0, this.controller.getPos(), this.controller.redstoneActivation ? 1 : 0}));
-            // PacketDispatcher.sendPacketToServer(PacketUtil.createPacket(Galacticraft.CHANNEL,
-            // EnumPacketServer.ON_ADVANCED_GUI_CLICKED_INT, new Object[] { 0,
-            // this.controller.xCoord, this.controller.yCoord,
-            // this.controller.zCoord, this.controller.redstoneActivation ? 1 :
-            // 0 }));
+            Galacticraft.packetPipeline.sendToServer(new PacketAdvancedGuiClick(mc.world, 0, this.controller.getPos(), this.controller.redstoneActivation ? 1 : 0));
         } else if (checkbox.equals(this.checkboxPlayerDistance)) {
             this.controller.playerDistanceActivation = newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {1, this.controller.getPos(), this.controller.playerDistanceActivation ? 1 : 0}));
-            // PacketDispatcher.sendPacketToServer(PacketUtil.createPacket(Galacticraft.CHANNEL,
-            // EnumPacketServer.ON_ADVANCED_GUI_CLICKED_INT, new Object[] { 1,
-            // this.controller.xCoord, this.controller.yCoord,
-            // this.controller.zCoord, this.controller.playerDistanceActivation
-            // ? 1 : 0 }));
+            Galacticraft.packetPipeline.sendToServer(new PacketAdvancedGuiClick(mc.world, 1, this.controller.getPos(), this.controller.playerDistanceActivation ? 1 : 0));
         } else if (checkbox.equals(this.checkboxOpenForPlayer)) {
             this.controller.playerNameMatches = newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {3, this.controller.getPos(), this.controller.playerNameMatches ? 1 : 0}));
-            // PacketDispatcher.sendPacketToServer(PacketUtil.createPacket(Galacticraft.CHANNEL,
-            // EnumPacketServer.ON_ADVANCED_GUI_CLICKED_INT, new Object[] { 3,
-            // this.controller.xCoord, this.controller.yCoord,
-            // this.controller.zCoord, this.controller.playerNameMatches ? 1 : 0
-            // }));
+            Galacticraft.packetPipeline.sendToServer(new PacketAdvancedGuiClick(mc.world, 3, this.controller.getPos(), this.controller.playerNameMatches ? 1 : 0));
         } else if (checkbox.equals(this.checkboxInvertSelection)) {
             this.controller.invertSelection = newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {4, this.controller.getPos(), this.controller.invertSelection ? 1 : 0}));
-            // PacketDispatcher.sendPacketToServer(PacketUtil.createPacket(Galacticraft.CHANNEL,
-            // EnumPacketServer.ON_ADVANCED_GUI_CLICKED_INT, new Object[] { 4,
-            // this.controller.xCoord, this.controller.yCoord,
-            // this.controller.zCoord, this.controller.invertSelection ? 1 : 0
-            // }));
+            Galacticraft.packetPipeline.sendToServer(new PacketAdvancedGuiClick(mc.world, 4, this.controller.getPos(), this.controller.invertSelection ? 1 : 0));
         } else if (checkbox.equals(this.checkboxHorizontalMode)) {
             this.controller.lastHorizontalModeEnabled = this.controller.horizontalModeEnabled;
             this.controller.horizontalModeEnabled = newSelected;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {5, this.controller.getPos(), this.controller.horizontalModeEnabled ? 1 : 0}));
-            // PacketDispatcher.sendPacketToServer(PacketUtil.createPacket(Galacticraft.CHANNEL,
-            // EnumPacketServer.ON_ADVANCED_GUI_CLICKED_INT, new Object[] { 5,
-            // this.controller.xCoord, this.controller.yCoord,
-            // this.controller.zCoord, this.controller.horizontalModeEnabled ? 1
-            // : 0 }));
+            Galacticraft.packetPipeline.sendToServer(new PacketAdvancedGuiClick(mc.world, 5, this.controller.getPos(), this.controller.horizontalModeEnabled ? 1 : 0));
         }
     }
 
@@ -205,8 +173,7 @@ public class GuiAirLockController extends GuiScreen implements ICheckBoxCallback
     public void onSelectionChanged(GuiElementDropdown dropdown, int selection) {
         if (dropdown.equals(this.dropdownPlayerDistance)) {
             this.controller.playerDistanceSelection = selection;
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_INT, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {2, this.controller.getPos(), this.controller.playerDistanceSelection}));
+            Galacticraft.packetPipeline.sendToServer(new PacketAdvancedGuiClick(mc.world, 2, this.controller.getPos(), this.controller.playerDistanceSelection));
         }
     }
 
@@ -224,8 +191,7 @@ public class GuiAirLockController extends GuiScreen implements ICheckBoxCallback
     public void onTextChanged(GuiElementTextBox textBox, String newText) {
         if (textBox.equals(this.textBoxPlayerToOpenFor)) {
             this.controller.playerToOpenFor = newText != null ? newText : "";
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ON_ADVANCED_GUI_CLICKED_STRING, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                    {0, this.controller.getPos(), this.controller.playerToOpenFor}));
+            Galacticraft.packetPipeline.sendToServer(new PacketAdvancedGuiClick(mc.world, 2, this.controller.getPos(), this.controller.playerToOpenFor));
         }
     }
 

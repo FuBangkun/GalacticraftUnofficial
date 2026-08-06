@@ -13,11 +13,8 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.fx.ParticleLanderFlame;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
-import micdoodle8.mods.galacticraft.core.util.GCRenderUtil;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketResetThirdPerson;
 import micdoodle8.mods.galacticraft.core.util.GCOpenContainer;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.entity.Entity;
@@ -205,8 +202,7 @@ public class EntityLander extends EntityLanderBase implements IIgnoreShift, ICam
                 for (Entity entity : this.getPassengers()) {
                     entity.dismountRidingEntity();
                     if (entity instanceof EntityPlayerMP) {
-                        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCDimensionUtil.getDimensionID(this.world), new Object[]
-                                {}), (EntityPlayerMP) entity);
+                        Galacticraft.packetPipeline.sendTo(new PacketResetThirdPerson(this.world), (EntityPlayerMP) entity);
                     }
                     entity.motionX = 0;
                     entity.motionY = 0;

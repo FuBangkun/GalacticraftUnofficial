@@ -20,8 +20,7 @@ import micdoodle8.mods.galacticraft.core.dimension.SpaceRace;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
 import micdoodle8.mods.galacticraft.core.entities.EntityFlag;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketAddRacePlayer;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
@@ -37,7 +36,6 @@ import org.lwjgl.opengl.GL11;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, ITextBoxCallback {
     protected static final ResourceLocation texture = new ResourceLocation(Reference.MOD_ID, "textures/gui/gui.png");
@@ -92,8 +90,8 @@ public class GuiJoinSpaceRace extends GuiScreen implements ICheckBoxCallback, IT
                 this.thePlayer.closeScreen();
                 break;
             case 1:
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_ADD_RACE_PLAYER, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                        {PlayerUtil.getName(this.thePlayer), this.spaceRaceData.getSpaceRaceID()}));
+                Galacticraft.packetPipeline.sendToServer(new PacketAddRacePlayer(mc.world,
+                        PlayerUtil.getName(this.thePlayer), this.spaceRaceData.getSpaceRaceID()));
                 this.thePlayer.closeScreen();
                 break;
             default:

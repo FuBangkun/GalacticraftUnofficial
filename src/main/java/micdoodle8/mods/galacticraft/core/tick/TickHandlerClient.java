@@ -13,7 +13,6 @@ import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import micdoodle8.mods.galacticraft.api.block.IDetectableResource;
 import micdoodle8.mods.galacticraft.api.entity.IEntityNoisy;
-import micdoodle8.mods.galacticraft.api.entity.IIgnoreShift;
 import micdoodle8.mods.galacticraft.api.item.ISensorGlassesArmor;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntitySpaceshipBase;
@@ -40,9 +39,8 @@ import micdoodle8.mods.galacticraft.core.entities.IBubbleProviderColored;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
 import micdoodle8.mods.galacticraft.core.fluid.FluidNetwork;
 import micdoodle8.mods.galacticraft.core.network.GalacticraftPacketHandler;
-import micdoodle8.mods.galacticraft.core.network.PacketRotateRocket;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketRotateRocket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketIgniteRocket;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityOxygenSealer;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityScreen;
@@ -63,15 +61,12 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.I18n;
-import net.minecraft.client.settings.GameSettings;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldProviderSurface;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -85,7 +80,6 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.*;
 import micdoodle8.mods.galacticraft.core.util.GCText;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class TickHandlerClient {
     private static final List<GalacticraftPacketHandler> packetHandlers = Lists.newCopyOnWriteArrayList();
@@ -495,8 +489,7 @@ public class TickHandlerClient {
             }
 
             if (player.getRidingEntity() != null && isPressed && !ClientProxyCore.lastSpacebarDown) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_IGNITE_ROCKET, GCDimensionUtil.getDimensionID(player.world), new Object[]
-                        {}));
+                Galacticraft.packetPipeline.sendToServer(new PacketIgniteRocket(player.world));
                 ClientProxyCore.lastSpacebarDown = true;
             }
 
@@ -540,7 +533,7 @@ public class TickHandlerClient {
             }
             Vector3 mot = new Vector3(vec.subtract(curr));
             Vector3 rnd = new Vector3(rand.nextDouble() / 2 - 0.25, rand.nextDouble() / 2 - 0.25, rand.nextDouble() / 2 - 0.25);
-            Galacticraft.proxy.spawnParticle("oxygen", curr.midPoint().add(rnd), mot, new Object[]
+            Galacticraft.proxy.spawnParticle("oxygen", curr.midPoint().translate(rnd), mot, new Object[]
                     {new Vector3(0.7D, 0.7D, 1.0D)});
         }
     }

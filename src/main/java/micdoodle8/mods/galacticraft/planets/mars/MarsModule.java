@@ -30,7 +30,6 @@ import micdoodle8.mods.galacticraft.planets.mars.entities.EntityProjectileTNT;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityTier2Rocket;
 import micdoodle8.mods.galacticraft.planets.mars.event.EventHandlerMars;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.*;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
 import micdoodle8.mods.galacticraft.planets.mars.recipe.RecipeManagerMars;
 import micdoodle8.mods.galacticraft.planets.mars.schematic.SchematicCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.schematic.SchematicTier2Rocket;
@@ -74,8 +73,6 @@ public class MarsModule implements IPlanetsModule {
         registerMicroBlocks();
         SchematicRegistry.registerSchematicRecipe(new SchematicTier2Rocket());
         SchematicRegistry.registerSchematicRecipe(new SchematicCargoRocket());
-
-        Galacticraft.packetPipeline.addDiscriminator(6, PacketSimpleMars.class);
 
         registerTileEntities();
         registerOtherEntities();

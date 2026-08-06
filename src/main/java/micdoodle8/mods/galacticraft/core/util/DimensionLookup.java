@@ -13,9 +13,6 @@ import net.minecraft.world.WorldProvider;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
-import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
-import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 
 /**
  * Stateless dimension lookup helpers. Extracted from the monolithic
@@ -37,6 +34,20 @@ public class DimensionLookup {
             return null;
         }
         return theServer.getWorld(id);
+    }
+
+    /**
+     * Get the client-side World for a dimension ID.
+     * On client side, only the current dimension's world is loaded.
+     * Returns null if the requested dimension is not the active client dimension.
+     */
+    @SideOnly(Side.CLIENT)
+    public static World getWorldForDimensionClient(int id) {
+        World clientWorld = ClientProxyCore.mc.world;
+        if (clientWorld != null && GCDimensionUtil.getDimensionID(clientWorld) == id) {
+            return clientWorld;
+        }
+        return null;
     }
 
     /**

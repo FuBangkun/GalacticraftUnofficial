@@ -10,16 +10,14 @@ import micdoodle8.mods.galacticraft.api.world.SpaceStationType;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceStationWorldData;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketStationClientId;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketSpaceStationList;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.DimensionManager;
 
 import java.util.*;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 /**
  * Space-station lifecycle + serialization helpers extracted from the monolithic
@@ -48,8 +46,7 @@ public class SpaceStationData {
         DimensionRegistry.getDimNames().put(newID, "Space Station " + newID);
         GCPlayerStats stats = GCPlayerStats.get(player);
         stats.getSpaceStationDimensionData().put(homePlanetID, newID);
-        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_CLIENT_ID, GCDimensionUtil.getDimensionID(player.world), new Object[]
-                {spaceStationDataToString(stats.getSpaceStationDimensionData())}), player);
+        Galacticraft.packetPipeline.sendTo(new PacketStationClientId(player.world, spaceStationDataToString(stats.getSpaceStationDimensionData())), player);
         return data;
     }
 
@@ -73,7 +70,7 @@ public class SpaceStationData {
         }
 
         for (WorldServer server : world.getMinecraftServer().worlds) {
-            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_LIST, GCDimensionUtil.getDimensionID(server), getSpaceStationList()),
+            Galacticraft.packetPipeline.sendToDimension(new PacketSpaceStationList(server, getSpaceStationListInts()),
                     GCDimensionUtil.getDimensionID(server));
         }
         return SpaceStationWorldData.getStationData(world, dimID, homePlanetID, dynamicProviderID, staticProviderID, player);
@@ -138,10 +135,6 @@ public class SpaceStationData {
 
             StringBuilder ids = new StringBuilder();
             if (!data.isEmpty()) {
-                // Start the provider index at offset 2 to skip the two
-                // Overworld Orbit dimensions
-                // (this will be iterating through
-                // GalacticraftRegistry.worldProviderIDs)
                 int providerIndex = GalaxyRegistry.getSpaceStations().size() * 2;
                 if (data.getFirst() instanceof Integer) {
                     for (Object o : data) {
@@ -159,18 +152,31 @@ public class SpaceStationData {
             }
             if (ConfigManagerCore.general.enableDebug) {
                 Galacticraft.LOGGER.debug("GC clientside planet dimensions registered: {}", ids);
-                WorldProvider dimMoon = DimensionRegistry.getProviderForNameClient("moon.moon");
-                if (dimMoon != null) {
-                    Galacticraft.LOGGER.debug("Crosscheck: Moon is {}", GCDimensionUtil.getDimensionID(dimMoon));
+            }
+        } catch (final Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Optimized overload for strongly-typed packets: accepts int[] directly
+     * without boxing to List&lt;Object&gt;.
+     */
+    public static void decodePlanetsListClient(int[] data) {
+        try {
+            if (DimensionRegistry.getRegisteredPlanets() != null) {
+                for (Integer registeredID : DimensionRegistry.getRegisteredPlanets()) {
+                    if (DimensionManager.isDimensionRegistered(registeredID)) {
+                        DimensionManager.unregisterDimension(registeredID);
+                    }
                 }
-                WorldProvider dimMars = DimensionRegistry.getProviderForNameClient("planet.mars");
-                if (dimMars != null) {
-                    Galacticraft.LOGGER.debug("Crosscheck: Mars is {}", GCDimensionUtil.getDimensionID(dimMars));
-                }
-                WorldProvider dimAst = DimensionRegistry.getProviderForNameClient("planet.asteroids");
-                if (dimAst != null) {
-                    Galacticraft.LOGGER.debug("Crosscheck: Asteroids is {}", GCDimensionUtil.getDimensionID(dimAst));
-                }
+            }
+            DimensionRegistry.setRegisteredPlanets(new ArrayList<>());
+
+            int providerIndex = GalaxyRegistry.getSpaceStations().size() * 2;
+            for (int dimID : data) {
+                DimensionRegistry.registerPlanetClient(dimID, providerIndex);
+                providerIndex++;
             }
         } catch (final Exception e) {
             e.printStackTrace();
@@ -215,19 +221,32 @@ public class SpaceStationData {
                     for (int i = 0; i < data.size(); i += 2) {
                         registerSSdim((Integer) data.get(i), (Integer) data.get(i + 1));
                     }
-                    //                    for (Object dimID : data)
-                    //                    {
-                    //                        registerSSdim((Integer) dimID);
-                    //                    }
                 } else if (data.getFirst() instanceof Integer[] array) {
                     for (int i = 0; i < array.length; i += 2) {
                         registerSSdim(array[i], array[i + 1]);
                     }
-                    //                    for (Object dimID : (Integer[]) data.get(0))
-                    //                    {
-                    //                        registerSSdim((Integer) dimID);
-                    //                    }
                 }
+            }
+        } catch (final Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Optimized overload for strongly-typed packets: accepts int[] directly
+     * without boxing to List&lt;Object&gt;.
+     */
+    public static void decodeSpaceStationListClient(int[] data) {
+        try {
+            if (DimensionRegistry.getRegisteredSpaceStations() != null) {
+                for (Integer registeredID : DimensionRegistry.getRegisteredSpaceStations().keySet()) {
+                    DimensionManager.unregisterDimension(registeredID);
+                }
+            }
+            DimensionRegistry.setRegisteredSpaceStations(Maps.newHashMap());
+
+            for (int i = 0; i < data.length; i += 2) {
+                registerSSdim(data[i], data[i + 1]);
             }
         } catch (final Exception e) {
             e.printStackTrace();

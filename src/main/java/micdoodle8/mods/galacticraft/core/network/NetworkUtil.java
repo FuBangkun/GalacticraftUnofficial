@@ -7,8 +7,9 @@
 
 package micdoodle8.mods.galacticraft.core.network;
 
-import com.google.common.math.DoubleMath;
 import io.netty.buffer.ByteBuf;
+import io.netty.buffer.ByteBufInputStream;
+import io.netty.buffer.ByteBufOutputStream;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
@@ -32,201 +33,370 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.UUID;
 
-public class NetworkUtil {
-    public static void encodeData(ByteBuf buffer, Collection<Object> sendData) {
-        for (Object dataValue : sendData) {
-            switch (dataValue) {
-                case Integer integer -> buffer.writeInt(integer);
-                case Float v -> buffer.writeFloat(v);
-                case Double v -> buffer.writeDouble(v);
-                case Byte b -> buffer.writeByte(b);
-                case Boolean b -> buffer.writeBoolean(b);
-                case String s -> ByteBufUtils.writeUTF8String(buffer, s);
-                case Short aShort -> buffer.writeShort(aShort);
-                case Long l -> buffer.writeLong(l);
-                case EnergyStorage storage -> {
-                    buffer.writeInt(storage.getMaxEnergyStored());
-                    buffer.writeInt(storage.getMaxReceive());
-                    buffer.writeInt(storage.getMaxExtract());
-                    buffer.writeInt(storage.getEnergyStored());
-                }
-                case NBTTagCompound nbtTagCompound -> NetworkUtil.writeNBTTagCompound(nbtTagCompound, buffer);
-                case FluidTankGC tankGC -> {
-                    BlockPos pos = tankGC.getTilePosition();
-                    buffer.writeInt(pos.getX());
-                    buffer.writeInt(pos.getY());
-                    buffer.writeInt(pos.getZ());
-                    NetworkUtil.writeFluidTank((FluidTank) dataValue, buffer);
-                }
-                case FluidTank fluidTank -> NetworkUtil.writeFluidTank(fluidTank, buffer);
-                case Entity entity -> buffer.writeInt(entity.getEntityId());
-                case Vector3 vector3 -> {
-                    buffer.writeDouble(vector3.x);
-                    buffer.writeDouble(vector3.y);
-                    buffer.writeDouble(vector3.z);
-                }
-                case BlockVec3 blockVec3 -> {
-                    buffer.writeInt(blockVec3.x);
-                    buffer.writeInt(blockVec3.y);
-                    buffer.writeInt(blockVec3.z);
-                }
-                case byte[] bytes -> {
-                    int size = bytes.length;
-                    buffer.writeInt(size);
-                    int pos = buffer.writerIndex();
-                    buffer.capacity(pos + size);
-                    buffer.setBytes(pos, bytes);
-                    buffer.writerIndex(pos + size);
-                }
-                case UUID uuid -> {
-                    buffer.writeLong(uuid.getMostSignificantBits());
-                    buffer.writeLong(uuid.getLeastSignificantBits());
-                }
-                case Collection _ -> NetworkUtil.encodeData(buffer, (Collection<Object>) dataValue);
-                case FlagData flagData -> {
-                    buffer.writeInt(flagData.getWidth());
-                    buffer.writeInt(flagData.getHeight());
+/**
+ * Type-safe serialization utilities for ByteBuf.
+ */
+public final class NetworkUtil {
 
-                    for (int i = 0; i < flagData.getWidth(); i++) {
-                        for (int j = 0; j < flagData.getHeight(); j++) {
-                            Vector3 vec = flagData.getColorAt(i, j);
-                            buffer.writeByte((byte) (vec.x * 256 - 128));
-                            buffer.writeByte((byte) (vec.y * 256 - 128));
-                            buffer.writeByte((byte) (vec.z * 256 - 128));
-                        }
-                    }
-                }
-                case Integer[] array -> {
-                    buffer.writeInt(array.length);
+    private NetworkUtil() {
+    }
 
-                    for (Integer integer : array) {
-                        buffer.writeInt(integer);
-                    }
-                }
-                case String[] array -> {
-                    buffer.writeInt(array.length);
+    // =========================================================================
+    // VarInt encoding (for dynamic-length integers)
+    // =========================================================================
 
-                    for (String s : array) {
-                        ByteBufUtils.writeUTF8String(buffer, s);
-                    }
-                }
-                case Footprint[] array -> {
-                    buffer.writeInt(array.length);
+    public static void writeVarInt(ByteBuf buf, int value) {
+        while ((value & 0xFFFFFF80) != 0) {
+            buf.writeByte((value & 0x7F) | 0x80);
+            value >>>= 7;
+        }
+        buf.writeByte(value & 0x7F);
+    }
 
-                    for (Footprint footprint : array) {
-                        buffer.writeInt(footprint.dimension);
-                        buffer.writeFloat((float) footprint.position.x);
-                        buffer.writeFloat((float) footprint.position.y + 1);
-                        buffer.writeFloat((float) footprint.position.z);
-                        buffer.writeFloat(footprint.rotation);
-                        buffer.writeShort(footprint.age);
-                        ByteBufUtils.writeUTF8String(buffer, footprint.owner);
-                    }
-                }
-                case EnumFacing enumFacing -> buffer.writeInt(enumFacing.getIndex());
-                case BlockPos pos -> {
-                    buffer.writeInt(pos.getX());
-                    buffer.writeInt(pos.getY());
-                    buffer.writeInt(pos.getZ());
-                }
-                case EnumDyeColor enumDyeColor -> buffer.writeInt(enumDyeColor.getDyeDamage());
-                case null, default -> {
-                    if (dataValue == null) {
-                        Galacticraft.LOGGER.error("Cannot construct PacketSimple with null data, this is a bug.");
-                    }
-                    Galacticraft.LOGGER.info("Could not find data type to encode!: {}", dataValue);
-                }
+    public static int readVarInt(ByteBuf buf) {
+        int value = 0;
+        int shift = 0;
+        byte b;
+        do {
+            b = buf.readByte();
+            value |= (b & 0x7F) << shift;
+            shift += 7;
+            if (shift > 35) {
+                throw new IllegalArgumentException("VarInt too long");
+            }
+        } while ((b & 0x80) != 0);
+        return value;
+    }
+
+    // =========================================================================
+    // Primitive & common type helpers (zero-boxing)
+    // =========================================================================
+
+    public static void writeBlockPos(ByteBuf buf, BlockPos pos) {
+        buf.writeInt(pos.getX());
+        buf.writeInt(pos.getY());
+        buf.writeInt(pos.getZ());
+    }
+
+    public static BlockPos readBlockPos(ByteBuf buf) {
+        return new BlockPos(buf.readInt(), buf.readInt(), buf.readInt());
+    }
+
+    public static void writeBlockVec3(ByteBuf buf, BlockVec3 v) {
+        buf.writeInt(v.x);
+        buf.writeInt(v.y);
+        buf.writeInt(v.z);
+    }
+
+    public static BlockVec3 readBlockVec3(ByteBuf buf) {
+        return new BlockVec3(buf.readInt(), buf.readInt(), buf.readInt());
+    }
+
+    public static void writeVector3(ByteBuf buf, Vector3 v) {
+        buf.writeDouble(v.x);
+        buf.writeDouble(v.y);
+        buf.writeDouble(v.z);
+    }
+
+    public static Vector3 readVector3(ByteBuf buf) {
+        return new Vector3(buf.readDouble(), buf.readDouble(), buf.readDouble());
+    }
+
+    public static void writeEnumFacing(ByteBuf buf, EnumFacing facing) {
+        buf.writeInt(facing.getIndex());
+    }
+
+    public static EnumFacing readEnumFacing(ByteBuf buf) {
+        return EnumFacing.byIndex(buf.readInt());
+    }
+
+    public static void writeDyeColor(ByteBuf buf, EnumDyeColor color) {
+        buf.writeInt(color.getDyeDamage());
+    }
+
+    public static EnumDyeColor readDyeColor(ByteBuf buf) {
+        return EnumDyeColor.byDyeDamage(buf.readInt());
+    }
+
+    public static void writeUUID(ByteBuf buf, UUID uuid) {
+        buf.writeLong(uuid.getMostSignificantBits());
+        buf.writeLong(uuid.getLeastSignificantBits());
+    }
+
+    public static UUID readUUID(ByteBuf buf) {
+        return new UUID(buf.readLong(), buf.readLong());
+    }
+
+    public static void writeEntityID(ByteBuf buf, Entity entity) {
+        buf.writeInt(entity.getEntityId());
+    }
+
+    public static int readEntityID(ByteBuf buf) {
+        return buf.readInt();
+    }
+
+    // =========================================================================
+    // Energy & Fluid
+    // =========================================================================
+
+    public static void writeEnergyStorage(ByteBuf buf, EnergyStorage storage) {
+        buf.writeInt(storage.getMaxEnergyStored());
+        buf.writeInt(storage.getMaxReceive());
+        buf.writeInt(storage.getMaxExtract());
+        buf.writeInt(storage.getEnergyStored());
+    }
+
+    public static EnergyStorage readEnergyStorage(ByteBuf buf) {
+        EnergyStorage storage = new EnergyStorage(buf.readInt(), buf.readInt(), buf.readInt());
+        storage.setEnergyStored(buf.readInt());
+        return storage;
+    }
+
+    public static void writeFluidTank(ByteBuf buf, FluidTank fluidTank) {
+        if (fluidTank == null) {
+            buf.writeInt(0);
+            buf.writeBoolean(false);
+            buf.writeInt(0);
+        } else {
+            buf.writeInt(fluidTank.getCapacity());
+            if (fluidTank.getFluid() == null) {
+                buf.writeBoolean(false);
+                buf.writeInt(0);
+            } else {
+                buf.writeBoolean(true);
+                ByteBufUtils.writeUTF8String(buf, fluidTank.getFluid().getFluid().getName());
+                buf.writeInt(fluidTank.getFluidAmount());
             }
         }
     }
 
-    public static ArrayList<Object> decodeData(Class<?>[] types, ByteBuf buffer) {
-        ArrayList<Object> objList = new ArrayList<>();
+    public static FluidTank readFluidTank(ByteBuf buf) {
+        int capacity = buf.readInt();
+        FluidTank fluidTank = new FluidTank(capacity);
+        if (buf.readBoolean()) {
+            Fluid fluid = FluidRegistry.getFluid(ByteBufUtils.readUTF8String(buf));
+            fluidTank.setFluid(new FluidStack(fluid, buf.readInt()));
+        } else {
+            buf.readInt(); // skip amount
+        }
+        return fluidTank;
+    }
 
-        for (Class clazz : types) {
-            if (clazz.equals(Integer.class)) {
-                objList.add(buffer.readInt());
-            } else if (clazz.equals(Float.class)) {
-                objList.add(buffer.readFloat());
-            } else if (clazz.equals(Double.class)) {
-                objList.add(buffer.readDouble());
-            } else if (clazz.equals(Byte.class)) {
-                objList.add(buffer.readByte());
-            } else if (clazz.equals(Boolean.class)) {
-                objList.add(buffer.readBoolean());
-            } else if (clazz.equals(String.class)) {
-                objList.add(ByteBufUtils.readUTF8String(buffer));
-            } else if (clazz.equals(Short.class)) {
-                objList.add(buffer.readShort());
-            } else if (clazz.equals(Long.class)) {
-                objList.add(buffer.readLong());
-            } else if (clazz.equals(byte[].class)) {
-                int size = buffer.readInt();
-                byte[] bytes = new byte[size];
-                buffer.readBytes(bytes, 0, size);
-                objList.add(bytes);
-            } else if (clazz.equals(EnergyStorage.class)) {
-                EnergyStorage storage = new EnergyStorage(buffer.readInt(), buffer.readInt(), buffer.readInt());
-                storage.setEnergyStored(buffer.readInt());
-                objList.add(storage);
-            } else if (clazz.equals(NBTTagCompound.class)) {
-                objList.add(NetworkUtil.readNBTTagCompound(buffer));
-            } else if (clazz.equals(BlockVec3.class)) {
-                objList.add(new BlockVec3(buffer.readInt(), buffer.readInt(), buffer.readInt()));
-            } else if (clazz.equals(UUID.class)) {
-                objList.add(new UUID(buffer.readLong(), buffer.readLong()));
-            } else if (clazz.equals(Vector3.class)) {
-                objList.add(new Vector3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble()));
-            } else if (clazz.equals(FlagData.class)) {
-                int width = buffer.readInt();
-                int height = buffer.readInt();
-                FlagData flagData = new FlagData(width, height);
+    public static void writeFluidTankGC(ByteBuf buf, FluidTankGC tankGC) {
+        BlockPos pos = tankGC.getTilePosition();
+        writeBlockPos(buf, pos);
+        writeFluidTank(buf, tankGC);
+    }
 
-                for (int i = 0; i < width; i++) {
-                    for (int j = 0; j < height; j++) {
-                        flagData.setColorAt(i, j, new Vector3(buffer.readByte() + 128, buffer.readByte() + 128, buffer.readByte() + 128));
-                    }
-                }
+    public static FluidTankGC readFluidTankGC(ByteBuf buf, World world) {
+        BlockPos pos = new BlockPos(buf.readInt(), buf.readInt(), buf.readInt());
+        TileEntity tile = world.getTileEntity(pos);
+        int capacity = buf.readInt();
+        FluidTankGC fluidTank = new FluidTankGC(capacity, tile);
+        if (buf.readBoolean()) {
+            Fluid fluid = FluidRegistry.getFluid(ByteBufUtils.readUTF8String(buf));
+            int amount = buf.readInt();
+            fluidTank.setFluid(new FluidStack(fluid, amount));
+        } else {
+            buf.readInt();
+        }
+        return fluidTank;
+    }
 
-                objList.add(flagData);
-            } else if (clazz.equals(Integer[].class)) {
-                int size = buffer.readInt();
+    // =========================================================================
+    // NBT & ItemStack
+    // =========================================================================
 
-                for (int i = 0; i < size; i++) {
-                    objList.add(buffer.readInt());
-                }
-            } else if (clazz.equals(String[].class)) {
-                int size = buffer.readInt();
+    /**
+     * Write a compressed NBT tag directly into the ByteBuf.
+     * <p>
+     * Uses {@link ByteBufOutputStream} to stream compressed data into Netty's
+     * backing buffer, avoiding the intermediate {@code byte[]} allocation that
+     * {@code ByteArrayOutputStream} would require.
+     * <p>
+     * Wire format is unchanged: {@code [length:int][compressed data]}.
+     */
+    public static void writeNBT(ByteBuf buf, NBTTagCompound nbt) {
+        if (nbt == null || nbt.isEmpty()) {
+            buf.writeInt(-1);
+            return;
+        }
+        int lengthIndex = buf.writerIndex();
+        buf.writeInt(0); // placeholder, backfilled after compression
+        int start = buf.writerIndex();
+        try (ByteBufOutputStream os = new ByteBufOutputStream(buf)) {
+            CompressedStreamTools.writeCompressed(nbt, os);
+            os.flush();
+        } catch (IOException e) {
+            Galacticraft.LOGGER.error("Failed to write NBT to ByteBuf", e);
+            return;
+        }
+        buf.setInt(lengthIndex, buf.writerIndex() - start);
+    }
 
-                for (int i = 0; i < size; i++) {
-                    objList.add(ByteBufUtils.readUTF8String(buffer));
-                }
-            } else if (clazz.equals(Footprint[].class)) {
-                int size = buffer.readInt();
+    /**
+     * Read a compressed NBT tag directly from the ByteBuf.
+     * <p>
+     * Uses a length-bounded {@link ByteBufInputStream} so decompression reads
+     * only this packet's bytes without allocating a temporary {@code byte[]}.
+     * <p>
+     * Returns {@code null} on IO error or if the length prefix is {@code -1}.
+     */
+    public static NBTTagCompound readNBT(ByteBuf buf) {
+        int length = buf.readInt();
+        if (length == -1) {
+            return null;
+        }
+        try (ByteBufInputStream is = new ByteBufInputStream(buf, length)) {
+            return CompressedStreamTools.readCompressed(is);
+        } catch (IOException e) {
+            Galacticraft.LOGGER.error("Failed to read NBT from ByteBuf (length {})", length, e);
+            return null;
+        }
+    }
 
-                for (int i = 0; i < size; i++) {
-                    objList.add(new Footprint(buffer.readInt(), new Vector3(buffer.readFloat(), buffer.readFloat(), buffer.readFloat()), buffer.readFloat(), buffer.readShort(),
-                            ByteBufUtils.readUTF8String(buffer), -1));
-                }
-            } else if (clazz.equals(EnumFacing.class)) {
-                objList.add(EnumFacing.byIndex(buffer.readInt()));
-            } else if (clazz.equals(BlockPos.class)) {
-                objList.add(new BlockPos(buffer.readInt(), buffer.readInt(), buffer.readInt()));
-            } else if (clazz.equals(EnumDyeColor.class)) {
-                objList.add(EnumDyeColor.byDyeDamage(buffer.readInt()));
+    public static ItemStack readItemStack(ByteBuf buf) {
+        ItemStack itemstack = ItemStack.EMPTY;
+        short itemID = buf.readShort();
+
+        if (itemID >= 0) {
+            byte stackSize = buf.readByte();
+            short meta = buf.readShort();
+            itemstack = new ItemStack(Item.getItemById(itemID), stackSize, meta);
+            if (buf.readBoolean()) {
+                itemstack.setTagCompound(readNBT(buf));
             }
         }
 
-        return objList;
+        return itemstack;
     }
 
+    public static void writeItemStack(ByteBuf buf, ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            buf.writeShort(-1);
+        } else {
+            buf.writeShort(Item.getIdFromItem(itemStack.getItem()));
+            buf.writeByte(itemStack.getCount());
+            buf.writeShort(itemStack.getItemDamage());
+            NBTTagCompound nbttagcompound = null;
+
+            if (itemStack.getItem().isDamageable() || itemStack.getItem().getShareTag()) {
+                nbttagcompound = itemStack.getTagCompound();
+            }
+
+            buf.writeBoolean(nbttagcompound != null);
+            if (nbttagcompound != null) {
+                writeNBT(buf, nbttagcompound);
+            }
+        }
+    }
+
+    // =========================================================================
+    // Complex types
+    // =========================================================================
+
+    public static void writeFlagData(ByteBuf buf, FlagData flagData) {
+        buf.writeInt(flagData.getWidth());
+        buf.writeInt(flagData.getHeight());
+
+        for (int i = 0; i < flagData.getWidth(); i++) {
+            for (int j = 0; j < flagData.getHeight(); j++) {
+                Vector3 vec = flagData.getColorAt(i, j);
+                buf.writeByte((byte) (vec.x * 256 - 128));
+                buf.writeByte((byte) (vec.y * 256 - 128));
+                buf.writeByte((byte) (vec.z * 256 - 128));
+            }
+        }
+    }
+
+    public static FlagData readFlagData(ByteBuf buf) {
+        int width = buf.readInt();
+        int height = buf.readInt();
+        FlagData flagData = new FlagData(width, height);
+
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                flagData.setColorAt(i, j, new Vector3(buf.readByte() + 128, buf.readByte() + 128, buf.readByte() + 128));
+            }
+        }
+        return flagData;
+    }
+
+    public static void writeFootprintArray(ByteBuf buf, Footprint[] footprints) {
+        buf.writeInt(footprints.length);
+        for (Footprint footprint : footprints) {
+            buf.writeInt(footprint.dimension);
+            buf.writeFloat((float) footprint.position.x);
+            buf.writeFloat((float) footprint.position.y + 1);
+            buf.writeFloat((float) footprint.position.z);
+            buf.writeFloat(footprint.rotation);
+            buf.writeShort(footprint.age);
+            ByteBufUtils.writeUTF8String(buf, footprint.owner);
+        }
+    }
+
+    public static Footprint[] readFootprintArray(ByteBuf buf) {
+        int size = buf.readInt();
+        Footprint[] result = new Footprint[size];
+        for (int i = 0; i < size; i++) {
+            result[i] = new Footprint(
+                    buf.readInt(),
+                    new Vector3(buf.readFloat(), buf.readFloat(), buf.readFloat()),
+                    buf.readFloat(),
+                    buf.readShort(),
+                    ByteBufUtils.readUTF8String(buf),
+                    -1
+            );
+        }
+        return result;
+    }
+
+    public static void writeStringArray(ByteBuf buf, String[] array) {
+        buf.writeInt(array.length);
+        for (String s : array) {
+            ByteBufUtils.writeUTF8String(buf, s);
+        }
+    }
+
+    public static String[] readStringArray(ByteBuf buf) {
+        int size = buf.readInt();
+        String[] result = new String[size];
+        for (int i = 0; i < size; i++) {
+            result[i] = ByteBufUtils.readUTF8String(buf);
+        }
+        return result;
+    }
+
+    public static void writeIntArray(ByteBuf buf, int[] array) {
+        buf.writeInt(array.length);
+        for (int i : array) {
+            buf.writeInt(i);
+        }
+    }
+
+    public static int[] readIntArray(ByteBuf buf) {
+        int size = buf.readInt();
+        int[] result = new int[size];
+        for (int i = 0; i < size; i++) {
+            result[i] = buf.readInt();
+        }
+        return result;
+    }
+
+    /**
+     * Reflectively read a field's value from the buffer based on its declared type.
+     * <p>
+     * Used by {@code TileEntityAdvanced} for automatic field synchronization.
+     * Callers must ensure the field's type is one of the supported primitives,
+     * {@link String}, {@link NBTTagCompound}, {@link FluidTank}, {@link FluidTankGC},
+     * {@link Vector3}, {@link BlockVec3}, {@link UUID}, {@code byte[]},
+     * {@link EnergyStorage}, {@link EnumFacing}, {@link BlockPos}, {@link EnumDyeColor},
+     * or a subclass of {@link Entity}.
+     */
     public static Object getFieldValueFromStream(Field field, ByteBuf buffer, World world) {
         Class<?> dataValue = field.getType();
 
@@ -247,17 +417,17 @@ public class NetworkUtil {
         } else if (dataValue.equals(Long.class)) {
             return buffer.readLong();
         } else if (dataValue.equals(NBTTagCompound.class)) {
-            return NetworkUtil.readNBTTagCompound(buffer);
+            return readNBT(buffer);
         } else if (dataValue.equals(FluidTankGC.class)) {
-            return NetworkUtil.readFluidTankGC(buffer, world);
+            return readFluidTankGC(buffer, world);
         } else if (dataValue.equals(FluidTank.class)) {
-            return NetworkUtil.readFluidTank(buffer);
+            return readFluidTank(buffer);
         } else if (dataValue.equals(Vector3.class)) {
-            return new Vector3(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
+            return readVector3(buffer);
         } else if (dataValue.equals(BlockVec3.class)) {
-            return new BlockVec3(buffer.readInt(), buffer.readInt(), buffer.readInt());
+            return readBlockVec3(buffer);
         } else if (dataValue.equals(UUID.class)) {
-            return new UUID(buffer.readLong(), buffer.readLong());
+            return readUUID(buffer);
         } else if (dataValue.equals(byte[].class)) {
             byte[] bytes = new byte[buffer.readInt()];
             for (int i = 0; i < bytes.length; i++) {
@@ -265,18 +435,13 @@ public class NetworkUtil {
             }
             return bytes;
         } else if (dataValue.equals(EnergyStorage.class)) {
-            int capacity = buffer.readInt();
-            int maxReceive = buffer.readInt();
-            int maxExtract = buffer.readInt();
-            EnergyStorage storage = new EnergyStorage(capacity, maxReceive, maxExtract);
-            storage.setEnergyStored(buffer.readInt());
-            return storage;
+            return readEnergyStorage(buffer);
         } else if (dataValue.equals(EnumFacing.class)) {
-            return EnumFacing.byIndex(buffer.readInt());
+            return readEnumFacing(buffer);
         } else if (dataValue.equals(BlockPos.class)) {
-            return new BlockPos(buffer.readInt(), buffer.readInt(), buffer.readInt());
+            return readBlockPos(buffer);
         } else if (dataValue.equals(EnumDyeColor.class)) {
-            return EnumDyeColor.byDyeDamage(buffer.readInt());
+            return readDyeColor(buffer);
         } else {
             Class<?> c = dataValue;
 
@@ -284,7 +449,6 @@ public class NetworkUtil {
                 if (c.equals(Entity.class)) {
                     return world.getEntityByID(buffer.readInt());
                 }
-
                 c = c.getSuperclass();
             }
         }
@@ -292,112 +456,9 @@ public class NetworkUtil {
         throw new NullPointerException("Field type not found: " + field.getType().getSimpleName());
     }
 
-    public static ItemStack readItemStack(ByteBuf buffer) {
-        ItemStack itemstack = ItemStack.EMPTY;
-        short itemID = buffer.readShort();
-
-        if (itemID >= 0) {
-            byte stackSize = buffer.readByte();
-            short meta = buffer.readShort();
-            itemstack = new ItemStack(Item.getItemById(itemID), stackSize, meta);
-            if (buffer.readBoolean()) {
-                itemstack.setTagCompound(readNBTTagCompound(buffer));
-            }
-        }
-
-        return itemstack;
-    }
-
-    public static void writeItemStack(ItemStack itemStack, ByteBuf buffer) {
-        if (itemStack.isEmpty()) {
-            buffer.writeShort(-1);
-        } else {
-            buffer.writeShort(Item.getIdFromItem(itemStack.getItem()));
-            buffer.writeByte(itemStack.getCount());
-            buffer.writeShort(itemStack.getItemDamage());
-            NBTTagCompound nbttagcompound = null;
-
-            if (itemStack.getItem().isDamageable() || itemStack.getItem().getShareTag()) {
-                nbttagcompound = itemStack.getTagCompound();
-            }
-
-            buffer.writeBoolean(nbttagcompound != null);
-            if (nbttagcompound != null) {
-                NetworkUtil.writeNBTTagCompound(nbttagcompound, buffer);
-            }
-        }
-    }
-
-    public static NBTTagCompound readNBTTagCompound(ByteBuf buffer) {
-        try {
-            int length = buffer.readInt();
-            byte[] compressed = new byte[length];
-            buffer.readBytes(compressed);
-            ByteArrayInputStream bais = new ByteArrayInputStream(compressed);
-            return CompressedStreamTools.readCompressed(bais);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    public static void writeNBTTagCompound(NBTTagCompound nbt, ByteBuf buffer) {
-        try {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            CompressedStreamTools.writeCompressed(nbt, baos);
-            byte[] compressed = baos.toByteArray();
-            buffer.writeInt(compressed.length);
-            buffer.writeBytes(compressed);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static void writeFluidTank(FluidTank fluidTank, ByteBuf buffer) {
-        if (fluidTank == null) {
-            buffer.writeInt(0);
-            ByteBufUtils.writeUTF8String(buffer, "");
-            buffer.writeInt(0);
-        } else {
-            buffer.writeInt(fluidTank.getCapacity());
-            ByteBufUtils.writeUTF8String(buffer, fluidTank.getFluid() == null ? "" : fluidTank.getFluid().getFluid().getName());
-            buffer.writeInt(fluidTank.getFluidAmount());
-        }
-    }
-
-    public static FluidTankGC readFluidTankGC(ByteBuf buffer, World world) {
-        BlockPos pos = new BlockPos(buffer.readInt(), buffer.readInt(), buffer.readInt());
-        TileEntity tile = world.getTileEntity(pos);
-        int capacity = buffer.readInt();
-        String fluidName = ByteBufUtils.readUTF8String(buffer);
-        FluidTankGC fluidTank = new FluidTankGC(capacity, tile);
-        int amount = buffer.readInt();
-
-        if ("".equals(fluidName)) {
-            fluidTank.setFluid(null);
-        } else {
-            Fluid fluid = FluidRegistry.getFluid(fluidName);
-            fluidTank.setFluid(new FluidStack(fluid, amount));
-        }
-
-        return fluidTank;
-    }
-
-    public static FluidTank readFluidTank(ByteBuf buffer) {
-        int capacity = buffer.readInt();
-        String fluidName = ByteBufUtils.readUTF8String(buffer);
-        FluidTank fluidTank = new FluidTank(capacity);
-        int amount = buffer.readInt();
-
-        if ("".equals(fluidName)) {
-            fluidTank.setFluid(null);
-        } else {
-            Fluid fluid = FluidRegistry.getFluid(fluidName);
-            fluidTank.setFluid(new FluidStack(fluid, amount));
-        }
-
-        return fluidTank;
-    }
+    // =========================================================================
+    // Utility
+    // =========================================================================
 
     public static boolean fuzzyEquals(Object a, Object b) {
         if ((a == null) != (b == null)) {
@@ -409,7 +470,7 @@ public class NetworkUtil {
             float bf = (Float) b;
             return af == bf || Math.abs(af - bf) < 0.01F;
         } else if (a instanceof Double && b instanceof Double) {
-            return DoubleMath.fuzzyEquals((Double) a, (Double) b, 0.01);
+            return com.google.common.math.DoubleMath.fuzzyEquals((Double) a, (Double) b, 0.01);
         } else if (a instanceof Entity a2 && b instanceof Entity b2) {
             return fuzzyEquals(a2.getEntityId(), b2.getEntityId());
         } else if (a instanceof Vector3 a2 && b instanceof Vector3 b2) {
@@ -428,7 +489,6 @@ public class NetworkUtil {
     }
 
     public static Object cloneNetworkedObject(Object a) {
-        // We only need to clone mutable objects
         switch (a) {
             case EnergyStorage prevStorage -> {
                 EnergyStorage storage = new EnergyStorage(prevStorage.getMaxEnergyStored(), prevStorage.getMaxReceive(), prevStorage.getMaxExtract());

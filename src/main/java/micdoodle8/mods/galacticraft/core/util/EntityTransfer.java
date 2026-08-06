@@ -13,8 +13,8 @@ import micdoodle8.mods.galacticraft.core.entities.EntityCelestialFake;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.items.ItemParachute;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketResetThirdPerson;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketUpdateSpaceStationData;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
@@ -141,8 +141,7 @@ public class EntityTransfer {
                     {
                         NBTTagCompound var2 = new NBTTagCompound();
                         SpaceStationWorldData.getStationData(worldNew, dimID, player).writeToNBT(var2);
-                        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_DATA, GCDimensionUtil.getDimensionID(player.world), new Object[]
-                                {dimID, var2}), player);
+                        Galacticraft.packetPipeline.sendTo(new PacketUpdateSpaceStationData(worldNew, dimID, var2), player);
                     }
                 }
 
@@ -157,8 +156,7 @@ public class EntityTransfer {
 
                 Galacticraft.LOGGER.info("Server attempting to transfer player {} to dimension {}", PlayerUtil.getName(player), GCDimensionUtil.getDimensionID(worldNew));
                 if (worldNew.provider instanceof WorldProviderSpaceStation) {
-                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCDimensionUtil.getDimensionID(worldNew), new Object[]
-                            {}), player);
+                    Galacticraft.packetPipeline.sendTo(new PacketResetThirdPerson(worldNew), player);
                 }
                 player.capabilities.isFlying = false;
 
@@ -220,8 +218,7 @@ public class EntityTransfer {
 
                 Galacticraft.LOGGER.info("Server attempting to transfer player {} within same dimension {}", PlayerUtil.getName(player), GCDimensionUtil.getDimensionID(worldNew));
                 if (worldNew.provider instanceof WorldProviderSpaceStation) {
-                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCDimensionUtil.getDimensionID(worldNew), new Object[]
-                            {}), player);
+                    Galacticraft.packetPipeline.sendTo(new PacketResetThirdPerson(worldNew), player);
                 }
                 player.capabilities.isFlying = false;
             }
@@ -320,8 +317,7 @@ public class EntityTransfer {
                 {
                     NBTTagCompound var2 = new NBTTagCompound();
                     SpaceStationWorldData.getStationData(worldNew, dimID, player).writeToNBT(var2);
-                    Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SPACESTATION_DATA, GCDimensionUtil.getDimensionID(player.world), new Object[]
-                            {dimID, var2}), player);
+                    Galacticraft.packetPipeline.sendTo(new PacketUpdateSpaceStationData(worldNew, dimID, var2), player);
                 }
             }
             removeEntityFromWorld(worldOld, player, true);
@@ -344,8 +340,7 @@ public class EntityTransfer {
             Galacticraft.LOGGER.info("Server attempting to transfer player {} within same dimension {}", PlayerUtil.getName(player), GCDimensionUtil.getDimensionID(worldNew));
         }
         player.capabilities.isFlying = false;
-        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_RESET_THIRD_PERSON, GCDimensionUtil.getDimensionID(player.world), new Object[]
-                {}), player);
+        Galacticraft.packetPipeline.sendTo(new PacketResetThirdPerson(player.world), player);
 
         // Update PlayerStatsGC
         GCPlayerStats stats = GCPlayerStats.get(player);

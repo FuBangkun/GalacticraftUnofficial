@@ -16,8 +16,7 @@ import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.mixin.early.EntityPlayerAccessor;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars.EnumSimplePacketMars;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketCryogenicSleep;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -34,7 +33,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.LinkedList;
 import java.util.List;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class TileEntityCryogenicChamber extends TileEntityMulti implements IMultiBlock {
 
@@ -62,8 +60,7 @@ public class TileEntityCryogenicChamber extends TileEntityMulti implements IMult
         switch (enumstatus) {
             case OK:
                 ((EntityPlayerMP) entityPlayer).connection.setPlayerLocation(entityPlayer.posX, entityPlayer.posY, entityPlayer.posZ, entityPlayer.rotationYaw, entityPlayer.rotationPitch);
-                Galacticraft.packetPipeline.sendTo(new PacketSimpleMars(EnumSimplePacketMars.C_BEGIN_CRYOGENIC_SLEEP, GCDimensionUtil.getDimensionID(entityPlayer.world), new Object[]
-                        {this.getPos()}), (EntityPlayerMP) entityPlayer);
+                Galacticraft.packetPipeline.sendTo(new PacketCryogenicSleep(entityPlayer.world, this.getPos()), (EntityPlayerMP) entityPlayer);
                 return true;
             case NOT_POSSIBLE_NOW:
                 GCPlayerStats stats = GCPlayerStats.get(entityPlayer);

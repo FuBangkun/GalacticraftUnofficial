@@ -20,7 +20,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.screen.GameScreenText;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
@@ -304,11 +304,11 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
     public abstract boolean hasValidFuel();
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
+    public void decodeFrom(ByteBuf source) {
         if (!this.world.isRemote) {
             new Exception("Server received packetdata!").printStackTrace();
         }
-        int newLaunchPhase = buffer.readInt();
+        int newLaunchPhase = source.readInt();
         if (this.launchPhase != newLaunchPhase) {
             this.setLaunchPhase(EnumLaunchPhase.values()[newLaunchPhase]);
             if (newLaunchPhase == EnumLaunchPhase.LANDING.ordinal()) {
@@ -325,18 +325,19 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
                 this.motionZ += (this.syncAdjustZ - this.posZ) / 40D;
             }
         }
-        this.timeSinceLaunch = buffer.readFloat();
-        this.timeUntilLaunch = buffer.readInt();
+        this.timeSinceLaunch = source.readFloat();
+        this.timeUntilLaunch = source.readInt();
     }
 
+
     @Override
-    public void getNetworkedData(ArrayList<Object> list) {
+    public void encodeTo(ByteBuf target) {
         if (this.world.isRemote) {
             return;
         }
-        list.add(this.launchPhase);
-        list.add(this.timeSinceLaunch);
-        list.add(this.timeUntilLaunch);
+        target.writeInt(this.launchPhase);
+        target.writeFloat(this.timeSinceLaunch);
+        target.writeInt(this.timeUntilLaunch);
     }
 
     public void turnYaw(float f) {
@@ -459,10 +460,6 @@ public abstract class EntitySpaceshipBase extends Entity implements IPacketRecei
 
     public boolean getLaunched() {
         return this.launchPhase >= EnumLaunchPhase.LAUNCHED.ordinal();
-    }
-
-    public boolean canBeRidden() {
-        return false;
     }
 
     public void ignite() {

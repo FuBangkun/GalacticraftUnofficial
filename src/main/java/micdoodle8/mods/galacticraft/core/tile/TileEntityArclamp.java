@@ -14,12 +14,10 @@ import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.GCBlocks;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.NetworkUtil;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
 import micdoodle8.mods.galacticraft.core.util.GCBlockPosHelper;
-import micdoodle8.mods.galacticraft.core.util.GCItemHelper;
-import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
-import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockAir;
@@ -44,7 +42,6 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -287,7 +284,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
             if (i != sideskip1 && i != sideskip2 && i != (sideskip1 ^ 1) && i != (sideskip2 ^ 1)) {
                 BlockVec3 onEitherSide = thisvec.newVecSide(i);
                 IBlockState state = onEitherSide.getBlockStateSafe_noChunkLoad(world);
-                if (state != null && state.getBlock().getLightOpacity(state) < 15) {
+                if (state != null && state.getLightOpacity() < 15) {
                     currentLayer.add(onEitherSide);
                 }
             }
@@ -296,12 +293,12 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
         for (int i = 0; i < 4; i++) {
             inFront = inFront.newVecSide(this.facingSide);
             IBlockState state = inFront.getBlockStateSafe_noChunkLoad(world);
-            if (state != null && state.getBlock().getLightOpacity(state) == 15) {
+            if (state != null && state.getLightOpacity() == 15) {
                 break;
             }
             inFront = inFront.newVecSide(sideskip1 ^ 1);
             state = inFront.getBlockStateSafe_noChunkLoad(world);
-            if (state != null && state.getBlock().getLightOpacity(state) < 15) {
+            if (state != null && state.getLightOpacity() < 15) {
                 currentLayer.add(inFront);
             } else {
                 break;
@@ -430,10 +427,6 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
             this.markDirty();
             this.checkLightPartB(EnumSkyBlock.BLOCK, index);
         }
-
-//        long time3 = System.nanoTime();
-//        float total = (time3 - time1) / 1000000.0F;
-//        Galacticraft.logger.info("   Total Time taken: " + String.format("%.2f", total) + "ms");
 
         this.usingBuckets.set(false);
         this.usingLightList.set(false);
@@ -688,9 +681,7 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
         }
 
         World world = this.world;
-        BlockPos blockpos;
         int i = indexIn;
-        int iNextStart = 0;
         int index = indexIn;
         int savedLight = world.getLightFor(lightType, bp);
         int rawLight = this.getRawLight(bp, lightType);
@@ -962,17 +953,19 @@ public class TileEntityArclamp extends TileEntity implements ITickable, ITileCli
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData) {
-        sendData.addAll(this.airToRestore);
+    public void encodeTo(ByteBuf target) {
+        target.writeInt(this.airToRestore.size());
+        for (BlockVec3 v : this.airToRestore) {
+            NetworkUtil.writeBlockVec3(target, v);
+        }
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
-        while (buffer.readableBytes() >= 12) {
-            int x = buffer.readInt();
-            int y = buffer.readInt();
-            int z = buffer.readInt();
-            this.airToRestore.add(new BlockVec3(x, y, z));
+    public void decodeFrom(ByteBuf source) {
+        int size = source.readInt();
+        this.airToRestore.clear();
+        for (int i = 0; i < size; i++) {
+            this.airToRestore.add(NetworkUtil.readBlockVec3(source));
         }
     }
 

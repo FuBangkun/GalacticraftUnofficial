@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSpaceGlass;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
@@ -147,7 +147,7 @@ public class TileEntityPainter extends TileEntityInventory implements IDisableab
             Block b = ((ItemBlock) item).getBlock();
             IBlockState bs = b.getStateFromMeta(itemStack.getItemDamage());
             try {
-                MapColor mc = b.getMapColor(bs, null, null);
+                MapColor mc = bs.getMapColor(null, null);
                 color = mc.colorValue;
             } catch (Exception _) {
             }
@@ -278,22 +278,17 @@ public class TileEntityPainter extends TileEntityInventory implements IDisableab
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData) {
+    public void encodeTo(ByteBuf target) {
         if (this.world.isRemote) {
             return;
         }
-
-        sendData.add(this.guiColor);
+        target.writeInt(this.guiColor);
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
+    public void decodeFrom(ByteBuf source) {
         if (this.world.isRemote) {
-            try {
-                this.guiColor = buffer.readInt();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            this.guiColor = source.readInt();
         }
     }
 }

@@ -201,6 +201,15 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
 
     @Override
     public void tickOnGround() {
+        if (this.groundHitCount < MAX_GROUND_HITS) {
+            this.groundHitCount++;
+
+            var bounceEnergy = INITIAL_BOUNCE_ENERGY * Math.pow(RESTITUTION_COEFF, this.groundHitCount - 1);
+
+            if (bounceEnergy < MIN_BOUNCE_THRESHOLD) {
+                this.groundHitCount = MAX_GROUND_HITS;
+            }
+        }
     }
 
     @Override
@@ -210,14 +219,7 @@ public class EntityLandingBalloons extends EntityLanderBase implements IIgnoreSh
     @Override
     public Vector3 getMotionVec() {
         if (this.onGround && this.groundHitCount < MAX_GROUND_HITS) {
-            this.groundHitCount++;
-
             var bounceEnergy = INITIAL_BOUNCE_ENERGY * Math.pow(RESTITUTION_COEFF, this.groundHitCount - 1);
-
-            if (bounceEnergy < MIN_BOUNCE_THRESHOLD) {
-                this.groundHitCount = MAX_GROUND_HITS;
-                return ZERO_VECTOR;
-            }
 
             var currentHeading = Math.atan2(this.motionZ, this.motionX);
             var isStatic = (Math.abs(this.motionX) < 0.001D && Math.abs(this.motionZ) < 0.001D);

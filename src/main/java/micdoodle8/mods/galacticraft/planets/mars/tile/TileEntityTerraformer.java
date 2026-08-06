@@ -46,7 +46,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
-import java.util.List;
 
 public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory implements ISidedInventory, IDisableableMachine, IBubbleProviderColored, IFluidHandlerWrapper {
 
@@ -285,9 +284,9 @@ public class TileEntityTerraformer extends TileBaseElectricBlockWithInventory im
     }
 
     @Override
-    public void addExtraNetworkedData(List<Object> networkedList) {
+    public void writeExtraNetworkedData(ByteBuf target) {
         if (!this.world.isRemote) {
-            networkedList.add(this.bubbleSize);
+            target.writeFloat(this.bubbleSize);
         }
     }
 

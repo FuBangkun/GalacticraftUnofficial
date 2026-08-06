@@ -31,8 +31,9 @@ import micdoodle8.mods.galacticraft.core.entities.EntityEvolvedZombie;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStatsClient;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketSchematicList;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketSchematicPage;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketWakePlayer;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.util.*;
@@ -41,7 +42,6 @@ import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
 import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
 import micdoodle8.mods.galacticraft.mixin.early.BiomeAccessor;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockGravel;
@@ -279,7 +279,7 @@ public class EventHandlerGC {
     private static boolean checkBlock(World w, BlockPos pos) {
         IBlockState state = w.getBlockState(pos);
         Block b = state.getBlock();
-        if (b.getMaterial(state) == Material.AIR) {
+        if (state.getMaterial() == Material.AIR) {
             return true;
         }
         return b instanceof BlockLiquid && b != GCBlocks.crudeOil;
@@ -545,7 +545,7 @@ public class EventHandlerGC {
             ItemStack stack = off.copy();
             player.setHeldItem(EnumHand.OFF_HAND, ItemStack.EMPTY);
             ItemHandlerHelper.giveItemToPlayer(player, stack);
-            // Re-read main in case giveItemToPlayer changed nothing but we still need a tidy state
+            // Re-read main in case giveItemToPlayer changed nothing, but we still need a tidy state
             main = player.getHeldItemMainhand();
             off = ItemStack.EMPTY;
             mainHoldable = !main.isEmpty() && main.getItem() instanceof IHoldableItem;
@@ -662,17 +662,14 @@ public class EventHandlerGC {
             Collections.sort(stats.getUnlockedSchematics());
 
             if (event.player != null && event.player.connection != null) {
-                Integer[] iArray = new Integer[stats.getUnlockedSchematics().size()];
+                int[] iArray = new int[stats.getUnlockedSchematics().size()];
 
                 for (int i = 0; i < iArray.length; i++) {
                     ISchematicPage page = stats.getUnlockedSchematics().get(i);
                     iArray[i] = page == null ? -2 : page.getPageID();
                 }
 
-                List<Object> objList = new ArrayList<>();
-                objList.add(iArray);
-
-                Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_UPDATE_SCHEMATIC_LIST, GCDimensionUtil.getDimensionID(event.player.world), objList), event.player);
+                Galacticraft.packetPipeline.sendTo(new PacketSchematicList(event.player.world, iArray), event.player);
             }
         }
     }
@@ -702,7 +699,8 @@ public class EventHandlerGC {
                 benchY = ((GuiPositionedContainer) cs).getY();
                 benchZ = ((GuiPositionedContainer) cs).getZ();
             }
-            Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_OPEN_SCHEMATIC_PAGE, GCDimensionUtil.getDimensionID(FMLClientHandler.instance().getClient().world), new Object[]{page.getPageID(), benchX, benchY, benchZ}));
+            Galacticraft.packetPipeline.sendToServer(
+                    new PacketSchematicPage(FMLClientHandler.instance().getClient().world, page.getPageID(), benchX, benchY, benchZ));
             FMLClientHandler.instance().getClient().player.openGui(Galacticraft.instance, page.getGuiID(), FMLClientHandler.instance().getClient().player.world, benchX, benchY, benchZ);
         }
     }
@@ -739,7 +737,7 @@ public class EventHandlerGC {
             player.wakeUpPlayer(true, true, false);
 
             if (player.world.isRemote) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(PacketSimpleMars.EnumSimplePacketMars.S_WAKE_PLAYER, GCDimensionUtil.getDimensionID(player.world), new Object[]{}));
+                Galacticraft.packetPipeline.sendToServer(new PacketWakePlayer(player.world));
             }
         }
     }

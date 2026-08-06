@@ -10,8 +10,7 @@ package micdoodle8.mods.galacticraft.core.command;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.dimension.SpaceRaceManager;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketJoinRaceGui;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import net.minecraft.command.CommandBase;
@@ -20,7 +19,6 @@ import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class CommandJoinSpaceRace extends CommandBase {
     @Override
@@ -54,8 +52,7 @@ public class CommandJoinSpaceRace extends CommandBase {
 
                     if (stats.getSpaceRaceInviteTeamID() > 0) {
                         SpaceRaceManager.sendSpaceRaceData(server, playerBase, SpaceRaceManager.getSpaceRaceFromID(stats.getSpaceRaceInviteTeamID()));
-                        Galacticraft.packetPipeline.sendTo(new PacketSimple(EnumSimplePacket.C_OPEN_JOIN_RACE_GUI, GCDimensionUtil.getDimensionID(playerBase.world), new Object[]
-                                {stats.getSpaceRaceInviteTeamID()}), playerBase);
+                        Galacticraft.packetPipeline.sendTo(new PacketJoinRaceGui(playerBase.world, stats.getSpaceRaceInviteTeamID()), playerBase);
                     } else {
                         throw new Exception("You haven't been invited to a space race team!");
                     }

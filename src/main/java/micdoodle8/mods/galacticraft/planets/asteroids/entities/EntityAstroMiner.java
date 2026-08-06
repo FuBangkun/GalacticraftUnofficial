@@ -17,7 +17,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSpaceGlass;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.*;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsBlocks;
@@ -139,7 +139,6 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     public float targetYaw;
     public float targetPitch;
     public int AIstate;
-    public int timeInCurrentState = 0;
     public EntityPlayerMP playerMP = null;
     public EnumFacing facing;
     // turning points
@@ -664,17 +663,16 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         }
     }
 
-    // packet with AIstate, energy, rotationP + Y, mining data count
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
-        this.AIstate = buffer.readInt();
-        this.energyLevel = buffer.readInt();
-        this.targetPitch = buffer.readFloat();
-        this.targetYaw = buffer.readFloat();
-        this.mineCount = buffer.readInt();
-        int x = buffer.readInt();
-        int y = buffer.readInt();
-        int z = buffer.readInt();
+    public void decodeFrom(ByteBuf source) {
+        this.AIstate = source.readInt();
+        this.energyLevel = source.readInt();
+        this.targetPitch = source.readFloat();
+        this.targetYaw = source.readFloat();
+        this.mineCount = source.readInt();
+        int x = source.readInt();
+        int y = source.readInt();
+        int z = source.readInt();
         BlockPos pos = new BlockPos(x, y, z);
         if (this.world.isBlockLoaded(pos)) {
             TileEntity tile = this.world.getTileEntity(pos);
@@ -686,18 +684,18 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> list) {
+    public void encodeTo(ByteBuf target) {
         if (this.world.isRemote) {
             return;
         }
-        list.add(this.playerMP == null ? AISTATE_OFFLINE : this.AIstate);
-        list.add(this.energyLevel);
-        list.add(this.targetPitch);
-        list.add(this.targetYaw);
-        list.add(this.mineCount);
-        list.add(this.posBase.x);
-        list.add(this.posBase.y);
-        list.add(this.posBase.z);
+        target.writeInt(this.playerMP == null ? AISTATE_OFFLINE : this.AIstate);
+        target.writeInt(this.energyLevel);
+        target.writeFloat(this.targetPitch);
+        target.writeFloat(this.targetYaw);
+        target.writeInt(this.mineCount);
+        target.writeInt(this.posBase.x);
+        target.writeInt(this.posBase.y);
+        target.writeInt(this.posBase.z);
     }
 
     public void recall() {
@@ -1305,7 +1303,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         // Can move through liquids including flowing lava
         IBlockState state = this.world.getBlockState(pos);
         Block b = state.getBlock();
-        if (b.getMaterial(state) == Material.AIR) {
+        if (state.getMaterial() == Material.AIR) {
             return false;
         }
         if (noMineList.contains(b)) {
@@ -1333,7 +1331,7 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
                 return true;
             }
             int meta = b.getMetaFromState(state);
-            if (b.getBlockHardness(state, this.world, pos) < 0) {
+            if (state.getBlockHardness(this.world, pos) < 0) {
                 blockingBlock.block = b;
                 blockingBlock.meta = meta;
                 return true;
@@ -1408,26 +1406,23 @@ public class EntityAstroMiner extends Entity implements IInventory, IPacketRecei
         // Add minable blocks to the laser fx list
         IBlockState state = this.world.getBlockState(pos);
         Block b = state.getBlock();
-        if (b.getMaterial(state) == Material.AIR) {
+        if (state.getMaterial() == Material.AIR) {
             return false;
         }
         if (noMineList.contains(b)) {
             return true;
         }
         switch (b) {
-            case BlockLiquid blockLiquid -> {
+            case BlockLiquid _, IFluidBlock _ -> {
                 return false;
             }
-            case IFluidBlock iFluidBlock -> {
-                return false;
-            }
-            case IPlantable iPlantable -> {
+            case IPlantable _ -> {
                 return true;
             }
             default -> {
             }
         }
-        if (b.hasTileEntity(state) || b.getBlockHardness(state, this.world, pos) < 0) {
+        if (b.hasTileEntity(state) || state.getBlockHardness(this.world, pos) < 0) {
             return true;
         }
         if (this.tryBlockLimit == 0) {

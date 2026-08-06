@@ -33,7 +33,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.List;
 
 public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBubbleProviderColored {
     public static HashSet<BlockVec3Dim> loadedTiles = new HashSet<>();
@@ -101,35 +100,27 @@ public class TileEntityOxygenDistributor extends TileEntityOxygen implements IBu
     }
 
     @Override
-    public void addExtraNetworkedData(List<Object> networkedList) {
+    public void writeExtraNetworkedData(ByteBuf target) {
         if (!this.world.isRemote && !this.isInvalid()) {
-//            networkedList.add(this.oxygenBubble != null);
-//            if (this.oxygenBubble != null)
-//            {
-//                networkedList.add(this.oxygenBubble.getEntityId());
-//            }
             if (this.world.getMinecraftServer().isDedicatedServer()) {
-                networkedList.add(loadedTiles.size());
-                // TODO: Limit this to ones in the same dimension as this tile?
+                target.writeInt(loadedTiles.size());
                 for (BlockVec3Dim distributor : loadedTiles) {
                     if (distributor == null) {
-                        networkedList.add(-1);
-                        networkedList.add(-1);
-                        networkedList.add(-1);
-                        networkedList.add(-1);
+                        target.writeInt(-1);
+                        target.writeInt(-1);
+                        target.writeInt(-1);
+                        target.writeInt(-1);
                     } else {
-                        networkedList.add(distributor.x);
-                        networkedList.add(distributor.y);
-                        networkedList.add(distributor.z);
-                        networkedList.add(distributor.dim);
+                        target.writeInt(distributor.x);
+                        target.writeInt(distributor.y);
+                        target.writeInt(distributor.z);
+                        target.writeInt(distributor.dim);
                     }
                 }
-            } else
-            // Signal integrated server, do not clear loadedTiles
-            {
-                networkedList.add(-1);
+            } else {
+                target.writeInt(-1); // Signal integrated server
             }
-            networkedList.add(this.bubbleSize);
+            target.writeFloat(this.bubbleSize);
         }
     }
 

@@ -14,15 +14,14 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementTextBox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementTextBox.ITextBoxCallback;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDisableableButton;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketLaunchControllerUpdate;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketSwitchLaunchControllerGui;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.mars.inventory.ContainerLaunchController;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars;
-import micdoodle8.mods.galacticraft.planets.mars.network.PacketSimpleMars.EnumSimplePacketMars;
 import micdoodle8.mods.galacticraft.planets.mars.tile.TileEntityLaunchController;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiLabel;
@@ -40,14 +39,12 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallback {
     private static final ResourceLocation launchControllerGui = new ResourceLocation(Reference.MOD_ID, "textures/gui/launch_controller.png");
 
     private final TileEntityLaunchController launchController;
     private final GuiElementInfoRegion electricInfoRegion = new GuiElementInfoRegion(0, 0, 52, 9, null, 0, 0, this);
-    private final GuiElementInfoRegion waterTankInfoRegion = new GuiElementInfoRegion(0, 0, 41, 28, null, 0, 0, this);
     private GuiButton enableControllerButton;
     private GuiButton hideDestinationFrequency;
     private GuiButton openAdvancedConfig;
@@ -206,16 +203,13 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         if (par1GuiButton.enabled) {
             switch (par1GuiButton.id) {
                 case 0:
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, mc.world.provider.getDimension(), new Object[]
-                            {this.launchController.getPos(), 0}));
+                    Galacticraft.packetPipeline.sendToServer(new PacketDisableableButton(mc.world, this.launchController.getPos(), 0));
                     break;
                 case 6:
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, mc.world.provider.getDimension(), new Object[]
-                            {this.launchController.getPos(), 2}));
+                    Galacticraft.packetPipeline.sendToServer(new PacketDisableableButton(mc.world, this.launchController.getPos(), 2));
                     break;
                 case 7:
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_SWITCH_LAUNCH_CONTROLLER_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                            {this.launchController.getPos(), 0}));
+                    Galacticraft.packetPipeline.sendToServer(new PacketSwitchLaunchControllerGui(mc.world, this.launchController.getPos(), 0));
                     break;
                 default:
                     break;
@@ -301,12 +295,10 @@ public class GuiLaunchController extends GuiContainerGC implements ITextBoxCallb
         if (PlayerUtil.getName(this.mc.player).equals(this.launchController.getOwnerName())) {
             if (textBox.equals(this.frequency)) {
                 this.launchController.frequency = textBox.getIntegerValue();
-                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                        {0, this.launchController.getPos(), this.launchController.frequency}));
+                Galacticraft.packetPipeline.sendToServer(new PacketLaunchControllerUpdate(mc.world, 0, this.launchController.getPos(), this.launchController.frequency));
             } else if (textBox.equals(this.destinationFrequency)) {
                 this.launchController.destFrequency = textBox.getIntegerValue();
-                Galacticraft.packetPipeline.sendToServer(new PacketSimpleMars(EnumSimplePacketMars.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                        {2, this.launchController.getPos(), this.launchController.destFrequency}));
+                Galacticraft.packetPipeline.sendToServer(new PacketLaunchControllerUpdate(mc.world, 2, this.launchController.getPos(), this.launchController.destFrequency));
             }
         }
     }

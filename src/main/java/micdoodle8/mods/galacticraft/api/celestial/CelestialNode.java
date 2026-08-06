@@ -8,13 +8,14 @@ import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
 import micdoodle8.mods.galacticraft.api.celestial.traits.OrbitableTrait;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.AtmosphereInfo;
-import micdoodle8.mods.galacticraft.api.world.BiomeGenBaseGC;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.biome.Biome;
+import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.fml.relauncher.Side;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -241,8 +242,18 @@ public final class CelestialNode implements Comparable<CelestialNode> {
         return this.unlocalizedName;
     }
 
+    /**
+     * Returns the localized name on the client, or the raw translation key on the
+     * server. <p>
+     * {@code I18n} is a client-only class and cannot be loaded on the server.
+     * The server sends raw keys to the client; the client translates them when
+     * displaying.
+     */
     public String getTranslatedName() {
-        return I18n.format(getTranslationKey());
+        if (FMLCommonHandler.instance().getEffectiveSide() == Side.CLIENT) {
+            return I18n.format(getTranslationKey());
+        }
+        return getTranslationKey();
     }
 
     public float getRelativeSize() {

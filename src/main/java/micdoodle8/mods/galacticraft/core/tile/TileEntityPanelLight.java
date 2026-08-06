@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockPanelLighting;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.network.IPacketReceiver;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
 import micdoodle8.mods.galacticraft.core.util.RedstoneUtil;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -29,8 +29,6 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-
-import java.util.ArrayList;
 
 public class TileEntityPanelLight extends TileEntity implements IPacketReceiver {
     // TODO
@@ -170,13 +168,13 @@ public class TileEntityPanelLight extends TileEntity implements IPacketReceiver 
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData) {
+    public void encodeTo(ByteBuf target) {
         if (this.world.isRemote) {
             return;
         }
 
-        sendData.add((byte) this.meta);
-        sendData.add(this.color);
+        target.writeByte((byte) this.meta);
+        target.writeInt(this.color);
         if (this.superState != null) {
             Block block = this.superState.getBlock();
             if (block == Blocks.AIR) {
@@ -184,25 +182,21 @@ public class TileEntityPanelLight extends TileEntity implements IPacketReceiver 
                 return;
             }
 
-            sendData.add(Block.REGISTRY.getNameForObject(block).toString());
-            sendData.add((byte) block.getMetaFromState(this.superState));
+            ByteBufUtils.writeUTF8String(target, Block.REGISTRY.getNameForObject(block).toString());
+            target.writeByte((byte) block.getMetaFromState(this.superState));
         }
     }
 
     @Override
-    public void decodePacketdata(ByteBuf buffer) {
+    public void decodeFrom(ByteBuf source) {
         if (this.world.isRemote) {
-            try {
-                this.meta = buffer.readByte();
-                this.color = buffer.readInt();
-                if (buffer.readableBytes() > 0) {
-                    String name = ByteBufUtils.readUTF8String(buffer);
-                    int otherMeta = buffer.readByte();
-                    this.superState = readBlockState(name, otherMeta);
-                    this.world.markBlockRangeForRenderUpdate(this.pos, this.pos);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
+            this.meta = source.readByte();
+            this.color = source.readInt();
+            if (source.readableBytes() > 0) {
+                String name = ByteBufUtils.readUTF8String(source);
+                int otherMeta = source.readByte();
+                this.superState = readBlockState(name, otherMeta);
+                this.world.markBlockRangeForRenderUpdate(this.pos, this.pos);
             }
         }
     }

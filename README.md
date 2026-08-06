@@ -30,3 +30,10 @@ A fork of [Galacticraft Legacy](https://github.com/TeamGalacticraft/Galacticraft
 ### Import
 
 After all Prerequisites and cloning is finished, simply import the project into your IDE.
+
+## LICENSE
+
+This project is licensed under the GNU Affero General Public License v3.0 (AGPLv3).
+See LICENSE.md for the full license text.
+
+See NOTICE.md for third-party asset credits and additional project policies regarding WASM scripting and addons.

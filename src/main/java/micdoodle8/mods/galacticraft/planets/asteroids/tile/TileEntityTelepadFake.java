@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.tile;
 
+import io.netty.buffer.ByteBuf;
 import micdoodle8.mods.galacticraft.annotations.NetworkedField;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileBaseElectricBlock;
 import net.minecraft.block.state.IBlockState;
@@ -19,7 +20,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
 
 public class TileEntityTelepadFake extends TileBaseElectricBlock {
 
@@ -148,13 +148,13 @@ public class TileEntityTelepadFake extends TileBaseElectricBlock {
     }
 
     @Override
-    public void getNetworkedData(ArrayList<Object> sendData) {
+    public void encodeTo(ByteBuf target) {
         if (this.mainBlockPosition == null) {
             if (this.world.isRemote || !this.resetMainBlockPosition()) {
                 return;
             }
         }
-        super.getNetworkedData(sendData);
+        super.encodeTo(target);
     }
 
     private boolean resetMainBlockPosition() {

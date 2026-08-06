@@ -28,7 +28,6 @@ import micdoodle8.mods.galacticraft.planets.venus.inventory.ContainerCrashedProb
 import micdoodle8.mods.galacticraft.planets.venus.inventory.ContainerGeothermal;
 import micdoodle8.mods.galacticraft.planets.venus.inventory.ContainerLaserTurret;
 import micdoodle8.mods.galacticraft.planets.venus.inventory.ContainerSolarArrayController;
-import micdoodle8.mods.galacticraft.planets.venus.network.PacketSimpleVenus;
 import micdoodle8.mods.galacticraft.planets.venus.recipe.RecipeManagerVenus;
 import micdoodle8.mods.galacticraft.planets.venus.tick.VenusTickHandlerServer;
 import micdoodle8.mods.galacticraft.planets.venus.tile.*;
@@ -68,8 +67,6 @@ public class VenusModule implements IPlanetsModule {
 
     @Override
     public void init(FMLInitializationEvent event) {
-        Galacticraft.packetPipeline.addDiscriminator(8, PacketSimpleVenus.class);
-
         this.registerTileEntities();
         this.registerOtherEntities();
 

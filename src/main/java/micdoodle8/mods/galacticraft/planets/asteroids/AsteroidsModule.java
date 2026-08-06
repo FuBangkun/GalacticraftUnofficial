@@ -28,7 +28,6 @@ import micdoodle8.mods.galacticraft.planets.asteroids.entities.player.AsteroidsP
 import micdoodle8.mods.galacticraft.planets.asteroids.event.EventHandlerAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.ContainerAstroMinerDock;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.ContainerShortRangeTelepad;
-import micdoodle8.mods.galacticraft.planets.asteroids.network.PacketSimpleAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.recipe.CanisterRecipes;
 import micdoodle8.mods.galacticraft.planets.asteroids.recipe.RecipeManagerAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.schematic.SchematicAstroMiner;
@@ -76,8 +75,6 @@ public class AsteroidsModule implements IPlanetsModule {
         registerMicroBlocks();
         SchematicRegistry.registerSchematicRecipe(new SchematicTier3Rocket());
         SchematicRegistry.registerSchematicRecipe(new SchematicAstroMiner());
-
-        Galacticraft.packetPipeline.addDiscriminator(7, PacketSimpleAsteroids.class);
 
         MinecraftForge.EVENT_BUS.register(new AsteroidsTickHandlerServer());
 

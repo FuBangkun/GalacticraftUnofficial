@@ -15,13 +15,12 @@ import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementTextBox;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementTextBox.ITextBoxCallback;
 import micdoodle8.mods.galacticraft.core.energy.EnergyDisplayHelper;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDisableableButton;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketTelepadUpdate;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.planets.asteroids.inventory.ContainerShortRangeTelepad;
-import micdoodle8.mods.galacticraft.planets.asteroids.network.PacketSimpleAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityShortRangeTelepad;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.entity.player.EntityPlayer;
@@ -35,7 +34,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCallback {
 
@@ -110,8 +108,7 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
     protected void actionPerformed(GuiButton par1GuiButton) {
         if (par1GuiButton.enabled) {
             if (par1GuiButton.id == 0) {
-                Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UPDATE_DISABLEABLE_BUTTON, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                        {this.telepad.getPos(), 0}));
+                Galacticraft.packetPipeline.sendToServer(new PacketDisableableButton(mc.world, this.telepad.getPos(), 0));
             }
         }
     }
@@ -164,13 +161,11 @@ public class GuiShortRangeTelepad extends GuiContainerGC implements ITextBoxCall
         if (textBox.equals(this.address)) {
             this.telepad.address = textBox.getIntegerValue();
             Galacticraft.packetPipeline
-                    .sendToServer(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
-                            {0, this.telepad.getPos(), this.telepad.address}));
+                    .sendToServer(new PacketTelepadUpdate(mc.world, 0, this.telepad.getPos(), this.telepad.address));
         } else if (textBox.equals(this.targetAddress)) {
             this.telepad.targetAddress = textBox.getIntegerValue();
             Galacticraft.packetPipeline
-                    .sendToServer(new PacketSimpleAsteroids(PacketSimpleAsteroids.EnumSimplePacketAsteroids.S_UPDATE_ADVANCED_GUI, GCDimensionUtil.getDimensionID(this.mc.world), new Object[]
-                            {1, this.telepad.getPos(), this.telepad.targetAddress}));
+                    .sendToServer(new PacketTelepadUpdate(mc.world, 1, this.telepad.getPos(), this.telepad.targetAddress));
         }
     }
 

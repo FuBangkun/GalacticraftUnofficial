@@ -14,7 +14,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockSpinThruster;
 import micdoodle8.mods.galacticraft.core.entities.ITumblable;
 import micdoodle8.mods.galacticraft.core.entities.player.FreefallHandler;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
+import micdoodle8.mods.galacticraft.core.network.packet.*;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
@@ -241,7 +241,7 @@ public class SpinManager {
                             if (!(b instanceof BlockLiquid)) {
                                 // For most blocks, hardness gives a good idea
                                 // of mass
-                                m = b.getBlockHardness(state, world1, sideVec.toBlockPos());
+                                m = state.getBlockHardness(world1, sideVec.toBlockPos());
                                 if (m < 0.1F) {
                                     m = 0.1F;
                                 } else if (m > 30F) {
@@ -249,7 +249,7 @@ public class SpinManager {
                                 }
                                 // Wood items have a high hardness compared with
                                 // their presumed mass
-                                if (b.getMaterial(state) == Material.WOOD) {
+                                if (state.getMaterial() == Material.WOOD) {
                                     m /= 4;
                                 }
 
@@ -346,20 +346,13 @@ public class SpinManager {
         Galacticraft.LOGGER.debug("MoI = {} CoMx = {} CoMz = {}", this.momentOfInertia, this.massCentreX, this.massCentreZ);
 
         // Send packets to clients in this dimension
-        List<Object> objList = new ArrayList<>();
-        objList.add(this.spinCentreX);
-        objList.add(this.spinCentreZ);
-        Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_DATA, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
+        World world = ((WorldProviderAccessor) this.worldProvider).getWorld();
+        Galacticraft.packetPipeline.sendToDimension(
+                new PacketStationData(world, this.spinCentreX, this.spinCentreZ),
                 GCDimensionUtil.getDimensionID(this.worldProvider));
 
-        objList = new ArrayList<>();
-        objList.add(this.ssBoundsMinX);
-        objList.add(this.ssBoundsMaxX);
-        objList.add(this.ssBoundsMinY);
-        objList.add(this.ssBoundsMaxY);
-        objList.add(this.ssBoundsMinZ);
-        objList.add(this.ssBoundsMaxZ);
-        Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_BOX, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
+        Galacticraft.packetPipeline.sendToDimension(
+                new PacketStationBox(world, this.ssBoundsMinX, this.ssBoundsMaxX, this.ssBoundsMinY, this.ssBoundsMaxY, this.ssBoundsMinZ, this.ssBoundsMaxZ),
                 GCDimensionUtil.getDimensionID(this.worldProvider));
 
         this.updateSpinSpeed();
@@ -469,10 +462,8 @@ public class SpinManager {
                 if (updateNeeded) {
                     this.writeToNBT(this.savefile.datacompound);
                     this.savefile.markDirty();
-                    List<Object> objList = new ArrayList<>();
-                    objList.add(this.angularVelocityRadians);
-                    objList.add(this.thrustersFiring);
-                    Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_SPIN, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
+                    Galacticraft.packetPipeline.sendToDimension(
+                            new PacketStationSpin(world1, this.angularVelocityRadians, this.thrustersFiring),
                             GCDimensionUtil.getDimensionID(this.worldProvider));
                 }
             }
@@ -680,38 +671,22 @@ public class SpinManager {
      * Bukkit)? See EntityTransfer.teleportEntity()
      */
     public void sendPackets(EntityPlayerMP player) {
-        List<Object> objList = new ArrayList<>();
-        objList.add(this.angularVelocityRadians);
-        objList.add(this.thrustersFiring);
         if (player == null) {
-            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_SPIN, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
-                    GCDimensionUtil.getDimensionID(this.worldProvider));
+            int dimID = GCDimensionUtil.getDimensionID(this.worldProvider);
+            World world = ((WorldProviderAccessor) this.worldProvider).getWorld();
+            Galacticraft.packetPipeline.sendToDimension(
+                    new PacketStationSpin(world, this.angularVelocityRadians, this.thrustersFiring), dimID);
+            Galacticraft.packetPipeline.sendToDimension(
+                    new PacketStationData(world, this.spinCentreX, this.spinCentreZ), dimID);
+            Galacticraft.packetPipeline.sendToDimension(
+                    new PacketStationBox(world, this.ssBoundsMinX, this.ssBoundsMaxX, this.ssBoundsMinY, this.ssBoundsMaxY, this.ssBoundsMinZ, this.ssBoundsMaxZ), dimID);
         } else {
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_SPIN, GCDimensionUtil.getDimensionID(player.world), objList), player);
-        }
-
-        objList = new ArrayList<>();
-        objList.add(this.spinCentreX);
-        objList.add(this.spinCentreZ);
-        if (player == null) {
-            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_DATA, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
-                    GCDimensionUtil.getDimensionID(this.worldProvider));
-        } else {
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_DATA, GCDimensionUtil.getDimensionID(player.world), objList), player);
-        }
-
-        objList = new ArrayList<>();
-        objList.add(this.ssBoundsMinX);
-        objList.add(this.ssBoundsMaxX);
-        objList.add(this.ssBoundsMinY);
-        objList.add(this.ssBoundsMaxY);
-        objList.add(this.ssBoundsMinZ);
-        objList.add(this.ssBoundsMaxZ);
-        if (player == null) {
-            Galacticraft.packetPipeline.sendToDimension(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_BOX, GCDimensionUtil.getDimensionID(this.worldProvider), objList),
-                    GCDimensionUtil.getDimensionID(this.worldProvider));
-        } else {
-            Galacticraft.packetPipeline.sendTo(new PacketSimple(PacketSimple.EnumSimplePacket.C_UPDATE_STATION_BOX, GCDimensionUtil.getDimensionID(player.world), objList), player);
+            Galacticraft.packetPipeline.sendTo(
+                    new PacketStationSpin(player.world, this.angularVelocityRadians, this.thrustersFiring), player);
+            Galacticraft.packetPipeline.sendTo(
+                    new PacketStationData(player.world, this.spinCentreX, this.spinCentreZ), player);
+            Galacticraft.packetPipeline.sendTo(
+                    new PacketStationBox(player.world, this.ssBoundsMinX, this.ssBoundsMaxX, this.ssBoundsMinY, this.ssBoundsMaxY, this.ssBoundsMinZ, this.ssBoundsMaxZ), player);
         }
     }
 

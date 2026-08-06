@@ -12,10 +12,10 @@ import micdoodle8.mods.galacticraft.core.GCFluids;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.inventory.IInventorySettable;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamic;
-import micdoodle8.mods.galacticraft.core.network.PacketDynamicInventory;
-import micdoodle8.mods.galacticraft.core.util.FluidUtil;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamic;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketDynamicInventory;
 import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
+import micdoodle8.mods.galacticraft.core.util.FluidUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -24,7 +24,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.NonNullList;
-import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -39,44 +38,47 @@ import java.util.List;
 import java.util.UUID;
 
 public abstract class EntityLanderBase extends EntityAdvancedMotion implements IInventorySettable, IScaleableFuelLevel {
-    private final int FUEL_TANK_CAPACITY = 5000;
-    public FluidTank fuelTank = new FluidTank(this.FUEL_TANK_CAPACITY);
+    private static final int FUEL_TANK_CAPACITY = 5000;
+
+    public final FluidTank fuelTank = new FluidTank(FUEL_TANK_CAPACITY);
     protected boolean hasReceivedPacket;
     private boolean lastShouldMove;
     private UUID persistantRiderUUID;
     private Boolean shouldMoveClient;
     private Boolean shouldMoveServer;
-    private ArrayList prevData;
+    private List<Object> prevData;
     private boolean networkDataChanged;
     private boolean syncAdjustFlag = true;
 
-    public EntityLanderBase(World var1) {
-        super(var1);
+    public EntityLanderBase(World world) {
+        super(world);
         this.setSize(3.0F, 3.0F);
     }
 
-    public EntityLanderBase(World var1, double var2, double var4, double var6, float yOffset) {
-        this(var1);
-        this.setPosition(var2, var4, var6);
+    public EntityLanderBase(World world, double x, double y, double z, float yOffset) {
+        this(world);
+        this.setPosition(x, y, z);
     }
 
     public EntityLanderBase(EntityPlayerMP player, float yOffset) {
         this(player.world, player.posX, player.posY, player.posZ, yOffset);
 
-        GCPlayerStats stats = GCPlayerStats.get(player);
-        this.stacks = NonNullList.withSize(stats.getRocketStacks().size() + 1, ItemStack.EMPTY);
+        var stats = GCPlayerStats.get(player);
+        var rocketStacks = stats.getRocketStacks();
+
+        this.stacks = NonNullList.withSize(rocketStacks.size() + 1, ItemStack.EMPTY);
         this.fuelTank.setFluid(new FluidStack(GCFluids.fluidFuel, stats.getFuelLevel()));
 
-        for (int i = 0; i < stats.getRocketStacks().size(); i++) {
-            if (!stats.getRocketStacks().get(i).isEmpty()) {
-                this.stacks.set(i, stats.getRocketStacks().get(i).copy());
+        for (int i = 0; i < rocketStacks.size(); i++) {
+            var stack = rocketStacks.get(i);
+            if (!stack.isEmpty()) {
+                this.stacks.set(i, stack.copy());
             } else {
                 this.stacks.get(i).setCount(0);
             }
         }
 
         this.setPositionAndRotation(player.posX, player.posY, player.posZ, 0, 0);
-
         player.startRiding(this, true);
     }
 
@@ -101,11 +103,13 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
     @SideOnly(Side.CLIENT)
     public void setPositionAndRotationDirect(double x, double y, double z, float yaw, float pitch, int posRotationIncrements, boolean b) {
         super.setPositionAndRotationDirect(x, y, z, yaw, pitch, posRotationIncrements, b);
-        if (this.syncAdjustFlag && this.world.isBlockLoaded(new BlockPos(x, 255D, z))) {
-            EntityPlayer p = FMLClientHandler.instance().getClientPlayerEntity();
-            double dx = x - p.posX;
-            double dz = z - p.posZ;
-            if (dx * dx + dz * dz < 1024) {
+
+        if (this.syncAdjustFlag && this.world.isBlockLoaded(new BlockPos(x, 255.0D, z))) {
+            var player = FMLClientHandler.instance().getClientPlayerEntity();
+            double dx = x - player.posX;
+            double dz = z - player.posZ;
+
+            if (dx * dx + dz * dz < 1024.0D) {
                 if (!this.world.loadedEntityList.contains(this)) {
                     try {
                         this.world.loadedEntityList.add(this);
@@ -136,23 +140,21 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
     }
 
     @Override
-    public int getScaledFuelLevel(int i) {
-        final double fuelLevel = this.fuelTank.getFluid() == null ? 0 : this.fuelTank.getFluid().amount;
+    public int getScaledFuelLevel(int scale) {
+        var fluid = this.fuelTank.getFluid();
+        int fuelAmount = (fluid == null) ? 0 : fluid.amount;
 
-        return (int) (fuelLevel * i / this.FUEL_TANK_CAPACITY);
+        return (int) ((double) fuelAmount * scale / FUEL_TANK_CAPACITY);
     }
 
     @Override
     public void onUpdate() {
         super.onUpdate();
 
-        if (this.ticks < 40 && this.posY > 150) {
-            if (this.getPassengers().isEmpty()) {
-                final EntityPlayer player = this.world.getClosestPlayerToEntity(this, 5);
-
-                if (player != null && player.getRidingEntity() == null) {
-                    player.startRiding(this);
-                }
+        if (this.ticks < 40 && this.posY > 150.0D && this.getPassengers().isEmpty()) {
+            var player = this.world.getClosestPlayerToEntity(this, 5.0D);
+            if (player != null && player.getRidingEntity() == null) {
+                player.startRiding(this);
             }
         }
 
@@ -160,12 +162,11 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
             this.checkFluidTankTransfer(this.stacks.size() - 1, this.fuelTank);
         }
 
-        AxisAlignedBB box = this.getEntityBoundingBox().grow(0.2D, 0.4D, 0.2D);
+        var boundingBox = this.getEntityBoundingBox().grow(0.2D, 0.4D, 0.2D);
+        var entitiesToPush = this.world.getEntitiesWithinAABBExcludingEntity(this, boundingBox);
 
-        final List<Entity> var15 = this.world.getEntitiesWithinAABBExcludingEntity(this, box);
-
-        if (var15 != null && !var15.isEmpty()) {
-            for (Entity entity : var15) {
+        if (entitiesToPush != null && !entitiesToPush.isEmpty()) {
+            for (var entity : entitiesToPush) {
                 if (!this.getPassengers().contains(entity)) {
                     this.pushEntityAway(entity);
                 }
@@ -178,38 +179,30 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
     }
 
     private void pushEntityAway(Entity entityToPush) {
-        if (!this.getPassengers().contains(entityToPush) && this.getRidingEntity() != entityToPush) {
-            double d0 = this.posX - entityToPush.posX;
-            double d1 = this.posZ - entityToPush.posZ;
-            double d2 = MathHelper.absMax(d0, d1);
+        if (this.getPassengers().contains(entityToPush) || this.getRidingEntity() == entityToPush) {
+            return;
+        }
 
-            if (d2 >= 0.009999999776482582D) {
-                d2 = MathHelper.sqrt(d2);
-                d0 /= d2;
-                d1 /= d2;
-                double d3 = 1.0D / d2;
+        double d0 = this.posX - entityToPush.posX;
+        double d1 = this.posZ - entityToPush.posZ;
+        double maxDiff = MathHelper.absMax(d0, d1);
 
-                if (d3 > 1.0D) {
-                    d3 = 1.0D;
-                }
+        if (maxDiff >= 0.01D) {
+            double distance = MathHelper.sqrt(maxDiff);
+            d0 /= distance;
+            d1 /= distance;
 
-                d0 *= d3;
-                d1 *= d3;
-                d0 *= 0.05000000074505806D;
-                d1 *= 0.05000000074505806D;
-                d0 *= 1.0F - entityToPush.entityCollisionReduction;
-                d1 *= 1.0F - entityToPush.entityCollisionReduction;
-                entityToPush.addVelocity(-d0, 0.0D, -d1);
-            }
+            double factor = Math.min(1.0D, 1.0D / distance) * 0.05D;
+            d0 *= factor * (1.0F - entityToPush.entityCollisionReduction);
+            d1 *= factor * (1.0F - entityToPush.entityCollisionReduction);
+
+            entityToPush.addVelocity(-d0, 0.0D, -d1);
         }
     }
 
     @Override
     protected void readEntityFromNBT(NBTTagCompound nbt) {
-        int invSize = nbt.getInteger("rocketStacksLength");
-        if (invSize < 3) {
-            invSize = 3;
-        }
+        int invSize = Math.max(3, nbt.getInteger("rocketStacksLength"));
         this.stacks = NonNullList.withSize(invSize, ItemStack.EMPTY);
         ItemStackHelper.loadAllItems(nbt, this.stacks);
 
@@ -218,25 +211,24 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
         }
 
         if (nbt.hasKey("RiderUUID_LSB")) {
-            this.persistantRiderUUID = new UUID(nbt.getLong("RiderUUID_LSB"), nbt.getLong("RiderUUID_MSB"));
+            this.persistantRiderUUID = new UUID(nbt.getLong("RiderUUID_MSB"), nbt.getLong("RiderUUID_LSB"));
         }
     }
 
     @Override
     protected void writeEntityToNBT(NBTTagCompound nbt) {
-        if (world.isRemote) {
+        if (this.world.isRemote) {
             return;
         }
-        nbt.setInteger("rocketStacksLength", this.stacks.size());
 
+        nbt.setInteger("rocketStacksLength", this.stacks.size());
         ItemStackHelper.saveAllItems(nbt, this.stacks);
 
         if (this.fuelTank.getFluid() != null) {
             nbt.setTag("fuelTank", this.fuelTank.writeToNBT(new NBTTagCompound()));
         }
 
-        UUID id = this.getOwnerUUID();
-
+        var id = this.getOwnerUUID();
         if (id != null) {
             nbt.setLong("RiderUUID_LSB", id.getLeastSignificantBits());
             nbt.setLong("RiderUUID_MSB", id.getMostSignificantBits());
@@ -245,14 +237,9 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
 
     @Override
     public boolean shouldMove() {
-        if (this.shouldMoveClient == null || this.shouldMoveServer == null) {
+        if (this.shouldMoveClient == null || this.shouldMoveServer == null || this.ticks < 40) {
             return false;
         }
-
-        if (this.ticks < 40) {
-            return false;
-        }
-
         return !this.onGround;
     }
 
@@ -261,36 +248,36 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
     @Override
     public void tickInAir() {
         if (this.world.isRemote) {
-            if (!this.shouldMove()) {
-                this.motionY = this.motionX = this.motionZ = 0.0F;
-            }
-
-            if (this.shouldMove() && !this.lastShouldMove) {
+            boolean shouldMove = this.shouldMove();
+            if (!shouldMove) {
+                this.motionX = 0.0D;
+                this.motionY = 0.0D;
+                this.motionZ = 0.0D;
+            } else if (!this.lastShouldMove) {
                 this.motionY = this.getInitialMotionY();
             }
 
-            this.lastShouldMove = this.shouldMove();
+            this.lastShouldMove = shouldMove;
         }
     }
 
     @Override
     public ArrayList<Object> getNetworkedData() {
-        final ArrayList<Object> objList = new ArrayList<>();
+        var objList = new ArrayList<>();
 
         if (!this.world.isRemote) {
-            Integer cargoLength = this.stacks != null ? this.stacks.size() : 0;
-            objList.add(cargoLength);
-            objList.add(this.fuelTank.getFluid() == null ? 0 : this.fuelTank.getFluid().amount);
-        }
+            int cargoLength = this.stacks != null ? this.stacks.size() : 0;
+            var fluid = this.fuelTank.getFluid();
 
-        if (this.world.isRemote) {
-            this.shouldMoveClient = this.shouldMove();
-            objList.add(this.shouldMoveClient);
-        } else {
+            objList.add(cargoLength);
+            objList.add(fluid == null ? 0 : fluid.amount);
+
             this.shouldMoveServer = this.shouldMove();
             objList.add(this.shouldMoveServer);
-            // Server send rider information for client to check
             objList.add(this.getPassengers().isEmpty() ? -1 : this.getPassengers().getFirst().getEntityId());
+        } else {
+            this.shouldMoveClient = this.shouldMove();
+            objList.add(this.shouldMoveClient);
         }
 
         this.networkDataChanged = !objList.equals(this.prevData);
@@ -334,53 +321,51 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
                 }
 
                 this.fuelTank.setFluid(new FluidStack(GCFluids.fluidFuel, buffer.readInt()));
-
                 this.shouldMoveServer = buffer.readBoolean();
 
-                // Check has correct rider on client
                 int shouldBeMountedId = buffer.readInt();
-                if (this.getPassengers().isEmpty()) {
-                    if (shouldBeMountedId > -1) {
-                        Entity e = FMLClientHandler.instance().getWorldClient().getEntityByID(shouldBeMountedId);
-                        if (e != null) {
-                            if (e.dimension != this.dimension) {
-                                if (e instanceof EntityPlayer) {
-                                    e = EntityTransfer.forceRespawnClient(this.dimension, e.world.getDifficulty().getId(), e.world.getWorldInfo().getTerrainType().getName(),
-                                            ((EntityPlayerMP) e).interactionManager.getGameType().getID());
-                                    e.startRiding(this);
-                                    this.syncAdjustFlag = true;
-                                }
-                            } else {
-                                e.startRiding(this);
-                                this.syncAdjustFlag = true;
-                            }
-                        }
-                    }
-                } else if (this.getPassengers().getFirst().getEntityId() != shouldBeMountedId) {
-                    if (shouldBeMountedId == -1) {
-                        this.removePassengers();
-                    } else {
-                        Entity e = FMLClientHandler.instance().getWorldClient().getEntityByID(shouldBeMountedId);
-                        if (e != null) {
-                            if (e.dimension != this.dimension) {
-                                if (e instanceof EntityPlayer) {
-                                    e = EntityTransfer.forceRespawnClient(this.dimension, e.world.getDifficulty().getId(), e.world.getWorldInfo().getTerrainType().getName(),
-                                            ((EntityPlayerMP) e).interactionManager.getGameType().getID());
-                                    e.startRiding(this, true);
-                                    this.syncAdjustFlag = true;
-                                }
-                            } else {
-                                e.startRiding(this, true);
-                                this.syncAdjustFlag = true;
-                            }
-                        }
-                    }
-                }
+                this.handleClientRiderSync(shouldBeMountedId);
             } else {
                 this.shouldMoveClient = buffer.readBoolean();
             }
-        } catch (final Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    private void handleClientRiderSync(int shouldBeMountedId) {
+        if (this.getPassengers().isEmpty()) {
+            if (shouldBeMountedId > -1) {
+                mountClientEntity(shouldBeMountedId, false);
+            }
+        } else if (this.getPassengers().getFirst().getEntityId() != shouldBeMountedId) {
+            if (shouldBeMountedId == -1) {
+                this.removePassengers();
+            } else {
+                mountClientEntity(shouldBeMountedId, true);
+            }
+        }
+    }
+
+    private void mountClientEntity(int entityId, boolean forceMode) {
+        var clientWorld = FMLClientHandler.instance().getWorldClient();
+        Entity entity = clientWorld.getEntityByID(entityId);
+
+        if (entity != null) {
+            if (entity.dimension != this.dimension) {
+                if (entity instanceof EntityPlayerMP playerMP) {
+                    var gameType = playerMP.interactionManager.getGameType().getID();
+                    var terrainName = playerMP.world.getWorldInfo().getTerrainType().getName();
+                    var difficultyId = playerMP.world.getDifficulty().getId();
+
+                    entity = EntityTransfer.forceRespawnClient(this.dimension, difficultyId, terrainName, gameType);
+                    entity.startRiding(this, forceMode);
+                    this.syncAdjustFlag = true;
+                }
+            } else {
+                entity.startRiding(this, forceMode);
+                this.syncAdjustFlag = true;
+            }
         }
     }
 
@@ -405,7 +390,7 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
     }
 
     @Override
-    public boolean isItemValidForSlot(int var1, ItemStack var2) {
+    public boolean isItemValidForSlot(int slot, ItemStack stack) {
         return false;
     }
 
@@ -416,31 +401,23 @@ public abstract class EntityLanderBase extends EntityAdvancedMotion implements I
 
     @Override
     public UUID getOwnerUUID() {
-        if (!this.getPassengers().isEmpty() && !(this.getPassengers().getFirst() instanceof EntityPlayer)) {
+        var passengers = this.getPassengers();
+        if (!passengers.isEmpty()) {
+            var firstPassenger = passengers.getFirst();
+            if (firstPassenger instanceof EntityPlayer) {
+                this.persistantRiderUUID = firstPassenger.getPersistentID();
+                return this.persistantRiderUUID;
+            }
             return null;
         }
-
-        UUID id;
-
-        if (!this.getPassengers().isEmpty()) {
-            id = this.getPassengers().getFirst().getPersistentID();
-
-            this.persistantRiderUUID = id;
-        } else {
-            id = this.persistantRiderUUID;
-        }
-
-        return id;
+        return this.persistantRiderUUID;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public int getBrightnessForRender() {
-        double height = this.posY + (double) this.getEyeHeight();
-        if (height > 255D) {
-            height = 255D;
-        }
-        BlockPos blockpos = new BlockPos(this.posX, height, this.posZ);
+        double height = Math.min(255.0D, this.posY + (double) this.getEyeHeight());
+        var blockpos = new BlockPos(this.posX, height, this.posZ);
         return this.world.isBlockLoaded(blockpos) ? this.world.getCombinedLight(blockpos, 0) : 0;
     }
 }

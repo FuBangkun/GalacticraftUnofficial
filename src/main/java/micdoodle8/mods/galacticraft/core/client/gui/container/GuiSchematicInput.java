@@ -13,8 +13,7 @@ import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.gui.element.GuiElementInfoRegion;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerSchematic;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple;
-import micdoodle8.mods.galacticraft.core.network.PacketSimple.EnumSimplePacket;
+import micdoodle8.mods.galacticraft.core.network.packet.PacketUnlockSchematic;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -24,7 +23,6 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 
 public class GuiSchematicInput extends GuiPositionedContainer implements ISchematicResultPage {
 
@@ -63,8 +61,7 @@ public class GuiSchematicInput extends GuiPositionedContainer implements ISchema
                     SchematicRegistry.flipToNextPage(this, this.pageIndex);
                     break;
                 case 2:
-                    Galacticraft.packetPipeline.sendToServer(new PacketSimple(EnumSimplePacket.S_UNLOCK_NEW_SCHEMATIC, GCDimensionUtil.getDimensionID(mc.world), new Object[]
-                            {}));
+                    Galacticraft.packetPipeline.sendToServer(new PacketUnlockSchematic(mc.world));
                     break;
             }
         }
