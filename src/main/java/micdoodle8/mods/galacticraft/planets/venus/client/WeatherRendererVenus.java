@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.venus.client;
 
 import micdoodle8.mods.galacticraft.Reference;
-import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.mixin.EntityRendererAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -22,7 +22,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.client.IRenderHandler;
 import org.lwjgl.opengl.GL11;
 
-import java.lang.reflect.Field;
 import java.util.Random;
 
 public class WeatherRendererVenus extends IRenderHandler {
@@ -49,13 +48,7 @@ public class WeatherRendererVenus extends IRenderHandler {
         float strength = world.getRainStrength(partialTicks);
 
         if (strength > 0.0F) {
-            int rendererUpdateCount = 0;
-            try {
-                Field fieldRUC = mc.entityRenderer.getClass().getDeclaredField(GCServerUtil.isDeobfuscated() ? "rendererUpdateCount" : "field_78529_t");
-                fieldRUC.setAccessible(true);
-                rendererUpdateCount = fieldRUC.getInt(mc.entityRenderer);
-            } catch (Exception _) {
-            }
+            int rendererUpdateCount = ((EntityRendererAccessor) mc.entityRenderer).getRendererUpdateCount();
             mc.entityRenderer.enableLightmap();
             Entity entity = mc.getRenderViewEntity();
 

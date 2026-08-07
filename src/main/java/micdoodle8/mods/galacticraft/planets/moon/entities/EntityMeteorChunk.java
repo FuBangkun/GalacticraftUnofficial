@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.planets.moon.entities;
 import lombok.Setter;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import micdoodle8.mods.galacticraft.planets.moon.MoonItems;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;

@@ -9,6 +9,7 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
 import micdoodle8.mods.galacticraft.planets.IPlanetsFluids;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModule;
+import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.planets.sol.dimension.TeleportTypeSol;
 import micdoodle8.mods.galacticraft.planets.sol.dimension.WorldProviderSol;
 import micdoodle8.mods.galacticraft.planets.sol.world.gen.BiomeSol;
@@ -63,6 +64,7 @@ public class SolModule implements IPlanetsModule {
                     land.shouldForceStaticLoad());
             if (type != null) {
                 Galacticraft.LOGGER.info("Sun DimensionType registered: id={} typeName={}", type.getId(), type.getName());
+                PlanetsDimensions.SOL = type;
                 nodeSun.initialiseMobSpawns();
             } else {
                 Galacticraft.LOGGER.error("FAILED to register Sun DimensionType! id={} may be already registered", land.getDimensionId());

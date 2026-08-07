@@ -10,10 +10,10 @@ package micdoodle8.mods.galacticraft.planets.asteroids.tick;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
-import micdoodle8.mods.galacticraft.core.util.ASMUtil;
+import micdoodle8.mods.galacticraft.mixin.ChunkProviderServerAccessor;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
 import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
-import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
+import micdoodle8.mods.galacticraft.mixin.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.ShortRangeTelepadHandler;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
 import micdoodle8.mods.galacticraft.planets.asteroids.tile.TileEntityMinerBase;
@@ -22,7 +22,6 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldServer;
-import net.minecraft.world.gen.ChunkProviderServer;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -199,7 +198,7 @@ public class AsteroidsTickHandlerServer {
                     }
 
                     try {
-                        Set<Long> undrop = ASMUtil.getPrivateValue(ChunkProviderServer.class, ((WorldServer) miner.world).getChunkProvider(), "droppedChunks", "field_73248_b");
+                        Set<Long> undrop = ((ChunkProviderServerAccessor) ((WorldServer) miner.world).getChunkProvider()).getDroppedChunks();
                         undrop.remove(ChunkPos.asLong(miner.chunkCoordX, miner.chunkCoordZ));
                     } catch (Exception ignore) {
                     }

@@ -136,19 +136,7 @@ public class BlockOxygenCompressor extends BlockAdvancedTile implements IShiftDe
     }
 
     public enum EnumCompressorType implements IBlockEnum {
-
-        OXYGEN_COMPRESSOR(0),
-        OXYGEN_DECOMPRESSOR(1);
-
-        private final int meta;
-
-        EnumCompressorType(int meta) {
-            this.meta = meta;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
-        }
+        OXYGEN_COMPRESSOR,
+        OXYGEN_DECOMPRESSOR
     }
 }

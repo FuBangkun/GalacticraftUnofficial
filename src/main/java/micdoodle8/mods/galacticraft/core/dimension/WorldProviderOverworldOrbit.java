@@ -15,12 +15,13 @@ import micdoodle8.mods.galacticraft.api.world.IExitHeight;
 import micdoodle8.mods.galacticraft.api.world.IOrbitDimension;
 import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
+import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderConfig;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.client.CloudRenderer;
 import micdoodle8.mods.galacticraft.core.client.SkyProviderOrbit;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
+import micdoodle8.mods.galacticraft.mixin.WorldProviderAccessor;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
@@ -35,6 +36,17 @@ import java.util.Set;
 
 public class WorldProviderOverworldOrbit extends WorldProviderSpaceStation implements IOrbitDimension, IZeroGDimension, ISolarLevel, IExitHeight {
     Set<Entity> freefallingEntities = new HashSet<>();
+
+    public WorldProviderOverworldOrbit() {
+        super(WorldProviderConfig.airless(
+            new Vector3(0, 0, 0),  // fogColor
+            new Vector3(0, 0, 0),  // skyColor
+            24000L,                // dayLength
+            0.0F,                  // gravity (zero-G)
+            0.0F,                  // fallDamageModifier
+            0                      // tierRequirement
+        ));
+    }
 
     @Override
     @Nonnull

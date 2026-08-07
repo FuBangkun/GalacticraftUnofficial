@@ -227,25 +227,17 @@ public class BlockPlatform extends BlockAdvancedTile implements IPartialSealable
     }
 
     public enum EnumCorner implements IBlockEnum {
-
         // Note: labels are intentionally reversed - BlockState model is hard-coded this way
-        NONE(0, "none"),
-        NW(1, "sw"),
-        SW(2, "nw"),
-        NE(3, "se"),
-        SE(4, "ne");
+        NONE("none"),
+        NW("sw"),
+        SW("nw"),
+        NE("se"),
+        SE("ne");
 
-        private final int meta;
         private final String name;
 
-        EnumCorner(int meta, String name) {
-            this.meta = meta;
+        EnumCorner(String name) {
             this.name = name;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
         }
 
         @Override

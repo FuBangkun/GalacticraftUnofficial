@@ -9,24 +9,20 @@ package micdoodle8.mods.galacticraft.core.items;
 
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.api.prefab.item.ItemBasicBase;
 import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.util.EnumColor;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.NonNullList;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -34,43 +30,20 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 
-public class ItemBasic extends Item implements ISortableItem, GCRarity {
+public class ItemBasic extends ItemBasicBase {
     public ItemBasic(String assetName) {
-        super();
-        this.setMaxDamage(0);
-        this.setHasSubtypes(true);
-        this.setTranslationKey(assetName);
+        super(assetName);
     }
 
     @Override
-    public CreativeTabs getCreativeTab() {
-        return Galacticraft.galacticraftItemsTab;
-    }
-
-    @Override
-    @Nonnull
-    public String getTranslationKey(ItemStack itemStack) {
-        return this.getTranslationKey() + "." + IItemEnum.byMetadata(EnumItemBasic.class, itemStack.getItemDamage()).getName();
-    }
-
-    @Override
-    public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
-        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < IItemEnum.all(EnumItemBasic.class).length; i++) {
-                list.add(new ItemStack(this, 1, i));
-            }
-        }
-    }
-
-    @Override
-    public int getMetadata(int par1) {
-        return par1;
+    protected Class<? extends IItemEnum> getEnumClass() {
+        return EnumItemBasic.class;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void addInformation(ItemStack par1ItemStack, @Nullable World worldIn, @Nonnull List<String> tooltip, @Nonnull ITooltipFlag flagIn) {
-        if (par1ItemStack.getItemDamage() == EnumItemBasic.FREQUENCY_MODULE.ordinal()) {
+    public void addInformation(ItemStack stack, @Nullable World worldIn, @Nonnull List<String> tooltip, @Nonnull ITooltipFlag flagIn) {
+        if (stack.getItemDamage() == EnumItemBasic.FREQUENCY_MODULE.ordinal()) {
             tooltip.add(EnumColor.AQUA + GCText.translate("gui.frequency_module.desc.0"));
             tooltip.add(EnumColor.AQUA + GCText.translate("gui.frequency_module.desc.1"));
         }
@@ -91,7 +64,6 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
                 }
             }
         }
-
         return new ActionResult<>(EnumActionResult.FAIL, itemStackIn);
     }
 
@@ -117,8 +89,8 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
     }
 
     @Override
-    public EnumSortCategoryItem getCategory(int meta) {
-        return switch (meta) {
+    protected EnumSortCategoryItem hookGetCategory(ItemStack stack) {
+        return switch (stack.getItemDamage()) {
             case 3, 4, 5 -> EnumSortCategoryItem.INGOT;
             case 6, 7, 8, 9, 10, 11 -> EnumSortCategoryItem.PLATE;
             case 15 -> EnumSortCategoryItem.GEAR;
@@ -127,8 +99,8 @@ public class ItemBasic extends Item implements ISortableItem, GCRarity {
     }
 
     @Override
-    public float getSmeltingExperience(ItemStack item) {
-        return switch (item.getItemDamage()) {
+    protected float hookGetSmeltingExperience(ItemStack stack) {
+        return switch (stack.getItemDamage()) {
             case 6, 7, 8, 9, 10, 11 -> 1F;
             default -> -1F;
         };

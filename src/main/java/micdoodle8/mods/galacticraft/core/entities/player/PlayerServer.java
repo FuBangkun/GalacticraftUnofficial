@@ -14,7 +14,6 @@ import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemArmorAsteroids;
 import micdoodle8.mods.galacticraft.planets.mars.items.ItemArmorMars;
-import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -53,10 +52,6 @@ public class PlayerServer implements IPlayerServer {
 
     @Override
     public void move(EntityPlayerMP player, MoverType type, double x, double y, double z) {
-        // If the player is on the moon, not airbourne and not riding anything
-        if (player.world.provider instanceof WorldProviderMoon && !player.world.isRemote && player.getRidingEntity() == null) {
-            GCPlayerHandler.updateFeet(player, x, z);
-        }
     }
 
     @Override

@@ -152,19 +152,8 @@ public class BlockAirLockWall extends BlockBreakable implements IPartialSealable
     }
 
     public enum EnumAirLockSealConnection implements IBlockEnum {
-        X(0),
-        Z(1),
-        FLAT(2);
-
-        private final int meta;
-
-        EnumAirLockSealConnection(int meta) {
-            this.meta = meta;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
-        }
+        X,
+        Z,
+        FLAT
     }
 }

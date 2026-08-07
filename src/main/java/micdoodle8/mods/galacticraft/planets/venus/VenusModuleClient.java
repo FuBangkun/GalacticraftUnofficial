@@ -7,9 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.venus;
 
-import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.Reference;
-import micdoodle8.mods.galacticraft.api.client.IItemMeshDefinitionCustom;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.util.ClientUtil;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModuleClient;
@@ -28,18 +26,13 @@ import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityCrashedProbe;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityGeothermalGenerator;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityLaserTurret;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntitySolarArrayController;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
-import net.minecraft.client.renderer.block.statemap.StateMapperBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.TextureStitchEvent;
-import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
@@ -57,18 +50,18 @@ public class VenusModuleClient implements IPlanetsModuleClient {
     private static final ModelResourceLocation sulphuricAcidLocation = new ModelResourceLocation(new ResourceLocation(Reference.MOD_ID, "sulphuric_acid"), "fluid");
 
     public static void registerInventoryJsons() {
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 0, "venus_rock_0");
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 1, "venus_rock_1");
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 2, "venus_rock_2");
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 3, "venus_rock_3");
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 4, "venus_ore_aluminum");
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 5, "venus_ore_copper");
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 6, "venus_ore_galena");
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 7, "venus_ore_quartz");
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 8, "venus_ore_silicon");
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 9, "venus_ore_tin");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 0, "venus_soft_rock");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 1, "venus_hard_rock");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 2, "venus_volcanic_rock");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 3, "venus_pumice");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 4, "ore_aluminum_venus");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 5, "ore_copper_venus");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 6, "ore_galena_venus");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 7, "ore_quartz_venus");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 8, "ore_silicon_venus");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 9, "ore_tin_venus");
         ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 10, "lead_block");
-        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 11, "venus_ore_solar");
+        ClientUtil.registerBlockJson(VenusBlocks.venusBlock, 11, "ore_solar_venus");
         ClientUtil.registerBlockJson(VenusBlocks.spout, 0, "spout");
         ClientUtil.registerBlockJson(VenusBlocks.geothermalGenerator, 0, "geothermal_generator");
         ClientUtil.registerBlockJson(VenusBlocks.crashedProbe);
@@ -97,20 +90,11 @@ public class VenusModuleClient implements IPlanetsModuleClient {
 
     @Override
     public void registerVariants() {
-        addPlanetVariants("venus", "venus_rock_0", "venus_rock_1", "venus_rock_2", "venus_rock_3", "venus_ore_aluminum", "venus_ore_copper", "venus_ore_galena", "venus_ore_quartz", "venus_ore_silicon", "venus_ore_tin", "lead_block", "venus_ore_solar");
+        addPlanetVariants("venus", "venus_soft_rock", "venus_hard_rock", "venus_volcanic_rock", "venus_pumice", "ore_aluminum_venus", "ore_copper_venus", "ore_galena_venus", "ore_quartz_venus", "ore_silicon_venus", "ore_tin_venus", "lead_block", "ore_solar_venus");
         addPlanetVariants("thermal_padding_t2", "isothermal_helm", "isothermal_chestpiece", "isothermal_leggings", "isothermal_boots");
         addPlanetVariants("basic_item_venus", "shield_controller", "ingot_lead", "radioisotope_core", "isothermal_fabric", "dust_solar", "solar_panel_array", "wafer_solar_array");
 
-        var sulphuricAcid = Item.getItemFromBlock(VenusBlocks.sulphuricAcid);
-        ModelBakery.registerItemVariants(sulphuricAcid, new ResourceLocation(Reference.MOD_ID, "sulphuric_acid"));
-        ModelLoader.setCustomMeshDefinition(sulphuricAcid, IItemMeshDefinitionCustom.create(stack -> sulphuricAcidLocation));
-        ModelLoader.setCustomStateMapper(VenusBlocks.sulphuricAcid, new StateMapperBase() {
-            @Override
-            @Nonnull
-            protected ModelResourceLocation getModelResourceLocation(@Nonnull IBlockState state) {
-                return sulphuricAcidLocation;
-            }
-        });
+        ClientUtil.registerFluidModel(VenusBlocks.sulphuricAcid, sulphuricAcidLocation);
     }
 
     @Override

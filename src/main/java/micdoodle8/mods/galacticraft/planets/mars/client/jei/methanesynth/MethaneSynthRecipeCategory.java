@@ -15,6 +15,7 @@ import mezz.jei.api.recipe.IRecipeCategory;
 import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
+import micdoodle8.mods.galacticraft.core.client.jei.refinery.RefineryRecipeWrapper;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import net.minecraft.client.Minecraft;
@@ -92,7 +93,7 @@ public class MethaneSynthRecipeCategory implements IRecipeCategory {
         itemstacks.init(2, true, 49, 48);
         itemstacks.init(3, false, 113, 2);
 
-        if (recipeWrapper instanceof MethaneSynthRecipeWrapper gasLiquefierRecipeWrapper) {
+        if (recipeWrapper instanceof RefineryRecipeWrapper) {
             List<ItemStack> input = ingredients.getInputs(ItemStack.class).getFirst();
 
             Item inputItem = input.getFirst().getItem();

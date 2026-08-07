@@ -28,7 +28,7 @@ public class WorldGenVaporPool extends WorldGenerator {
             return false;
         }
 
-        IBlockState venusSoft = VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.ROCK_SOFT);
+        IBlockState venusSoft = VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.VENUS_SOFT_ROCK);
 
         int radius = 5 + rand.nextInt(4);
         int radiusSq = radius * radius;

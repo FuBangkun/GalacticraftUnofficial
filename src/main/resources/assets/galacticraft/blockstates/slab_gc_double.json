@@ -16,7 +16,7 @@
       "model": "galacticraft:moon_stone_model"
     },
     "variant=mars_slab": {
-      "model": "galacticraft:cobblestone_model"
+      "model": "galacticraft:mars_cobblestone_model"
     },
     "variant=asteroids_slab": {
       "model": "galacticraft:asteroid_deco_model"

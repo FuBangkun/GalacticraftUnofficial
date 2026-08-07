@@ -11,7 +11,7 @@ import micdoodle8.mods.galacticraft.core.items.ItemBlockDesc;
 import micdoodle8.mods.galacticraft.core.items.ItemBlockGC;
 import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
 import micdoodle8.mods.galacticraft.planets.asteroids.blocks.*;
-import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemBlockAsteroids;
+import micdoodle8.mods.galacticraft.core.items.ItemBlockNamed;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemBlockShortRangeTelepad;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemBlockWalkway;
 import net.minecraft.block.Block;
@@ -46,7 +46,7 @@ public class AsteroidsBlocks implements IPlanetsBlocks {
 
     @Override
     public void registerBlocks() {
-        registerBlock(blockBasic, ItemBlockAsteroids.class);
+        registerBlock(blockBasic, ItemBlockNamed.class);
         registerBlock(blockWalkway, ItemBlockWalkway.class);
         registerBlock(beamReflector, ItemBlockDesc.class);
         registerBlock(beamReceiver, ItemBlockDesc.class);

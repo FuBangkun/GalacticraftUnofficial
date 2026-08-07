@@ -126,7 +126,7 @@ public class WorldGenLakesVenus extends WorldGenerator {
                         IBlockState state = worldIn.getBlockState(position.add(j2, k4, k3));
                         if (flag1 && (k4 < 4 || rand.nextInt(2) != 0) && state.getMaterial().isSolid()) {
                             worldIn.setBlockState(position.add(j2, k4, k3),
-                                    VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.ROCK_MAGMA), 2);
+                                    VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.VENUS_VOLCANIC_ROCK), 2);
                         }
                     }
                 }

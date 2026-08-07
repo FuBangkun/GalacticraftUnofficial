@@ -265,27 +265,19 @@ public class BlockPanelLighting extends BlockAdvancedTile implements ISortableBl
     }
 
     public enum PanelType implements IBlockEnum {
+        SQUARE("panel_lighting", 11),
+        SPOTS("panel_lighting_1", 7),
+        LINEAR("panel_lighting_2", 9),
+        SF("panel_lighting_3", 2),
+        SFDIAG("panel_lighting_4", 2);
 
-        SQUARE(0, "panel_lighting", 11),
-        SPOTS(1, "panel_lighting_1", 7),
-        LINEAR(2, "panel_lighting_2", 9),
-        SF(3, "panel_lighting_3", 2),
-        SFDIAG(4, "panel_lighting_4", 2);
-
-        private final int meta;
         private final String name;
         @Getter
         private final int light;
 
-        PanelType(int meta, String name, int lightValue) {
-            this.meta = meta;
+        PanelType(String name, int lightValue) {
             this.name = name;
             this.light = lightValue;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
         }
 
         @Override

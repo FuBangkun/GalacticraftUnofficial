@@ -7,61 +7,30 @@
 
 package micdoodle8.mods.galacticraft.planets.moon.items;
 
-import jakarta.annotation.Nonnull;
-import micdoodle8.mods.galacticraft.api.item.GCRarity;
-import micdoodle8.mods.galacticraft.core.Galacticraft;
+import micdoodle8.mods.galacticraft.api.prefab.item.ItemBasicBase;
 import micdoodle8.mods.galacticraft.core.items.IItemEnum;
-import micdoodle8.mods.galacticraft.core.items.ISortableItem;
 import micdoodle8.mods.galacticraft.core.util.EnumSortCategoryItem;
-import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.NonNullList;
 
-public class ItemMoon extends Item implements ISortableItem, GCRarity {
+public class ItemMoon extends ItemBasicBase {
 
     public ItemMoon(String str) {
-        super();
-        this.setMaxDamage(0);
-        this.setHasSubtypes(true);
-        this.setTranslationKey(str);
-        this.setCreativeTab(Galacticraft.galacticraftItemsTab);
+        super(str);
     }
 
     @Override
-    public void getSubItems(@Nonnull CreativeTabs tab, @Nonnull NonNullList<ItemStack> list) {
-        if (tab == Galacticraft.galacticraftItemsTab || tab == CreativeTabs.SEARCH) {
-            for (int i = 0; i < IItemEnum.all(EnumMoon.class).length; i++) {
-                list.add(new ItemStack(this, 1, i));
-            }
-        }
+    protected Class<? extends IItemEnum> getEnumClass() {
+        return EnumMoon.class;
     }
 
     @Override
-    @Nonnull
-    public String getTranslationKey(ItemStack par1ItemStack) {
-        return "item." + IItemEnum.byMetadata(EnumMoon.class, par1ItemStack.getItemDamage()).getName();
+    protected EnumSortCategoryItem hookGetCategory(ItemStack stack) {
+        return stack.getItemDamage() == 0 ? EnumSortCategoryItem.INGOT : EnumSortCategoryItem.PLATE;
     }
 
     @Override
-    public int getMetadata(int par1) {
-        return par1;
-    }
-
-    @Override
-    public EnumSortCategoryItem getCategory(int meta) {
-        if (meta == 0) {
-            return EnumSortCategoryItem.INGOT;
-        }
-        return EnumSortCategoryItem.PLATE;
-    }
-
-    @Override
-    public float getSmeltingExperience(ItemStack item) {
-        if (item.getItemDamage() == 1) {
-            return 1F;
-        }
-        return -1F;
+    protected float hookGetSmeltingExperience(ItemStack stack) {
+        return stack.getItemDamage() == 1 ? 1F : -1F;
     }
 
     public enum EnumMoon implements IItemEnum {

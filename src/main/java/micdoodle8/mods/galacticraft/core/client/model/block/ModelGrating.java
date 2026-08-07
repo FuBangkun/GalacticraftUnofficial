@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.core.client.model.block;
 import com.google.common.collect.ImmutableList;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.blocks.BlockGrating;
-import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
+import micdoodle8.mods.galacticraft.GCMixinBridge;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;

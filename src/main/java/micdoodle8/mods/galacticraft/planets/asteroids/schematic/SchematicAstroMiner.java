@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.schematic;
 
 import micdoodle8.mods.galacticraft.Reference;
-import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
+import micdoodle8.mods.galacticraft.api.recipe.SchematicPageBase;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.asteroids.ConfigManagerAsteroids;
@@ -22,20 +22,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class SchematicAstroMiner implements ISchematicPage {
-    @Override
-    public int getPageID() {
-        return ConfigManagerAsteroids.schematic.idSchematicAstroMiner;
-    }
+public class SchematicAstroMiner extends SchematicPageBase {
 
-    @Override
-    public int getGuiID() {
-        return PlanetsGuiIds.NASA_WORKBENCH_ASTRO_MINER + Reference.MOD_ID.hashCode();
-    }
-
-    @Override
-    public ItemStack getRequiredItem() {
-        return new ItemStack(GCItems.schematic, 1, 4);
+    public SchematicAstroMiner() {
+        super(ConfigManagerAsteroids.schematic.idSchematicAstroMiner,
+            PlanetsGuiIds.NASA_WORKBENCH_ASTRO_MINER + Reference.MOD_ID.hashCode(),
+            new ItemStack(GCItems.schematic, 1, 4));
     }
 
     @SideOnly(Side.CLIENT)
@@ -47,14 +39,5 @@ public class SchematicAstroMiner implements ISchematicPage {
     @Override
     public Container getResultContainer(EntityPlayer player, BlockPos pos) {
         return new ContainerSchematicAstroMiner(player.inventory, pos);
-    }
-
-    @Override
-    public int compareTo(ISchematicPage o) {
-        if (this.getPageID() > o.getPageID()) {
-            return 1;
-        } else {
-            return -1;
-        }
     }
 }

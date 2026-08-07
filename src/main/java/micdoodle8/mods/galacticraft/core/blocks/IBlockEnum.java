@@ -7,17 +7,20 @@ import net.minecraft.util.IStringSerializable;
  * Provides common access to the enum's name and metadata,
  * plus generic utility methods.
  * <p>
- * Note: Unlike {@link micdoodle8.mods.galacticraft.core.items.IItemEnum},
- * getMetadata() has no default because block metadata may not equal ordinal
- * (e.g., BlockBasic uses metadata starting at 3).
+ * Default {@link #getMetadata()} returns the enum's ordinal.
+ * Override only when block metadata intentionally differs from ordinal
+ * (e.g., {@code BlockBasic.EnumBlockBasic} uses metadata starting at 3,
+ * {@code BlockCargoLoader.EnumLoaderType} uses non-contiguous values).
  */
 public interface IBlockEnum extends IStringSerializable {
 
     /**
      * @return The metadata value for this enum constant.
-     *         Must be implemented by each enum since block metadata may differ from ordinal.
+     *         Default returns ordinal(); override only when metadata differs from ordinal.
      */
-    int getMetadata();
+    default int getMetadata() {
+        return ((Enum<?>) this).ordinal();
+    }
 
     /**
      * @return The name used for translation keys and resource locations.

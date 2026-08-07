@@ -8,12 +8,9 @@
 package micdoodle8.mods.galacticraft.core.entities.player;
 
 import micdoodle8.mods.galacticraft.api.entity.ICameraZoomEntity;
-import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
-import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.IZeroGDimension;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
-import micdoodle8.mods.galacticraft.core.client.FootprintRenderer;
 import micdoodle8.mods.galacticraft.core.client.sounds.GCSounds;
 import micdoodle8.mods.galacticraft.core.entities.EntityLanderBase;
 import micdoodle8.mods.galacticraft.core.event.EventWakePlayer;
@@ -21,12 +18,7 @@ import micdoodle8.mods.galacticraft.core.network.packet.PacketBuildFlags;
 import micdoodle8.mods.galacticraft.core.tick.TickHandlerClient;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityAdvanced;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
-import micdoodle8.mods.galacticraft.core.util.WorldUtilMisc;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
-import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
-import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockBasicMoon;
-import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.entity.EntityPlayerSP;
@@ -35,7 +27,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.FMLClientHandler;
@@ -46,7 +37,6 @@ public class PlayerClient implements IPlayerClient {
 
     @Override
     public void move(EntityPlayerSP player, MoverType type, double x, double y, double z) {
-        this.updateFeet(player, x, z);
     }
 
     @Override
@@ -239,55 +229,6 @@ public class PlayerClient implements IPlayerClient {
         }
 
         return vanillaDegrees;
-    }
-
-    private void updateFeet(EntityPlayerSP player, double motionX, double motionZ) {
-        GCPlayerStatsClient stats = GCPlayerStatsClient.get(player);
-        double motionSqrd = motionX * motionX + motionZ * motionZ;
-
-        // If the player is on the moon, not airbourne and not riding anything
-        if (motionSqrd > 0.001 && player.world != null && player.world.provider instanceof WorldProviderMoon && player.getRidingEntity() == null && !player.capabilities.isFlying) {
-            int iPosX = MathHelper.floor(player.posX);
-            int iPosY = MathHelper.floor(player.posY - 0.05);
-            int iPosZ = MathHelper.floor(player.posZ);
-            BlockPos pos1 = new BlockPos(iPosX, iPosY, iPosZ);
-            IBlockState state = player.world.getBlockState(pos1);
-
-            // If the block below is the moon block
-            if (state.getBlock() == MoonBlocks.blockMoon) {
-                // And is the correct metadata (moon turf)
-                if (state.getValue(BlockBasicMoon.BASIC_TYPE_MOON) == BlockBasicMoon.EnumBlockBasicMoon.MOON_TURF) {
-                    // If it has been long enough since the last step
-                    if (stats.getDistanceSinceLastStep() > 0.35) {
-                        Vector3 pos = new Vector3(player);
-                        // Set the footprint position to the block below and add random number to stop z-fighting
-                        pos.y = MathHelper.floor(player.posY) + player.getRNG().nextFloat() / 100.0F;
-
-                        // Adjust footprint to left or right depending on step count
-                        switch (stats.getLastStep()) {
-                            case 0:
-                                pos.translate(new Vector3(Math.sin(Math.toRadians(-player.rotationYaw + 90)) * 0.25, 0, Math.cos(Math.toRadians(-player.rotationYaw + 90)) * 0.25));
-                                break;
-                            case 1:
-                                pos.translate(new Vector3(Math.sin(Math.toRadians(-player.rotationYaw - 90)) * 0.25, 0, Math.cos(Math.toRadians(-player.rotationYaw - 90)) * 0.25));
-                                break;
-                        }
-
-                        pos = WorldUtilMisc.getFootprintPosition(player.world, player.rotationYaw - 180, pos, new BlockVec3(player));
-
-                        long chunkKey = ChunkPos.asLong(pos.intX() >> 4, pos.intZ() >> 4);
-                        int lightmapVal = player.world.getCombinedLight(new BlockPos(pos.intX(), pos.intY(), pos.intZ()), 0);
-                        FootprintRenderer.addFootprint(chunkKey, GCDimensionUtil.getDimensionID(player.world), pos, player.rotationYaw, player.getName(), lightmapVal);
-
-                        // Increment and cap step counter at 1
-                        stats.setLastStep((stats.getLastStep() + 1) % 2);
-                        stats.setDistanceSinceLastStep(0);
-                    } else {
-                        stats.setDistanceSinceLastStep(stats.getDistanceSinceLastStep() + motionSqrd);
-                    }
-                }
-            }
-        }
     }
 
     public boolean wakeUpPlayer(EntityPlayerSP player, boolean immediately, boolean updateWorldFlag, boolean setSpawn, boolean bypass) {

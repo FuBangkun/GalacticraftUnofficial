@@ -18,7 +18,7 @@ import micdoodle8.mods.galacticraft.core.network.packet.PacketTelemetryUpdate;
 import micdoodle8.mods.galacticraft.core.util.DimensionLookup;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
-import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
+import micdoodle8.mods.galacticraft.mixin.WorldProviderAccessor;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;

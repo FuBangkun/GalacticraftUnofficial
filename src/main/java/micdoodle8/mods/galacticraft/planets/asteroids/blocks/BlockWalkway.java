@@ -216,20 +216,8 @@ public class BlockWalkway extends BlockTransmitter implements ITileEntityProvide
     }
 
     public enum EnumWalkwayType implements IBlockEnum {
-
-        WALKWAY(0),
-        WALKWAY_WIRE(1),
-        WALKWAY_PIPE(2);
-
-        private final int meta;
-
-        EnumWalkwayType(int meta) {
-            this.meta = meta;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
-        }
+        WALKWAY,
+        WALKWAY_WIRE,
+        WALKWAY_PIPE
     }
 }

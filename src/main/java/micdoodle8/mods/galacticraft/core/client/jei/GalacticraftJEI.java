@@ -32,7 +32,7 @@ import micdoodle8.mods.galacticraft.core.client.jei.refinery.RefineryRecipeCateg
 import micdoodle8.mods.galacticraft.core.client.jei.refinery.RefineryRecipeMaker;
 import micdoodle8.mods.galacticraft.core.client.jei.refinery.RefineryRecipeWrapper;
 import micdoodle8.mods.galacticraft.core.client.jei.tier1rocket.Tier1RocketRecipeCategory;
-import micdoodle8.mods.galacticraft.core.client.jei.tier1rocket.Tier1RocketRecipeMaker;
+import micdoodle8.mods.galacticraft.core.client.jei.tier1rocket.RocketRecipeMaker;
 import micdoodle8.mods.galacticraft.core.client.jei.tier1rocket.Tier1RocketRecipeWrapper;
 import micdoodle8.mods.galacticraft.core.recipe.ShapedRecipeNBT;
 import micdoodle8.mods.galacticraft.core.util.CompatibilityManager;
@@ -44,7 +44,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 @JEIPlugin
-public class GalacticraftJEI extends BlankModPlugin {
+public class GalacticraftJEI implements IModPlugin {
     public static List<IRecipeWrapper> hidden = new LinkedList<>();
     private static IRecipeRegistry recipesCached = null;
     private static boolean hiddenSteel = false;
@@ -97,7 +97,7 @@ public class GalacticraftJEI extends BlankModPlugin {
         registry.handleRecipes(OxygenCompressorRecipeWrapper.class, recipe -> recipe, RecipeCategories.OXYGEN_COMPRESSOR_ID);
         registry.handleRecipes(ShapedRecipeNBT.class, NBTSensitiveShapedRecipeWrapper::new, VanillaRecipeCategoryUid.CRAFTING);
 
-        registry.addRecipes(Tier1RocketRecipeMaker.getRecipesList(), RecipeCategories.ROCKET_T1_ID);
+        registry.addRecipes(RocketRecipeMaker.getRecipesList(), RecipeCategories.ROCKET_T1_ID);
         registry.addRecipes(BuggyRecipeMaker.getRecipesList(), RecipeCategories.BUGGY_ID);
         registry.addRecipes(CircuitFabricatorRecipeMaker.getRecipesList(), RecipeCategories.CIRCUIT_FABRICATOR_ID);
         registry.addRecipes(CompressorRecipes.getRecipeListAll(), RecipeCategories.INGOT_COMPRESSOR_ID);

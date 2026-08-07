@@ -145,7 +145,7 @@ public class MapGenLavaVenus extends MapGenBaseMeta {
                                             IBlockState toReplace = primer.getBlockState(localX, localY, localZ);
                                             if (toReplace.getBlock() == VenusBlocks.venusBlock) {
                                                 BlockBasicVenus.EnumBlockBasicVenus type = toReplace.getValue(BlockBasicVenus.BASIC_TYPE_VENUS);
-                                                if (type == BlockBasicVenus.EnumBlockBasicVenus.ROCK_HARD || type == BlockBasicVenus.EnumBlockBasicVenus.ROCK_SOFT) {
+                                                if (type == BlockBasicVenus.EnumBlockBasicVenus.VENUS_HARD_ROCK || type == BlockBasicVenus.EnumBlockBasicVenus.VENUS_SOFT_ROCK) {
                                                     IBlockState north = localZ == 0 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX, localY, localZ - 1);
                                                     IBlockState south = localZ == 15 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX, localY, localZ + 1);
                                                     IBlockState east = localX == 15 ? Blocks.AIR.getDefaultState() : primer.getBlockState(localX + 1, localY, localZ);
@@ -154,7 +154,7 @@ public class MapGenLavaVenus extends MapGenBaseMeta {
                                                     if (north.getBlock() == Blocks.AIR || south.getBlock() == Blocks.AIR || east.getBlock() == Blocks.AIR || west.getBlock() == Blocks.AIR
                                                             || below.getBlock() == Blocks.AIR) {
                                                         primer.setBlockState(localX, localY, localZ,
-                                                                VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.ROCK_MAGMA));
+                                                                VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.VENUS_VOLCANIC_ROCK));
                                                     } else {
                                                         primer.setBlockState(localX, localY, localZ, Blocks.LAVA.getDefaultState());
                                                     }

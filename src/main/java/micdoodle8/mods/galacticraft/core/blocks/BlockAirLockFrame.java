@@ -141,18 +141,7 @@ public class BlockAirLockFrame extends BlockAdvancedTile implements IShiftDescri
     }
 
     private enum EnumAirLockType implements IBlockEnum {
-        AIR_LOCK_FRAME(0),
-        AIR_LOCK_CONTROLLER(1);
-
-        private final int meta;
-
-        EnumAirLockType(int meta) {
-            this.meta = meta;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
-        }
+        AIR_LOCK_FRAME,
+        AIR_LOCK_CONTROLLER
     }
 }

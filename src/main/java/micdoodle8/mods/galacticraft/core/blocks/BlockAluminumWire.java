@@ -310,22 +310,15 @@ public class BlockAluminumWire extends BlockTransmitter implements ITileEntityPr
     }
 
     public enum EnumWireType implements IBlockEnum {
-        ALUMINUM_WIRE(0, "aluminum_wire"),
-        ALUMINUM_WIRE_HEAVY(1, "aluminum_wire_heavy"),
-        ALUMINUM_WIRE_SWITCHED(2, "switchable_aluminum_wire"),
-        ALUMINUM_WIRE_SWITCHED_HEAVY(3, "switchable_heavy_aluminum_wire");
+        ALUMINUM_WIRE("aluminum_wire"),
+        ALUMINUM_WIRE_HEAVY("aluminum_wire_heavy"),
+        ALUMINUM_WIRE_SWITCHED("switchable_aluminum_wire"),
+        ALUMINUM_WIRE_SWITCHED_HEAVY("switchable_heavy_aluminum_wire");
 
-        private final int meta;
         private final String name;
 
-        EnumWireType(int meta, String name) {
-            this.meta = meta;
+        EnumWireType(String name) {
             this.name = name;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
         }
 
         @Override

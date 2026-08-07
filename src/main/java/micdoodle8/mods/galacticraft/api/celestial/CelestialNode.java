@@ -301,13 +301,7 @@ public final class CelestialNode implements Comparable<CelestialNode> {
         if (at == null) {
             return new AtmosphereInfo(false, false, false, 0.0F, 0.0F, 1.0F);
         }
-        Boolean overrideBreathable = null;
-        try {
-            java.lang.reflect.Field f = AtmosphereTrait.class.getDeclaredField("breathable");
-            f.setAccessible(true);
-            overrideBreathable = (Boolean) f.get(at);
-        } catch (Exception ignore) {
-        }
+        Boolean overrideBreathable = at.getBreathableOverride();
         AtmosphereInfo info = new AtmosphereInfo(
                 overrideBreathable != null && overrideBreathable,
                 at.hasPrecipitation(),

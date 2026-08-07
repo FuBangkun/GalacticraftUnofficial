@@ -16,7 +16,6 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.energy.tile.EnergyStorage;
 import micdoodle8.mods.galacticraft.core.tile.FluidTankGC;
 import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
-import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.Item;
@@ -324,35 +323,6 @@ public final class NetworkUtil {
             }
         }
         return flagData;
-    }
-
-    public static void writeFootprintArray(ByteBuf buf, Footprint[] footprints) {
-        buf.writeInt(footprints.length);
-        for (Footprint footprint : footprints) {
-            buf.writeInt(footprint.dimension);
-            buf.writeFloat((float) footprint.position.x);
-            buf.writeFloat((float) footprint.position.y + 1);
-            buf.writeFloat((float) footprint.position.z);
-            buf.writeFloat(footprint.rotation);
-            buf.writeShort(footprint.age);
-            ByteBufUtils.writeUTF8String(buf, footprint.owner);
-        }
-    }
-
-    public static Footprint[] readFootprintArray(ByteBuf buf) {
-        int size = buf.readInt();
-        Footprint[] result = new Footprint[size];
-        for (int i = 0; i < size; i++) {
-            result[i] = new Footprint(
-                    buf.readInt(),
-                    new Vector3(buf.readFloat(), buf.readFloat(), buf.readFloat()),
-                    buf.readFloat(),
-                    buf.readShort(),
-                    ByteBufUtils.readUTF8String(buf),
-                    -1
-            );
-        }
-        return result;
     }
 
     public static void writeStringArray(ByteBuf buf, String[] array) {

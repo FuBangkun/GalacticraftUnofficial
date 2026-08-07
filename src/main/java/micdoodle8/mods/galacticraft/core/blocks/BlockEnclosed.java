@@ -331,26 +331,25 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
 
     public enum EnumEnclosedBlockType implements IBlockEnum {
 
-        IC2_HV_CABLE(0, "iron", 2, 7, "enclosed_hv_cable"),
-        OXYGEN_PIPE(1, "enclosed_fluid_pipe"),
-        IC2_COPPER_CABLE(2, "copper", 1, 1, "enclosed_copper_cable"),
-        IC2_GOLD_CABLE(3, "gold", 2, 4, "enclosed_gold_cable"),
-        TE_CONDUIT(4, "enclosed_te_conduit"),
-        IC2_GLASS_FIBRE_CABLE(5, "glass", 0, 9, "enclosed_glass_fibre_cable"),
-        IC2_LV_CABLE(6, "tin", 1, 10, "enclosed_lv_cable"),
-        BC_ITEM_STONEPIPE(7, "pipeItemStone", "enclosed_pipe_items_stone"),
-        BC_ITEM_COBBLESTONEPIPE(8, "pipeItemCobble", "enclosed_pipe_items_cobblestone"),
-        BC_FLUIDS_STONEPIPE(9, "pipeFluidStone", "enclosed_pipe_fluids_stone"),
-        BC_FLUIDS_COBBLESTONEPIPE(10, "pipeFluidCobble", "enclosed_pipe_fluids_cobblestone"),
-        BC_POWER_STONEPIPE(11, "pipePowerStone", "enclosed_pipe_power_stone"),
-        BC_POWER_GOLDPIPE(12, "pipePowerGold", "enclosed_pipe_power_gold"),
-        ME_CABLE(13, "enclosed_me_cable"),
-        ALUMINUM_WIRE(14, "enclosed_aluminum_wire"),
-        ALUMINUM_WIRE_HEAVY(15, "enclosed_heavy_aluminum_wire");
+        IC2_HV_CABLE("iron", 2, 7, "enclosed_hv_cable"),
+        OXYGEN_PIPE("enclosed_fluid_pipe"),
+        IC2_COPPER_CABLE("copper", 1, 1, "enclosed_copper_cable"),
+        IC2_GOLD_CABLE("gold", 2, 4, "enclosed_gold_cable"),
+        TE_CONDUIT("enclosed_te_conduit"),
+        IC2_GLASS_FIBRE_CABLE("glass", 0, 9, "enclosed_glass_fibre_cable"),
+        IC2_LV_CABLE("tin", 1, 10, "enclosed_lv_cable"),
+        BC_ITEM_STONEPIPE("pipeItemStone", "enclosed_pipe_items_stone"),
+        BC_ITEM_COBBLESTONEPIPE("pipeItemCobble", "enclosed_pipe_items_cobblestone"),
+        BC_FLUIDS_STONEPIPE("pipeFluidStone", "enclosed_pipe_fluids_stone"),
+        BC_FLUIDS_COBBLESTONEPIPE("pipeFluidCobble", "enclosed_pipe_fluids_cobblestone"),
+        BC_POWER_STONEPIPE("pipePowerStone", "enclosed_pipe_power_stone"),
+        BC_POWER_GOLDPIPE("pipePowerGold", "enclosed_pipe_power_gold"),
+        ME_CABLE("enclosed_me_cable"),
+        ALUMINUM_WIRE("enclosed_aluminum_wire"),
+        ALUMINUM_WIRE_HEAVY("enclosed_heavy_aluminum_wire");
 
         private final static EnumEnclosedBlockType[] VALUES = values();
 
-        private final int meta;
         private final String name;
         @Getter
         private final String ic2Enum;
@@ -359,30 +358,24 @@ public class BlockEnclosed extends Block implements IPartialSealableBlock, ITile
         private final int icClassicMeta;
         private final String bcPipeType;
 
-        EnumEnclosedBlockType(int meta, String bcPipeType, String name) {
-            this(meta, null, -1, -1, bcPipeType, name);
+        EnumEnclosedBlockType(String bcPipeType, String name) {
+            this(null, -1, -1, bcPipeType, name);
         }
 
-        EnumEnclosedBlockType(int meta, String name) {
-            this(meta, null, -1, -1, null, name);
+        EnumEnclosedBlockType(String name) {
+            this(null, -1, -1, null, name);
         }
 
-        EnumEnclosedBlockType(int meta, String ic2Enum, int ic2Insulation, int icClassicMeta, String name) {
-            this(meta, ic2Enum, ic2Insulation, icClassicMeta, null, name);
+        EnumEnclosedBlockType(String ic2Enum, int ic2Insulation, int icClassicMeta, String name) {
+            this(ic2Enum, ic2Insulation, icClassicMeta, null, name);
         }
 
-        EnumEnclosedBlockType(int meta, String ic2Enum, int ic2Insulation, int icClassicMeta, String bcPipeType, String name) {
-            this.meta = meta;
+        EnumEnclosedBlockType(String ic2Enum, int ic2Insulation, int icClassicMeta, String bcPipeType, String name) {
             this.ic2Enum = ic2Enum;
             this.ic2Insulation = ic2Insulation;
             this.icClassicMeta = icClassicMeta;
             this.bcPipeType = bcPipeType;
             this.name = name;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
         }
 
         public static EnumEnclosedBlockType byMetadata(int meta) {

@@ -8,6 +8,7 @@
 package micdoodle8.mods.galacticraft.core.dimension;
 
 import lombok.Getter;
+import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderConfig;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.core.world.gen.ChunkProviderOrbit;
 import net.minecraft.world.gen.IChunkGenerator;
@@ -25,6 +26,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @Getter
 public abstract class WorldProviderSpaceStation extends WorldProviderSpace {
     private final SpinManager spinManager = new SpinManager(this);
+
+    protected WorldProviderSpaceStation(WorldProviderConfig config) {
+        super(config);
+    }
 
     @Override
     public void setDimension(int var1) {

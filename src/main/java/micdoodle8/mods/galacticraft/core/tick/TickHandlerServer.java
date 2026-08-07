@@ -9,7 +9,6 @@ package micdoodle8.mods.galacticraft.core.tick;
 
 import com.google.common.collect.Lists;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
-import micdoodle8.mods.galacticraft.api.vector.BlockVec3Dim;
 import micdoodle8.mods.galacticraft.api.world.IOrbitDimension;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.blocks.BlockUnlitTorch;
@@ -32,7 +31,6 @@ import micdoodle8.mods.galacticraft.core.util.DimensionLookup;
 import micdoodle8.mods.galacticraft.core.util.GCDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.MapUtil;
 import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
-import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
 import micdoodle8.mods.galacticraft.core.wrappers.ScheduledBlockChange;
 import micdoodle8.mods.galacticraft.core.wrappers.ScheduledDimensionChange;
 import net.minecraft.block.Block;
@@ -43,12 +41,9 @@ import net.minecraft.init.Blocks;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldServer;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.gen.ChunkProviderServer;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.FMLCommonHandler;
@@ -56,7 +51,6 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.Phase;
 import net.minecraftforge.fml.common.gameevent.TickEvent.ServerTickEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent.WorldTickEvent;
-import net.minecraftforge.fml.common.network.NetworkRegistry;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -74,8 +68,6 @@ public class TickHandlerServer {
     private static final List<GalacticraftPacketHandler> packetHandlers = Lists.newCopyOnWriteArrayList();
     private static final List<FluidNetwork> fluidNetworks = Lists.newArrayList();
     private static final Set<Integer> worldsNeedingUpdate = new HashSet<>();
-    public static Map<Integer, Map<Long, List<Footprint>>> serverFootprintMap = new TreeMap<>();
-    public static List<BlockVec3Dim> footprintBlockChanges = Lists.newArrayList();
     public static WorldDataSpaceRaces spaceRaceData = null;
     public static ArrayList<EntityPlayerMP> playersRequestingMapData = Lists.newArrayList();
     public static LinkedList<TileEntityFluidTransmitter> oxygenTransmitterUpdates = new LinkedList<>();
@@ -101,7 +93,6 @@ public class TickHandlerServer {
         TickHandlerServer.scheduledTorchUpdates.clear();
         TickHandlerServer.edgeChecks.clear();
         TickHandlerServer.networkTicks.clear();
-        TickHandlerServer.serverFootprintMap.clear();
         TickHandlerServer.oxygenTransmitterUpdates.clear();
 //        TickHandlerServer.hydrogenTransmitterUpdates.clear();
         TickHandlerServer.energyTransmitterUpdates.clear();
@@ -117,22 +108,6 @@ public class TickHandlerServer {
         TickHandlerServer.fluidNetworks.clear();
         MapUtil.reset();
         TileEntityPainter.loadedTilesForDim.clear();
-    }
-
-    public static void addFootprint(long chunkKey, Footprint print, int dimID) {
-        Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(dimID);
-        List<Footprint> footprints;
-
-        if (footprintMap == null) {
-            footprintMap = new HashMap<>();
-            TickHandlerServer.serverFootprintMap.put(dimID, footprintMap);
-            footprints = new ArrayList<>();
-            footprintMap.put(chunkKey, footprints);
-        } else {
-            footprints = footprintMap.computeIfAbsent(chunkKey, k -> new ArrayList<>());
-        }
-
-        footprints.add(print);
     }
 
     public static void scheduleNewBlockChange(int dimID, ScheduledBlockChange change) {
@@ -289,82 +264,6 @@ public class TickHandlerServer {
                     TileEntityPainter.onServerTick(world);
                 }
             }
-            if (TickHandlerServer.tickCount % 100 == 0) {
-                WorldServer[] worlds = server.worlds;
-
-                for (WorldServer world : worlds) {
-                    ChunkProviderServer chunkProviderServer = world.getChunkProvider();
-
-                    Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(GCDimensionUtil.getDimensionID(world));
-
-                    if (footprintMap != null) {
-                        boolean mapChanged = false;
-
-                        if (chunkProviderServer != null) {
-
-                            for (Chunk chunk : chunkProviderServer.getLoadedChunks()) {
-                                long chunkKey = ChunkPos.asLong(chunk.x, chunk.z);
-
-                                List<Footprint> footprints = footprintMap.get(chunkKey);
-
-                                if (footprints != null) {
-                                    List<Footprint> toRemove = new ArrayList<>();
-
-                                    for (Footprint footprint : footprints) {
-                                        footprint.age += 100;
-
-                                        if (footprint.age >= Footprint.MAX_AGE) {
-                                            toRemove.add(footprint);
-                                        }
-                                    }
-
-                                    if (!toRemove.isEmpty()) {
-                                        footprints.removeAll(toRemove);
-                                    }
-
-                                    footprintMap.put(chunkKey, footprints);
-                                    mapChanged = true;
-
-                                    Galacticraft.packetPipeline.sendToDimension(
-                                            new PacketFootprintList(world, chunkKey, footprints.toArray(new Footprint[0])),
-                                            world.provider.getDimension());
-                                }
-                            }
-                        }
-
-                        if (mapChanged) {
-                            TickHandlerServer.serverFootprintMap.put(GCDimensionUtil.getDimensionID(world), footprintMap);
-                        }
-                    }
-                }
-            }
-
-            if (!footprintBlockChanges.isEmpty()) {
-                for (BlockVec3Dim targetPoint : footprintBlockChanges) {
-                    WorldServer[] worlds = server.worlds;
-
-                    for (WorldServer world : worlds) {
-                        if (GCDimensionUtil.getDimensionID(world) == targetPoint.dim) {
-                            long chunkKey = ChunkPos.asLong(targetPoint.x >> 4, targetPoint.z >> 4);
-                            Galacticraft.packetPipeline.sendToAllAround(
-                                    new PacketFootprintRemoved(world, chunkKey, new BlockVec3(targetPoint.x, targetPoint.y, targetPoint.z)),
-                                    new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
-
-//                            Map<Long, List<Footprint>> footprintMap = TickHandlerServer.serverFootprintMap.get(world.provider.dimensionId);
-//
-//                            if (footprintMap != null && !footprintMap.isEmpty())
-//                            {
-//                                List<Footprint> footprints = footprintMap.get(chunkKey);
-//                                if (footprints != null)
-//                                	Galacticraft.packetPipeline.sendToAllAround(new PacketSimple(EnumSimplePacket.C_UPDATE_FOOTPRINT_LIST, new Object[] { chunkKey, footprints.toArray(new Footprint[footprints.size()]) }), new NetworkRegistry.TargetPoint(targetPoint.dim, targetPoint.x, targetPoint.y, targetPoint.z, 50));
-//                            }
-                        }
-                    }
-                }
-
-                footprintBlockChanges.clear();
-            }
-
             if (tickCount % 20 == 0) {
                 if (!playersRequestingMapData.isEmpty()) {
                     File baseFolder = new File(DimensionManager.getCurrentSaveRootDirectory(), "galacticraft/overworldMap");

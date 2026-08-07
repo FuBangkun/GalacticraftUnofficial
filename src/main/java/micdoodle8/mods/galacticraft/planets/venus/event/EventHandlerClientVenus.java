@@ -9,8 +9,8 @@ package micdoodle8.mods.galacticraft.planets.venus.event;
 
 import com.google.common.collect.Maps;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
-import micdoodle8.mods.galacticraft.core.client.CloudRenderer;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
+import micdoodle8.mods.galacticraft.planets.EventHandlerClientCelestial;
 import micdoodle8.mods.galacticraft.planets.venus.ConfigManagerVenus;
 import micdoodle8.mods.galacticraft.planets.venus.client.FakeLightningBoltRenderer;
 import micdoodle8.mods.galacticraft.planets.venus.client.SkyProviderVenus;
@@ -18,7 +18,6 @@ import micdoodle8.mods.galacticraft.planets.venus.client.WeatherRendererVenus;
 import micdoodle8.mods.galacticraft.planets.venus.dimension.WorldProviderVenus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
-import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
@@ -32,9 +31,14 @@ import java.util.Iterator;
 import java.util.Map;
 
 @SideOnly(Side.CLIENT)
-public class EventHandlerClientVenus {
-
+public class EventHandlerClientVenus extends EventHandlerClientCelestial {
     private final Map<BlockPos, Integer> lightning = Maps.newHashMap();
+
+    public EventHandlerClientVenus() {
+        super(WorldProviderVenus.class,
+                p -> new SkyProviderVenus((IGalacticraftWorldProvider) p),
+                _ -> new WeatherRendererVenus());
+    }
 
     @SubscribeEvent
     public void renderLightning(ClientProxyCore.EventSpecialRender event) {
@@ -44,30 +48,6 @@ public class EventHandlerClientVenus {
             for (Map.Entry<BlockPos, Integer> entry : lightning.entrySet()) {
                 long seed = entry.getValue() / 10 + entry.getKey().getX() + entry.getKey().getZ();
                 FakeLightningBoltRenderer.renderBolt(seed, entry.getKey().getX() - ClientProxyCore.playerPosX, entry.getKey().getY() - ClientProxyCore.playerPosY, entry.getKey().getZ() - ClientProxyCore.playerPosZ);
-            }
-        }
-    }
-
-    @SideOnly(Side.CLIENT)
-    @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent event) {
-        final Minecraft minecraft = FMLClientHandler.instance().getClient();
-
-        final WorldClient world = minecraft.world;
-
-        if (world != null) {
-            if (world.provider instanceof WorldProviderVenus) {
-                if (world.provider.getSkyRenderer() == null) {
-                    world.provider.setSkyRenderer(new SkyProviderVenus((IGalacticraftWorldProvider) world.provider));
-                }
-
-                if (world.provider.getCloudRenderer() == null) {
-                    world.provider.setCloudRenderer(new CloudRenderer());
-                }
-
-                if (world.provider.getWeatherRenderer() == null) {
-                    world.provider.setWeatherRenderer(new WeatherRendererVenus());
-                }
             }
         }
     }

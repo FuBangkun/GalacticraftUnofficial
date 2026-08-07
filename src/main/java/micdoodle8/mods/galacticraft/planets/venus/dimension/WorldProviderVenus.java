@@ -7,7 +7,9 @@
 
 package micdoodle8.mods.galacticraft.planets.venus.dimension;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderConfig;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
@@ -15,7 +17,7 @@ import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.api.world.IWeatherProvider;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
-import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
+import micdoodle8.mods.galacticraft.mixin.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
 import micdoodle8.mods.galacticraft.planets.venus.VenusModule;
@@ -33,6 +35,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeProvider;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -47,6 +50,25 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
     private int rainTime = 100;
     private int rainChange = 100;
     private float targetRain = 0.0F;
+
+    public WorldProviderVenus() {
+        super(new WorldProviderConfig(
+            new Vector3(203.0F / 255.0F, 147.0F / 255.0F, 0.0F / 255.0F),  // fogColor (day)
+            new Vector3(1.0f, 207.0F / 255.0F, 81.0F / 255.0F),            // skyColor (day)
+            false,                                                         // hasSunset
+            720000L,                                                       // dayLength
+            0.0375F,                                                       // gravity
+            0.9D,                                                          // fuelUsageMultiplier
+            -0.36D,                                                        // solarEnergyMultiplier (computed)
+            3,                                                             // tierRequirement
+            0.38F,                                                         // fallDamageModifier
+            0.0275F,                                                       // arrowGravity
+            44.0D,                                                         // horizon
+            76,                                                            // averageGroundLevel
+            false,                                                         // skyColored
+            0.75F                                                          // starBrightnessMul
+        ));
+    }
 
     @Override
     public Vector3 getFogColor() {
@@ -75,16 +97,6 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
     }
 
     @Override
-    public boolean hasSunset() {
-        return false;
-    }
-
-    @Override
-    public long getDayLength() {
-        return 720000L; // 30 times longer than earth
-    }
-
-    @Override
     public Class<? extends IChunkGenerator> getChunkProviderClass() {
         return ChunkProviderVenus.class;
     }
@@ -100,25 +112,8 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
         float f1 = ((WorldProviderAccessor) this).getWorld().getCelestialAngle(par1);
         float f2 = 1.0F - (MathHelper.cos(f1 * Constants.twoPI) * 2.0F + 0.25F);
 
-        if (f2 < 0.0F) {
-            f2 = 0.0F;
-        }
-
-        if (f2 > 1.0F) {
-            f2 = 1.0F;
-        }
-
+        f2 = Math.clamp(f2, 0.0F, 1.0F);
         return f2 * f2 * 0.75F;
-    }
-
-    @Override
-    public double getHorizon() {
-        return 44.0D;
-    }
-
-    @Override
-    public int getAverageGroundLevel() {
-        return 76;
     }
 
     @Override
@@ -126,7 +121,6 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
         return true;
     }
 
-    // Overriding so that beds do not explode on Mars
     @Override
     public boolean canRespawnHere() {
         if (EventHandlerGC.bedActivated) {
@@ -134,36 +128,6 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
             return true;
         }
         return false;
-    }
-
-    @Override
-    public float getGravity() {
-        return 0.0375F;
-    }
-
-    @Override
-    public double getFuelUsageMultiplier() {
-        return 0.9D;
-    }
-
-    @Override
-    public boolean canSpaceshipTierPass(int tier) {
-        return tier >= 3;
-    }
-
-    @Override
-    public float getFallDamageModifier() {
-        return 0.38F;
-    }
-
-    @Override
-    public CelestialNode getCelestialBody() {
-        return VenusModule.nodeVenus;
-    }
-
-    @Override
-    public CelestialNode getCelestialNode() {
-        return VenusModule.nodeVenus;
     }
 
     @Override
@@ -181,13 +145,14 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
     }
 
     @Override
+    @Nonnull
     public DimensionType getDimensionType() {
         return PlanetsDimensions.VENUS;
     }
 
     @Override
-    public float getArrowGravity() {
-        return 0.0275F;
+    public CelestialNode getCelestialNode() {
+        return VenusModule.nodeVenus;
     }
 
     @Override
@@ -198,7 +163,7 @@ public class WorldProviderVenus extends WorldProviderSpace implements IGalacticr
     }
 
     @Override
-    public boolean canDoRainSnowIce(net.minecraft.world.chunk.Chunk chunk) {
+    public boolean canDoRainSnowIce(Chunk chunk) {
         return true;
     }
 

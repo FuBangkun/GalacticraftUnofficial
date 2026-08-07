@@ -2,8 +2,10 @@ package micdoodle8.mods.galacticraft.api.celestial;
 
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.api.celestial.traits.LandableTrait;
+import micdoodle8.mods.galacticraft.api.event.celestial.RegisterEvent;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
@@ -48,16 +50,7 @@ public class UniversalRegistry {
     }
 
     private static void postRegisterEvent(CelestialNode node) {
-        try {
-            Class<?> eventClass = Class.forName("micdoodle8.mods.galacticraft.api.event.celestial.RegisterEvent");
-            Object event = eventClass.getConstructor(CelestialNode.class, ModContainer.class)
-                    .newInstance(node, Loader.instance().activeModContainer());
-            Class<?> forgeBus = Class.forName("net.minecraftforge.common.MinecraftForge");
-            forgeBus.getField("EVENT_BUS").get(null).getClass()
-                    .getMethod("post", Class.forName("net.minecraftforge.fml.common.eventhandler.Event"))
-                    .invoke(forgeBus.getField("EVENT_BUS").get(null), event);
-        } catch (Exception ignored) {
-        }
+        MinecraftForge.EVENT_BUS.post(new RegisterEvent(node, Loader.instance().activeModContainer()));
     }
 
     public static CelestialNode getNode(ResourceLocation name) {

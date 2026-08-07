@@ -60,8 +60,6 @@ public class GalacticraftChannelHandler extends FMLIndexedMessageToMessageCodec<
             PacketStationSpin.class,            // 27
             PacketStationData.class,            // 28
             PacketStationBox.class,             // 29
-            PacketFootprintList.class,          // 30
-            PacketFootprintRemoved.class,       // 31
             PacketPlayerStats.class,            // 32
             PacketThermalLevel.class,           // 33
             PacketOxygenValidity.class,         // 34

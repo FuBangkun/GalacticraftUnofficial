@@ -27,7 +27,10 @@ import micdoodle8.mods.galacticraft.planets.mars.entities.EntityCargoRocket;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityLandingBalloons;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityProjectileTNT;
 import micdoodle8.mods.galacticraft.planets.mars.entities.EntityTier2Rocket;
-import micdoodle8.mods.galacticraft.planets.mars.event.EventHandlerClientMars;
+import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
+import micdoodle8.mods.galacticraft.planets.EventHandlerClientCelestial;
+import micdoodle8.mods.galacticraft.planets.mars.client.SkyProviderMars;
+import micdoodle8.mods.galacticraft.planets.mars.dimension.WorldProviderMars;
 import micdoodle8.mods.galacticraft.planets.mars.tile.*;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
@@ -43,7 +46,6 @@ import net.minecraftforge.common.model.TRSRTransformation;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
-import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -84,7 +86,7 @@ public class MarsModuleClient implements IPlanetsModuleClient {
 
     @Override
     public void registerVariants() {
-        addPlanetVariants("mars", "ore_copper_mars", "ore_tin_mars", "ore_desh_mars", "ore_iron_mars", "cobblestone", "mars_surface", "mars_middle", "desh_block", "mars_stone");
+        addPlanetVariants("mars", "ore_copper_mars", "ore_tin_mars", "ore_desh_mars", "ore_iron_mars", "mars_cobblestone", "mars_grass", "mars_dirt", "block_desh", "mars_stone");
         addPlanetVariants("item_basic_mars", "raw_desh", "stick_desh", "ingot_desh", "reinforced_plate_t2", "plate_desh", "fluid_manip");
         addPlanetVariants("schematic", "schematic_rocket_t3", "schematic_rocket_cargo", "schematic_astro_miner");
         addPlanetVariants("mars_machine", "terraformer", "cryogenic_chamber", "launch_controller");
@@ -103,7 +105,7 @@ public class MarsModuleClient implements IPlanetsModuleClient {
 
     @Override
     public void init(FMLInitializationEvent event) {
-        MinecraftForge.EVENT_BUS.register(new EventHandlerClientMars());
+        MinecraftForge.EVENT_BUS.register(new EventHandlerClientCelestial(WorldProviderMars.class, p -> new SkyProviderMars((IGalacticraftWorldProvider) p)));
         registerBlockRenderers();
     }
 
@@ -120,10 +122,6 @@ public class MarsModuleClient implements IPlanetsModuleClient {
     public void onModelBakeEvent(ModelBakeEvent event) {
         replaceModelDefault(event, "rocket_t2", "rocket_t2.obj", ImmutableList.of("Rocket"), ItemModelRocketT2.class, TRSRTransformation.identity());
         replaceModelDefault(event, "rocket_cargo", "cargo_rocket.obj", ImmutableList.of("Rocket"), ItemModelCargoRocket.class, TRSRTransformation.identity());
-    }
-
-    @Override
-    public void postInit(FMLPostInitializationEvent event) {
     }
 
     @Override

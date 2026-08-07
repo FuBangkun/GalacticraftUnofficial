@@ -14,7 +14,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.Reference;
-import micdoodle8.mods.galacticraft.api.client.IItemMeshDefinitionCustom;
 import micdoodle8.mods.galacticraft.api.client.tabs.InventoryTabVanilla;
 import micdoodle8.mods.galacticraft.api.client.tabs.TabRegistry;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
@@ -54,16 +53,15 @@ import micdoodle8.mods.galacticraft.core.wrappers.BlockMetaList;
 import micdoodle8.mods.galacticraft.core.wrappers.ModelTransformWrapper;
 import micdoodle8.mods.galacticraft.core.wrappers.PartialCanister;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
+import micdoodle8.mods.galacticraft.mixin.RenderManagerAccessor;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.MusicTicker;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.block.statemap.StateMap;
-import net.minecraft.client.renderer.block.statemap.StateMapperBase;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RenderPlayer;
 import net.minecraft.client.resources.IReloadableResourceManager;
@@ -71,7 +69,6 @@ import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.network.INetHandler;
 import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.tileentity.TileEntity;
@@ -469,9 +466,9 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         if (!CompatibilityManager.RenderPlayerAPILoaded) {
             try {
                 RenderManager renderManager = FMLClientHandler.instance().getClient().getRenderManager();
-                ASMUtil.setPrivateValue(RenderManager.class, renderManager, new RenderPlayerGC(), "playerRenderer", "field_178637_m");
+                ((RenderManagerAccessor) renderManager).setPlayerRenderer(new RenderPlayerGC());
 
-                Map<String, RenderPlayer> skinMap = ASMUtil.getPrivateValue(RenderManager.class, renderManager, "skinMap", "field_178636_l");
+                Map<String, RenderPlayer> skinMap = ((RenderManagerAccessor) renderManager).getSkinMap();
                 skinMap.put("default", new RenderPlayerGC(skinMap.get("default"), false));
                 skinMap.put("slim", new RenderPlayerGC(skinMap.get("slim"), true));
             } catch (Exception e) {
@@ -498,26 +495,8 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
     public void registerVariants() {
         ClientProxyCore.addVariants();
 
-        Item fuel = Item.getItemFromBlock(GCBlocks.fuel);
-        ModelBakery.registerItemVariants(fuel, new ResourceLocation("galacticraft:fuel"));
-        ModelLoader.setCustomMeshDefinition(fuel, IItemMeshDefinitionCustom.create((ItemStack stack) -> fuelLocation));
-        ModelLoader.setCustomStateMapper(GCBlocks.fuel, new StateMapperBase() {
-
-            @Override
-            protected ModelResourceLocation getModelResourceLocation(@Nonnull IBlockState state) {
-                return fuelLocation;
-            }
-        });
-        Item oil = Item.getItemFromBlock(GCBlocks.crudeOil);
-        ModelBakery.registerItemVariants(oil, new ResourceLocation("galacticraft:oil"));
-        ModelLoader.setCustomMeshDefinition(oil, IItemMeshDefinitionCustom.create((ItemStack stack) -> oilLocation));
-        ModelLoader.setCustomStateMapper(GCBlocks.crudeOil, new StateMapperBase() {
-
-            @Override
-            protected ModelResourceLocation getModelResourceLocation(@Nonnull IBlockState state) {
-                return oilLocation;
-            }
-        });
+        ClientUtil.registerFluidModel(GCBlocks.fuel, fuelLocation);
+        ClientUtil.registerFluidModel(GCBlocks.crudeOil, oilLocation);
 
         Item nasaWorkbench = Item.getItemFromBlock(GCBlocks.nasaWorkbench);
         ModelResourceLocation modelResourceLocation = new ModelResourceLocation("galacticraft:rocket_workbench", "inventory");
@@ -557,14 +536,7 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
         if (GCServerUtil.getEffectiveSide() == Side.SERVER) {
             return DimensionLookup.getWorldForDimensionServer(dimensionID);
         }
-
-        World world = ClientProxyCore.mc.world;
-
-        if (world != null && GCDimensionUtil.getDimensionID(world) == dimensionID) {
-            return world;
-        }
-
-        return null;
+        return DimensionLookup.getWorldForDimensionClient(dimensionID);
     }
 
     @Override
@@ -608,16 +580,16 @@ public class ClientProxyCore extends CommonProxyCore implements ISelectiveResour
 
     @SubscribeEvent
     public void onTextureStitchedPre(TextureStitchEvent.Pre event) {
-        event.getMap().registerSprite(new ResourceLocation("galacticraft:blocks/assembly"));
-        event.getMap().registerSprite(new ResourceLocation("galacticraft:model/rocket_t1"));
-        event.getMap().registerSprite(new ResourceLocation("galacticraft:model/buggy_main"));
-        event.getMap().registerSprite(new ResourceLocation("galacticraft:model/buggy_storage"));
-        event.getMap().registerSprite(new ResourceLocation("galacticraft:model/buggy_wheels"));
-        event.getMap().registerSprite(new ResourceLocation("galacticraft:model/flag0"));
-        event.getMap().registerSprite(new ResourceLocation("galacticraft:model/frequency_module"));
-        event.getMap().registerSprite(new ResourceLocation("galacticraft:blocks/fluids/oxygen_gas"));
-        event.getMap().registerSprite(new ResourceLocation("galacticraft:blocks/fluids/hydrogen_gas"));
-        event.getMap().registerSprite(new ResourceLocation("galacticraft:blocks/bubble"));
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "blocks/assembly"));
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "model/rocket_t1"));
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "model/buggy_main"));
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "model/buggy_storage"));
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "model/buggy_wheels"));
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "model/flag0"));
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "model/frequency_module"));
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "blocks/fluids/oxygen_gas"));
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "blocks/fluids/hydrogen_gas"));
+        event.getMap().registerSprite(new ResourceLocation(Reference.MOD_ID, "blocks/bubble"));
     }
 
     @SubscribeEvent

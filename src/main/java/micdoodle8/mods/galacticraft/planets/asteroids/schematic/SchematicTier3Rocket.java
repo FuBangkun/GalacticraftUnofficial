@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.asteroids.schematic;
 
 import micdoodle8.mods.galacticraft.Reference;
-import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
+import micdoodle8.mods.galacticraft.api.recipe.SchematicPageBase;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.asteroids.ConfigManagerAsteroids;
@@ -22,20 +22,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class SchematicTier3Rocket implements ISchematicPage {
-    @Override
-    public int getPageID() {
-        return ConfigManagerAsteroids.schematic.idSchematicRocketT3;
-    }
+public class SchematicTier3Rocket extends SchematicPageBase {
 
-    @Override
-    public int getGuiID() {
-        return PlanetsGuiIds.NASA_WORKBENCH_TIER_3_ROCKET + Reference.MOD_ID.hashCode();
-    }
-
-    @Override
-    public ItemStack getRequiredItem() {
-        return new ItemStack(GCItems.schematic, 1, 2);
+    public SchematicTier3Rocket() {
+        super(ConfigManagerAsteroids.schematic.idSchematicRocketT3,
+            PlanetsGuiIds.NASA_WORKBENCH_TIER_3_ROCKET + Reference.MOD_ID.hashCode(),
+            new ItemStack(GCItems.schematic, 1, 2));
     }
 
     @SideOnly(Side.CLIENT)
@@ -47,14 +39,5 @@ public class SchematicTier3Rocket implements ISchematicPage {
     @Override
     public Container getResultContainer(EntityPlayer player, BlockPos pos) {
         return new ContainerSchematicTier3Rocket(player.inventory, pos);
-    }
-
-    @Override
-    public int compareTo(ISchematicPage o) {
-        if (this.getPageID() > o.getPageID()) {
-            return 1;
-        } else {
-            return -1;
-        }
     }
 }

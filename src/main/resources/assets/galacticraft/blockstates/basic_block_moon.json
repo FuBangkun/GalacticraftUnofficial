@@ -12,8 +12,8 @@
     "basictypemoon=ore_tin_moon": {
       "model": "galacticraft:ore_tin_moon_model"
     },
-    "basictypemoon=moon_dirt_moon": {
-      "model": "galacticraft:moon_dirt_moon_model"
+    "basictypemoon=moon_dirt": {
+      "model": "galacticraft:moon_dirt_model"
     },
     "basictypemoon=moon_stone": {
       "model": "galacticraft:moon_stone_model"

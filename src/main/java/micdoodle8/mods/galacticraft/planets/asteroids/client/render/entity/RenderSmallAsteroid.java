@@ -19,7 +19,7 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 
-import static micdoodle8.mods.galacticraft.planets.asteroids.blocks.BlockBasicAsteroids.EnumBlockBasic.ASTEROID_0;
+import static micdoodle8.mods.galacticraft.planets.asteroids.blocks.BlockBasicAsteroids.EnumBlockBasic.ASTEROID_ROCK_0;
 
 public class RenderSmallAsteroid extends Render<EntitySmallAsteroid> {
 
@@ -38,7 +38,7 @@ public class RenderSmallAsteroid extends Render<EntitySmallAsteroid> {
         GL11.glRotatef(asteroid.rotationYaw, 0, 1, 0);
 
         this.bindEntityTexture(asteroid);
-        dispatcher.renderBlockBrightness(AsteroidsBlocks.blockBasic.getDefaultState().withProperty(BlockBasicAsteroids.BASIC_TYPE, ASTEROID_0), 1.0F);
+        dispatcher.renderBlockBrightness(AsteroidsBlocks.blockBasic.getDefaultState().withProperty(BlockBasicAsteroids.BASIC_TYPE, ASTEROID_ROCK_0), 1.0F);
 
         GL11.glPopMatrix();
     }

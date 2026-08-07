@@ -6,7 +6,7 @@
   ],
   "textures": {
     "0": "galacticraft:blocks/probe",
-    "1": "galacticraft:blocks/venus_rock_1",
+    "1": "galacticraft:blocks/venus_hard_rock",
     "particle": "galacticraft:blocks/probe"
   },
   "elements": [

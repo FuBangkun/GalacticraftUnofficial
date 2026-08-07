@@ -400,33 +400,21 @@ public class BlockMulti extends BlockAdvanced implements IPartialSealableBlock, 
     }
 
     public enum EnumBlockMultiType implements IBlockEnum {
+        SOLAR_PANEL_0("solar"),
+        SPACE_STATION_BASE("ss_base"),
+        ROCKET_PAD("rocket_pad"),
+        NASA_WORKBENCH("nasa_workbench"),
+        SOLAR_PANEL_1("solar_panel"),
+        CRYO_CHAMBER("cryo_chamber"),
+        BUGGY_FUEL_PAD("buggy_pad"),
+        MINER_BASE("miner_base"),
+        DISH_LARGE("dish_large"),
+        LASER_TURRET("laser_turret");
 
-        SOLAR_PANEL_0(0, "solar"),
-        SPACE_STATION_BASE(1, "ss_base"),
-        ROCKET_PAD(2, "rocket_pad"),
-        NASA_WORKBENCH(3, "nasa_workbench"),
-        SOLAR_PANEL_1(4, "solar_panel"),
-        CRYO_CHAMBER(5, "cryo_chamber"),
-        BUGGY_FUEL_PAD(6, "buggy_pad"),
-        MINER_BASE(7, "miner_base"),
-        DISH_LARGE(8, "dish_large"),
-        LASER_TURRET(9, "laser_turret");
-
-        private final int meta;
         private final String name;
 
-        EnumBlockMultiType(int meta) {
-            this(meta, null);
-        }
-
-        EnumBlockMultiType(int meta, String name) {
-            this.meta = meta;
+        EnumBlockMultiType(String name) {
             this.name = name;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
         }
 
         @Override

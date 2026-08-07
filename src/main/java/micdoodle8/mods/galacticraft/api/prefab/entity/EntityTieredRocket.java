@@ -29,7 +29,7 @@ import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
 import micdoodle8.mods.galacticraft.core.util.PlayerUtil;
 import micdoodle8.mods.galacticraft.core.util.EntityTransfer;
 import micdoodle8.mods.galacticraft.core.util.CelestialSelectionUtil;
-import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
+import micdoodle8.mods.galacticraft.mixin.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.mars.ConfigManagerMars;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;

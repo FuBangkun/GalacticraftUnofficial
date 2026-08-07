@@ -55,13 +55,13 @@ import java.util.List;
 
 public class AsteroidsModuleClient implements IPlanetsModuleClient {
     public static void registerInventoryJsons() {
-        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 0, "asteroid_rock");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 0, "asteroid_rock_0");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 1, "asteroid_rock_1");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 2, "asteroid_rock_2");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 3, "ore_aluminum_asteroids");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 4, "ore_ilmenite_asteroids");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 5, "ore_iron_asteroids");
-        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 6, "titanium_block");
+        ClientUtil.registerBlockJson(AsteroidsBlocks.blockBasic, 6, "block_titanium");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockWalkway, 0, "walkway");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockWalkway, 1, "walkway_wire");
         ClientUtil.registerBlockJson(AsteroidsBlocks.blockWalkway, 2, "walkway_pipe");
@@ -97,7 +97,7 @@ public class AsteroidsModuleClient implements IPlanetsModuleClient {
 
     @Override
     public void registerVariants() {
-        addPlanetVariants("asteroids_block", "asteroid_rock", "asteroid_rock_1", "asteroid_rock_2", "ore_aluminum_asteroids", "ore_ilmenite_asteroids", "ore_iron_asteroids", "titanium_block");
+        addPlanetVariants("asteroids_block", "asteroid_rock_0", "asteroid_rock_1", "asteroid_rock_2", "ore_aluminum_asteroids", "ore_ilmenite_asteroids", "ore_iron_asteroids", "block_titanium");
         addPlanetVariants("thermal_padding", "thermal_padding_helm", "thermal_padding_chestpiece", "thermal_padding_leggings", "thermal_padding_boots");
         addPlanetVariants("item_basic_asteroids", "ingot_titanium", "engine_t2", "rocket_fins_t2", "shard_iron", "shard_titanium", "reinforced_plate_t3", "plate_titanium", "thermal_cloth", "beam_core", "dust_titanium");
         addPlanetVariants("walkway", "walkway", "walkway_wire", "walkway_pipe");

@@ -914,11 +914,6 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         }
 
         @Override
-        public int getMetadata() {
-            return ordinal();
-        }
-
-        @Override
         public String getName() {
             return this.name;
         }
@@ -946,11 +941,6 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         }
 
         @Override
-        public int getMetadata() {
-            return ordinal();
-        }
-
-        @Override
         public String getName() {
             return this.name;
         }
@@ -971,18 +961,12 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
         }
 
         @Override
-        public int getMetadata() {
-            return ordinal();
-        }
-
-        @Override
         public String getName() {
             return this.name;
         }
     }
 
     public enum GlassType implements IBlockEnum {
-
         VANILLA("vanilla"),
         CLEAR("clear"),
         STRONG("strong");
@@ -991,11 +975,6 @@ public class BlockSpaceGlass extends Block implements IPartialSealableBlock, ISh
 
         GlassType(String name) {
             this.name = name;
-        }
-
-        @Override
-        public int getMetadata() {
-            return ordinal();
         }
 
         @Override

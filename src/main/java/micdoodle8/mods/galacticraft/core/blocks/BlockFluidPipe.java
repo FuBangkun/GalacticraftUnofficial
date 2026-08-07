@@ -439,19 +439,7 @@ public class BlockFluidPipe extends BlockTransmitter implements ITileEntityProvi
     }
 
     public enum EnumPipeMode implements IBlockEnum {
-
-        NORMAL(0),
-        PULL(1);
-
-        private final int meta;
-
-        EnumPipeMode(int meta) {
-            this.meta = meta;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
-        }
+        NORMAL,
+        PULL
     }
 }

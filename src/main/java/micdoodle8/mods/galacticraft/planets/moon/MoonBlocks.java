@@ -6,7 +6,7 @@ import micdoodle8.mods.galacticraft.core.items.ItemBlockGC;
 import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
 import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockFallenMeteor;
-import micdoodle8.mods.galacticraft.planets.moon.items.ItemBlockMoon;
+import micdoodle8.mods.galacticraft.core.items.ItemBlockNamedDesc;
 import net.minecraft.block.Block;
 
 public class MoonBlocks implements IPlanetsBlocks {
@@ -25,7 +25,7 @@ public class MoonBlocks implements IPlanetsBlocks {
 
     @Override
     public void registerBlocks() {
-        registerBlock(blockMoon, ItemBlockMoon.class);
+        registerBlock(blockMoon, ItemBlockNamedDesc.class);
         registerBlock(moonStoneStairs, ItemBlockGC.class);
         registerBlock(fallenMeteor, ItemBlockDesc.class);
     }

@@ -7,7 +7,9 @@
 
 package micdoodle8.mods.galacticraft.planets.asteroids.dimension;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderConfig;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
@@ -15,7 +17,7 @@ import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
+import micdoodle8.mods.galacticraft.mixin.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
 import micdoodle8.mods.galacticraft.planets.asteroids.entities.EntityAstroMiner;
@@ -42,40 +44,28 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
     private AsteroidSaveData datafile;
     private double solarMultiplier = -1D;
 
-    // @Override
-//	public void registerWorldChunkManager()
-//	{
-//		this.worldChunkMgr = new WorldChunkManagerAsteroids(this.world, 0F);
-//	}
-
-    @Override
-    public CelestialNode getCelestialBody() {
-        return AsteroidsModule.nodeAsteroids;
+    public WorldProviderAsteroids() {
+        super(new WorldProviderConfig(
+            new Vector3(0, 0, 0),     // fogColor
+            new Vector3(0, 0, 0),     // skyColor
+            false,                     // hasSunset
+            0L,                        // dayLength (always "night")
+            0.072F,                    // gravity
+            0.9D,                      // fuelUsageMultiplier
+            -1D,                       // solarEnergyMultiplier (computed)
+            3,                         // tierRequirement
+            0.1F,                      // fallDamageModifier
+            0.002F,                    // arrowGravity
+            44.0D,                     // horizon
+            96,                        // averageGroundLevel
+            false,                     // skyColored
+            0.75F                      // starBrightnessMul
+        ));
     }
 
     @Override
     public CelestialNode getCelestialNode() {
         return AsteroidsModule.nodeAsteroids;
-    }
-
-    @Override
-    public Vector3 getFogColor() {
-        return new Vector3(0, 0, 0);
-    }
-
-    @Override
-    public Vector3 getSkyColor() {
-        return new Vector3(0, 0, 0);
-    }
-
-    @Override
-    public boolean hasSunset() {
-        return false;
-    }
-
-    @Override
-    public long getDayLength() {
-        return 0;
     }
 
     @Override
@@ -99,28 +89,11 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
         return 1.0F;
     }
 
-//	@Override
-//	public IChunkProvider createChunkGenerator()
-//	{
-//		return new ChunkProviderAsteroids(this.world, this.world.getSeed(), this.world.getWorldInfo().isMapFeaturesEnabled());
-//	}
-
-    @Override
-    public double getHorizon() {
-        return 44.0D;
-    }
-
-    @Override
-    public int getAverageGroundLevel() {
-        return 96;
-    }
-
     @Override
     public boolean canCoordinateBeSpawn(int var1, int var2) {
         return true;
     }
 
-    // Overriding so that beds do not explode on Asteroids
     @Override
     public boolean canRespawnHere() {
         if (EventHandlerGC.bedActivated) {
@@ -131,28 +104,8 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
     }
 
     @Override
-    public float getGravity() {
-        return 0.072F;
-    }
-
-    @Override
     public double getMeteorFrequency() {
         return 10.0D;
-    }
-
-    @Override
-    public double getFuelUsageMultiplier() {
-        return 0.9D;
-    }
-
-    @Override
-    public boolean canSpaceshipTierPass(int tier) {
-        return tier >= 3;
-    }
-
-    @Override
-    public float getFallDamageModifier() {
-        return 0.1F;
     }
 
     public void addAsteroid(int x, int y, int z, int size, int core) {
@@ -283,26 +236,26 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
         for (AsteroidData roid : this.asteroids) {
             BlockVec3 test = roid.centre;
             switch (facing) {
-                case 2:
+                case 2 -> {
                     if (z - 16 < test.z) {
                         continue;
                     }
-                    break;
-                case 3:
+                }
+                case 3 -> {
                     if (z + 16 > test.z) {
                         continue;
                     }
-                    break;
-                case 4:
+                }
+                case 4 -> {
                     if (x - 16 < test.x) {
                         continue;
                     }
-                    break;
-                case 5:
+                }
+                case 5 -> {
                     if (x + 16 > test.x) {
                         continue;
                     }
-                    break;
+                }
             }
             int dx = x - test.x;
             int dz = z - test.z;
@@ -324,18 +277,10 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
             BlockVec3 coords = target.clone();
             Galacticraft.LOGGER.debug("Found nearby asteroid at {}", target);
             switch (facing) {
-                case 2:
-                    coords.z += offset;
-                    break;
-                case 3:
-                    coords.z -= offset;
-                    break;
-                case 4:
-                    coords.x += offset;
-                    break;
-                case 5:
-                    coords.x -= offset;
-                    break;
+                case 2 -> coords.z += offset;
+                case 3 -> coords.z -= offset;
+                case 4 -> coords.x += offset;
+                case 5 -> coords.x -= offset;
             }
             returnValues.add(coords);
             if (++i >= count) {
@@ -353,7 +298,6 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
 
     @Override
     protected void init() {
-        // Biome registration now handled via direct Forge registry
         super.init();
         this.nether = true;
     }
@@ -368,13 +312,9 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
     }
 
     @Override
+    @Nonnull
     public DimensionType getDimensionType() {
         return PlanetsDimensions.ASTEROIDS;
-    }
-
-    @Override
-    public float getArrowGravity() {
-        return 0.002F;
     }
 
     @Override
@@ -426,24 +366,17 @@ public class WorldProviderAsteroids extends WorldProviderSpace implements ISolar
 
         @Override
         public int hashCode() {
-            if (this.centre != null) {
-                return this.centre.hashCode();
-            } else {
-                return 0;
-            }
+            return this.centre != null ? this.centre.hashCode() : 0;
         }
 
         @Override
         public boolean equals(Object o) {
-            if (o instanceof AsteroidData) {
-                BlockVec3 vector = ((AsteroidData) o).centre;
-                return this.centre.x == vector.x && this.centre.y == vector.y && this.centre.z == vector.z;
+            if (o instanceof AsteroidData that) {
+                return this.centre.x == that.centre.x && this.centre.y == that.centre.y && this.centre.z == that.centre.z;
             }
-
             if (o instanceof BlockVec3 vector) {
                 return this.centre.x == vector.x && this.centre.y == vector.y && this.centre.z == vector.z;
             }
-
             return false;
         }
 

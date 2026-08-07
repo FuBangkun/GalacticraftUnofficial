@@ -13,4 +13,6 @@ public class PlanetsDimensions {
     public static DimensionType ASTEROIDS;
     public static DimensionType MARS;
     public static DimensionType VENUS;
+    public static DimensionType MOON;
+    public static DimensionType SOL;
 }

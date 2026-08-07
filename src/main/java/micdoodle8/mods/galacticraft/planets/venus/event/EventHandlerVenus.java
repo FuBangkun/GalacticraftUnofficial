@@ -8,8 +8,9 @@
 package micdoodle8.mods.galacticraft.planets.venus.event;
 
 import micdoodle8.mods.galacticraft.api.entity.ILaserTrackableFast;
-import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler;
+import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerHandler.ThermalArmorEvent;
 import micdoodle8.mods.galacticraft.core.util.DamageSourceGC;
+import micdoodle8.mods.galacticraft.planets.PlanetsUtil;
 import micdoodle8.mods.galacticraft.planets.venus.VenusFluids;
 import micdoodle8.mods.galacticraft.planets.venus.VenusItems;
 import micdoodle8.mods.galacticraft.planets.venus.tile.TileEntityLaserTurret;
@@ -25,7 +26,6 @@ import net.minecraftforge.fml.relauncher.Side;
 import java.util.ArrayList;
 
 public class EventHandlerVenus {
-
     @SubscribeEvent
     public void onWorldTick(TickEvent.WorldTickEvent event) {
         if (event.side == Side.SERVER && event.phase == Phase.START) {
@@ -41,12 +41,8 @@ public class EventHandlerVenus {
     }
 
     @SubscribeEvent
-    public void onThermalArmorEvent(GCPlayerHandler.ThermalArmorEvent event) {
-        if (event.armorStack.isEmpty()) {
-            event.setArmorAddResult(GCPlayerHandler.ThermalArmorEvent.ArmorAddResult.REMOVE);
-        } else if (event.armorStack.getItem() == VenusItems.thermalPaddingTier2 && event.armorStack.getItemDamage() == event.armorIndex) {
-            event.setArmorAddResult(GCPlayerHandler.ThermalArmorEvent.ArmorAddResult.ADD);
-        }
+    public void onThermalArmorEvent(ThermalArmorEvent event) {
+        PlanetsUtil.handleThermalArmorEvent(event, VenusItems.thermalPaddingTier2);
     }
 
     @SubscribeEvent

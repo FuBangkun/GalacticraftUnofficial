@@ -7,6 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.world;
 
+import micdoodle8.mods.galacticraft.core.util.OxygenUtil;
 import net.minecraft.block.Block;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -15,16 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 
-import java.lang.reflect.Method;
-
 public class OxygenHooks {
-    private static Class<?> oxygenUtilClass;
-    private static Method combusionTestMethod;
-    private static Method breathableAirBlockMethod;
-    private static Method breathableAirBlockEntityMethod;
-    private static Method torchHasOxygenMethod;
-    private static Method oxygenBubbleMethod;
-    private static Method validOxygenSetupMethod;
 
     /**
      * Test whether fire can burn in this world's atmosphere (outside any oxygen
@@ -36,19 +28,7 @@ public class OxygenHooks {
      *
      */
     public static boolean noAtmosphericCombustion(WorldProvider provider) {
-        try {
-            if (combusionTestMethod == null) {
-                if (oxygenUtilClass == null) {
-                    oxygenUtilClass = Class.forName("micdoodle8.mods.galacticraft.core.util.OxygenUtil");
-                }
-                combusionTestMethod = oxygenUtilClass.getDeclaredMethod("noAtmosphericCombustion", WorldProvider.class);
-            }
-            return (Boolean) combusionTestMethod.invoke(null, provider);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return false;
+        return OxygenUtil.noAtmosphericCombustion(provider);
     }
 
     /**
@@ -71,19 +51,7 @@ public class OxygenHooks {
      * @return True if the bb is in oxygen, otherwise false.
      */
     public static boolean isAABBInBreathableAirBlock(World world, AxisAlignedBB bb) {
-        try {
-            if (breathableAirBlockMethod == null) {
-                if (oxygenUtilClass == null) {
-                    oxygenUtilClass = Class.forName("micdoodle8.mods.galacticraft.core.util.OxygenUtil");
-                }
-                breathableAirBlockMethod = oxygenUtilClass.getDeclaredMethod("isAABBInBreathableAirBlock", World.class, AxisAlignedBB.class);
-            }
-            return (Boolean) breathableAirBlockMethod.invoke(null, world, bb);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return false;
+        return OxygenUtil.isAABBInBreathableAirBlock(world, bb);
     }
 
     /**
@@ -97,19 +65,7 @@ public class OxygenHooks {
      * otherwise
      */
     public static boolean isAABBInBreathableAirBlock(EntityLivingBase entity) {
-        try {
-            if (breathableAirBlockEntityMethod == null) {
-                if (oxygenUtilClass == null) {
-                    oxygenUtilClass = Class.forName("micdoodle8.mods.galacticraft.core.util.OxygenUtil");
-                }
-                breathableAirBlockEntityMethod = oxygenUtilClass.getDeclaredMethod("isAABBInBreathableAirBlock", EntityLivingBase.class);
-            }
-            return (Boolean) breathableAirBlockEntityMethod.invoke(null, entity);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return false;
+        return OxygenUtil.isAABBInBreathableAirBlock(entity);
     }
 
     /**
@@ -127,19 +83,7 @@ public class OxygenHooks {
      * false.
      */
     public static boolean checkTorchHasOxygen(World world, Block block, BlockPos pos) {
-        try {
-            if (torchHasOxygenMethod == null) {
-                if (oxygenUtilClass == null) {
-                    oxygenUtilClass = Class.forName("micdoodle8.mods.galacticraft.core.util.OxygenUtil");
-                }
-                torchHasOxygenMethod = oxygenUtilClass.getDeclaredMethod("checkTorchHasOxygen", World.class, BlockPos.class);
-            }
-            return (Boolean) torchHasOxygenMethod.invoke(null, world, pos);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return false;
+        return OxygenUtil.checkTorchHasOxygen(world, pos);
     }
 
     /**
@@ -150,23 +94,11 @@ public class OxygenHooks {
      * @param avgX     avg X, avgY, avgZ are the average co-ordinates of the
      *                 location
      * @param avgY     (for example, the central point of a block being tested
-     * @param avgZ     or the average position of the centre of a living entity)
+     * @param avgZ     or the average position of the center of a living entity)
      * @return True if it is in an oxygen bubble, otherwise false
      */
     public static boolean inOxygenBubble(World worldObj, double avgX, double avgY, double avgZ) {
-        try {
-            if (oxygenBubbleMethod == null) {
-                if (oxygenUtilClass == null) {
-                    oxygenUtilClass = Class.forName("micdoodle8.mods.galacticraft.core.util.OxygenUtil");
-                }
-                oxygenBubbleMethod = oxygenUtilClass.getDeclaredMethod("inOxygenBubble", World.class, double.class, double.class, double.class);
-            }
-            return (Boolean) oxygenBubbleMethod.invoke(null, worldObj, avgX, avgY, avgZ);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return false;
+        return OxygenUtil.inOxygenBubble(worldObj, avgX, avgY, avgZ);
     }
 
     /**
@@ -176,18 +108,6 @@ public class OxygenHooks {
      * @return True if the setup is valid, otherwise false
      */
     public static boolean hasValidOxygenSetup(EntityPlayerMP player) {
-        try {
-            if (validOxygenSetupMethod == null) {
-                if (oxygenUtilClass == null) {
-                    oxygenUtilClass = Class.forName("micdoodle8.mods.galacticraft.core.util.OxygenUtil");
-                }
-                validOxygenSetupMethod = oxygenUtilClass.getDeclaredMethod("hasValidOxygenSetup", EntityPlayerMP.class);
-            }
-            return (Boolean) validOxygenSetupMethod.invoke(null, player);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return false;
+        return OxygenUtil.hasValidOxygenSetup(player);
     }
 }

@@ -14,9 +14,8 @@ import micdoodle8.mods.galacticraft.core.client.render.entities.RenderPlayerGC;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import micdoodle8.mods.galacticraft.core.util.ColorUtil;
 import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
-import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
-import micdoodle8.mods.galacticraft.core.util.GCNetworkUtil;
 import micdoodle8.mods.galacticraft.core.util.GCText;
+import micdoodle8.mods.galacticraft.mixin.RenderLivingBaseInvoker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -40,7 +39,6 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
-import java.lang.reflect.Method;
 import java.nio.DoubleBuffer;
 
 public class GameScreenText implements IGameScreen {
@@ -50,35 +48,10 @@ public class GameScreenText implements IGameScreen {
     private float frameBy;
     private int yPos;
     private DoubleBuffer planes;
-    private Method renderModelMethod;
-    private Method renderLayersMethod;
 
     public GameScreenText() {
         if (GCServerUtil.getEffectiveSide().isClient()) {
             planes = BufferUtils.createDoubleBuffer(4 * Double.SIZE);
-            try {
-                Class clazz = RenderLivingBase.class;
-                int count = 0;
-                for (Method m : clazz.getDeclaredMethods()) {
-                    String s = m.getName();
-                    if (s.equals(GCServerUtil.isDeobfuscated() ? "renderModel" : "func_77036_a")) {
-                        m.setAccessible(true);
-                        this.renderModelMethod = m;
-                        if (count == 1) {
-                            break;
-                        }
-                        count = 1;
-                    } else if (s.equals(GCServerUtil.isDeobfuscated() ? "renderLayers" : "func_177093_a")) {
-                        m.setAccessible(true);
-                        this.renderLayersMethod = m;
-                        if (count == 1) {
-                            break;
-                        }
-                        count = 1;
-                    }
-                }
-            } catch (Exception _) {
-            }
         }
     }
 
@@ -278,7 +251,7 @@ public class GameScreenText implements IGameScreen {
                 ((ITelemetry) entity).adjustDisplay(telemeter.clientData);
             }
             RenderPlayerGC.flagThermalOverride = true;
-            if (entity instanceof EntityLivingBase && renderEntity instanceof RenderLivingBase && renderModelMethod != null) {
+            if (entity instanceof EntityLivingBase && renderEntity instanceof RenderLivingBase) {
                 this.renderLiving((EntityLivingBase) entity, (RenderLivingBase) renderEntity, ticks % 1F);
             } else {
                 renderEntity.doRender(entity, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F);
@@ -339,9 +312,9 @@ public class GameScreenText implements IGameScreen {
             render.getMainModel().setLivingAnimations(entity, f6, f5, partialTicks);
             render.getMainModel().setRotationAngles(f6, f5, f8, f2, f7, 0.0625F, entity);
 
-            renderModelMethod.invoke(render, entity, f6, f5, f8, f2, f7, 0.0625F);
+            ((RenderLivingBaseInvoker) render).invokeRenderModel(entity, f6, f5, f8, f2, f7, 0.0625F);
             GlStateManager.depthMask(true);
-            renderLayersMethod.invoke(render, entity, f6, f5, partialTicks, f8, f2, f7, 0.0625F);
+            ((RenderLivingBaseInvoker) render).invokeRenderLayers(entity, f6, f5, partialTicks, f8, f2, f7, 0.0625F);
 
             GlStateManager.disableRescaleNormal();
         } catch (Exception _) {

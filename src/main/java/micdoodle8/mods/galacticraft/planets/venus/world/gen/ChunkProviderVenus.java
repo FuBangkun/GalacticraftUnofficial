@@ -10,7 +10,7 @@ package micdoodle8.mods.galacticraft.planets.venus.world.gen;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.MapGenBaseMeta;
 import micdoodle8.mods.galacticraft.api.world.ChunkProviderBase;
 import micdoodle8.mods.galacticraft.core.perlin.generator.GradientNoise;
-import micdoodle8.mods.galacticraft.mixin.early.BiomeAccessor;
+import micdoodle8.mods.galacticraft.mixin.BiomeAccessor;
 import micdoodle8.mods.galacticraft.planets.venus.VenusBlocks;
 import micdoodle8.mods.galacticraft.planets.venus.blocks.BlockBasicVenus;
 import net.minecraft.block.BlockFalling;
@@ -34,7 +34,7 @@ import java.util.Random;
 
 public class ChunkProviderVenus extends ChunkProviderBase {
 
-    public static final IBlockState BLOCK_FILL = VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.ROCK_HARD);
+    public static final IBlockState BLOCK_FILL = VenusBlocks.venusBlock.getDefaultState().withProperty(BlockBasicVenus.BASIC_TYPE_VENUS, BlockBasicVenus.EnumBlockBasicVenus.VENUS_HARD_ROCK);
     private final GradientNoise noiseGenSmooth1;
     private final double[] terrainCalcs;
     private final float[] parabolicField;

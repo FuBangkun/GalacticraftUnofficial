@@ -16,7 +16,6 @@ import micdoodle8.mods.galacticraft.api.item.IItemThermal;
 import micdoodle8.mods.galacticraft.api.prefab.entity.EntityAutoRocket;
 import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
 import micdoodle8.mods.galacticraft.api.recipe.SchematicRegistry;
-import micdoodle8.mods.galacticraft.api.vector.BlockVec3;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.ITeleportType;
@@ -34,19 +33,15 @@ import micdoodle8.mods.galacticraft.core.entities.EntityParachest;
 import micdoodle8.mods.galacticraft.core.items.ItemParachute;
 import micdoodle8.mods.galacticraft.core.network.packet.PacketGetCelestialBodyList;
 import micdoodle8.mods.galacticraft.core.network.packet.*;
-import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityTelemetry;
 import micdoodle8.mods.galacticraft.core.util.*;
-import micdoodle8.mods.galacticraft.core.wrappers.Footprint;
-import micdoodle8.mods.galacticraft.mixin.early.NetHandlerPlayServerAccessor;
+import micdoodle8.mods.galacticraft.mixin.NetHandlerPlayServerAccessor;
+import micdoodle8.mods.galacticraft.mixin.PlayerCapabilitiesAccessor;
 import micdoodle8.mods.galacticraft.planets.asteroids.dimension.WorldProviderAsteroids;
 import micdoodle8.mods.galacticraft.planets.asteroids.items.ItemArmorAsteroids;
-import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
-import micdoodle8.mods.galacticraft.planets.moon.blocks.BlockBasicMoon;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
 import micdoodle8.mods.galacticraft.planets.venus.VenusItems;
 import net.minecraft.block.Block;
-import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -78,7 +73,6 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.server.permission.PermissionAPI;
 
-import java.lang.reflect.Field;
 import java.util.*;
 import java.util.Map.Entry;
 import micdoodle8.mods.galacticraft.core.util.WorldUtilMisc;
@@ -353,57 +347,6 @@ public class GCPlayerHandler {
             GCPlayerHandler.sendGearUpdatePacket(player, EnumModelPacketType.ADD, EnumExtendedInventorySlot.PARACHUTE, subtype);
         } else {
             GCPlayerHandler.sendGearUpdatePacket(player, EnumModelPacketType.REMOVE, EnumExtendedInventorySlot.PARACHUTE);
-        }
-    }
-
-    protected static void updateFeet(EntityPlayerMP player, double motionX, double motionZ) {
-        double motionSqrd = motionX * motionX + motionZ * motionZ;
-        if (motionSqrd > 0.001D && !player.capabilities.isFlying) {
-            int iPosX = MathHelper.floor(player.posX);
-            int iPosY = MathHelper.floor(player.posY - 0.05);
-            int iPosZ = MathHelper.floor(player.posZ);
-
-            // If the block below is the moon block
-            IBlockState state = player.world.getBlockState(new BlockPos(iPosX, iPosY, iPosZ));
-            if (state.getBlock() == MoonBlocks.blockMoon) {
-                // And is the correct metadata (moon turf)
-                if (state.getValue(BlockBasicMoon.BASIC_TYPE_MOON) == BlockBasicMoon.EnumBlockBasicMoon.MOON_TURF) {
-                    GCPlayerStats stats = GCPlayerStats.get(player);
-                    // If it has been long enough since the last step
-                    if (stats.getDistanceSinceLastStep() > 0.35D) {
-                        Vector3 pos = new Vector3(player);
-                        // Set the footprint position to the block below and add
-                        // random number to stop z-fighting
-                        pos.y = MathHelper.floor(player.posY - 1D) + player.world.rand.nextFloat() / 100.0F;
-
-                        // Adjust footprint to left or right depending on step
-                        // count
-                        float a;
-                        switch (stats.getLastStep()) {
-                            case 0:
-                                a = (-player.rotationYaw + 90F) / Constants.RADIANS_TO_DEGREES;
-                                pos.translate(new Vector3(MathHelper.sin(a) * 0.25F, 0, MathHelper.cos(a) * 0.25F));
-                                break;
-                            case 1:
-                                a = (-player.rotationYaw - 90F) / Constants.RADIANS_TO_DEGREES;
-                                pos.translate(new Vector3(MathHelper.sin(a) * 0.25, 0, MathHelper.cos(a) * 0.25));
-                                break;
-                        }
-
-                        float rotation = player.rotationYaw - 180;
-                        pos = WorldUtilMisc.getFootprintPosition(player.world, rotation, pos, new BlockVec3(player));
-
-                        long chunkKey = ChunkPos.asLong(pos.intX() >> 4, pos.intZ() >> 4);
-                        TickHandlerServer.addFootprint(chunkKey, new Footprint(GCDimensionUtil.getDimensionID(player.world), pos, rotation, player.getName(), -1), GCDimensionUtil.getDimensionID(player.world));
-
-                        // Increment and cap step counter at 1
-                        stats.setLastStep((stats.getLastStep() + 1) % 2);
-                        stats.setDistanceSinceLastStep(0);
-                    } else {
-                        stats.setDistanceSinceLastStep(stats.getDistanceSinceLastStep() + motionSqrd);
-                    }
-                }
-            }
         }
     }
 
@@ -1141,25 +1084,13 @@ public class GCPlayerHandler {
                 if (titaniumCount == 4) {
                     float speed = player.capabilities.getWalkSpeed();
                     if (speed < 0.118F) {
-                        try {
-                            Field f = player.capabilities.getClass().getDeclaredField(GCServerUtil.isDeobfuscated() ? "walkSpeed" : "field_75097_g");
-                            f.setAccessible(true);
-                            f.set(player.capabilities, 0.118F);
-                            stats.setSavedSpeed(speed);
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
+                        ((PlayerCapabilitiesAccessor) player.capabilities).setWalkSpeed(0.118F);
+                        stats.setSavedSpeed(speed);
                     }
                 }
             } else if (titaniumCount < 4) {
-                try {
-                    Field f = player.capabilities.getClass().getDeclaredField(GCServerUtil.isDeobfuscated() ? "walkSpeed" : "field_75097_g");
-                    f.setAccessible(true);
-                    f.set(player.capabilities, stats.getSavedSpeed());
-                    stats.setSavedSpeed(0F);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
+                ((PlayerCapabilitiesAccessor) player.capabilities).setWalkSpeed(stats.getSavedSpeed());
+                stats.setSavedSpeed(0F);
             }
         }
 

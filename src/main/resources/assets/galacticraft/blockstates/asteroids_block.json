@@ -6,7 +6,7 @@
         "model": "galacticraft:asteroid_rock_0_model"
       }
     ],
-    "basictypeasteroids=asteroid_rock": [
+    "basictypeasteroids=asteroid_rock_0": [
       {
         "model": "galacticraft:asteroid_rock_0_model"
       },
@@ -66,8 +66,8 @@
     "basictypeasteroids=ore_iron_asteroids": {
       "model": "galacticraft:ore_iron_asteroids_model"
     },
-    "basictypeasteroids=titanium_block": {
-      "model": "galacticraft:titanium_block_model"
+    "basictypeasteroids=block_titanium": {
+      "model": "galacticraft:block_titanium_model"
     }
   }
 }

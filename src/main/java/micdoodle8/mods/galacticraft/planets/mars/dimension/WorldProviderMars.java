@@ -7,14 +7,16 @@
 
 package micdoodle8.mods.galacticraft.planets.mars.dimension;
 
+import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderConfig;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.core.Constants;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
-import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
+import micdoodle8.mods.galacticraft.mixin.WorldProviderAccessor;
 import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.MarsModule;
@@ -32,6 +34,25 @@ import java.util.List;
 public class WorldProviderMars extends WorldProviderSpace implements IGalacticraftWorldProvider, ISolarLevel {
     private double solarMultiplier = -1D;
 
+    public WorldProviderMars() {
+        super(new WorldProviderConfig(
+            new Vector3(210F / 255F, 120F / 255F, 59F / 255F),   // fogColor
+            new Vector3(154 / 255.0F, 114 / 255.0F, 66 / 255.0F), // skyColor
+            false,                                                  // hasSunset
+            24660L,                                                 // dayLength
+            0.058F,                                                 // gravity
+            0.9D,                                                   // fuelUsageMultiplier
+            -1D,                                                    // solarEnergyMultiplier (computed)
+            2,                                                      // tierRequirement
+            0.38F,                                                  // fallDamageModifier
+            0.015F,                                                 // arrowGravity
+            44.0D,                                                  // horizon
+            76,                                                     // averageGroundLevel
+            false,                                                  // skyColored
+            0.75F                                                   // starBrightnessMul
+        ));
+    }
+
     @Override
     public Vector3 getFogColor() {
         float f = 1.0F - this.getStarBrightness(1.0F);
@@ -45,50 +66,13 @@ public class WorldProviderMars extends WorldProviderSpace implements IGalacticra
     }
 
     @Override
-    public boolean hasSunset() {
-        return false;
-    }
-
-    @Override
-    public long getDayLength() {
-        return 24660L;
-    }
-
-    @Override
-    public Class<? extends IChunkGenerator> getChunkProviderClass() {
-        return ChunkProviderMars.class;
-    }
-
-    @Override
-    protected void init() {
-        super.init();
-    }
-
-    @Override
     @SideOnly(Side.CLIENT)
     public float getStarBrightness(float par1) {
         float f1 = ((WorldProviderAccessor) this).getWorld().getCelestialAngle(par1);
         float f2 = 1.0F - (MathHelper.cos(f1 * Constants.twoPI) * 2.0F + 0.25F);
 
-        if (f2 < 0.0F) {
-            f2 = 0.0F;
-        }
-
-        if (f2 > 1.0F) {
-            f2 = 1.0F;
-        }
-
+        f2 = Math.clamp(f2, 0.0F, 1.0F);
         return f2 * f2 * 0.75F;
-    }
-
-    @Override
-    public double getHorizon() {
-        return 44.0D;
-    }
-
-    @Override
-    public int getAverageGroundLevel() {
-        return 76;
     }
 
     @Override
@@ -107,36 +91,6 @@ public class WorldProviderMars extends WorldProviderSpace implements IGalacticra
     }
 
     @Override
-    public float getGravity() {
-        return 0.058F;
-    }
-
-    @Override
-    public double getFuelUsageMultiplier() {
-        return 0.9D;
-    }
-
-    @Override
-    public boolean canSpaceshipTierPass(int tier) {
-        return tier >= 2;
-    }
-
-    @Override
-    public float getFallDamageModifier() {
-        return 0.38F;
-    }
-
-    @Override
-    public CelestialNode getCelestialBody() {
-        return MarsModule.nodeMars;
-    }
-
-    @Override
-    public CelestialNode getCelestialNode() {
-        return MarsModule.nodeMars;
-    }
-
-    @Override
     public double getSolarEnergyMultiplier() {
         if (this.solarMultiplier < 0D) {
             double s = this.getSolarSize();
@@ -146,13 +100,19 @@ public class WorldProviderMars extends WorldProviderSpace implements IGalacticra
     }
 
     @Override
+    @Nonnull
     public DimensionType getDimensionType() {
         return PlanetsDimensions.MARS;
     }
 
     @Override
-    public float getArrowGravity() {
-        return 0.015F;
+    public Class<? extends IChunkGenerator> getChunkProviderClass() {
+        return ChunkProviderMars.class;
+    }
+
+    @Override
+    public CelestialNode getCelestialNode() {
+        return MarsModule.nodeMars;
     }
 
     @Override

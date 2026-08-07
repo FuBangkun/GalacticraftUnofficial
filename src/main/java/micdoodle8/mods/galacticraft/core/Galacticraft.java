@@ -32,6 +32,7 @@ import micdoodle8.mods.galacticraft.core.dimension.GCDimensions;
 import micdoodle8.mods.galacticraft.core.dimension.TeleportTypeEarth;
 import micdoodle8.mods.galacticraft.core.dimension.TeleportTypeOrbit;
 import micdoodle8.mods.galacticraft.core.dimension.WorldProviderOverworldOrbit;
+import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.core.energy.EnergyConfigHandler;
 import micdoodle8.mods.galacticraft.core.energy.grid.ChunkPowerHandler;
 import micdoodle8.mods.galacticraft.core.energy.tile.TileCableIC2Sealed;
@@ -61,6 +62,8 @@ import micdoodle8.mods.galacticraft.planets.mars.recipe.RecipeManagerMars;
 import micdoodle8.mods.galacticraft.planets.moon.ConfigManagerMoon;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
 import micdoodle8.mods.galacticraft.planets.moon.recipe.RecipeManagerMoon;
+import micdoodle8.mods.galacticraft.planets.sol.ConfigManagerSol;
+import micdoodle8.mods.galacticraft.planets.sol.dimension.WorldProviderSol;
 import micdoodle8.mods.galacticraft.planets.venus.recipe.RecipeManagerVenus;
 import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
@@ -407,15 +410,26 @@ public class Galacticraft {
             }
         }
 
-        GCDimensions.MOON = DimensionLookup.getDimensionTypeById(ConfigManagerMoon.dimensions.idDimensionMoon);
-        if (GCDimensions.MOON != null) {
-            Galacticraft.LOGGER.info("GCDimensions.MOON set OK: id={} typeName={} expectedProvider={}",
-                    GCDimensions.MOON.getId(),
-                    GCDimensions.MOON.getName(),
+        PlanetsDimensions.MOON = DimensionLookup.getDimensionTypeById(ConfigManagerMoon.dimensions.idDimensionMoon);
+        if (PlanetsDimensions.MOON != null) {
+            Galacticraft.LOGGER.info("PlanetsDimensions.MOON set OK: id={} typeName={} expectedProvider={}",
+                    PlanetsDimensions.MOON.getId(),
+                    PlanetsDimensions.MOON.getName(),
                     WorldProviderMoon.class.getName());
         } else {
-            Galacticraft.LOGGER.error("FATAL: GCDimensions.MOON is NULL! Moon dimension ID {} not found!",
+            Galacticraft.LOGGER.error("FATAL: PlanetsDimensions.MOON is NULL! Moon dimension ID {} not found!",
                     ConfigManagerMoon.dimensions.idDimensionMoon);
+        }
+
+        PlanetsDimensions.SOL = DimensionLookup.getDimensionTypeById(ConfigManagerSol.dimensions.idDimensionSol);
+        if (PlanetsDimensions.SOL != null) {
+            Galacticraft.LOGGER.info("PlanetsDimensions.SOL set OK: id={} typeName={} expectedProvider={}",
+                    PlanetsDimensions.SOL.getId(),
+                    PlanetsDimensions.SOL.getName(),
+                    WorldProviderSol.class.getName());
+        } else {
+            Galacticraft.LOGGER.error("FATAL: PlanetsDimensions.SOL is NULL! Sol dimension ID {} not found!",
+                    ConfigManagerSol.dimensions.idDimensionSol);
         }
 
         CompatibilityManager.checkForCompatibleMods();

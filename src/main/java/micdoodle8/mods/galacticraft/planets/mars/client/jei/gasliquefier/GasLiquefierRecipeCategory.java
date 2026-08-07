@@ -16,6 +16,7 @@ import mezz.jei.api.recipe.IRecipeWrapper;
 import micdoodle8.mods.galacticraft.Reference;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.core.client.jei.RecipeCategories;
+import micdoodle8.mods.galacticraft.core.client.jei.refinery.RefineryRecipeWrapper;
 import micdoodle8.mods.galacticraft.core.util.GCText;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsItems;
 import net.minecraft.client.Minecraft;
@@ -114,7 +115,7 @@ public class GasLiquefierRecipeCategory implements IRecipeCategory {
         itemstacks.init(1, false, 104, 2);
         itemstacks.init(2, false, 123, 2);
 
-        if (recipeWrapper instanceof GasLiquefierRecipeWrapper gasLiquefierRecipeWrapper) {
+        if (recipeWrapper instanceof RefineryRecipeWrapper) {
             List<ItemStack> input = ingredients.getInputs(ItemStack.class).getFirst();
             List<ItemStack> output = ingredients.getOutputs(ItemStack.class).getFirst();
             itemstacks.set(0, input);

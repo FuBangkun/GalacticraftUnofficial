@@ -15,7 +15,7 @@ import micdoodle8.mods.galacticraft.core.entities.player.GCPlayerStats;
 import micdoodle8.mods.galacticraft.core.tile.IMultiBlock;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
 import micdoodle8.mods.galacticraft.core.util.GCText;
-import micdoodle8.mods.galacticraft.mixin.early.EntityPlayerAccessor;
+import micdoodle8.mods.galacticraft.mixin.EntityPlayerAccessor;
 import micdoodle8.mods.galacticraft.core.network.packet.PacketCryogenicSleep;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;

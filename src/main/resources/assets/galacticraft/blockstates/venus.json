@@ -1,82 +1,82 @@
 {
   "variants": {
-    "basictypevenus=venus_rock_0": [
+    "basictypevenus=venus_soft_rock": [
       {
-        "model": "galacticraft:venus_rock_0_model"
+        "model": "galacticraft:venus_soft_rock_model"
       },
       {
-        "model": "galacticraft:venus_rock_0_model",
+        "model": "galacticraft:venus_soft_rock_model",
         "y": 90
       },
       {
-        "model": "galacticraft:venus_rock_0_model",
+        "model": "galacticraft:venus_soft_rock_model",
         "y": 180
       },
       {
-        "model": "galacticraft:venus_rock_0_model",
+        "model": "galacticraft:venus_soft_rock_model",
         "y": 270
       }
     ],
-    "basictypevenus=venus_rock_1": [
+    "basictypevenus=venus_hard_rock": [
       {
-        "model": "galacticraft:venus_rock_1_model"
+        "model": "galacticraft:venus_hard_rock_model"
       },
       {
-        "model": "galacticraft:venus_rock_1_model",
+        "model": "galacticraft:venus_hard_rock_model",
         "y": 90
       },
       {
-        "model": "galacticraft:venus_rock_1_model",
+        "model": "galacticraft:venus_hard_rock_model",
         "y": 180
       },
       {
-        "model": "galacticraft:venus_rock_1_model",
+        "model": "galacticraft:venus_hard_rock_model",
         "y": 270
       }
     ],
-    "basictypevenus=venus_rock_2": {
-      "model": "galacticraft:venus_rock_2_model"
+    "basictypevenus=venus_volcanic_rock": {
+      "model": "galacticraft:venus_volcanic_rock_model"
     },
-    "basictypevenus=venus_rock_3": [
+    "basictypevenus=venus_pumice": [
       {
-        "model": "galacticraft:venus_rock_3_model"
+        "model": "galacticraft:venus_pumice_model"
       },
       {
-        "model": "galacticraft:venus_rock_3_model",
+        "model": "galacticraft:venus_pumice_model",
         "y": 90
       },
       {
-        "model": "galacticraft:venus_rock_3_model",
+        "model": "galacticraft:venus_pumice_model",
         "y": 180
       },
       {
-        "model": "galacticraft:venus_rock_3_model",
+        "model": "galacticraft:venus_pumice_model",
         "y": 270
       }
     ],
-    "basictypevenus=venus_ore_aluminum": {
-      "model": "galacticraft:venus_ore_aluminum"
+    "basictypevenus=ore_aluminum_venus": {
+      "model": "galacticraft:ore_aluminum_venus"
     },
-    "basictypevenus=venus_ore_copper": {
-      "model": "galacticraft:venus_ore_copper"
+    "basictypevenus=ore_copper_venus": {
+      "model": "galacticraft:ore_copper_venus"
     },
-    "basictypevenus=venus_ore_galena": {
-      "model": "galacticraft:venus_ore_galena"
+    "basictypevenus=ore_galena_venus": {
+      "model": "galacticraft:ore_galena_venus"
     },
-    "basictypevenus=venus_ore_quartz": {
-      "model": "galacticraft:venus_ore_quartz"
+    "basictypevenus=ore_quartz_venus": {
+      "model": "galacticraft:ore_quartz_venus"
     },
-    "basictypevenus=venus_ore_silicon": {
-      "model": "galacticraft:venus_ore_silicon"
+    "basictypevenus=ore_silicon_venus": {
+      "model": "galacticraft:ore_silicon_venus"
     },
-    "basictypevenus=venus_ore_tin": {
-      "model": "galacticraft:venus_ore_tin"
+    "basictypevenus=ore_tin_venus": {
+      "model": "galacticraft:ore_tin_venus"
     },
     "basictypevenus=lead_block": {
       "model": "galacticraft:lead_block"
     },
-    "basictypevenus=venus_ore_solar": {
-      "model": "galacticraft:venus_ore_solar"
+    "basictypevenus=ore_solar_venus": {
+      "model": "galacticraft:ore_solar_venus"
     }
   }
 }

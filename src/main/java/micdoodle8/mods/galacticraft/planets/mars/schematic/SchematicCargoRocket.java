@@ -8,7 +8,7 @@
 package micdoodle8.mods.galacticraft.planets.mars.schematic;
 
 import micdoodle8.mods.galacticraft.Reference;
-import micdoodle8.mods.galacticraft.api.recipe.ISchematicPage;
+import micdoodle8.mods.galacticraft.api.recipe.SchematicPageBase;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import micdoodle8.mods.galacticraft.planets.PlanetsGuiIds;
 import micdoodle8.mods.galacticraft.planets.mars.ConfigManagerMars;
@@ -22,20 +22,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class SchematicCargoRocket implements ISchematicPage {
-    @Override
-    public int getPageID() {
-        return ConfigManagerMars.schematic.idSchematicCargoRocket;
-    }
+public class SchematicCargoRocket extends SchematicPageBase {
 
-    @Override
-    public int getGuiID() {
-        return PlanetsGuiIds.NASA_WORKBENCH_CARGO_ROCKET + Reference.MOD_ID.hashCode();
-    }
-
-    @Override
-    public ItemStack getRequiredItem() {
-        return new ItemStack(GCItems.schematic, 1, 3);
+    public SchematicCargoRocket() {
+        super(ConfigManagerMars.schematic.idSchematicCargoRocket,
+            PlanetsGuiIds.NASA_WORKBENCH_CARGO_ROCKET + Reference.MOD_ID.hashCode(),
+            new ItemStack(GCItems.schematic, 1, 3));
     }
 
     @SideOnly(Side.CLIENT)
@@ -47,14 +39,5 @@ public class SchematicCargoRocket implements ISchematicPage {
     @Override
     public Container getResultContainer(EntityPlayer player, BlockPos pos) {
         return new ContainerSchematicCargoRocket(player.inventory, pos);
-    }
-
-    @Override
-    public int compareTo(ISchematicPage o) {
-        if (this.getPageID() > o.getPageID()) {
-            return 1;
-        } else {
-            return -1;
-        }
     }
 }

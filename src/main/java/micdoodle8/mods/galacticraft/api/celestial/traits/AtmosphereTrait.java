@@ -37,6 +37,10 @@ public class AtmosphereTrait implements ITrait {
         this.density = density;
     }
 
+    public Boolean getBreathableOverride() {
+        return this.breathable;
+    }
+
     public boolean isBreathable() {
         if (this.breathable == null) {
             return this.isGasPresent(EnumAtmosphericGas.OXYGEN) && !this.isGasPresent(EnumAtmosphericGas.CO2);

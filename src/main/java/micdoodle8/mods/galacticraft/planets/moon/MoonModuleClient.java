@@ -14,7 +14,9 @@ import micdoodle8.mods.galacticraft.planets.moon.client.render.item.ItemModelRoc
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteorChunk;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityTier1Rocket;
-import micdoodle8.mods.galacticraft.planets.moon.event.EventHandlerClientMoon;
+import micdoodle8.mods.galacticraft.planets.EventHandlerClientCelestial;
+import micdoodle8.mods.galacticraft.planets.moon.client.SkyProviderMoon;
+import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.renderer.entity.RenderManager;
@@ -33,7 +35,7 @@ public class MoonModuleClient implements IPlanetsModuleClient {
     public static void registerInventoryJsons() {
         ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 0, "ore_copper_moon");
         ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 1, "ore_tin_moon");
-        ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 2, "moon_dirt_moon");
+        ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 2, "moon_dirt");
         ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 3, "moon_stone");
         ClientUtil.registerBlockJson(MoonBlocks.blockMoon, 4, "moon_turf");
         ClientUtil.registerBlockJson(MoonBlocks.moonStoneStairs);
@@ -47,7 +49,7 @@ public class MoonModuleClient implements IPlanetsModuleClient {
 
     @Override
     public void registerVariants() {
-        addPlanetVariants("basic_block_moon", "ore_copper_moon", "ore_tin_moon", "moon_dirt_moon", "moon_stone", "moon_turf");
+        addPlanetVariants("basic_block_moon", "ore_copper_moon", "ore_tin_moon", "moon_dirt", "moon_stone", "moon_turf");
         addPlanetVariants("item_basic_moon", "ingot_meteoric_iron", "plate_meteoric_iron");
 
         ModelResourceLocation modelResourceLocation = new ModelResourceLocation("galacticraft:rocket_t1", "inventory");
@@ -67,7 +69,7 @@ public class MoonModuleClient implements IPlanetsModuleClient {
 
     @Override
     public void init(FMLInitializationEvent event) {
-        MinecraftForge.EVENT_BUS.register(new EventHandlerClientMoon());
+        MinecraftForge.EVENT_BUS.register(new EventHandlerClientCelestial(WorldProviderMoon.class, _ -> new SkyProviderMoon()));
         registerInventoryJsons();
 
         Minecraft.getMinecraft().getBlockColors().registerBlockColorHandler((_, world, pos, _) -> BlockFallenMeteor.colorMultiplier(world, pos), MoonBlocks.fallenMeteor);

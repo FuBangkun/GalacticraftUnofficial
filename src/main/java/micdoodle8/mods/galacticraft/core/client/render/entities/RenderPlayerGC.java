@@ -15,7 +15,8 @@ import micdoodle8.mods.galacticraft.core.client.model.ModelPlayerGC;
 import micdoodle8.mods.galacticraft.core.client.render.entities.layer.*;
 import micdoodle8.mods.galacticraft.core.tile.TileEntityMulti;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
+import micdoodle8.mods.galacticraft.mixin.LayerArmorBaseAccessor;
+import micdoodle8.mods.galacticraft.mixin.RenderLivingBaseAccessor;
 import micdoodle8.mods.galacticraft.planets.mars.MarsBlocks;
 import micdoodle8.mods.galacticraft.planets.mars.blocks.BlockMachineMars;
 import net.minecraft.block.state.IBlockState;
@@ -73,58 +74,42 @@ public class RenderPlayerGC extends RenderPlayer {
 
         // Preserve any layers added by other mods, for example
         // WearableBackpacks
-        Class clazz = old.getClass().getSuperclass();
-        Field f = null;
-        do {
+        List<LayerRenderer<?>> layers = ((RenderLivingBaseAccessor) old).getLayerRenderers();
+        if (layers.isEmpty()) {
+            // Specifically fix for compatibility with MetaMorph's
+            // non-standard "RenderSubPlayer" class
             try {
-                f = clazz.getDeclaredField(GCServerUtil.isDeobfuscated() ? "layerRenderers" : "field_177097_h");
-                f.setAccessible(true);
+                Field g = old.getClass().getDeclaredField("original");
+                old = (RenderPlayer) g.get(old);
+                layers = ((RenderLivingBaseAccessor) old).getLayerRenderers();
             } catch (Exception ignore) {
             }
-            clazz = clazz.getSuperclass();
-        } while (f == null && clazz != null);
-        if (f != null) {
-            try {
-                List<LayerRenderer<?>> layers = (List<LayerRenderer<?>>) f.get(old);
-                if (layers.isEmpty()) {
-                    // Specifically fix for compatibility with MetaMorph's
-                    // non-standard "RenderSubPlayer" class
+        }
+        if (!layers.isEmpty()) {
+            for (LayerRenderer<?> oldLayer : layers) {
+                if (this.hasNoLayer(oldLayer.getClass())) {
+                    LayerRenderer newInstance = null;
                     try {
-                        Field g = old.getClass().getDeclaredField("original");
-                        old = (RenderPlayer) g.get(old);
-                        layers = (List<LayerRenderer<?>>) f.get(old);
+                        newInstance = oldLayer.getClass().getConstructor(RenderLivingBase.class).newInstance(this);
                     } catch (Exception ignore) {
                     }
-                }
-                if (!layers.isEmpty()) {
-                    for (LayerRenderer<?> oldLayer : layers) {
-                        if (this.hasNoLayer(oldLayer.getClass())) {
-                            LayerRenderer newInstance = null;
-                            try {
-                                newInstance = oldLayer.getClass().getConstructor(RenderLivingBase.class).newInstance(this);
-                            } catch (Exception ignore) {
-                            }
-                            if (newInstance == null) {
-                                try {
-                                    newInstance = oldLayer.getClass().getConstructor(RenderPlayer.class).newInstance(this);
-                                } catch (Exception ignore) {
-                                }
-                            }
-                            if (newInstance == null) {
-                                try {
-                                    newInstance = oldLayer.getClass().getConstructor(boolean.class, ModelPlayer.class).newInstance(smallArms, this.mainModel);
-                                } catch (Exception ignore) {
-                                }
-                            }
-                            if (newInstance != null) {
-                                oldLayer = newInstance;
-                            }
-                            this.addLayer(oldLayer);
+                    if (newInstance == null) {
+                        try {
+                            newInstance = oldLayer.getClass().getConstructor(RenderPlayer.class).newInstance(this);
+                        } catch (Exception ignore) {
                         }
                     }
+                    if (newInstance == null) {
+                        try {
+                            newInstance = oldLayer.getClass().getConstructor(boolean.class, ModelPlayer.class).newInstance(smallArms, this.mainModel);
+                        } catch (Exception ignore) {
+                        }
+                    }
+                    if (newInstance != null) {
+                        oldLayer = newInstance;
+                    }
+                    this.addLayer(oldLayer);
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
             }
         }
 
@@ -132,14 +117,6 @@ public class RenderPlayerGC extends RenderPlayer {
     }
 
     private void addGCLayers() {
-        Field f1 = null;
-        Field f2 = null;
-        Field f3 = null;
-        try {
-            f1 = LayerArmorBase.class.getDeclaredField(GCServerUtil.isDeobfuscated() ? "renderer" : "field_177190_a");
-            f1.setAccessible(true);
-        } catch (Exception ignore) {
-        }
         // The following code removes the vanilla skull and item layer renderers
         // and replaces them with the Galacticraft ones
         // Also updates all armor layers (including layers added by other mods)
@@ -151,12 +128,7 @@ public class RenderPlayerGC extends RenderPlayer {
             if (layer instanceof LayerHeldItem) {
                 itemLayerIndex = i;
             } else if (layer instanceof LayerArmorBase) {
-                if (f1 != null) {
-                    try {
-                        f1.set(layer, this);
-                    } catch (Exception ignore) {
-                    }
-                }
+                ((LayerArmorBaseAccessor) layer).setRenderer(this);
             } else if (layer instanceof LayerCustomHead) {
                 skullLayerIndex = i;
             }

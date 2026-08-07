@@ -194,19 +194,7 @@ public class BlockSolar extends BlockTileGC implements IShiftDescription, IParti
     }
 
     public enum EnumSolarType implements IBlockEnum {
-
-        BASIC_SOLAR_PANEL(0),
-        ADVANCED_SOLAR(1);
-
-        private final int meta;
-
-        EnumSolarType(int meta) {
-            this.meta = meta;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
-        }
+        BASIC_SOLAR_PANEL,
+        ADVANCED_SOLAR
     }
 }

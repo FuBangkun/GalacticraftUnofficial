@@ -1,13 +1,21 @@
+/*
+ * Copyright (c) 2023 Team Galacticraft
+ *
+ * Licensed under the MIT license.
+ * See LICENSE file in the project root for details.
+ */
+
 package micdoodle8.mods.galacticraft.planets.sol.dimension;
 
 import com.google.common.collect.Lists;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderConfig;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
-import micdoodle8.mods.galacticraft.api.util.GalacticraftDimensionUtil;
+import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.planets.sol.SolBlocks;
 import micdoodle8.mods.galacticraft.planets.sol.SolModule;
 import micdoodle8.mods.galacticraft.planets.sol.helper.SolHelper;
@@ -18,70 +26,38 @@ import net.minecraft.world.DimensionType;
 import net.minecraft.world.gen.IChunkGenerator;
 
 import java.util.List;
-import java.util.Objects;
 
 public class WorldProviderSol extends WorldProviderSpace {
     private static final float GRAVITY = (float) SolHelper.realGravityToGCGravity(28.0);
 
+    public WorldProviderSol() {
+        super(new WorldProviderConfig(
+            new Vector3(1.0f, 0.647f, 0.0f),  // fogColor
+            new Vector3(0.0f, 0.0f, 0.0f),     // skyColor
+            false,                              // hasSunset
+            588000L,                            // dayLength
+            GRAVITY,                            // gravity
+            0,                                  // fuelUsageMultiplier
+            1.0D,                               // solarEnergyMultiplier
+            3,                                  // tierRequirement
+            0,                                  // fallDamageModifier
+            0.005F,                             // arrowGravity
+            44.0D,                              // horizon
+            68,                                 // averageGroundLevel
+            false,                              // skyColored
+            0.75F                               // starBrightnessMul
+        ));
+    }
+
     @Nonnull
     @Override
     public DimensionType getDimensionType() {
-        return Objects.requireNonNull(GalacticraftDimensionUtil.getDimensionTypeById(this.getDimension()), "Star dimension type is not registered for dimension " + this.getDimension());
-    }
-
-    @Override
-    public Vector3 getFogColor() {
-        return new Vector3(1.0f, 0.647f, 0.0f);
-    }
-
-    @Override
-    public Vector3 getSkyColor() {
-        return new Vector3(0.0f, 0.0f, 0.0f);
-    }
-
-    @Override
-    public boolean hasSunset() {
-        return false;
-    }
-
-    @Override
-    public long getDayLength() {
-        return 588000L;
+        return PlanetsDimensions.SOL;
     }
 
     @Override
     public Class<? extends IChunkGenerator> getChunkProviderClass() {
         return ChunkProviderSol.class;
-    }
-
-    @Override
-    public float getGravity() {
-        return GRAVITY;
-    }
-
-    @Override
-    public double getFuelUsageMultiplier() {
-        return 0;
-    }
-
-    @Override
-    public boolean canSpaceshipTierPass(int tier) {
-        return tier > 2;
-    }
-
-    @Override
-    public float getFallDamageModifier() {
-        return 0;
-    }
-
-    @Override
-    public CelestialNode getCelestialBody() {
-        return SolModule.nodeSun;
-    }
-
-    @Override
-    public CelestialNode getCelestialNode() {
-        return SolModule.nodeSun;
     }
 
     @Override
@@ -93,6 +69,11 @@ public class WorldProviderSol extends WorldProviderSpace {
     @Override
     public BlockPos getSpawnCoordinate() {
         return new BlockPos(0, 66, 0);
+    }
+
+    @Override
+    public CelestialNode getCelestialNode() {
+        return SolModule.nodeSun;
     }
 
     @Override

@@ -185,21 +185,10 @@ public class BlockWallGC extends Block implements ISortableBlock {
     }
 
     public enum BlockType implements IBlockEnum {
-        TIN_1_WALL(0),
-        TIN_2_WALL(1),
-        MOON_STONE_WALL(2),
-        MARS_COBBLESTONE_WALL(3);
-
-        private final int meta;
-
-        BlockType(int meta) {
-            this.meta = meta;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
-        }
+        TIN_1_WALL,
+        TIN_2_WALL,
+        MOON_STONE_WALL,
+        MARS_COBBLESTONE_WALL;
 
         @Override
         public String toString() {

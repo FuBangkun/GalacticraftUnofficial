@@ -149,35 +149,19 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
     }
 
     public enum BlockType implements IBlockEnum {
+        TIN_SLAB_1(),
+        TIN_SLAB_2(),
+        MOON_STONE_SLAB("moon_slab"),
+        MARS_COBBLESTONE_SLAB("mars_slab");
 
-        TIN_SLAB_1(0),
-        TIN_SLAB_2(1),
-        MOON_STONE_SLAB(2, "moon_slab"),
-        MARS_COBBLESTONE_SLAB(3, "mars_slab");
-
-        private static final BlockType[] META_LOOKUP = new BlockType[values().length];
-
-        static {
-            for (BlockType var3 : values()) {
-                META_LOOKUP[var3.getMetadata()] = var3;
-            }
-        }
-
-        private final int meta;
         private final String name;
 
-        BlockType(int meta) {
-            this(meta, null);
+        BlockType() {
+            this.name = null;
         }
 
-        BlockType(int meta, String name) {
-            this.meta = meta;
+        BlockType(String name) {
             this.name = name;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
         }
 
         @Override
@@ -186,10 +170,10 @@ public class BlockSlabGC extends BlockSlab implements ISortableBlock {
         }
 
         public static BlockType byMetadata(int meta) {
-            if (meta < 0 || meta >= META_LOOKUP.length) {
+            if (meta < 0 || meta >= values().length) {
                 meta = 0;
             }
-            return META_LOOKUP[meta];
+            return values()[meta];
         }
 
         @Override

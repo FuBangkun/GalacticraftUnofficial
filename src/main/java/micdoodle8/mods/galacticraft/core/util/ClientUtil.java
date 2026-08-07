@@ -20,7 +20,9 @@ import micdoodle8.mods.galacticraft.core.network.packet.PacketRequestFlagData;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.wrappers.FlagData;
 import micdoodle8.mods.galacticraft.core.wrappers.ModelTransformWrapper;
+import micdoodle8.mods.galacticraft.api.client.IItemMeshDefinitionCustom;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -29,6 +31,7 @@ import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.IBakedModel;
 import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.client.renderer.block.statemap.StateMapperBase;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.client.settings.KeyBinding;
@@ -36,6 +39,7 @@ import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.model.IModel;
+import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.client.model.obj.OBJModel;
 import net.minecraftforge.common.model.IModelState;
 import net.minecraftforge.common.model.TRSRTransformation;
@@ -199,6 +203,23 @@ public class ClientUtil {
         }
 
         tessellator.draw();
+    }
+
+    /**
+     * Registers a custom fluid model for the given block, replacing the default
+     * fluid rendering with a static {@link ModelResourceLocation}. Applies to
+     * both the inventory item mesh and the in-world block state.
+     */
+    public static void registerFluidModel(Block block, ModelResourceLocation fluidModel) {
+        Item item = Item.getItemFromBlock(block);
+        ModelBakery.registerItemVariants(item, fluidModel);
+        ModelLoader.setCustomMeshDefinition(item, IItemMeshDefinitionCustom.create(stack -> fluidModel));
+        ModelLoader.setCustomStateMapper(block, new StateMapperBase() {
+            @Override
+            protected ModelResourceLocation getModelResourceLocation(IBlockState state) {
+                return fluidModel;
+            }
+        });
     }
 
     public static boolean isKeyPressed(KeyBinding keyBinding) {

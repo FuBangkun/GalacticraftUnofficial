@@ -15,9 +15,9 @@ import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.EnumAtmosphericGas;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.core.util.GCServerUtil;
 import micdoodle8.mods.galacticraft.core.util.JavaUtil;
-import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
+import micdoodle8.mods.galacticraft.mixin.VillageCollectionAccessor;
+import micdoodle8.mods.galacticraft.mixin.WorldProviderAccessor;
 import net.minecraft.command.CommandTime;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -34,33 +34,35 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
 import java.util.Arrays;
 
 public abstract class WorldProviderSpace extends WorldProvider implements IGalacticraftWorldProvider {
-    static Field tickCounter;
-
-    static {
-        try {
-            tickCounter = VillageCollection.class.getDeclaredField(GCServerUtil.isDeobfuscated() ? "tickCounter" : "field_75553_e");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
+    private final WorldProviderConfig config;
 
     public long preTickTime = Long.MIN_VALUE;
     private long timeCurrentOffset = 0L;
     private long saveTCO = 0L;
 
     /**
+     * Construct with the dimension configuration record.
+     */
+    protected WorldProviderSpace(WorldProviderConfig config) {
+        this.config = config;
+    }
+
+    /**
      * @return The fog color in this dimension
      */
-    public abstract Vector3 getFogColor();
+    public Vector3 getFogColor() {
+        return config.fogColor();
+    }
 
     /**
      * @return The sky color in this dimension
      */
-    public abstract Vector3 getSkyColor();
+    public Vector3 getSkyColor() {
+        return config.skyColor();
+    }
 
     /**
      * @return The CelestialNode for this dimension. Internal native API
@@ -83,12 +85,16 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
      * Whether to render vanilla sunset (can be overridden with custom
      * sky provider)
      */
-    public abstract boolean hasSunset();
+    public boolean hasSunset() {
+        return config.hasSunset();
+    }
 
     /**
      * The length of day in this dimension <p> Default: 24000
      */
-    public abstract long getDayLength();
+    public long getDayLength() {
+        return config.dayLength();
+    }
 
     public abstract Class<? extends IChunkGenerator> getChunkProviderClass();
 
@@ -116,14 +122,9 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
             if (this.preTickTime == Long.MIN_VALUE) {
                 // First tick: get the timeCurrentOffset from saved ticks in
                 // villages.dat :)
-                int savedTick = 0;
-                try {
-                    tickCounter.setAccessible(true);
-                    savedTick = tickCounter.getInt(world1.villageCollection);
-                    if (savedTick < 0) {
-                        savedTick = 0;
-                    }
-                } catch (Exception ignore) {
+                int savedTick = ((VillageCollectionAccessor) world1.villageCollection).getTickCounter();
+                if (savedTick < 0) {
+                    savedTick = 0;
                 }
                 this.timeCurrentOffset = savedTick - newTime;
             } else {
@@ -295,11 +296,6 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
         return new Vec3d(skyColor.floatX(), skyColor.floatY(), skyColor.floatZ());
     }
 
-    @Override
-    public boolean isSkyColored() {
-        return true;
-    }
-
     /**
      * Do not override this.
      * <p>
@@ -367,7 +363,58 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
 
     @Override
     public float getArrowGravity() {
-        return 0.005F;
+        return config.arrowGravity();
+    }
+
+    // =========================================================================
+    // Config-based virtual hooks — subclasses may override
+    // =========================================================================
+
+    /** @return the gravity multiplier. Default: from config. */
+    @Override
+    public float getGravity() {
+        return config.gravity();
+    }
+
+    /** @return the fuel usage multiplier. Default: from config. */
+    @Override
+    public double getFuelUsageMultiplier() {
+        return config.fuelUsageMultiplier();
+    }
+
+    /** @return the solar energy multiplier. Default: from config. */
+    public double getSolarEnergyMultiplier() {
+        return config.solarEnergyMultiplier();
+    }
+
+    /** @return the minimum rocket tier to reach this dimension. Default: from config. */
+    @Override
+    public boolean canSpaceshipTierPass(int tier) {
+        return tier >= config.tierRequirement();
+    }
+
+    /** @return the fall damage modifier. Default: from config. */
+    @Override
+    public float getFallDamageModifier() {
+        return config.fallDamageModifier();
+    }
+
+    /** @return the horizon Y level. Default: from config. */
+    @Override
+    public double getHorizon() {
+        return config.horizon();
+    }
+
+    /** @return the average ground level. Default: from config. */
+    @Override
+    public int getAverageGroundLevel() {
+        return config.averageGroundLevel();
+    }
+
+    /** @return whether the sky is colored. Default: from config. */
+    @Override
+    public boolean isSkyColored() {
+        return config.skyColored();
     }
 
     @Override
@@ -499,12 +546,8 @@ public abstract class WorldProviderSpace extends WorldProvider implements IGalac
      * villages.dat :)
      */
     private void saveTime() {
-        try {
-            VillageCollection vc = ((WorldProviderAccessor) this).getWorld().villageCollection;
-            tickCounter.setAccessible(true);
-            tickCounter.setInt(vc, (int) (this.getWorldTime()));
-            vc.markDirty();
-        } catch (Exception ignore) {
-        }
+        VillageCollection vc = ((WorldProviderAccessor) this).getWorld().villageCollection;
+        ((VillageCollectionAccessor) vc).setTickCounter((int) (this.getWorldTime()));
+        vc.markDirty();
     }
 }

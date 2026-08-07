@@ -9,14 +9,15 @@ package micdoodle8.mods.galacticraft.planets.moon.dimension;
 
 import jakarta.annotation.Nonnull;
 import micdoodle8.mods.galacticraft.api.celestial.CelestialNode;
+import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderConfig;
 import micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace;
 import micdoodle8.mods.galacticraft.api.vector.Vector3;
 import micdoodle8.mods.galacticraft.api.world.IGalacticraftWorldProvider;
 import micdoodle8.mods.galacticraft.api.world.ISolarLevel;
 import micdoodle8.mods.galacticraft.core.Constants;
-import micdoodle8.mods.galacticraft.core.dimension.GCDimensions;
 import micdoodle8.mods.galacticraft.core.event.EventHandlerGC;
-import micdoodle8.mods.galacticraft.mixin.early.WorldProviderAccessor;
+import micdoodle8.mods.galacticraft.mixin.WorldProviderAccessor;
+import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.planets.moon.MoonBlocks;
 import micdoodle8.mods.galacticraft.planets.moon.MoonModule;
 import micdoodle8.mods.galacticraft.planets.moon.world.gen.ChunkProviderMoon;
@@ -31,30 +32,30 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class WorldProviderMoon extends WorldProviderSpace implements IGalacticraftWorldProvider, ISolarLevel {
+
+    public WorldProviderMoon() {
+        super(new WorldProviderConfig(
+            new Vector3(0, 0, 0),     // fogColor
+            new Vector3(0, 0, 0),     // skyColor
+            false,                     // hasSunset
+            192000L,                   // dayLength
+            0.062F,                    // gravity
+            0.7D,                      // fuelUsageMultiplier
+            1.4D,                      // solarEnergyMultiplier
+            1,                         // tierRequirement
+            0.18F,                     // fallDamageModifier
+            0.005F,                    // arrowGravity
+            44.0D,                     // horizon
+            68,                        // averageGroundLevel
+            false,                     // skyColored
+            0.5F                       // starBrightnessMul
+        ));
+    }
+
     @Override
     @Nonnull
     public DimensionType getDimensionType() {
-        return GCDimensions.MOON;
-    }
-
-    @Override
-    public Vector3 getFogColor() {
-        return new Vector3(0, 0, 0);
-    }
-
-    @Override
-    public Vector3 getSkyColor() {
-        return new Vector3(0, 0, 0);
-    }
-
-    @Override
-    public boolean hasSunset() {
-        return false;
-    }
-
-    @Override
-    public long getDayLength() {
-        return 192000L;
+        return PlanetsDimensions.MOON;
     }
 
     @Override
@@ -73,30 +74,8 @@ public class WorldProviderMoon extends WorldProviderSpace implements IGalacticra
         final float var2 = ((WorldProviderAccessor) this).getWorld().getCelestialAngle(par1);
         float var3 = 1.0F - (MathHelper.cos(var2 * Constants.twoPI) * 2.0F + 0.25F);
 
-        if (var3 < 0.0F) {
-            var3 = 0.0F;
-        }
-
-        if (var3 > 1.0F) {
-            var3 = 1.0F;
-        }
-
+        var3 = Math.clamp(var3, 0.0F, 1.0F);
         return var3 * var3 * 0.5F + 0.3F;
-    }
-
-    @Override
-    public boolean isSkyColored() {
-        return false;
-    }
-
-    @Override
-    public double getHorizon() {
-        return 44.0D;
-    }
-
-    @Override
-    public int getAverageGroundLevel() {
-        return 68;
     }
 
     @Override
@@ -112,36 +91,6 @@ public class WorldProviderMoon extends WorldProviderSpace implements IGalacticra
             return true;
         }
         return false;
-    }
-
-    @Override
-    public float getGravity() {
-        return 0.062F;
-    }
-
-    @Override
-    public double getFuelUsageMultiplier() {
-        return 0.7D;
-    }
-
-    @Override
-    public double getSolarEnergyMultiplier() {
-        return 1.4D;
-    }
-
-    @Override
-    public boolean canSpaceshipTierPass(int tier) {
-        return tier > 0;
-    }
-
-    @Override
-    public float getFallDamageModifier() {
-        return 0.18F;
-    }
-
-    @Override
-    public CelestialNode getCelestialBody() {
-        return MoonModule.nodeMoon;
     }
 
     @Override

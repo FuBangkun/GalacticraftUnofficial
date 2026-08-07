@@ -160,21 +160,13 @@ public class BlockLandingPad extends BlockAdvancedTile implements IPartialSealab
     }
 
     public enum EnumLandingPadType implements IBlockEnum {
+        ROCKET_PAD("rocket_pad"),
+        BUGGY_PAD("buggy_pad");
 
-        ROCKET_PAD(0, "rocket_pad"),
-        BUGGY_PAD(1, "buggy_pad");
-
-        private final int meta;
         private final String name;
 
-        EnumLandingPadType(int meta, String name) {
-            this.meta = meta;
+        EnumLandingPadType(String name) {
             this.name = name;
-        }
-
-        @Override
-        public int getMetadata() {
-            return this.meta;
         }
 
         @Override

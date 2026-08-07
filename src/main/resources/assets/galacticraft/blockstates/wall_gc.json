@@ -98,9 +98,9 @@
       },
       "mars_cobblestone_wall": {
         "textures": {
-          "wall": "galacticraft:blocks/cobblestone",
-          "wall_bot": "galacticraft:blocks/cobblestone",
-          "wall_top": "galacticraft:blocks/cobblestone"
+          "wall": "galacticraft:blocks/mars_cobblestone",
+          "wall_bot": "galacticraft:blocks/mars_cobblestone",
+          "wall_top": "galacticraft:blocks/mars_cobblestone"
         }
       }
     }

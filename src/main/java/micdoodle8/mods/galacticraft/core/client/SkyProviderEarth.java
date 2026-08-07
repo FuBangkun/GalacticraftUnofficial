@@ -13,8 +13,8 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.network.packet.PacketRequestData;
 import micdoodle8.mods.galacticraft.core.proxy.ClientProxyCore;
 import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
-import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
-import micdoodle8.mods.galacticraft.mixin.early.EntityRendererAccessor;
+import micdoodle8.mods.galacticraft.GCMixinBridge;
+import micdoodle8.mods.galacticraft.mixin.EntityRendererAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.client.renderer.BufferBuilder;
@@ -23,32 +23,20 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.launchwrapper.Launch;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraftforge.client.IRenderHandler;
 import net.minecraftforge.fml.client.FMLClientHandler;
+import net.minecraftforge.fml.common.Loader;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.Project;
 
 import java.util.Random;
 
 public class SkyProviderEarth extends IRenderHandler {
-    private static final ResourceLocation MOON_TEXTURE = new ResourceLocation("textures/environment/moon_phases.png");
-    private static final ResourceLocation SUN_TEXTURE = new ResourceLocation("textures/environment/sun.png");
-
-    private static final boolean OPTIFINE_PRESENT;
-
-    static {
-        boolean optifine;
-        try {
-            optifine = Launch.classLoader.getClassBytes("CustomColors") != null;
-        } catch (Exception _) {
-            optifine = false;
-        }
-        OPTIFINE_PRESENT = optifine;
-    }
+    private static final ResourceLocation MOON_TEXTURE = new ResourceLocation(Reference.MOD_ID, "textures/environment/moon_phases.png");
+    private static final ResourceLocation SUN_TEXTURE = new ResourceLocation(Reference.MOD_ID, "textures/environment/sun.png");
 
     private final ResourceLocation planetToRender = new ResourceLocation(Reference.MOD_ID, "textures/gui/celestialbodies/earth.png");
     private final Minecraft minecraft = FMLClientHandler.instance().getClient();
@@ -118,7 +106,7 @@ public class SkyProviderEarth extends IRenderHandler {
         double yaw = 0.0;
         double pitch = 0.0;
 
-        if (!OPTIFINE_PRESENT) {
+        if (!Loader.isModLoaded("optifine")) {
             try {
                 var accessor = (EntityRendererAccessor) mc.entityRenderer;
 
@@ -337,7 +325,7 @@ public class SkyProviderEarth extends IRenderHandler {
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         GL11.glDepthMask(true);
 
-        if (!OPTIFINE_PRESENT) {
+        if (!Loader.isModLoaded("optifine")) {
             try {
                 if (mc.entityRenderer instanceof EntityRendererAccessor accessor) {
                     GL11.glMatrixMode(GL11.GL_PROJECTION);

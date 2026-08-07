@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.planets.moon.schematic;
 
-import micdoodle8.mods.galacticraft.api.recipe.SchematicPage;
+import micdoodle8.mods.galacticraft.api.recipe.SchematicPageBase;
 import micdoodle8.mods.galacticraft.core.client.gui.GuiIdsCore;
 import micdoodle8.mods.galacticraft.core.client.gui.container.GuiSchematicTier1Rocket;
 import micdoodle8.mods.galacticraft.core.inventory.ContainerSchematicTier1Rocket;
@@ -15,26 +15,16 @@ import micdoodle8.mods.galacticraft.planets.moon.ConfigManagerMoon;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
-public class SchematicRocketT1 extends SchematicPage {
-    @Override
-    public int getPageID() {
-        return ConfigManagerMoon.schematic.idSchematicRocketT1;
-    }
+public class SchematicRocketT1 extends SchematicPageBase {
 
-    @Override
-    public int getGuiID() {
-        return GuiIdsCore.NASA_WORKBENCH_ROCKET;
-    }
-
-    @Override
-    public ItemStack getRequiredItem() {
-        return null; // This null is OK, it's used only as a flag by the calling
-        // code in SchematicRegistry
+    public SchematicRocketT1() {
+        super(ConfigManagerMoon.schematic.idSchematicRocketT1,
+            GuiIdsCore.NASA_WORKBENCH_ROCKET,
+            null); // null is OK, used only as a flag by SchematicRegistry
     }
 
     @SideOnly(Side.CLIENT)

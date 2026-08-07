@@ -14,10 +14,10 @@ import micdoodle8.mods.galacticraft.core.Galacticraft;
 import micdoodle8.mods.galacticraft.core.entities.*;
 import micdoodle8.mods.galacticraft.core.schematic.SchematicMoonBuggy;
 import micdoodle8.mods.galacticraft.core.util.GCEntityRegistry;
-import micdoodle8.mods.galacticraft.core.util.GCItemRegistry;
 import micdoodle8.mods.galacticraft.planets.IPlanetsBlocks;
 import micdoodle8.mods.galacticraft.planets.IPlanetsItems;
 import micdoodle8.mods.galacticraft.planets.IPlanetsModule;
+import micdoodle8.mods.galacticraft.planets.PlanetsDimensions;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.TeleportTypeMoon;
 import micdoodle8.mods.galacticraft.planets.moon.dimension.WorldProviderMoon;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
@@ -95,6 +95,7 @@ public class MoonModule implements IPlanetsModule {
                     land.shouldForceStaticLoad());
             if (type != null) {
                 Galacticraft.LOGGER.info("Moon DimensionType registered OK: id={} typeName={}", type.getId(), type.getName());
+                PlanetsDimensions.MOON = type;
             } else {
                 Galacticraft.LOGGER.error("FAILED to register Moon DimensionType! id={} may be already registered", land.getDimensionId());
             }

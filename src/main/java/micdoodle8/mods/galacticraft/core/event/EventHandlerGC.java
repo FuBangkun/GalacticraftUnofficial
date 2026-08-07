@@ -39,8 +39,9 @@ import micdoodle8.mods.galacticraft.core.tick.TickHandlerServer;
 import micdoodle8.mods.galacticraft.core.util.*;
 import micdoodle8.mods.galacticraft.core.world.ChunkLoadingCallback;
 import micdoodle8.mods.galacticraft.core.wrappers.PlayerGearData;
-import micdoodle8.mods.galacticraft.mixin.GCMixinBridge;
-import micdoodle8.mods.galacticraft.mixin.early.BiomeAccessor;
+import micdoodle8.mods.galacticraft.GCMixinBridge;
+import micdoodle8.mods.galacticraft.mixin.BiomeAccessor;
+import micdoodle8.mods.galacticraft.mixin.PositionedSoundAccessor;
 import micdoodle8.mods.galacticraft.planets.asteroids.AsteroidsModule;
 import micdoodle8.mods.galacticraft.planets.moon.entities.EntityMeteor;
 import net.minecraft.block.Block;
@@ -812,9 +813,9 @@ public class EventHandlerGC {
                         float volume = 1.0F;
                         float pitch = 1.0F;
 
-                        if (event.getSound() instanceof PositionedSound) {
-                            volume = ASMUtil.getPrivateValue(PositionedSound.class, (PositionedSound) event.getSound(), "volume", "field_147662_b");
-                            pitch = ASMUtil.getPrivateValue(PositionedSound.class, (PositionedSound) event.getSound(), "pitch", "field_147663_c");
+                        if (event.getSound() instanceof PositionedSound sound) {
+                            volume = ((PositionedSoundAccessor) sound).getVolume();
+                            pitch = ((PositionedSoundAccessor) sound).getPitch();
                         }
 
                         // First check for duplicate firing of PlaySoundEvent17

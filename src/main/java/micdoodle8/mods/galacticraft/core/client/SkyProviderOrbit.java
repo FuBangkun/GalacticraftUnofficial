@@ -24,7 +24,7 @@ import org.lwjgl.opengl.GL11;
 import java.util.Random;
 
 public class SkyProviderOrbit extends IRenderHandler {
-    private static final ResourceLocation moonTexture = new ResourceLocation("textures/environment/moon_phases.png");
+    private static final ResourceLocation moonTexture = new ResourceLocation(Reference.MOD_ID, "textures/environment/moon_phases.png");
     private static final ResourceLocation sunTexture = new ResourceLocation(Reference.MOD_ID, "textures/gui/planets/orbitalsun.png");
 
     public static boolean displayListsInitialized = false;

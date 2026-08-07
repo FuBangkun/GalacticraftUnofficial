@@ -7,7 +7,7 @@
 
 package micdoodle8.mods.galacticraft.api.recipe;
 
-import micdoodle8.mods.galacticraft.api.GalacticraftConfigAccess;
+import micdoodle8.mods.galacticraft.core.util.ConfigManagerCore;
 import micdoodle8.mods.galacticraft.core.GCItems;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -223,12 +223,12 @@ public class CompressorRecipes {
     }
 
     public static List<IRecipe> getRecipeList() {
-        if (GalacticraftConfigAccess.getChallengeRecipes()) {
+        if (ConfigManagerCore.challengeRecipes) {
             return CompressorRecipes.recipesAdventure;
         }
 
         // Filter out the GC steel recipe in Hard Mode
-        if (steelIngotsPresent && GalacticraftConfigAccess.getHardMode()) {
+        if (steelIngotsPresent && ConfigManagerCore.difficulty.hardMode) {
             List<IRecipe> resultSteelless = new ArrayList<>(CompressorRecipes.recipes.size());
             for (IRecipe recipe : CompressorRecipes.recipes) {
                 ItemStack output = recipe.getRecipeOutput();
